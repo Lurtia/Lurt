@@ -63,7 +63,7 @@ interface Item {
 }
 
 /** Runs `take` after a render and before React touches the DOM, which no hook can. */
-class BeforeUpdate extends Component<{ take: () => void }> {
+export class BeforeUpdate extends Component<{ take: () => void }> {
   override getSnapshotBeforeUpdate() {
     this.props.take();
     return null;
