@@ -1,9 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { Field } from '@base-ui/react/field';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Checkbox } from './checkbox';
+import * as stories from './checkbox.stories';
 
 const box = () => screen.getByRole('checkbox');
 const marks = () => [...box().querySelectorAll('.checkbox-mark .checkbox-mark')];
@@ -104,12 +107,251 @@ describe('Checkbox', () => {
     expect(container.firstChild).toHaveClass('m-2');
   });
 
-  it('submits with a form', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible while invalid and described by an error', async () => {
     render(
-      <form data-testid="form">
-        <Checkbox label="Terms" name="terms" defaultChecked />
-      </form>,
+      <>
+        <Checkbox label="Terms" aria-invalid aria-describedby="error" />
+        <p id="error">Accept the terms.</p>
+      </>,
     );
-    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('terms')).toBe('on');
+    await expectNoA11yViolations();
+  });
+
+  it('keeps its description when the caller adds one', () => {
+    render(
+      <>
+        <Checkbox label="Terms" description="Version 2." aria-describedby="error" />
+        <p id="error">Accept the terms.</p>
+      </>,
+    );
+    expect(box()).toHaveAccessibleName('Terms');
+    expect(box()).toHaveAccessibleDescription('Version 2. Accept the terms.');
+  });
+
+  it('keeps its name and description when the caller passes undefined', () => {
+    render(
+      <Checkbox
+        label="Terms"
+        description="Version 2."
+        aria-labelledby={undefined}
+        aria-describedby={undefined}
+      />,
+    );
+    expect(box()).toHaveAccessibleName('Terms');
+    expect(box()).toHaveAccessibleDescription('Version 2.');
+  });
+
+  it('takes its name and description from a Base UI field', () => {
+    render(
+      <Field.Root>
+        <Field.Label>Terms</Field.Label>
+        <Checkbox />
+        <Field.Description>Version 2.</Field.Description>
+      </Field.Root>,
+    );
+    expect(box()).toHaveAccessibleName('Terms');
+    expect(box()).toHaveAccessibleDescription('Version 2.');
+  });
+
+  it('takes a name of its own beside a description', () => {
+    render(<Checkbox aria-label="Accept" description="Version 2." />);
+    expect(box()).toHaveAccessibleName('Accept');
+    expect(box()).toHaveAccessibleDescription('Version 2.');
+  });
+
+  it('can be named by a label of the caller, through its id', async () => {
+    render(
+      <>
+        <label htmlFor="terms">Accept the terms</label>
+        <Checkbox id="terms" />
+      </>,
+    );
+    expect(box()).toHaveAccessibleName('Accept the terms');
+    await userEvent.click(screen.getByText('Accept the terms'));
+    expect(box()).toBeChecked();
+  });
+
+  it('takes empty text for none', () => {
+    render(<Checkbox aria-label="Email" label="" description="" />);
+    expect(box()).toHaveAccessibleName('Email');
+    expect(box()).not.toHaveAccessibleDescription();
+    expect(box().closest('label')).toBeNull();
+  });
+
+  it('keeps a controlled value the parent refuses to change', async () => {
+    const onCheckedChange = vi.fn();
+    render(<Checkbox label="Email" checked={false} onCheckedChange={onCheckedChange} />);
+    await userEvent.click(box());
+    await userEvent.click(screen.getByText('Email'));
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    expect(box()).not.toBeChecked();
+  });
+
+  it('keeps its value when the change is cancelled', async () => {
+    render(<Checkbox label="Email" onCheckedChange={(_, details) => details.cancel()} />);
+    await userEvent.click(box());
+    expect(box()).not.toBeChecked();
+  });
+
+  it('cannot be toggled when read only', async () => {
+    const onCheckedChange = vi.fn();
+    render(<Checkbox label="Email" readOnly onCheckedChange={onCheckedChange} />);
+    await userEvent.click(box());
+    await userEvent.click(screen.getByText('Email'));
+    await userEvent.keyboard(' ');
+    expect(box()).not.toBeChecked();
+    expect(box()).toHaveAttribute('aria-readonly', 'true');
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it('is one Tab stop', async () => {
+    render(
+      <>
+        <Checkbox label="Email" />
+        <Checkbox label="Push" />
+      </>,
+    );
+    await userEvent.tab();
+    expect(screen.getByRole('checkbox', { name: 'Email' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('checkbox', { name: 'Push' })).toHaveFocus();
+  });
+
+  it('follows rapid toggling, in Strict Mode too', async () => {
+    render(<Checkbox label="Email" />, { reactStrictMode: true });
+    for (let index = 0; index < 7; index++) await userEvent.click(box());
+    expect(box()).toBeChecked();
+  });
+
+  it('passes what it does not know to the control, beside its own handlers', async () => {
+    const onClick = vi.fn();
+    const onKeyDown = vi.fn();
+    const onCheckedChange = vi.fn();
+    render(
+      <Checkbox
+        aria-label="Email"
+        data-testid="control"
+        style={{ order: 1 }}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    expect(screen.getByTestId('control')).toBe(box());
+    expect(box()).toHaveStyle({ order: 1 });
+    await userEvent.click(box());
+    await userEvent.keyboard(' ');
+    expect(onClick).toHaveBeenCalled();
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('hands out the hidden input', () => {
+    const inputRef = createRef<HTMLInputElement>();
+    render(<Checkbox aria-label="Email" name="email" inputRef={inputRef} />);
+    expect(inputRef.current).toHaveAttribute('name', 'email');
+  });
+
+  it('widens its target beyond the box', () => {
+    render(<Checkbox aria-label="Email" />);
+    expect(box()).toHaveClass('after:absolute', 'after:-inset-1.5');
+  });
+
+  describe('in a form', () => {
+    const data = () => new FormData(screen.getByTestId<HTMLFormElement>('form'));
+    // The box follows a reset on the next task.
+    const reset = () =>
+      act(async () => {
+        screen.getByTestId<HTMLFormElement>('form').reset();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+    it('submits its name and value', () => {
+      render(
+        <form data-testid="form">
+          <Checkbox label="Terms" name="terms" defaultChecked />
+          <Checkbox label="Tracking" name="tracking" uncheckedValue="off" />
+        </form>,
+      );
+      expect(data().get('terms')).toBe('on');
+      expect(data().get('tracking')).toBe('off');
+    });
+
+    it('goes back to its default on reset, and sends what it shows', async () => {
+      const onCheckedChange = vi.fn();
+      render(
+        <form data-testid="form">
+          <Checkbox label="Terms" name="terms" onCheckedChange={onCheckedChange} />
+          <Checkbox label="News" name="news" defaultChecked />
+        </form>,
+      );
+      const [terms, news] = screen.getAllByRole('checkbox');
+      await userEvent.click(terms!);
+      await userEvent.click(news!);
+
+      await reset();
+      expect(terms).not.toBeChecked();
+      expect(news).toBeChecked();
+      expect([...data().keys()]).toEqual(['news']);
+      expect(onCheckedChange).toHaveBeenCalledOnce();
+
+      await userEvent.click(terms!);
+      expect(data().get('terms')).toBe('on');
+    });
+
+    it('keeps a controlled value through a reset', async () => {
+      render(
+        <form data-testid="form">
+          <Controlled />
+        </form>,
+      );
+      await userEvent.click(box());
+      await reset();
+      expect(box()).toBeChecked();
+      expect(data().get('news')).toBe('on');
+    });
+
+    it('stays when the reset is cancelled', async () => {
+      render(
+        <form data-testid="form" onReset={(event) => event.preventDefault()}>
+          <Checkbox label="Terms" name="terms" />
+        </form>,
+      );
+      await userEvent.click(box());
+      await reset();
+      expect(box()).toBeChecked();
+    });
+
+    it('follows the reset of a form it only names', async () => {
+      render(
+        <>
+          <form data-testid="form" id="signup" />
+          <Checkbox label="Terms" name="terms" form="signup" />
+        </>,
+      );
+      await userEvent.click(box());
+      await reset();
+      expect(box()).not.toBeChecked();
+    });
+
+    it('blocks a required box that is not checked', async () => {
+      render(
+        <form data-testid="form">
+          <Checkbox label="Terms" name="terms" required />
+        </form>,
+      );
+      const form = screen.getByTestId<HTMLFormElement>('form');
+      expect(box()).toHaveAttribute('aria-required', 'true');
+      expect(form.checkValidity()).toBe(false);
+      await userEvent.click(box());
+      expect(form.checkValidity()).toBe(true);
+    });
   });
 });
+
+function Controlled() {
+  const [checked, setChecked] = useState(false);
+  return <Checkbox label="News" name="news" checked={checked} onCheckedChange={setChecked} />;
+}
