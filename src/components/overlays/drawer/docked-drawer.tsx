@@ -5,8 +5,11 @@ import { useRender } from '@base-ui/react/use-render';
 import {
   createContext,
   useContext,
+  useEffect,
   type ComponentPropsWithRef,
+  type FocusEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 
@@ -24,6 +27,24 @@ function Reveal({ className, children }: { className?: string; children: ReactNo
       <span className="min-w-0 overflow-hidden text-start whitespace-nowrap">{children}</span>
     </span>
   );
+}
+
+/**
+ * Puts away the label a hovered or focused rail item shows, so that it can be
+ * dismissed without moving the pointer or the focus (WCAG 1.4.13).
+ */
+function useDismissableLabels(rail: boolean) {
+  useEffect(() => {
+    if (!rail) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      document
+        .querySelectorAll('[data-mode="rail"] [data-rail-item]:is(:hover, :focus-visible)')
+        .forEach((item) => item.setAttribute('data-dismissed', ''));
+    };
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, [rail]);
 }
 
 export interface DockedDrawerProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
@@ -56,6 +77,7 @@ export function DockedDrawer({
 }: DockedDrawerProps) {
   const rail = mode === 'rail';
   const hidden = rail ? 'rail-collapsed' : 'rail-open';
+  useDismissableLabels(rail);
 
   return (
     <DockedDrawerContext value={mode}>
@@ -139,6 +161,8 @@ export function DockedDrawerItem({
   render,
   ref,
   onClick,
+  onPointerLeave,
+  onBlur,
   ...props
 }: DockedDrawerItemProps) {
   const rail = useContext(DockedDrawerContext) === 'rail';
@@ -166,7 +190,10 @@ export function DockedDrawerItem({
             ? [
                 // Grows past the rail to the width of its label, on its own.
                 'w-max min-w-full max-w-60 focus-visible:z-10',
-                !disabled && 'hover:z-10 hover:not-focus-visible:shadow-float-label',
+                !disabled && [
+                  'hover:z-10 hover:not-focus-visible:shadow-float-label',
+                  'data-dismissed:not-focus-visible:shadow-none!',
+                ],
               ]
             : 'w-full',
           active
@@ -196,6 +223,7 @@ export function DockedDrawerItem({
                   ? cn(
                       'rail-collapsed group-focus-visible/rail-item:rail-open',
                       !disabled && 'group-hover/rail-item:rail-open',
+                      'group-data-dismissed/rail-item:rail-collapsed!',
                     )
                   : 'rail-open'
               }
@@ -211,6 +239,15 @@ export function DockedDrawerItem({
           render && disabled
             ? (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
             : onClick,
+        onPointerLeave: (event: PointerEvent<HTMLButtonElement>) => {
+          event.currentTarget.removeAttribute('data-dismissed');
+          onPointerLeave?.(event);
+        },
+        onBlur: (event: FocusEvent<HTMLButtonElement>) => {
+          event.currentTarget.removeAttribute('data-dismissed');
+          onBlur?.(event);
+        },
+        'data-rail-item': '',
       } as useRender.ElementProps<'button'>,
     ),
   });
