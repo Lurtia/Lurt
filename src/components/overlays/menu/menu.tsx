@@ -180,18 +180,29 @@ export function MenuItem({
 export interface MenuLinkItemProps
   extends Omit<BaseMenu.LinkItem.Props, 'className'>, ItemContentProps {
   className?: string;
+  /**
+   * Whether following the link closes the menu, as a client-side router keeps
+   * the page.
+   * @default true
+   */
+  closeOnClick?: boolean;
 }
 
 /** A menu item that is a link. */
 export function MenuLinkItem({
   className,
+  closeOnClick = true,
   icon,
   shortcut,
   children,
   ...props
 }: MenuLinkItemProps) {
   return (
-    <BaseMenu.LinkItem {...props} className={itemClass('default', className)}>
+    <BaseMenu.LinkItem
+      {...props}
+      closeOnClick={closeOnClick}
+      className={itemClass('default', className)}
+    >
       <ItemContent icon={icon} shortcut={shortcut}>
         {children}
       </ItemContent>
