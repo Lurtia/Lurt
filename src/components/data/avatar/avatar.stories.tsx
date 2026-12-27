@@ -13,6 +13,8 @@ const picture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" fill="#7a9e7e"/><circle cx="36" cy="30" r="14" fill="#f2d3b3"/><path d="M8 72c2-18 14-24 28-24s26 6 28 24z" fill="#2b4a6f"/></svg>',
 )}`;
 
+const otherPicture = picture.replace('7a9e7e', 'b0788f').replace('2b4a6f', '4f3b6e');
+
 const hash = (text: string) =>
   [...text].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % colors.length;
 
@@ -75,7 +77,7 @@ export const Examples: Story = {
         <Avatar color="green" initials="PW" />
         <Avatar color="amber" initials="+5" />
       </AvatarGroup>
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         {colors.map((color) => (
           <Avatar key={color} size="lg" color={color} initials="AK" />
         ))}
@@ -85,49 +87,114 @@ export const Examples: Story = {
 };
 
 /**
- * The picture fades in and out, the dot too. A member who joins fades in as it
- * slides into place, and the others move over, ahead of the "+5" or at the end.
+ * The picture and the dot fade in and out, and new initials fade over the old. A
+ * member who joins fades in as it slides into place, and the others move over,
+ * with whatever follows the row.
  */
 export const Motion: Story = {
   render: function Render() {
     const [shown, setShown] = useState(false);
+    const [second, setSecond] = useState(false);
+    const [missing, setMissing] = useState(false);
     const [members, setMembers] = useState(['AK', 'MN', 'JS']);
     const [joined, setJoined] = useState(0);
-    const [rest, setRest] = useState(false);
+    const [rest, setRest] = useState(0);
+    const join = (at: 'start' | 'end') => {
+      const next = `M${joined + 1}`;
+      setMembers((list) => (at === 'start' ? [next, ...list] : [...list, next]));
+      setJoined(joined + 1);
+    };
+    const button = (label: string, onClick: () => void) => (
+      <Button variant="secondary" onClick={onClick}>
+        {label}
+      </Button>
+    );
     return (
       <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
-        <Avatar size="2xl" initials="AK" src={shown ? picture : undefined} status={shown} />
-        <Button variant="secondary" onClick={() => setShown(!shown)}>
-          Toggle picture and status
-        </Button>
-        <AvatarGroup size="lg">
-          {members.map((initials) => (
-            // The colour follows the person, not their place in the row.
-            <Avatar key={initials} initials={initials} color={colors[hash(initials)]} />
-          ))}
-          {rest ? <Avatar key="rest" initials="+5" /> : null}
-        </AvatarGroup>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setMembers((list) => [...list, `M${joined + 1}`]);
-              setJoined(joined + 1);
-            }}
-          >
-            Add
-          </Button>
-          <Button variant="secondary" onClick={() => setMembers((list) => list.slice(1))}>
-            Remove first
-          </Button>
-          <Button variant="secondary" onClick={() => setMembers((list) => list.slice(0, -1))}>
-            Remove last
-          </Button>
-          <Button variant="secondary" onClick={() => setRest(!rest)}>
-            Toggle +5
-          </Button>
+        <div className="flex gap-4">
+          <Avatar
+            data-testid="person"
+            size="2xl"
+            initials="AK"
+            src={shown ? (second ? otherPicture : picture) : undefined}
+            status={shown}
+          />
+          {/* An address that never answers leaves the placeholder. */}
+          <Avatar
+            data-testid="nameless"
+            size="2xl"
+            src={missing ? 'data:image/png;base64,AA' : undefined}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {button('Toggle picture and status', () => setShown(!shown))}
+          {button('Change picture', () => setSecond(!second))}
+          {button('Toggle missing picture', () => setMissing(!missing))}
+        </div>
+        <div className="flex items-center gap-3">
+          <AvatarGroup data-testid="group" size="lg" aria-label="Members">
+            {members.map((initials) => (
+              // The colour follows the person, not their place in the row.
+              <Avatar key={initials} initials={initials} color={colors[hash(initials)]} />
+            ))}
+            {rest ? <Avatar key="rest" initials={`+${rest}`} /> : null}
+          </AvatarGroup>
+          <span data-testid="after" className="text-body-sm text-text-muted">
+            on this file
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {button('Add', () => join('end'))}
+          {button('Add first', () => join('start'))}
+          {button('Remove first', () => setMembers((list) => list.slice(1)))}
+          {button('Remove last', () => setMembers((list) => list.slice(0, -1)))}
+          {button('Reverse', () => setMembers((list) => [...list].reverse()))}
+          {button('Toggle rest', () => setRest(rest ? 0 : 5))}
+          {button('Count up', () => setRest(rest + 1))}
         </div>
       </div>
     );
   },
+};
+
+/** Missing, empty and too much: what a list of real people brings. */
+export const Content: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
+      <div className="flex gap-4">
+        <Avatar size="lg" initials="WWW" />
+        <Avatar size="lg" initials="ABCDEFGHIJKLMNOP" />
+        <Avatar size="lg" initials="" />
+        <Avatar size="lg" />
+      </div>
+      <AvatarGroup aria-label="Nobody yet">{[]}</AvatarGroup>
+      <AvatarGroup aria-label="One member">
+        <Avatar color="blue" initials="AK" alt="Anna Kowalska" />
+      </AvatarGroup>
+      {/* A long list ends with how many more there are. */}
+      <AvatarGroup aria-label="A large team">
+        {['AK', 'MN', 'JS', 'PW', 'OL', 'TB', 'KZ'].map((initials) => (
+          <Avatar key={initials} initials={initials} color={colors[hash(initials)]} />
+        ))}
+        <Avatar initials="+93" alt="93 more" />
+      </AvatarGroup>
+    </div>
+  ),
+};
+
+/** Next to a written name the initials say nothing: only the status is read. */
+export const NextToAName: Story = {
+  render: () => (
+    <ul className="flex flex-col gap-3 rounded-xl bg-surface p-6 text-body-sm">
+      {[
+        ['AK', 'Anna Kowalska'],
+        ['MN', 'Marek Nowak'],
+      ].map(([initials, name], index) => (
+        <li key={name} className="flex items-center gap-3">
+          <Avatar size="lg" initials={initials as string} status={index === 0} />
+          <span>{name}</span>
+        </li>
+      ))}
+    </ul>
+  ),
 };
