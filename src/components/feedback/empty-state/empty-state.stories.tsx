@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MailCheck, Plus, RefreshCw, Rocket, Upload, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 
+import { Presence } from '../../../lib/presence';
 import { Button } from '../../forms/button';
 import {
   EmptyState,
@@ -19,8 +20,14 @@ const copy: Record<EmptyStateType, { title: string; description: string }> = {
     title: 'No projects yet',
     description: 'Create your first project to see it here.',
   },
-  'no-results': { title: 'Nothing found', description: 'Try another word or clear the filters.' },
-  error: { title: 'Something went wrong', description: 'We could not load this list. Try again.' },
+  'no-results': {
+    title: 'Nothing found',
+    description: 'Try another word or clear the filters.',
+  },
+  error: {
+    title: 'Something went wrong',
+    description: 'We could not load this list. Try again.',
+  },
 };
 
 const actions = {
@@ -39,12 +46,7 @@ function Action({ type, size }: { type: EmptyStateType; size: EmptyStateSize }) 
 }
 
 const example = (type: EmptyStateType, size: EmptyStateSize = 'default') => (
-  <EmptyState
-    size={size}
-    type={type}
-    {...copy[type]}
-    action={<Action type={type} size={size} />}
-  />
+  <EmptyState size={size} type={type} {...copy[type]} action={<Action type={type} size={size} />} />
 );
 
 const meta = {
@@ -60,6 +62,7 @@ const meta = {
     icon: { control: false },
     children: { control: false },
     swapKey: { control: false },
+    headingLevel: { control: 'inline-radio', options: [1, 2, 3, 4, 5, 6] },
   },
 } satisfies Meta<typeof EmptyState>;
 
@@ -224,4 +227,173 @@ export const Changing: Story = {
       </div>
     );
   },
+};
+
+/** Parts can come and go, and the text can change, without the rest moving abruptly. */
+export const PartsChanging: Story = {
+  render: function Render() {
+    const [parts, setParts] = useState({
+      icon: true,
+      title: true,
+      description: true,
+      children: false,
+      action: true,
+    });
+    const [long, setLong] = useState(false);
+    const toggle = (part: keyof typeof parts) =>
+      setParts((current) => ({ ...current, [part]: !current[part] }));
+    return (
+      <div className="flex w-full max-w-90 flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(parts) as (keyof typeof parts)[]).map((part) => (
+            <Button key={part} size="sm" variant="secondary" onClick={() => toggle(part)}>
+              {`Toggle ${part}`}
+            </Button>
+          ))}
+          <Button size="sm" variant="secondary" onClick={() => setLong((value) => !value)}>
+            Change text
+          </Button>
+        </div>
+        <div className={card}>
+          <EmptyState
+            icon={parts.icon ? undefined : null}
+            title={parts.title && (long ? 'Nothing found for this search' : 'Nothing found')}
+            description={
+              parts.description &&
+              (long
+                ? 'Try another word, clear the filters or look in the archive, where old projects are kept.'
+                : 'Try another word.')
+            }
+            action={
+              parts.action && (
+                <Button variant="secondary" size="md">
+                  Clear filters
+                </Button>
+              )
+            }
+          >
+            {parts.children && (
+              <div className="rounded-md bg-row px-3 py-2 text-body-sm">Recent: roadmap</div>
+            )}
+          </EmptyState>
+        </div>
+        <p className="text-body-md text-text-muted">What follows.</p>
+      </div>
+    );
+  },
+};
+
+/** Fades in by itself, and out when wrapped in `Presence`. */
+export const Appearing: Story = {
+  render: function Render() {
+    const [shown, setShown] = useState(true);
+    return (
+      <div className="flex w-full max-w-90 flex-col items-center gap-3">
+        <Button variant="secondary" onClick={() => setShown((value) => !value)}>
+          {shown ? 'Add a project' : 'Remove the project'}
+        </Button>
+        <Presence present={shown}>
+          <EmptyState
+            {...copy['no-data']}
+            action={
+              <Button size="md" leftIcon={<Plus />} onClick={() => setShown(false)}>
+                New project
+              </Button>
+            }
+          />
+        </Presence>
+      </div>
+    );
+  },
+};
+
+/** A retry that leads to another state: focus stays in the empty state. */
+export const Retrying: Story = {
+  render: function Render() {
+    const [state, setState] = useState<'error' | 'loading' | 'no-data'>('error');
+    const retry = () => {
+      setState('loading');
+      setTimeout(() => setState('no-data'), 600);
+    };
+    return (
+      <div className="flex w-full max-w-90 flex-col items-center gap-3">
+        <Button variant="secondary">Before</Button>
+        <EmptyState
+          role="status"
+          type={state === 'error' ? 'error' : 'no-data'}
+          swapKey={state}
+          title={
+            state === 'error'
+              ? copy.error.title
+              : state === 'loading'
+                ? 'Loading projects'
+                : copy['no-data'].title
+          }
+          action={
+            state === 'error' ? (
+              <Button variant="secondary" size="md" leftIcon={<RefreshCw />} onClick={retry}>
+                Try again
+              </Button>
+            ) : state === 'no-data' ? (
+              <Button size="md" leftIcon={<Plus />} onClick={() => setState('error')}>
+                New project
+              </Button>
+            ) : null
+          }
+        />
+        <Button variant="secondary">After</Button>
+      </div>
+    );
+  },
+};
+
+/** Words and lists longer than the room they have. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-full flex-col gap-4">
+      {sizes.map((size) => (
+        <div key={size} className={`${card} w-full max-w-90`}>
+          <EmptyState
+            size={size}
+            type="no-results"
+            title="Nothing found for Donaudampfschifffahrtsgesellschaftskapitaensmuetze"
+            description="Try another word, clear the filters, or ask somebody who knows where the projects of https://example.com/a-very-long-address-without-a-single-space-in-it are kept."
+            action={
+              <>
+                <Button size={size === 'compact' ? 'sm' : 'md'} variant="secondary">
+                  Clear filters
+                </Button>
+                <Button size={size === 'compact' ? 'sm' : 'md'}>Search everywhere</Button>
+              </>
+            }
+          >
+            <ul className="flex flex-col gap-0.5 text-body-sm">
+              {Array.from({ length: 4 }, (_, index) => (
+                <li key={index} className="rounded-md bg-row px-3 py-2">
+                  {`Recent search number ${index + 1}: aVeryLongQueryWithoutAnySpacesAtAll`}
+                </li>
+              ))}
+            </ul>
+          </EmptyState>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Nothing but the icon, only a title, or nothing at all. */
+export const Sparse: Story = {
+  render: () => (
+    <div className="flex w-full max-w-90 flex-col gap-4">
+      <div className={card}>
+        <EmptyState />
+      </div>
+      <div className={card}>
+        <EmptyState icon={null} title="Only a title" />
+      </div>
+      <div className={card}>
+        <EmptyState icon={null} title="" description="" action={false} />
+      </div>
+    </div>
+  ),
 };
