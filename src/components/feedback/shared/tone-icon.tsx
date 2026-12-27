@@ -36,7 +36,7 @@ export function ToneIcon({
             data-inactive={name === tone ? undefined : true}
             className={cn('col-start-1 row-start-1 motion-swap', color)}
           >
-            <Icon className={cn('block', className, name === 'loading' && 'animate-spin')} />
+            <Icon className={cn('block', className, name === 'loading' && 'animate-spinner')} />
           </span>
         );
       })}

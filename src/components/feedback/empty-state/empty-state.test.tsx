@@ -31,6 +31,77 @@ describe('EmptyState', () => {
     expect(screen.getByTestId('mine')).toBeInTheDocument();
   });
 
+  it.each([
+    ['no-data', 'bg-row'],
+    ['no-results', 'bg-row'],
+    ['error', 'bg-danger-soft'],
+  ] as const)('tones the icon of type %s by default', (type, className) => {
+    const { container } = render(<EmptyState type={type} title="Title" />);
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(className);
+  });
+
+  it('takes a tone apart from the type', () => {
+    const { container } = render(<EmptyState type="error" tone="success" title="Title" />);
+    const circle = container.querySelector('[aria-hidden="true"]');
+    expect(circle).toHaveClass('bg-success-soft', 'text-success');
+    expect(circle).not.toHaveClass('bg-danger-soft');
+  });
+
+  it('takes any colour for the icon', () => {
+    const { container } = render(<EmptyState iconColor="rgb(122, 79, 208)" title="Title" />);
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveStyle({
+      color: 'rgb(122, 79, 208)',
+    });
+  });
+
+  it('can leave the icon out', () => {
+    const { container } = render(<EmptyState icon={null} title="Title" />);
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+  });
+
+  it('puts its own content between the description and the action', () => {
+    render(
+      <EmptyState title="Title" description="Description" action={<button>Act</button>}>
+        <ul aria-label="Steps">
+          <li>One</li>
+        </ul>
+      </EmptyState>,
+    );
+    const list = screen.getByRole('list', { name: 'Steps' });
+    const following = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(screen.getByText('Description').compareDocumentPosition(list) & following).toBeTruthy();
+    expect(list.compareDocumentPosition(screen.getByRole('button')) & following).toBeTruthy();
+  });
+
+  it('can be nothing but its own content', () => {
+    render(
+      <EmptyState data-testid="empty" icon={null}>
+        <p>All of it is mine</p>
+      </EmptyState>,
+    );
+    expect(screen.getByTestId('empty')).toHaveTextContent(/^All of it is mine$/);
+  });
+
+  it('keeps its own content working when it renders again', async () => {
+    const view = (title: string) => (
+      <EmptyState title={title}>
+        <input aria-label="Name" />
+      </EmptyState>
+    );
+    const { rerender } = render(view('One'));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Lurt');
+    rerender(view('Two'));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Lurt');
+  });
+
+  it('cross-fades its own states by swapKey', async () => {
+    const { rerender } = render(<EmptyState swapKey="invite" title="Invite your team" />);
+    rerender(<EmptyState swapKey="sent" title="Invites sent" />);
+    expect(screen.getByText('Invites sent')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Invite your team')).not.toBeInTheDocument());
+  });
+
   it('runs its action', async () => {
     const onClick = vi.fn();
     render(<EmptyState title="Title" action={<button onClick={onClick}>Try again</button>} />);

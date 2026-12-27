@@ -26,8 +26,9 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 }
 
 /**
- * A wait of unknown length; turns once a second, also under reduced motion. It
- * fades in by itself. To fade it out, wrap it in `Presence`.
+ * A wait of unknown length. It turns once a second on average, speeding up and
+ * slowing down; under reduced motion it turns steadily. It fades in by itself. To
+ * fade it out, wrap it in `Presence`.
  */
 export function Spinner({
   tone = 'accent',
@@ -60,7 +61,7 @@ export function Spinner({
         className,
       )}
     >
-      <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="block size-full animate-spin">
+      <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="block size-full animate-spinner">
         <circle {...circle} opacity={0.22} />
         <circle
           {...circle}

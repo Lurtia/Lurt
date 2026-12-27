@@ -49,8 +49,14 @@
 
 /* A toast in the stack. `transform` holds its place (and follows a swipe),
    `translate` the way in and out, so the two never fight. Toasts stack upwards;
-   set --lurt-toast-direction: 1 to stack downwards. */
+   set --lurt-toast-direction: 1 to stack downwards.
+
+   Slower than the Toast row of the motion table, on a curve that starts from
+   rest: the shared `emphasized` covers half the way in its first frame. A new
+   toast travels its own height and the gap, so it and the stack it pushes move
+   as one. */
 @utility motion-toast {
+  --lurt-toast-ease: cubic-bezier(0.4, 0, 0.2, 1);
   transform: translate(
     var(--toast-swipe-movement-x, 0px),
     calc(
@@ -60,8 +66,8 @@
   );
   translate: 0 0;
   transition-property: opacity, transform, translate, box-shadow;
-  transition-duration: var(--lurt-duration-base);
-  transition-timing-function: var(--lurt-ease-emphasized);
+  transition-duration: var(--lurt-duration-slower);
+  transition-timing-function: var(--lurt-toast-ease);
 
   &[data-swiping] {
     transition-duration: 0ms;
@@ -73,14 +79,20 @@
     pointer-events: none;
   }
 
-  &[data-starting-style],
-  &[data-ending-style] {
+  &[data-starting-style] {
     opacity: 0;
-    translate: 0 calc(var(--lurt-toast-direction, -1) * -0.75rem);
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -1 * (100% + 0.75rem));
   }
 
+  /* Fades and dips towards the edge, where it is: the delayed, instant
+     `transform` keeps it from following the stack while it can still be seen. */
   &[data-ending-style] {
-    transition-duration: var(--lurt-duration-quick);
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -0.75rem);
+    transition-duration:
+      var(--lurt-duration-base), 0s, var(--lurt-duration-base), var(--lurt-duration-base);
+    transition-delay: 0s, var(--lurt-duration-base), 0s, 0s;
     transition-timing-function: var(--lurt-ease-exit);
   }
 
@@ -100,10 +112,52 @@
   @media (prefers-reduced-motion: reduce) {
     transition-property: opacity, box-shadow;
 
-    &[data-starting-style],
+    /* The others take its place at once, so it fades out over them. */
     &[data-ending-style] {
+      z-index: 1;
+      transition-property: opacity, transform;
+      transition-duration: var(--lurt-duration-base), 0s;
+      transition-delay: 0s, var(--lurt-duration-base);
+    }
+
+    &[data-starting-style],
+    &[data-ending-style],
+    &[data-ending-style][data-swipe-direction] {
       translate: none;
     }
+  }
+}
+
+/* The turn of a spinner: two revolutions that leave slowly, speed up and arrive
+   slowly again. The slowest point is 0.45 turns a second, not a stop, and speed
+   and acceleration match where one cycle meets the next, so there is no seam.
+   It still averages the drawn turn a second. */
+@utility animate-spinner {
+  animation: lurt-spinner 2s infinite;
+
+  /* Steady: calmer than a changing speed, and it has to keep turning. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: lurt-spinner-steady 1s linear infinite;
+  }
+}
+
+@keyframes lurt-spinner {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0.225, 0.5, 0.225);
+  }
+  50% {
+    transform: rotate(360deg);
+    animation-timing-function: cubic-bezier(0.5, 0.775, 0.5, 0.775);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes lurt-spinner-steady {
+  to {
+    transform: rotate(360deg);
   }
 }
 
