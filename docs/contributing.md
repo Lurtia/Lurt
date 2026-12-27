@@ -46,7 +46,7 @@ src/components/<group>/
 - Spacing is Tailwind's 4px scale: 2px `0.5`, 8px `2`, 12px `3`, 16px `4`, 24px `6`.
 - Radii: 4 `rounded-sm`, 8 `rounded-md`, 12 `rounded-lg`, 24 `rounded-xl`, 32 `rounded-2xl`, pill `rounded-full`; others arbitrary (`rounded-[6px]`, `rounded-[20px]`).
 - Effect styles: `shadow-elevation-1`, `shadow-soft-3`, `shadow-inset-1`, `shadow-float-label`, `shadow-focus-accent`, `blur-2`, `backdrop-blur-2`.
-- Focus is `outline-hidden focus-visible:shadow-focus-accent`. Fields use a 2px accent border instead (see the rules).
+- Focus is `outline-hidden focus-visible:shadow-focus-accent`. Fields use a 2px accent border instead (see the rules). The [base styles](../src/styles/base.css) draw it in forced colours; where a container clips it, move it inside with `forced-colors:focus-visible:-outline-offset-4`.
 - Every portalled layer (backdrop, dialog, popover, menu, tooltip) uses `z-modal`, so DOM order stacks them and a select inside a dialog stays on top. Toasts use `z-toast`, sticky bars `z-sticky`.
 - Icons are Lucide, passed in as elements; size them with a wrapper, as `iconSlot` does.
 - In raw CSS use the `--lurt-*` variables (`var(--lurt-accent)`, `var(--lurt-duration-base)`).

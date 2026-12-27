@@ -14,3 +14,19 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Keyboard focus in forced colours, which drop the shadow that draws the ring.
+   The outline that outline-hidden leaves there is drawn at rest too, so focus
+   gets a wider one in the highlight colour. It reaches 4px out, as far as the
+   shadow ring, so it fits wherever that does. :where keeps the specificity that
+   of one class: this wins over outline-hidden, and a component's own
+   forced-colors:focus-visible: classes win over this. Text fields mark focus on
+   their border (field-border). */
+@layer utilities {
+  @media (forced-colors: active) {
+    .outline-hidden:where(:focus-visible:not(input, textarea, .field-border)) {
+      outline: 4px solid Highlight;
+      outline-offset: 0px;
+    }
+  }
+}
