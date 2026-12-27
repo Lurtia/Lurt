@@ -7,11 +7,13 @@ import {
   createContext,
   useContext,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -28,6 +30,8 @@ const SegmentedContext = createContext<{
 }>({ size: 'md', fullWidth: false, sliding: false });
 
 export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'className' | 'ref'> {
+  /** The element of the track. */
+  ref?: Ref<HTMLDivElement>;
   className?: string;
   /** @default 'md' */
   size?: SegmentedControlSize;
@@ -44,6 +48,7 @@ function snap(pill: HTMLElement) {
 
 /** One of a few options, always selected: give it `value` or `defaultValue`. */
 export function SegmentedControl({
+  ref: forwardedRef,
   className,
   size = 'md',
   fullWidth = false,
@@ -62,6 +67,7 @@ export function SegmentedControl({
   const selected = (controlled ? value : (uncontrolled ?? null)) as string;
 
   const { ref, style, hidden } = useIndicator<HTMLDivElement>('[data-checked]');
+  useImperativeHandle(forwardedRef, () => ref.current!, [ref]);
 
   // A control inside a hidden panel measures as nothing: no pill until it shows,
   // or it would grow out of the corner.
@@ -179,18 +185,36 @@ const sizes: Record<SegmentedControlSize, string> = {
   lg: 'h-10 text-label-lg',
 };
 
-export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className'> {
+export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className' | 'ref'> {
+  /** The element of the segment, a button. */
+  ref?: Ref<HTMLButtonElement>;
   className?: string;
   /** A 16px icon before the label. A segment with no label needs `aria-label`. */
   icon?: ReactNode;
 }
 
-export function Segment({ className, icon, children, ...props }: SegmentProps) {
+export function Segment({ ref: forwardedRef, className, icon, children, ...props }: SegmentProps) {
   const { size, fullWidth, sliding } = useContext(SegmentedContext);
+
+  const ref = useRef<HTMLElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current as HTMLButtonElement, []);
+  // Removed while focused: focus goes on to the group's tab stop, not the page.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    return () => {
+      if (!element || element !== element.ownerDocument.activeElement) return;
+      const group = element.closest('[role=radiogroup]');
+      setTimeout(() => {
+        if (element.isConnected) return;
+        group?.querySelector<HTMLElement>('[role=radio][tabindex="0"]')?.focus();
+      });
+    };
+  }, []);
 
   return (
     <Radio.Root
       {...props}
+      ref={ref}
       nativeButton
       render={<button type="button" />}
       className={cn(
