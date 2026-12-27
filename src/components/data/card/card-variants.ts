@@ -2,7 +2,7 @@
 import { cva } from 'class-variance-authority';
 
 export const cardVariants = cva(
-  'flex flex-col gap-2 rounded-xl p-5 text-left text-text outline-hidden motion-state',
+  'flex flex-col gap-2 rounded-xl p-5 text-start wrap-break-word text-text outline-hidden motion-state',
   {
     variants: {
       // The Figma "Type" property.

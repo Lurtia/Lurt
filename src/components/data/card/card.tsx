@@ -59,13 +59,13 @@ export function CardTitle({ className, render, ref, ...props }: useRender.Compon
     defaultTagName: inButton ? 'span' : 'h3',
     render,
     ref,
-    props: mergeProps<'h3'>({ className: cn('text-heading-h5', className) }, props),
+    props: mergeProps<'h3'>({ className: cn('text-heading-h5 wrap-anywhere', className) }, props),
   });
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   const Text = useContext(InButtonContext) ? 'span' : 'p';
-  return <Text {...props} className={cn('text-body-md text-text-muted', className)} />;
+  return <Text {...props} className={cn('text-body-md wrap-anywhere text-text-muted', className)} />;
 }
 
 /** The action row. Put buttons in it, but not in an interactive card. */
