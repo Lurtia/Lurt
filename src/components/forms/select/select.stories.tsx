@@ -146,3 +146,16 @@ export const SearchWithGroups: Story = {
     </div>
   ),
 };
+
+/** The menu is as wide as the field; under 10rem it stays 10rem, centred on the field. */
+export const Widths: Story = {
+  render: () => (
+    <div className="flex h-96 w-max items-start gap-24 px-12">
+      {['w-24', 'w-40', 'w-100'].map((width) => (
+        <div key={width} className={width}>
+          <Select size="md" label="Sort by" options={sorting} />
+        </div>
+      ))}
+    </div>
+  ),
+};
