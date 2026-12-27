@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Calendar, FileText, Folder, House, LogOut, Mail, Settings, Users } from 'lucide-react';
+import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
 import { Badge } from '../../data/badge';
-import { IconButton } from '../../forms/button';
+import { Button, IconButton } from '../../forms/button';
 import { FigmaMatrix } from '../story-matrix';
 import {
   Sidebar,
@@ -112,5 +113,106 @@ export const Examples: Story = {
       <App defaultValue="Home" />
       <App defaultValue="Home" defaultCollapsed />
     </div>
+  ),
+};
+
+function MotionExample(props: SidebarProps) {
+  const [unread, setUnread] = useState(true);
+  const [extra, setExtra] = useState(false);
+  const [signedIn, setSignedIn] = useState(true);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
+        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarSearch />
+        <SidebarNav>
+          <SidebarGroup label="Workspace">
+            <SidebarItem data-testid="home" icon={<House />}>Home</SidebarItem>
+            {extra ? <SidebarItem data-testid="projects" icon={<Folder />}>Projects</SidebarItem> : null}
+            {extra ? <SidebarItem data-testid="calendar" icon={<Calendar />}>Calendar</SidebarItem> : null}
+            <SidebarItem data-testid="inbox" icon={<Mail />} badge={unread ? badge : null}>
+              Inbox
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup label="Manage">
+            <SidebarItem data-testid="team" icon={<Users />}>Team</SidebarItem>
+            <SidebarItem data-testid="settings" icon={<Settings />}>Settings</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+        <SidebarAccount
+          avatar={avatar}
+          name="Anna Kowalska"
+          email="anna@lurt.dev"
+          action={
+            signedIn ? (
+              <IconButton variant="ghost" className="text-text" aria-label="Sign out">
+                <LogOut />
+              </IconButton>
+            ) : null
+          }
+        />
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setExtra((value) => !value)}>
+          Toggle items
+        </Button>
+        <Button variant="outline" onClick={() => setUnread((value) => !value)}>
+          Toggle badge
+        </Button>
+        <Button variant="outline" onClick={() => setSignedIn((value) => !value)}>
+          Toggle account action
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Items, the badge and the account action join and leave; the trigger makes the rail. */
+export const Motion: Story = { render: (args) => <MotionExample {...args} /> };
+
+/** Text that does not fit is clipped, not truncated, and a rail label stops at 240px. */
+export const LongContent: Story = {
+  render: (args) => (
+    <Sidebar aria-label="Workspace" defaultValue="long" {...args}>
+      <SidebarHeader
+        mark="L"
+        title="A workspace with a very long name indeed"
+        subtitle="Design system, research and everything else"
+        action={<SidebarTrigger />}
+      />
+      <SidebarSearch>Search every project, file and person</SidebarSearch>
+      <SidebarNav>
+        <SidebarGroup label="A group label that is much too long for one line">
+          <SidebarItem icon={<House />} value="long" badge={<Badge>1284 unread</Badge>}>
+            Quarterly planning, budgets and the roadmap
+          </SidebarItem>
+          <SidebarItem icon={<Folder />}>Donaudampfschifffahrtsgesellschaftskapitän</SidebarItem>
+        </SidebarGroup>
+      </SidebarNav>
+      <SidebarAccount
+        avatar={avatar}
+        name="Anna Maria Kowalska-Wiśniewska of the Design Team"
+        email="anna.maria.kowalska-wisniewska@example.lurt.dev"
+        action={
+          <IconButton variant="ghost" className="text-text" aria-label="Sign out">
+            <LogOut />
+          </IconButton>
+        }
+      />
+    </Sidebar>
+  ),
+};
+
+/** Only what has no default: a mark, an empty group and a name. */
+export const Empty: Story = {
+  render: (args) => (
+    <Sidebar aria-label="Workspace" {...args}>
+      <SidebarHeader mark="L" />
+      <SidebarNav>
+        <SidebarGroup>{[]}</SidebarGroup>
+      </SidebarNav>
+      <SidebarAccount avatar={avatar} name="Anna Kowalska" />
+    </Sidebar>
   ),
 };
