@@ -7,11 +7,13 @@ import { createContext, useContext, type ComponentProps } from 'react';
 import { cn } from '../../../lib/cn';
 import { cardVariants } from './card-variants';
 
+/** The Figma "Type" of a card. */
 export type CardVariant = 'elevated' | 'soft' | 'outlined' | 'flat';
 
 // A button may only hold phrasing content, so its title and text are spans.
 const InButtonContext = createContext(false);
 
+/** Besides these, takes every prop of a `<div>`. */
 export interface CardProps extends useRender.ComponentProps<'div'> {
   /** @default 'elevated' */
   variant?: CardVariant;
@@ -22,7 +24,11 @@ export interface CardProps extends useRender.ComponentProps<'div'> {
    * @default false
    */
   interactive?: boolean;
-  /** For an interactive card that is a button. */
+  /**
+   * Disables an interactive card that is a button. A link cannot be disabled:
+   * render a plain card instead.
+   * @default false
+   */
   disabled?: boolean;
 }
 
@@ -53,6 +59,10 @@ export function Card({
   return <InButtonContext.Provider value={button}>{element}</InButtonContext.Provider>;
 }
 
+/**
+ * The heading of a card, an `h3`. Pick the level that fits the page with
+ * `render={<h2 />}`. In a button card it is a `span`, part of the button's name.
+ */
 export function CardTitle({ className, render, ref, ...props }: useRender.ComponentProps<'h3'>) {
   const inButton = useContext(InButtonContext);
   return useRender({
@@ -67,6 +77,7 @@ export function CardTitle({ className, render, ref, ...props }: useRender.Compon
   });
 }
 
+/** Muted text under the title, a `p`, or a `span` in a button card. */
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   const Text = useContext(InButtonContext) ? 'span' : 'p';
   return (

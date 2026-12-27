@@ -1,6 +1,10 @@
 // Not a client module: a Server Component may call this.
 import { cva } from 'class-variance-authority';
 
+/**
+ * The classes of a `Card`, for an element that has to be styled like one without
+ * being one, such as a router's link in a Server Component.
+ */
 export const cardVariants = cva(
   [
     'flex flex-col gap-2 rounded-xl p-5 text-start wrap-break-word text-text',
