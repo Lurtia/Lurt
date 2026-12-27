@@ -401,7 +401,7 @@ export function Select<Multiple extends boolean | undefined = false>({
       value={value}
     >
       {label ? (
-        <BaseSelect.Label className={cn(fieldLabel, 'max-w-full wrap-anywhere')}>
+        <BaseSelect.Label data-field-label="" className={cn(fieldLabel, 'max-w-full')}>
           <span id={labelId}>{label}</span>
         </BaseSelect.Label>
       ) : null}

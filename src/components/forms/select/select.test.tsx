@@ -542,6 +542,14 @@ describe('Select accessibility', () => {
   });
 });
 
+describe('Select error', () => {
+  it('announces an error that arrives, after the name of the field', async () => {
+    const view = render(<Select label="City" options={cities} />);
+    view.rerender(<Select label="City" options={cities} error="Pick a city." />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('City: Pick a city.'));
+  });
+});
+
 describe('rows of the list', () => {
   const rows = (options: SelectOptions) =>
     toRows([{ label: undefined, options: options as { value: string; label: string }[] }]);
