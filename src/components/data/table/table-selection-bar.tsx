@@ -39,6 +39,7 @@ export function TableSelectionBar({
               {...props}
               className={cn(
                 'flex min-h-12 flex-wrap items-center gap-2 rounded-full bg-row-selected py-2 pr-2 pl-4',
+                'table-bar-contrast',
                 className,
               )}
             >

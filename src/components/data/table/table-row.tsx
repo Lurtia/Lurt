@@ -121,6 +121,8 @@ const bodyRow = [
   'rounded-[6px] outline-hidden motion-tile',
   'not-data-disabled:hover:bg-row-hover',
   'data-selected:bg-row-selected data-selected:not-data-disabled:hover:bg-row-selected-hover',
+  // Muted text is too faint on the darker blue of a selected row under the pointer.
+  'table-row-contrast',
   'data-disabled:opacity-45',
   // Above its neighbours, or their background covers the ring.
   'focus-visible:z-10 focus-visible:shadow-focus-accent',
