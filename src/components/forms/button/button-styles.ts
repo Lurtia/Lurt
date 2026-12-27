@@ -6,6 +6,15 @@ export const buttonBase = [
   'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center',
   'whitespace-nowrap rounded-full outline-hidden motion-state',
   'data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed',
+  // Forced colours drop backgrounds and shadows. The outline that outline-hidden
+  // leaves there is drawn inside as the edge of the button, and focus moves it
+  // outside in the highlight colour.
+  'forced-colors:outline-solid forced-colors:outline-1 forced-colors:-outline-offset-1',
+  'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2',
+  'forced-colors:focus-visible:outline-[Highlight]',
+  'forced-colors:data-disabled:not-data-loading:text-[GrayText]',
+  'forced-colors:data-disabled:not-data-loading:outline-[GrayText]',
+  'forced-colors:data-disabled:not-data-loading:focus-visible:outline-[Highlight]',
 ];
 
 // Ghost and Soft stay blue under the pointer: a stronger soft fill, and the text
@@ -40,6 +49,8 @@ export const buttonVariantStyles = {
     'data-disabled:not-data-loading:bg-disabled-bg data-disabled:not-data-loading:text-disabled-text',
     'data-disabled:not-data-loading:shadow-none',
     accentFocus,
+    // A disabled button that stays focusable still shows its ring.
+    'data-disabled:not-data-loading:focus-visible:shadow-focus-accent',
   ],
   outline: [
     'border border-line-input text-text',
