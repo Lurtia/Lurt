@@ -3,7 +3,7 @@ export {
   CardActions,
   CardDescription,
   CardTitle,
-  cardVariants,
   type CardProps,
   type CardVariant,
 } from './card';
+export { cardVariants } from './card-variants';

@@ -1,31 +1,13 @@
 'use client';
 
 import { Button as BaseButton } from '@base-ui/react/button';
-import { cva } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import {
-  buttonBase,
-  buttonVariantStyles,
-  iconSlot,
-  type ButtonSize,
-  type ButtonVariant,
-} from './button-styles';
-
-export const buttonVariants = cva(buttonBase, {
-  variants: {
-    variant: buttonVariantStyles,
-    size: {
-      sm: 'h-8 gap-1.5 px-3 text-label-sm',
-      md: 'h-10 gap-2 px-4 text-label-md',
-      lg: 'h-12 gap-2 px-5 text-label-xl',
-    },
-  },
-  defaultVariants: { variant: 'primary', size: 'sm' },
-});
+import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
+import { buttonVariants } from './button-variants';
 
 const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
 

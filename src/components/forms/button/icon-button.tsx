@@ -1,25 +1,11 @@
 'use client';
 
 import { Button as BaseButton } from '@base-ui/react/button';
-import { cva } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 
 import { cn } from '../../../lib/cn';
-import {
-  buttonBase,
-  buttonVariantStyles,
-  iconSlot,
-  type ButtonSize,
-  type ButtonVariant,
-} from './button-styles';
-
-export const iconButtonVariants = cva(buttonBase, {
-  variants: {
-    variant: buttonVariantStyles,
-    size: { sm: 'size-8', md: 'size-10', lg: 'size-12' },
-  },
-  defaultVariants: { variant: 'primary', size: 'sm' },
-});
+import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
+import { iconButtonVariants } from './button-variants';
 
 /** An icon alone has no text, so the button must be named. */
 type Named =
