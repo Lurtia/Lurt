@@ -1,0 +1,189 @@
+import { Form } from '@base-ui/react/form';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Eye, EyeOff, Search, X } from 'lucide-react';
+import { useState } from 'react';
+
+import { Button } from '../button';
+import { TextField } from './text-field';
+
+const sizes = ['sm', 'md', 'lg'] as const;
+const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled'] as const;
+
+const meta = {
+  title: 'Forms/TextField',
+  component: TextField,
+  args: { label: 'Label', helper: 'Helper text', placeholder: 'Placeholder', size: 'sm' },
+  argTypes: {
+    size: { control: 'inline-radio', options: sizes },
+    label: { control: 'text' },
+    helper: { control: 'text' },
+    error: { control: 'text' },
+    disabled: { control: 'boolean' },
+    leadingIcon: { control: false },
+    trailingIcon: { control: false },
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-max rounded-xl bg-surface p-6">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta<typeof TextField>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {
+  render: (args) => (
+    <div className="w-70">
+      <TextField {...args} />
+    </div>
+  ),
+};
+
+export const AllStates: Story = {
+  parameters: {
+    pseudo: {
+      hover: ["[data-state-cell='hover'] [data-field-control]"],
+      // The control shows focus through :has(input:focus).
+      focus: ["[data-state-cell='focus'] input"],
+    },
+  },
+  render: () => (
+    <div className="grid grid-cols-[repeat(6,280px)] gap-x-5 gap-y-6">
+      {states.map((state) => (
+        <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
+          {state}
+        </span>
+      ))}
+      {sizes.flatMap((size) =>
+        states.map((state) => (
+          <div key={`${size}-${state}`} data-state-cell={state}>
+            <TextField
+              size={size}
+              label="Label"
+              placeholder="Placeholder"
+              helper="Helper text"
+              defaultValue={
+                state === 'focus' || state === 'filled'
+                  ? 'Lurt'
+                  : state === 'error'
+                    ? 'Wrong value'
+                    : ''
+              }
+              error={state === 'error' ? 'This field is required.' : undefined}
+              disabled={state === 'disabled'}
+            />
+          </div>
+        )),
+      )}
+    </div>
+  ),
+};
+
+export const Examples: Story = {
+  render: function Render() {
+    const [shown, setShown] = useState(false);
+    const [query, setQuery] = useState('');
+    return (
+      <div className="flex w-max flex-wrap items-start gap-5">
+        <div className="w-70">
+          <TextField size="md" label="Email" type="email" placeholder="Placeholder" />
+        </div>
+        <div className="w-70">
+          <TextField
+            size="md"
+            label="Password"
+            helper="Helper text"
+            type={shown ? 'text' : 'password'}
+            defaultValue="Lurt"
+            trailingIcon={
+              <button
+                type="button"
+                aria-label="Show password"
+                aria-pressed={shown}
+                className="grid cursor-pointer rounded-full outline-hidden motion-state *:col-start-1 *:row-start-1 hover:text-text focus-visible:shadow-focus-accent"
+                // Keeps the caret in the field.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setShown((value) => !value)}
+              >
+                <span className="motion-swap" data-inactive={shown || undefined}>
+                  <Eye />
+                </span>
+                <span className="motion-swap" data-inactive={!shown || undefined}>
+                  <EyeOff />
+                </span>
+              </button>
+            }
+          />
+        </div>
+        <div className="w-70">
+          <TextField
+            size="md"
+            label="Search"
+            placeholder="Placeholder"
+            leadingIcon={<Search />}
+            value={query}
+            onValueChange={setQuery}
+            trailingIcon={
+              query ? (
+                <button
+                  type="button"
+                  aria-label="Clear"
+                  className="grid cursor-pointer rounded-full outline-hidden motion-state hover:text-text focus-visible:shadow-focus-accent"
+                  onClick={() => setQuery('')}
+                >
+                  <X />
+                </button>
+              ) : null
+            }
+          />
+        </div>
+      </div>
+    );
+  },
+};
+
+/** The helper text and the error cross-fade, and the height follows. */
+export const Validation: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('');
+    const [touched, setTouched] = useState(false);
+    const error =
+      touched && !value.includes('@')
+        ? value
+          ? 'Enter an address with an @, such as name@example.com.'
+          : 'This field is required.'
+        : undefined;
+    return (
+      <div className="flex w-70 flex-col gap-4">
+        <TextField
+          size="md"
+          label="Email"
+          error={error}
+          value={value}
+          onValueChange={setValue}
+          onBlur={() => setTouched(true)}
+          placeholder="Leave it empty, then tab away"
+        />
+        <TextField size="md" label="Name" helper="As it appears on your card." />
+      </div>
+    );
+  },
+};
+
+/** Inside a Base UI `Form`, the browser's message takes the helper text's place. */
+export const NativeValidation: Story = {
+  render: () => (
+    <Form
+      className="flex w-70 flex-col items-start gap-3"
+      onSubmit={(event) => event.preventDefault()}
+    >
+      <TextField size="md" label="Email" name="email" type="email" helper="We reply here." required />
+      <Button size="md" type="submit">
+        Send
+      </Button>
+    </Form>
+  ),
+};

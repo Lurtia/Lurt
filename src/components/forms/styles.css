@@ -1,2 +1,57 @@
 /* CSS owned by the forms group. Utilities first; put only keyframes and
    selectors Tailwind cannot express here. */
+
+/* The border of a text field, textarea and select trigger (09, 10). The 2px
+   focus and error border is an outline drawn over the 1px one, so it is one
+   stroke, only its colour changes and nothing shifts. A nested rule list,
+   because the order decides: hover < error < focus and open < disabled. Pair it
+   with motion-state. */
+@utility field-border {
+  border: 1px solid var(--lurt-line-input);
+  background-color: var(--lurt-surface);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+
+  &:hover {
+    border-color: var(--lurt-text-muted);
+  }
+
+  &[data-invalid],
+  &:has(input[data-invalid]) {
+    border-color: var(--lurt-danger);
+    outline-color: var(--lurt-danger);
+    background-color: var(--lurt-danger-field);
+  }
+
+  /* Focus wins over error: an invalid select trigger has no caret, so the
+     border is all that shows where the keyboard is. */
+  &:has(input:focus),
+  &:is(textarea):focus,
+  &:is(button):focus-visible,
+  &[data-popup-open] {
+    border-color: var(--lurt-accent);
+    outline-color: var(--lurt-accent);
+  }
+
+  &[data-disabled],
+  &:disabled,
+  &:has(input:disabled) {
+    border-color: var(--lurt-line);
+    outline-color: transparent;
+    background-color: var(--lurt-disabled-bg);
+  }
+
+  /* A transparent outline shows in forced colours: hide it until it says something. */
+  @media (forced-colors: active) {
+    outline-color: Canvas;
+
+    &[data-invalid],
+    &:has(input[data-invalid]),
+    &:has(input:focus),
+    &:is(textarea):focus,
+    &:is(button):focus-visible,
+    &[data-popup-open] {
+      outline-color: Highlight;
+    }
+  }
+}
