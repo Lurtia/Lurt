@@ -161,10 +161,11 @@ test.describe('motion', () => {
       await icons.click();
       await settle(page);
       const slot = page.locator(targets.right);
-      const frames = await framesOf(slot, ['width', 'opacity'], () => icons.click());
+      const properties = ['width', 'opacity', 'margin-inline-end'];
+      const frames = await framesOf(slot, properties, () => icons.click());
       const leaving = frames.filter(([, opacity]) => opacity !== '' && opacity !== '1');
       expect(leaving.length).toBeGreaterThan(2);
-      for (const [width] of leaving) expect(width).toBe('16px');
+      for (const [width, , margin] of leaving) expect([width, margin]).toEqual(['16px', '0px']);
     });
   });
 });

@@ -12,14 +12,6 @@ import { useLoadingAnnouncement } from './use-loading-announcement';
 
 const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
 
-// An icon or spinner joining or leaving the row. Under reduced motion it keeps
-// its size, or the width would drop to 0 at once and cut the fade short.
-const collapsing = [
-  'motion-collapse-x',
-  'motion-reduce:data-starting-style:w-auto motion-reduce:data-starting-style:me-0',
-  'motion-reduce:data-ending-style:w-auto motion-reduce:data-ending-style:me-0',
-];
-
 // A word this long may not fit on any line, so this one may break anywhere.
 const longWord = /\S{20,}/;
 
@@ -87,7 +79,7 @@ export function Button({
       <Presence present={loading || Boolean(leftIcon)}>
         <span
           aria-hidden
-          className={cn(iconSlot[size], collapsing)}
+          className={cn(iconSlot[size], 'motion-collapse-x')}
           style={slotStyle(hasLabel || Boolean(rightIcon))}
         >
           <span className="motion-swap" data-inactive={loading || undefined}>
@@ -104,7 +96,7 @@ export function Button({
       <Presence present={Boolean(rightIcon)}>
         <span
           aria-hidden
-          className={cn(iconSlot[size], collapsing)}
+          className={cn(iconSlot[size], 'motion-collapse-x')}
           style={slotStyle(hasLabel || loading || Boolean(leftIcon))}
         >
           {rightIcon}

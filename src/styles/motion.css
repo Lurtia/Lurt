@@ -282,7 +282,9 @@
 }
 
 /* A fixed-width item (icon, spinner) joining or leaving a flex row.
-   Set --collapse-gap to the row's gap so the gap closes with it. */
+   Set --collapse-gap to the row's gap so the gap closes with it. Under reduced
+   motion it keeps its size, or it would drop to 0 width at once and cut the
+   fade short. */
 @utility motion-collapse-x {
   overflow: hidden;
   transition-property: opacity, width, margin;
@@ -291,9 +293,12 @@
 
   &[data-starting-style],
   &[data-ending-style] {
-    width: 0;
-    margin-inline-end: calc(-1 * var(--collapse-gap, 0px));
     opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      width: 0;
+      margin-inline-end: calc(-1 * var(--collapse-gap, 0px));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
