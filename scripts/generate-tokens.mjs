@@ -8,9 +8,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(readFileSync(join(root, 'docs/design/tokens', file), 'utf8'));
 const write = (file, text) => writeFileSync(join(root, file), text);
 
+const figma = read('theme.json');
+
+// The blue and red of the focus rings. The export's (the 400 palette steps) are
+// under 3:1 on light backgrounds and tints, so light takes the 500 steps.
+const accentRing = { Light: '#496DE8', Dark: '#6388FB' };
+const dangerRing = { Light: '#DA503D', Dark: '#F26D5B' };
+
 // The Figma theme, plus the colours the library adds to it.
 const theme = {
-  ...read('theme.json'),
+  ...figma,
+  'focus-ring': { ...figma['focus-ring'], Light: accentRing.Light },
+  'shadow-focus/accent': accentRing,
+  'shadow-focus/danger': dangerRing,
   // The fills of a soft accent control under the pointer.
   'accent-soft-hover': { Light: '#DBE3FB', Dark: '#212D56' },
   'accent-soft-pressed': { Light: '#C8D3F7', Dark: '#293769' },
@@ -56,17 +66,23 @@ write(
 
 // ----------------------------------------------------------------- theme.css
 
+// The shadow-* colours only feed the shadows below; they are not utilities.
 const colorNames = Object.keys(theme)
-  .filter((name) => !name.startsWith('shadow-inset/'))
+  .filter((name) => !name.startsWith('shadow-'))
   .map(slug);
 const swatches = Object.keys(palette).filter((name) => name.startsWith('swatch/'));
 
 const px = (n) => (n === 0 ? '0' : `${n}px`);
 
 const effectColor = (styleName, effect) => {
-  // Only two colours in the export are bound to variables we theme: the focus
-  // gap (the surface colour) and the inset shadows. Everything else is literal.
-  if (styleName.startsWith('focus/') && effect.boundVariables?.color) return 'var(--lurt-surface)';
+  // Two colours in the export are bound to variables we theme: the focus gap
+  // (the surface colour) and the inset shadows. The library themes the accent
+  // and danger rings too. Everything else is literal.
+  if (styleName.startsWith('focus/')) {
+    if (effect.boundVariables?.color) return 'var(--lurt-surface)';
+    const ring = styleName.replace(/-wide$/, '');
+    if (theme[`shadow-${ring}`]) return `var(--lurt-shadow-${slug(ring)})`;
+  }
   if (styleName.startsWith('inset/')) return `var(--lurt-shadow-${slug(styleName)})`;
   return effect.color.toLowerCase();
 };

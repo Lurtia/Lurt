@@ -53,7 +53,7 @@
   --lurt-surface-pressed: #e2e5eb;
   --lurt-disabled-bg: #eef0f4;
   --lurt-disabled-text: #a3a9b6;
-  --lurt-focus-ring: #6388fb;
+  --lurt-focus-ring: #496de8;
   --lurt-success-soft: #ccefd6;
   --lurt-warning-soft: #fbe5b0;
   --lurt-danger-soft: #fbd6d0;
@@ -98,6 +98,8 @@
   --lurt-chart-3: #1a9c8a;
   --lurt-rating: #f0a61a;
   --lurt-knob: #ffffff;
+  --lurt-shadow-focus-accent: #496de8;
+  --lurt-shadow-focus-danger: #da503d;
   --lurt-accent-soft-hover: #dbe3fb;
   --lurt-accent-soft-pressed: #c8d3f7;
 }
@@ -184,6 +186,8 @@
   --lurt-chart-3: #22a08e;
   --lurt-rating: #f0b544;
   --lurt-knob: #ffffff;
+  --lurt-shadow-focus-accent: #6388fb;
+  --lurt-shadow-focus-danger: #f26d5b;
   --lurt-accent-soft-hover: #212d56;
   --lurt-accent-soft-pressed: #293769;
 }
