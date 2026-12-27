@@ -4,6 +4,7 @@ import { Folder, Search, TriangleAlert } from 'lucide-react';
 import { Children, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../shared/crossfade';
 
 /** The Figma "Size" property. */
@@ -26,10 +27,12 @@ const tones: Record<EmptyStateTone, string> = {
 };
 
 // Line heights are the drawn ones, so the block is 255px and 180px high.
+// `collapse` closes the gap of a part that leaves.
 const sizes = {
   default: {
     root: 'p-8',
     stack: 'gap-3',
+    collapse: '[--collapse-gap:12px]',
     circle: 'size-18 [&_svg]:size-8',
     title: 'text-heading-h4 leading-[22px]',
     description: 'text-body-md leading-[17px]',
@@ -37,6 +40,7 @@ const sizes = {
   compact: {
     root: 'p-5',
     stack: 'gap-2',
+    collapse: '[--collapse-gap:8px]',
     circle: 'size-12 [&_svg]:size-5.5',
     title: 'text-body-md-semibold leading-[17px]',
     description: 'text-body-xs leading-[15px]',
@@ -60,9 +64,9 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
    * decorative: say what matters in the text.
    */
   icon?: ReactNode;
-  /** The first line, a heading. Phrasing content only. */
+  /** The first line, a heading. A change of plain text cross-fades. */
   title?: ReactNode;
-  /** The explanation under the title. */
+  /** The explanation under the title. A change of plain text cross-fades. */
   description?: ReactNode;
   /** Your own content, between the description and the action. */
   children?: ReactNode;
@@ -80,12 +84,21 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   swapKey?: string;
 }
 
+// What a part sets for its own collapse must not reach a collapsing element
+// that is put inside it, such as an Alert in `children`.
+const inside = '[--collapse-gap:initial] [--reflow-slide:initial]';
+
 /** Whether there is anything to draw: `0` is content, `''`, `false` and `[]` are not. */
 const has = (node: ReactNode) => Children.toArray(node).some((child) => child !== '');
 
+/** Changes when plain text does, so the old line can fade out under the new one. */
+const textKey = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
+
 /**
- * What to show when there is nothing yet. It fades in by itself and cross-fades
- * when `type` (or `swapKey`) changes. To fade it out, wrap it in `Presence`.
+ * What to show when there is nothing yet. It fades in by itself, cross-fades
+ * when `type` (or `swapKey`) changes, and opens or closes the room for a part
+ * that is added or removed. To fade all of it out, wrap it in `Presence`.
  *
  * It is not announced by itself. After a search or a failed load, give it
  * `role="status"` and keep it mounted while its content changes.
@@ -110,6 +123,9 @@ export function EmptyState({
   const glyph = icon === undefined ? <Icon /> : icon;
   const Heading = `h${headingLevel}` as const;
 
+  // A part that is added or removed while the rest stays.
+  const part = cn('motion-reflow self-stretch [--reflow-slide:0px]', style.collapse);
+
   return (
     <div
       {...props}
@@ -120,38 +136,63 @@ export function EmptyState({
     >
       <Crossfade as="div" resize swapKey={swapKey}>
         <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
-          {has(glyph) ? (
-            <span
-              aria-hidden
-              className={cn(
-                'grid shrink-0 place-items-center rounded-full motion-state',
-                tones[tone],
-                style.circle,
-              )}
-              style={
-                iconColor
-                  ? {
-                      color: iconColor,
-                      backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
-                    }
-                  : undefined
-              }
-            >
-              {glyph}
-            </span>
-          ) : null}
-          {has(title) ? (
-            <Heading className={cn('block text-text', style.title)}>{title}</Heading>
-          ) : null}
-          {has(description) ? (
-            <div className={cn('self-stretch text-text-muted', style.description)}>
-              {description}
+          <Presence present={has(glyph)}>
+            <div className={part}>
+              <div className={cn('flex justify-center', inside)}>
+                <span
+                  aria-hidden
+                  className={cn(
+                    'grid shrink-0 place-items-center rounded-full motion-state',
+                    tones[tone],
+                    style.circle,
+                  )}
+                  style={
+                    iconColor
+                      ? {
+                          color: iconColor,
+                          backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
+                        }
+                      : undefined
+                  }
+                >
+                  {glyph}
+                </span>
+              </div>
             </div>
-          ) : null}
-          {has(children) ? <div className="self-stretch">{children}</div> : null}
-          {has(action) ? (
-            <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
-          ) : null}
+          </Presence>
+          <Presence present={has(title)}>
+            <div className={part}>
+              <div className={inside}>
+                <Heading className={cn('text-text', style.title)}>
+                  <Crossfade resize swapKey={textKey(title)}>
+                    {title}
+                  </Crossfade>
+                </Heading>
+              </div>
+            </div>
+          </Presence>
+          <Presence present={has(description)}>
+            <div className={part}>
+              <div className={cn('text-text-muted', inside, style.description)}>
+                <Crossfade as="div" resize swapKey={textKey(description)}>
+                  {description}
+                </Crossfade>
+              </div>
+            </div>
+          </Presence>
+          <Presence present={has(children)}>
+            <div className={part}>
+              <div className={inside}>{children}</div>
+            </div>
+          </Presence>
+          <Presence present={has(action)}>
+            <div className={part}>
+              {/* The padding sits one level in, or the room could not close over it. */}
+              <div className={inside}>
+                <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
+              </div>
+            </div>
+          </Presence>
         </div>
       </Crossfade>
     </div>

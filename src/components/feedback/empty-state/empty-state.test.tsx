@@ -112,10 +112,10 @@ describe('EmptyState', () => {
   it('sizes default and compact', () => {
     const { rerender } = render(<EmptyState data-testid="empty" title="Title" />);
     expect(screen.getByTestId('empty')).toHaveClass('p-8');
-    expect(screen.getByText('Title')).toHaveClass('text-heading-h4');
+    expect(screen.getByRole('heading', { name: 'Title' })).toHaveClass('text-heading-h4');
     rerender(<EmptyState data-testid="empty" size="compact" title="Title" />);
     expect(screen.getByTestId('empty')).toHaveClass('p-5');
-    expect(screen.getByText('Title')).toHaveClass('text-body-md-semibold');
+    expect(screen.getByRole('heading', { name: 'Title' })).toHaveClass('text-body-md-semibold');
   });
 
   it('leaves only the new content after a change of type', async () => {
