@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Radio } from './radio';
 import { RadioGroup } from './radio-group';
+import * as stories from './radio.stories';
 
 describe('Radio', () => {
   it('is named and described, and picked by a click on its text', async () => {
@@ -39,5 +42,94 @@ describe('Radio', () => {
     await userEvent.click(screen.getByText('Pro'));
     expect(screen.getByRole('radio')).not.toBeChecked();
     expect(screen.getByRole('radio')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible when checked, disabled, required or described only', async () => {
+    render(
+      <RadioGroup aria-label="Plan" defaultValue="free" required>
+        <Radio value="free" label="Free" />
+        <Radio value="pro" label="Pro" description="Unlimited projects." disabled />
+        <Radio value="team" aria-label="Team" description="Shared billing." />
+        <Radio value="none" aria-label="None" />
+      </RadioGroup>,
+    );
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-required', 'true');
+    // The description never takes over the name.
+    expect(screen.getByRole('radio', { name: 'Team' })).toHaveAccessibleDescription(
+      'Shared billing.',
+    );
+    await expectNoA11yViolations();
+  });
+
+  it('renders no text that was not given', () => {
+    const { container } = render(
+      <RadioGroup aria-label="Plan">
+        <Radio value="pro" label="" description={false} aria-label="Pro" />
+      </RadioGroup>,
+    );
+    expect(container.querySelector('label')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Pro' })).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('takes zero for a label', () => {
+    render(
+      <RadioGroup aria-label="Count">
+        <Radio value="0" label={0} />
+      </RadioGroup>,
+    );
+    expect(screen.getByRole('radio')).toHaveAccessibleName('0');
+  });
+
+  it('forwards to the control, and keeps the caller handlers beside its own', async () => {
+    const ref = createRef<HTMLSpanElement>();
+    const onClick = vi.fn();
+    const onFocus = vi.fn();
+    render(
+      <RadioGroup aria-label="Plan">
+        <Radio
+          ref={ref}
+          value="pro"
+          label="Pro"
+          className="mine"
+          style={{ order: 2 }}
+          data-testid="control"
+          aria-controls="details"
+          onClick={onClick}
+          onFocus={onFocus}
+        />
+      </RadioGroup>,
+    );
+    const radio = screen.getByRole('radio');
+    expect(ref.current).toBe(radio);
+    expect(screen.getByTestId('control')).toBe(radio);
+    expect(radio).toHaveStyle({ order: '2' });
+    expect(radio).toHaveAttribute('aria-controls', 'details');
+    expect(radio.parentElement).toHaveClass('mine');
+    await userEvent.click(radio);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onFocus).toHaveBeenCalled();
+    expect(radio).toBeChecked();
+  });
+
+  it('gives its id to the native input, for a label of your own', async () => {
+    render(
+      <RadioGroup aria-label="Plan">
+        <label htmlFor="pro">Pro</label>
+        <Radio id="pro" value="pro" />
+      </RadioGroup>,
+    );
+    await userEvent.click(screen.getByText('Pro'));
+    expect(screen.getByRole('radio', { name: 'Pro' })).toBeChecked();
+  });
+
+  it('lets forced colours see the dot', () => {
+    render(
+      <RadioGroup aria-label="Plan" defaultValue="pro">
+        <Radio value="pro" aria-label="Pro" />
+      </RadioGroup>,
+    );
+    expect(screen.getByRole('radio').firstChild).toHaveClass('forced-colors:bg-[Highlight]');
   });
 });
