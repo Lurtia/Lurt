@@ -1,10 +1,18 @@
 'use client';
 
 import { Folder, Search, TriangleAlert } from 'lucide-react';
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import {
+  Children,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 
 /** The Figma "Size" property. */
@@ -100,6 +108,9 @@ const textKey = (node: ReactNode) =>
  * when `type` (or `swapKey`) changes, and opens or closes the room for a part
  * that is added or removed. To fade all of it out, wrap it in `Presence`.
  *
+ * When focus is on something that is replaced, the empty state takes it, so the
+ * next Tab reaches the new action.
+ *
  * It is not announced by itself. After a search or a failed load, give it
  * `role="status"` and keep it mounted while its content changes.
  */
@@ -116,6 +127,7 @@ export function EmptyState({
   headingLevel = 3,
   swapKey = type,
   className,
+  ref,
   ...props
 }: EmptyStateProps) {
   const style = sizes[size];
@@ -123,16 +135,25 @@ export function EmptyState({
   const glyph = icon === undefined ? <Icon /> : icon;
   const Heading = `h${headingLevel}` as const;
 
+  const root = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => root.current!, []);
+  useKeepFocus(root);
+
   // A part that is added or removed while the rest stays.
   const part = cn('motion-reflow self-stretch [--reflow-slide:0px]', style.collapse);
 
   return (
     <div
       {...props}
+      ref={root}
       data-size={size}
       data-type={type}
       data-tone={tone}
-      className={cn('w-full text-center motion-fade starting:opacity-0', style.root, className)}
+      className={cn(
+        'w-full rounded-xl text-center motion-empty-state focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+        style.root,
+        className,
+      )}
     >
       <Crossfade as="div" resize swapKey={swapKey}>
         <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
@@ -197,4 +218,22 @@ export function EmptyState({
       </Crossfade>
     </div>
   );
+}
+
+/** Whatever is on its way out must not take focus with it to `<body>`. */
+function useKeepFocus(root: { readonly current: HTMLElement | null }) {
+  useLayoutEffect(() => {
+    const element = root.current;
+    const active = element?.ownerDocument.activeElement;
+    if (!element || !active || !element.contains(active)) return;
+    if (!active.closest('[inert]')) return;
+    // All of it is leaving: on to the next control of the page.
+    if (element.closest('[inert]')) return focusElsewhere(element);
+
+    if (!element.hasAttribute('tabindex')) {
+      element.setAttribute('tabindex', '-1');
+      element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
+    }
+    element.focus({ preventScroll: true });
+  });
 }
