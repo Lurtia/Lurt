@@ -35,8 +35,13 @@ export function Checkbox({
     <Choice className={className} label={label} description={description}>
       {(aria) => (
         <BaseCheckbox.Root
-          {...aria}
           {...props}
+          aria-labelledby={props['aria-labelledby'] ?? aria['aria-labelledby']}
+          // The description stays when the caller adds its own, an error say.
+          aria-describedby={
+            [aria['aria-describedby'], props['aria-describedby']].filter(Boolean).join(' ') ||
+            undefined
+          }
           checked={checked ?? uncontrolled}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);
