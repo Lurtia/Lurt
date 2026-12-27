@@ -6,11 +6,15 @@ import type { ReactNode } from 'react';
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
 import type { OverlayPlacement } from '../types';
+import { fitPopup } from './popover-layout';
 
-/** Holds the open state. */
+/**
+ * Holds the open state: `open` / `defaultOpen` / `onOpenChange`. It is not modal
+ * unless `modal` is set.
+ */
 export const Popover = BasePopover.Root;
 
-/** Opens the popover. Pass the button as `render`. */
+/** Opens and closes the popover. Pass the button as `render`. */
 export const PopoverTrigger = BasePopover.Trigger;
 
 /** Closes the popover. Pass the button as `render`. */
@@ -20,13 +24,22 @@ export interface PopoverContentProps extends Omit<
   BasePopover.Popup.Props,
   'className' | 'title'
 > {
+  /** Merged last onto the panel. */
   className?: string;
+  /**
+   * The heading of the panel, which also names it. Without one, pass
+   * `aria-label`; failing that, the panel is named after its trigger.
+   */
   title?: ReactNode;
-  /** The Figma "Body" property. */
+  /** The Figma "Body" property. It describes the panel to a screen reader. */
   description?: ReactNode;
-  /** @default 'top' */
+  /**
+   * The side of the trigger the panel opens on, the other one if it does not fit
+   * there. `left` and `right` are the sides of the screen in right-to-left too.
+   * @default 'top'
+   */
   placement?: OverlayPlacement;
-  /** @default 'center' */
+  /** `start` and `end` follow the writing direction. @default 'center' */
   align?: BasePopover.Positioner.Props['align'];
   /**
    * With the arrow, the compact 220px hint of the Figma component. Without it,
@@ -34,13 +47,24 @@ export interface PopoverContentProps extends Omit<
    * @default true
    */
   arrow?: boolean;
-  /** Distance from the trigger to the panel; the arrow takes 7 of it. */
+  /**
+   * Distance from the trigger to the panel; the arrow takes 7 of it.
+   * @default 14, or 8 without the arrow
+   */
   sideOffset?: number;
+  /** Moves the panel along the side of the trigger. @default 0 */
   alignOffset?: number;
-  /** Where the popup is portalled to. */
+  /** Where the popup is portalled to. @default document.body */
   container?: BasePopover.Portal.Props['container'];
 }
 
+/** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
+const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
+
+/**
+ * The floating panel. It takes focus when it opens and gives it back to the
+ * trigger when it closes. What does not fit the screen scrolls inside it.
+ */
 export function PopoverContent({
   className,
   title,
@@ -57,7 +81,7 @@ export function PopoverContent({
   return (
     <BasePopover.Portal container={container}>
       <BasePopover.Positioner
-        className="z-modal"
+        className="z-modal motion-popover-move"
         side={placement}
         align={align}
         sideOffset={sideOffset}
@@ -68,8 +92,8 @@ export function PopoverContent({
         <BasePopover.Popup
           {...props}
           className={cn(
-            'flex max-w-(--available-width) flex-col bg-surface-raised text-text',
-            'shadow-soft-5 outline-hidden motion-pop',
+            'flex max-h-(--available-height) max-w-(--available-width) flex-col',
+            'bg-surface-raised text-text wrap-anywhere shadow-soft-5 outline-hidden motion-pop',
             arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-[28px] p-5',
             className,
           )}
@@ -79,23 +103,35 @@ export function PopoverContent({
               <ArrowShape size="md" />
             </BasePopover.Arrow>
           ) : null}
-          {title ? (
-            <BasePopover.Title
-              // The text style first: it would drop a leading set before it.
-              className={cn(
-                arrow ? 'text-body-md-semibold' : 'text-body-lg-semibold',
-                'leading-[normal]',
-              )}
-            >
-              {title}
-            </BasePopover.Title>
-          ) : null}
-          {description ? (
-            <BasePopover.Description className="text-body-sm leading-[normal] text-text-muted">
-              {description}
-            </BasePopover.Description>
-          ) : null}
-          {children}
+          {/* The arrow hangs outside the panel, so this scrolls, not the panel. */}
+          <div
+            className={cn(
+              '-m-1 flex min-h-0 flex-col rounded-lg motion-popover-resize',
+              'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
+              'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+              '[align-items:inherit] [gap:inherit]',
+            )}
+          >
+            <div ref={fitPopup} className="flex flex-col p-1 [align-items:inherit] [gap:inherit]">
+              {has(title) ? (
+                <BasePopover.Title
+                  // The text style first: it would drop a leading set before it.
+                  className={cn(
+                    arrow ? 'text-body-md-semibold' : 'text-body-lg-semibold',
+                    'leading-[normal]',
+                  )}
+                >
+                  {title}
+                </BasePopover.Title>
+              ) : null}
+              {has(description) ? (
+                <BasePopover.Description className="text-body-sm leading-[normal] text-text-muted">
+                  {description}
+                </BasePopover.Description>
+              ) : null}
+              {children}
+            </div>
+          </div>
         </BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>

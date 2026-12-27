@@ -1,0 +1,132 @@
+// What a popover needs from the DOM and Base UI has no part for: easing a change
+// of content, scrolling what does not fit, a name without a title, the move to
+// another trigger, and focus when the focused control goes.
+
+/**
+ * A callback ref for the content of the popup, inside the body that scrolls. It
+ * cleans up after itself.
+ */
+export function fitPopup(content: HTMLDivElement | null) {
+  if (!content) return;
+  const body = content.parentElement!;
+  const popup = body.parentElement!;
+  const positioner = popup.parentElement!;
+  const root = popup.getRootNode() as Document;
+
+  // Gives the body the height of its content, so that a change of it eases, and
+  // lets it scroll when the popup cannot grow that far.
+  const measure = () => {
+    const height = parseFloat(getComputedStyle(content).height);
+    // Not laid out, or hidden.
+    if (!height) return;
+    body.style.height = `${height}px`;
+
+    const style = getComputedStyle(popup);
+    // The body reaches as far into the popup's padding as the content has of its
+    // own, on both sides, so that a focus ring is not cut off.
+    const bleed = 2 * parseFloat(getComputedStyle(content).paddingTop);
+    const room =
+      parseFloat(style.maxHeight) -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) +
+      bleed;
+    const tooTall = height > room + 1;
+    body.toggleAttribute('data-scrollable', tooTall);
+    // Clips what has not got its room yet, while the height eases.
+    body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
+
+    if (!tooTall) {
+      // Without this, a panel that gets room again would drop focus on the page.
+      if (root.activeElement === body) popup.focus({ preventScroll: true });
+      body.removeAttribute('tabindex');
+    } else if (!body.hasAttribute('tabindex')) {
+      // Keys scroll what has focus, or around it, never a child of it.
+      body.tabIndex = 0;
+      const active = root.activeElement;
+      if (active === popup) body.focus({ preventScroll: true });
+      else if (active && content.contains(active)) active.scrollIntoView({ block: 'nearest' });
+    }
+  };
+
+  const findTrigger = () =>
+    Array.from(root.querySelectorAll('[aria-controls]')).find(
+      (element) => element.getAttribute('aria-controls') === popup.id,
+    );
+
+  // A dialog needs a name: without a title or a label it takes its trigger's.
+  let borrowed: string | undefined;
+  const name = () => {
+    const current = popup.getAttribute('aria-labelledby');
+    if (popup.hasAttribute('aria-label') || (current && current !== borrowed)) return;
+    const id = findTrigger()?.id;
+    if (!id || id === current) return;
+    borrowed = id;
+    popup.setAttribute('aria-labelledby', id);
+  };
+
+  // Another trigger took over: only that move is animated, as a transition left
+  // on would make the popup trail behind a scrolling page.
+  let trigger = findTrigger();
+  let move = 0;
+  const follow = () => {
+    const next = findTrigger();
+    if (!next || next === trigger) return;
+    const moved = trigger !== undefined;
+    trigger = next;
+    name();
+    if (!moved) return;
+    const current = ++move;
+    positioner.setAttribute('data-moving', '');
+    requestAnimationFrame(() => {
+      const running = positioner.getAnimations?.() ?? [];
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+        if (current === move) positioner.removeAttribute('data-moving');
+      });
+    });
+  };
+
+  // A control that is removed or disabled while it has focus leaves focus on the
+  // page, and Firefox and WebKit do not say so: it goes to the panel instead.
+  let held = popup.contains(root.activeElement) ? root.activeElement : null;
+  const hold = (event: FocusEvent) => {
+    held = event.target as Element;
+  };
+  popup.addEventListener('focusin', hold);
+  const controls = new MutationObserver(() => {
+    if (!held || (held.isConnected && !held.matches(':disabled'))) return;
+    held = null;
+    const active = root.activeElement;
+    if (!active || active === popup.ownerDocument.body || active.matches(':disabled')) {
+      popup.focus({ preventScroll: true });
+    }
+  });
+  controls.observe(content, { childList: true, subtree: true, attributeFilter: ['disabled'] });
+
+  // Before Base UI moves focus in, so that long content opens at its top.
+  measure();
+
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(content);
+  // Its height changes on every frame of the easing, and when the window does.
+  sizes.observe(body);
+
+  const triggers = new MutationObserver(follow);
+  triggers.observe(popup.ownerDocument.body, { subtree: true, attributeFilter: ['aria-controls'] });
+  // Base UI takes the name away when a title goes.
+  const names = new MutationObserver(name);
+  names.observe(popup, { attributeFilter: ['aria-labelledby', 'aria-label'] });
+  // The trigger points at the popup only once both are in the DOM.
+  const frame = requestAnimationFrame(() => {
+    follow();
+    name();
+  });
+
+  return () => {
+    popup.removeEventListener('focusin', hold);
+    controls.disconnect();
+    sizes.disconnect();
+    triggers.disconnect();
+    names.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
