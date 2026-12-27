@@ -74,9 +74,10 @@ const itemStyles: Record<AccordionVariant, string> = {
     '[@media(hover:hover)]:not-data-disabled:has-[>[data-slot=accordion-header]>button:hover]:bg-row-hover',
     'has-[>[data-slot=accordion-header]>button:focus-visible]:shadow-[inset_0_0_0_2px_var(--lurt-focus-ring)]',
   ),
-  // The line between two items.
+  // The line between two items. It comes and goes with the item below.
   plain: cn(
-    'not-last:pb-px after:absolute after:inset-x-4 after:bottom-0 after:h-px after:bg-divider last:after:hidden',
+    'motion-divider not-last:pb-px after:absolute after:inset-x-4 after:bottom-0 after:h-px after:bg-divider last:after:opacity-0',
+    'has-[+[data-exiting]:last-child]:pb-0 has-[+[data-exiting]:last-child]:after:opacity-0',
     'forced-colors:after:bg-[CanvasText]',
   ),
 };

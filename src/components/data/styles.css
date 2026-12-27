@@ -46,3 +46,21 @@
   transition-duration: var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 }
+
+/* A plain accordion item and the line under it, which fades with the 1px that
+   holds it as the item becomes the last one or stops being it. */
+@utility motion-divider {
+  transition: padding-bottom var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  &::after {
+    transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &::after {
+      transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+  }
+}
