@@ -1,4 +1,5 @@
 // What Text field, Textarea and Select share (09-inputs, 10-select).
+/** 32, 40 or 48px high. */
 export type FieldSize = 'sm' | 'md' | 'lg';
 
 export const fieldLabel =

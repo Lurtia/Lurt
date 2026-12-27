@@ -2,38 +2,78 @@
 
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldGaps, fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
 
+/**
+ * Besides these, takes every prop of an `<input>` and of Base UI's `Input`. Give
+ * it a `label`, or an `aria-label` where there is no room for one.
+ */
 export interface TextFieldProps
   extends Omit<Input.Props, 'className' | 'size' | 'children'>, FieldProps {
   /** Goes on the outermost element; other props go on the input. */
   className?: string;
-  /** @default 'sm' */
+  /**
+   * 32, 40 or 48px high.
+   * @default 'sm'
+   */
   size?: FieldSize;
+  /** A decorative icon before the text, which is on the right in right-to-left text. */
   leadingIcon?: ReactNode;
-  /** An icon, or a small button such as "show password". */
+  /**
+   * An icon after the text, or a small button such as "show password". Name the
+   * button yourself. One that leaves while it has focus passes it to the input.
+   */
   trailingIcon?: ReactNode;
 }
 
+// An icon under reduced motion keeps its size, or the width would drop to 0 at
+// once and cut the fade short.
+const collapsing = [
+  'motion-collapse-x',
+  'motion-reduce:data-starting-style:w-auto motion-reduce:data-starting-style:me-0',
+  'motion-reduce:data-ending-style:w-auto motion-reduce:data-ending-style:me-0',
+];
+
+// The input looks disabled, whether by its own prop or by a <fieldset> around it.
+const disabledText = [
+  'group-has-[input:disabled]/field:text-disabled-text',
+  'forced-colors:group-has-[input:disabled]/field:text-[GrayText]',
+];
+
 function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
+  const present = Boolean(icon);
+  const slot = useRef<HTMLSpanElement>(null);
+
+  // A button that leaves with focus, such as "clear", would drop it on <body>.
+  useLayoutEffect(() => {
+    if (present || !slot.current?.contains(document.activeElement)) return;
+    slot.current.parentElement?.querySelector('input')?.focus();
+  }, [present]);
+
   return (
-    <Presence present={Boolean(icon)}>
+    <Presence present={present}>
       <span
+        ref={slot}
         className={cn(
-          'grid shrink-0 place-items-center text-text-muted motion-collapse-x',
-          // Only clip while collapsing, or a button in here loses its focus ring.
-          'not-data-starting-style:not-data-ending-style:overflow-visible',
-          'group-data-disabled/field:text-disabled-text',
+          'grid shrink-0 place-items-center',
+          collapsing,
+          // A button is unclipped at rest, or it loses its focus ring and the
+          // 24px hit area around it. A lone icon stays clipped both ways.
+          'has-[button,a]:not-data-starting-style:not-data-ending-style:overflow-visible',
+          '[&_:is(button,a)]:relative [&_:is(button,a)]:after:absolute [&_:is(button,a)]:after:-inset-1',
           fieldIcons[size],
         )}
         style={{ '--collapse-gap': fieldGaps[size] } as CSSProperties}
       >
-        {icon}
+        {/* The colour has its own element: the slot's transition is the collapse. */}
+        <span className={cn('grid place-items-center text-text-muted motion-state', disabledText)}>
+          {icon}
+        </span>
       </span>
     </Presence>
   );
@@ -49,6 +89,7 @@ function focusInput(event: MouseEvent<HTMLDivElement>) {
   field.querySelector('input')?.focus();
 }
 
+/** A single line of text with a label, helper text and an error message. */
 export function TextField({
   className,
   size = 'sm',
@@ -62,7 +103,14 @@ export function TextField({
 }: TextFieldProps) {
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
-      {label ? <Field.Label className={fieldLabel}>{label}</Field.Label> : null}
+      {label ? (
+        <Field.Label
+          aria-disabled={disabled || undefined}
+          className={cn(fieldLabel, disabledText)}
+        >
+          {label}
+        </Field.Label>
+      ) : null}
       <div
         data-field-control=""
         className={cn(
@@ -77,9 +125,12 @@ export function TextField({
           {...props}
           disabled={disabled}
           className={cn(
-            'min-w-0 flex-1 self-stretch bg-transparent text-text outline-hidden motion-state',
+            // outline-none, not outline-hidden: the border shows focus, and a
+            // transparent outline would box the input in forced colours.
+            'min-w-0 flex-1 self-stretch bg-transparent text-text outline-none motion-state',
             'placeholder:text-text-muted placeholder:motion-state',
             'disabled:cursor-not-allowed disabled:text-disabled-text disabled:placeholder:text-disabled-text',
+            'forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]',
           )}
         />
         <Adornment icon={trailingIcon} size={size} />
