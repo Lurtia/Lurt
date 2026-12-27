@@ -7,6 +7,7 @@ import { useState, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
 
+/** `sm` is 16px, `md` 20px. */
 export type CheckboxSize = 'sm' | 'md';
 
 export const checkboxBox = [

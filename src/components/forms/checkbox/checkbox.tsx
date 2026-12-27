@@ -8,14 +8,26 @@ import { Choice, type ChoiceTextProps } from '../choice/choice';
 import { checkboxBox, CheckboxMark, checkboxSizes, type CheckboxSize } from './checkbox-box';
 import { useFormReset } from './use-form-reset';
 
+/**
+ * `ref`, `style`, `data-*`, `aria-*` and handlers go on the control. `id`, `name`
+ * and `form` go on the native input behind it, so that `<label htmlFor>` and
+ * forms work. An `aria-describedby` of your own is added to the description.
+ */
 export interface CheckboxProps
   extends Omit<BaseCheckbox.Root.Props, 'className' | 'children'>, ChoiceTextProps {
   /** Goes on the outermost element; other props go on the control. */
   className?: string;
-  /** @default 'sm' */
+  /**
+   * The box: 16px or 20px.
+   * @default 'sm'
+   */
   size?: CheckboxSize;
 }
 
+/**
+ * On, off or `indeterminate`, with an optional label and description that toggle
+ * it. A form reset puts an uncontrolled one back on `defaultChecked`.
+ */
 export function Checkbox({
   className,
   size = 'sm',
