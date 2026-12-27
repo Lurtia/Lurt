@@ -98,6 +98,8 @@
   --lurt-chart-3: #1a9c8a;
   --lurt-rating: #f0a61a;
   --lurt-knob: #ffffff;
+  --lurt-accent-soft-hover: #dbe3fb;
+  --lurt-accent-soft-pressed: #c8d3f7;
 }
 
 .dark,
@@ -182,4 +184,6 @@
   --lurt-chart-3: #22a08e;
   --lurt-rating: #f0b544;
   --lurt-knob: #ffffff;
+  --lurt-accent-soft-hover: #212d56;
+  --lurt-accent-soft-pressed: #293769;
 }

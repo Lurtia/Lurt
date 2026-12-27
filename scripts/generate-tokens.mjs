@@ -8,7 +8,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(readFileSync(join(root, 'docs/design/tokens', file), 'utf8'));
 const write = (file, text) => writeFileSync(join(root, file), text);
 
-const theme = read('theme.json');
+// The Figma theme, plus the colours the library adds to it.
+const theme = {
+  ...read('theme.json'),
+  // The fills of a soft accent control under the pointer.
+  'accent-soft-hover': { Light: '#DBE3FB', Dark: '#212D56' },
+  'accent-soft-pressed': { Light: '#C8D3F7', Dark: '#293769' },
+};
 const shape = read('shape.json');
 const effects = read('effects.json');
 const layout = read('layout.json');
