@@ -43,7 +43,7 @@ export function DockedDrawer({
   ...props
 }: DockedDrawerProps) {
   const rail = mode === 'rail';
-  const hidden = rail ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100';
+  const hidden = rail ? 'rail-collapsed' : 'rail-open';
 
   return (
     <DockedDrawerContext value={mode}>
@@ -167,13 +167,11 @@ export function DockedDrawerItem({
               className={
                 rail
                   ? [
-                      'grid-cols-[0fr] opacity-0',
-                      'group-enabled/rail-item:group-hover/rail-item:grid-cols-[1fr]',
-                      'group-enabled/rail-item:group-hover/rail-item:opacity-100',
-                      'group-focus-visible/rail-item:grid-cols-[1fr]',
-                      'group-focus-visible/rail-item:opacity-100',
+                      'rail-collapsed',
+                      'group-enabled/rail-item:group-hover/rail-item:rail-open',
+                      'group-focus-visible/rail-item:rail-open',
                     ].join(' ')
-                  : 'grid-cols-[1fr] opacity-100'
+                  : 'rail-open'
               }
             >
               <span className={cn('block pr-1 pl-3 motion-state', nudge)}>{children}</span>

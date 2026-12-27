@@ -51,7 +51,7 @@ describe('DockedDrawer', () => {
     rerender(<Example mode="rail" />);
     expect(nav).toHaveClass('w-17', 'motion-rail-width');
     expect(item('Projects')).toHaveClass('w-max', 'min-w-full');
-    expect(item('Projects').querySelector('.motion-rail-reveal')).toHaveClass('opacity-0');
+    expect(item('Projects').querySelector('.motion-rail-reveal')).toHaveClass('rail-collapsed');
     expect(screen.getByText('Anna Kowalska')).toBeInTheDocument();
   });
 
