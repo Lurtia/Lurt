@@ -26,6 +26,14 @@ export const cardVariants = cva(
         true: [
           'cursor-pointer disabled:cursor-not-allowed disabled:opacity-45',
           'not-disabled:active:scale-[0.99] motion-reduce:active:scale-100!',
+          // A shrunken card would let go of a pointer at its edge: the click is
+          // lost and the hover flickers. An invisible layer behind the content
+          // grows as the card shrinks, in the same time, so the area stays put.
+          // The card's scale of 1 keeps the layer in it at rest.
+          "scale-100 after:absolute after:inset-0 after:-z-1 after:content-['']",
+          'after:transition-[inset] after:duration-quick after:ease-standard',
+          'not-disabled:active:after:duration-instant',
+          'motion-safe:not-disabled:active:after:inset-[-0.51%]',
           'focus-visible:shadow-focus-accent!',
           // Grey text says it there, at full strength.
           'forced-colors:disabled:opacity-100 forced-colors:disabled:text-[GrayText]',
@@ -49,7 +57,11 @@ export const cardVariants = cva(
       {
         interactive: true,
         variant: 'outlined',
-        class: 'not-disabled:hover:border-line-input not-disabled:active:bg-surface-hover',
+        class: [
+          'not-disabled:hover:border-line-input not-disabled:active:bg-surface-hover',
+          // Insets are measured from inside the border.
+          'motion-safe:not-disabled:active:after:inset-[calc(-0.51%-1px)]',
+        ],
       },
       {
         interactive: true,
