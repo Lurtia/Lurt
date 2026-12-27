@@ -1,15 +1,29 @@
 'use client';
 
-import { useContext, type ComponentProps, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useContext,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { useListKey } from '../internal/list-motion';
 import { TableContext, TableSectionContext } from './table-context';
+import { RowCheckbox, SelectAllCheckbox, useSelectableRow } from './table-selection';
 
 // Clicks on these are theirs, not the row's.
 const controls = 'a, button, input, label, select, textarea, [role="checkbox"], [role="menuitem"]';
 
 export interface TableRowProps extends ComponentProps<'div'> {
+  /** The row's key in `selectedKeys`. */
+  value?: string;
+  /** Names the row in its checkbox: "Select Anna Kowalska". @default value */
+  label?: string;
+  /** What to put in the check column instead of the checkbox. */
+  check?: ReactNode;
+  /** Set it yourself for a selection without the table's checkboxes. */
   selected?: boolean;
   disabled?: boolean;
 }
@@ -17,7 +31,10 @@ export interface TableRowProps extends ComponentProps<'div'> {
 /** A row with `onClick` can be focused and pressed with Enter or Space. */
 export function TableRow({
   className,
-  selected = false,
+  value,
+  label,
+  check,
+  selected: selectedProp,
   disabled = false,
   onClick,
   onKeyDown,
@@ -25,10 +42,14 @@ export function TableRow({
   children,
   ...props
 }: TableRowProps) {
-  const { variant, columns } = useContext(TableContext);
+  const { variant, columns, selection } = useContext(TableContext);
   const section = useContext(TableSectionContext);
   const listKey = useListKey();
   const interactive = Boolean(onClick) && !disabled && section === 'body';
+  useSelectableRow(section === 'body' ? value : undefined, disabled);
+  const selected =
+    selectedProp ?? (value !== undefined && Boolean(selection?.selected.has(value)));
+  const checkColumn = Boolean(selection?.renderCheckbox);
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (disabled) return;
@@ -59,7 +80,10 @@ export function TableRow({
       aria-disabled={disabled || undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      style={{ gridTemplateColumns: columns, ...style }}
+      style={{
+        gridTemplateColumns: checkColumn ? `3.5rem ${columns ?? ''}`.trim() : columns,
+        ...style,
+      }}
       className={cn(
         'relative grid auto-cols-[minmax(0,1fr)] grid-flow-col',
         section === 'header' ? headerRow[variant] : [bodyRow, bodyRowVariant[variant]],
@@ -67,6 +91,17 @@ export function TableRow({
         className,
       )}
     >
+      {checkColumn ? (
+        <div role={section === 'header' ? 'columnheader' : 'cell'} className="flex items-center px-4">
+          {check !== undefined ? (
+            check
+          ) : section === 'header' ? (
+            <SelectAllCheckbox />
+          ) : value !== undefined ? (
+            <RowCheckbox value={value} label={label ?? value} disabled={disabled} />
+          ) : null}
+        </div>
+      ) : null}
       {children}
     </div>
   );

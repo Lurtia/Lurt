@@ -2,6 +2,8 @@
 
 import { createContext } from 'react';
 
+import type { TableSelection } from './table-selection';
+
 export type TableVariant = 'tiled' | 'simple';
 
 export interface TableSort {
@@ -14,6 +16,7 @@ export interface TableContextValue {
   columns: string | undefined;
   sort: TableSort | null;
   setSort: (sort: TableSort | null) => void;
+  selection: TableSelection | null;
 }
 
 export const TableContext = createContext<TableContextValue>({
@@ -21,6 +24,7 @@ export const TableContext = createContext<TableContextValue>({
   columns: undefined,
   sort: null,
   setSort: () => {},
+  selection: null,
 });
 
 /** Which part of the table a row or cell is in. */

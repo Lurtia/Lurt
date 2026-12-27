@@ -10,9 +10,10 @@ import {
   type TableSort,
   type TableVariant,
 } from './table-context';
+import { useTableSelection, type TableSelectionProps } from './table-selection';
 import { useControlledState } from './use-controlled-state';
 
-export interface TableProps extends ComponentProps<'div'> {
+export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
   /** Rows are tiles, or plain with lines and no card around them. @default 'tiled' */
   variant?: TableVariant;
   /**
@@ -34,12 +35,22 @@ export function Table({
   sort: sortProp,
   defaultSort = null,
   onSortChange,
+  renderCheckbox,
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectedKeysChange,
   className,
   ...props
 }: TableProps) {
   const [sort, setSort] = useControlledState(sortProp, defaultSort, onSortChange);
+  const selection = useTableSelection({
+    renderCheckbox,
+    selectedKeys,
+    defaultSelectedKeys,
+    onSelectedKeysChange,
+  });
   return (
-    <TableContext.Provider value={{ variant, columns, sort, setSort }}>
+    <TableContext.Provider value={{ variant, columns, sort, setSort, selection }}>
       <div
         role="table"
         {...props}
