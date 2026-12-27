@@ -2,7 +2,13 @@
 
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { createContext, useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  type ComponentPropsWithRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 
@@ -15,7 +21,7 @@ const DockedDrawerContext = createContext<DockedDrawerMode>('expanded');
 function Reveal({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <span className={cn('grid min-w-0 motion-rail-reveal', className)}>
-      <span className="min-w-0 overflow-hidden text-left whitespace-nowrap">{children}</span>
+      <span className="min-w-0 overflow-hidden text-start whitespace-nowrap">{children}</span>
     </span>
   );
 }
@@ -23,17 +29,23 @@ function Reveal({ className, children }: { className?: string; children: ReactNo
 export interface DockedDrawerProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
   /** @default 'expanded' */
   mode?: DockedDrawerMode;
+  /** The product, at the top; the rail keeps the mark only. */
   brand?: {
     /** A letter or a logo in the accent circle. */
     mark: ReactNode;
     name: ReactNode;
   };
-  /** At the bottom; the rail keeps the avatar only. */
+  /** The person signed in, at the bottom; the rail keeps the avatar only. */
   account?: { avatar: ReactNode; name: ReactNode; description?: ReactNode };
   /** DockedDrawerItem elements. */
   children: ReactNode;
 }
 
+/**
+ * A navigation that stays beside the page, full or as an icon rail. It takes
+ * the height of its parent, and grows beyond it rather than cut items off.
+ * Name it with `aria-label` when a page has more than one navigation.
+ */
 export function DockedDrawer({
   className,
   mode = 'expanded',
@@ -52,8 +64,10 @@ export function DockedDrawer({
         data-mode={mode}
         className={cn(
           // Above the page, which the hovered item of a rail reaches into.
-          'relative z-sticky flex h-full shrink-0 flex-col gap-4 rounded-2xl bg-surface-raised p-3',
-          'text-text shadow-soft-4 motion-rail-width',
+          'relative z-sticky flex h-max min-h-full shrink-0 flex-col gap-4 rounded-2xl',
+          'bg-surface-raised p-3 text-text shadow-soft-4 motion-rail-width',
+          // The shadow is its only edge, and forced colours drop it.
+          'forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1',
           rail ? 'w-17' : 'w-60',
           className,
         )}
@@ -65,13 +79,13 @@ export function DockedDrawer({
               className={cn(
                 'grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent',
                 'text-[17px] font-semibold motion-state',
-                rail && 'translate-x-0.5',
+                rail && 'translate-x-0.5 rtl:-translate-x-0.5',
               )}
             >
               {brand.mark}
             </span>
             <Reveal className={hidden}>
-              <span className="block pl-2.5 text-[17px] leading-[normal] font-semibold">
+              <span className="block ps-2.5 text-[17px] leading-[normal] font-semibold">
                 {brand.name}
               </span>
             </Reveal>
@@ -81,11 +95,16 @@ export function DockedDrawer({
         <div className="min-h-0 flex-1" />
         {account ? (
           <div className="flex h-10 shrink-0 items-center">
-            <span className={cn('flex shrink-0 motion-state', rail && 'translate-x-0.5')}>
+            <span
+              className={cn(
+                'flex shrink-0 motion-state',
+                rail && 'translate-x-0.5 rtl:-translate-x-0.5',
+              )}
+            >
               {account.avatar}
             </span>
             <Reveal className={hidden}>
-              <span className="flex flex-col gap-0.5 pl-2.5">
+              <span className="flex flex-col gap-0.5 ps-2.5">
                 <span className="text-body-sm-semibold leading-[normal]">{account.name}</span>
                 {account.description ? (
                   <span className="text-body-xs leading-[normal] text-text-muted">
@@ -104,9 +123,9 @@ export function DockedDrawer({
 export interface DockedDrawerItemProps extends Omit<useRender.ComponentProps<'button'>, 'children'> {
   /** A 20px icon; all that shows of an item in the rail. */
   icon: ReactNode;
-  /** The label. */
+  /** The label, and the accessible name of the item. */
   children: ReactNode;
-  /** The current page. */
+  /** The current page. @default false */
   active?: boolean;
 }
 
@@ -119,12 +138,13 @@ export function DockedDrawerItem({
   disabled,
   render,
   ref,
+  onClick,
   ...props
 }: DockedDrawerItemProps) {
   const rail = useContext(DockedDrawerContext) === 'rail';
   // Expanded, the padding is 16px, 4 more than in the rail; moving the content
   // keeps the pill's own box still.
-  const nudge = !rail && 'translate-x-1';
+  const nudge = !rail && 'translate-x-1 rtl:-translate-x-1';
 
   const element = useRender({
     defaultTagName: 'button',
@@ -134,24 +154,31 @@ export function DockedDrawerItem({
       {
         ...(!render && { type: 'button' as const }),
         disabled,
+        // A link has no disabled state of its own.
+        ...(render && disabled && { 'aria-disabled': true }),
         'aria-current': active ? 'page' : undefined,
         className: cn(
-          'group/rail-item absolute top-0 left-0 flex h-11 cursor-pointer select-none items-center',
+          'group/rail-item absolute top-0 start-0 flex h-11 select-none items-center',
           'rounded-full px-3 text-body-md-medium outline-hidden motion-state',
-          'focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
+          'focus-visible:shadow-focus-accent',
+          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           rail
             ? [
                 // Grows past the rail to the width of its label, on its own.
-                'w-max min-w-full hover:z-10 focus-visible:z-10',
-                'not-disabled:hover:not-focus-visible:shadow-float-label',
+                'w-max min-w-full max-w-60 focus-visible:z-10',
+                !disabled && 'hover:z-10 hover:not-focus-visible:shadow-float-label',
               ]
             : 'w-full',
           active
-            ? 'bg-accent text-on-accent'
+            ? [
+                'bg-accent text-on-accent forced-color-adjust-none',
+                'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+              ]
             : [
-                'text-text-muted not-disabled:hover:bg-surface-hover not-disabled:hover:text-text',
+                'text-text-muted',
+                !disabled && 'hover:bg-surface-hover hover:text-text',
                 rail && 'focus-visible:bg-surface-hover focus-visible:text-text',
-                'disabled:text-disabled-text',
+                disabled && 'text-disabled-text forced-colors:text-[GrayText]',
               ],
           className,
         ),
@@ -166,20 +193,25 @@ export function DockedDrawerItem({
             <Reveal
               className={
                 rail
-                  ? [
-                      'rail-collapsed',
-                      'group-enabled/rail-item:group-hover/rail-item:rail-open',
-                      'group-focus-visible/rail-item:rail-open',
-                    ].join(' ')
+                  ? cn(
+                      'rail-collapsed group-focus-visible/rail-item:rail-open',
+                      !disabled && 'group-hover/rail-item:rail-open',
+                    )
                   : 'rail-open'
               }
             >
-              <span className={cn('block pr-1 pl-3 motion-state', nudge)}>{children}</span>
+              <span className={cn('block pe-1 ps-3 motion-state', nudge)}>{children}</span>
             </Reveal>
           </>
         ),
       },
-      props,
+      {
+        ...props,
+        onClick:
+          render && disabled
+            ? (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
+            : onClick,
+      } as useRender.ElementProps<'button'>,
     ),
   });
 
