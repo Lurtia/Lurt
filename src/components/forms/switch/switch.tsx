@@ -1,9 +1,11 @@
 'use client';
 
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
+import { useState } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Choice, type ChoiceTextProps } from '../choice/choice';
+import { useFormReset } from './use-form-reset';
 
 export type SwitchSize = 'sm' | 'md' | 'lg';
 
@@ -58,11 +60,37 @@ export interface SwitchProps
   size?: SwitchSize;
 }
 
-export function Switch({ className, size = 'sm', label, description, ...props }: SwitchProps) {
+export function Switch({
+  className,
+  size = 'sm',
+  label,
+  description,
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  inputRef,
+  ...props
+}: SwitchProps) {
+  const [own, setOwn] = useState(defaultChecked);
+  const resettableRef = useFormReset(inputRef, () => {
+    setOwn(defaultChecked);
+    return checked ?? defaultChecked;
+  });
+
   return (
     <Choice className={className} label={label} description={description}>
       {(aria) => (
-        <BaseSwitch.Root {...aria} {...props} className={cn(track, sizes[size].track)}>
+        <BaseSwitch.Root
+          {...aria}
+          {...props}
+          checked={checked ?? own}
+          onCheckedChange={(next, details) => {
+            onCheckedChange?.(next, details);
+            if (!details.isCanceled) setOwn(next);
+          }}
+          inputRef={resettableRef}
+          className={cn(track, sizes[size].track)}
+        >
           <BaseSwitch.Thumb className={cn(thumb, sizes[size].thumb)} />
         </BaseSwitch.Root>
       )}
