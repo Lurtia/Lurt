@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Children,
   useContext,
   type ComponentProps,
   type KeyboardEvent,
@@ -10,12 +11,16 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { CrossFade } from '../internal/cross-fade';
-import { useListKey } from '../internal/list-motion';
+import { useListExiting, useListKey } from '../internal/list-motion';
 import { StackedRowContext, TableContext, TableSectionContext } from './table-context';
 import { RowCheckbox, SelectAllCheckbox, useSelectableRow } from './table-selection';
 
 // Clicks on these are theirs, not the row's.
-const controls = 'a, button, input, label, select, textarea, [role="checkbox"], [role="menuitem"]';
+const controls = [
+  'a, button, input, label, select, textarea, summary, [contenteditable="true"]',
+  '[role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"]',
+  '[role="combobox"], [role="slider"], [role="tab"], [role^="menuitem"]',
+].join(', ');
 
 export interface TableRowProps extends ComponentProps<'div'> {
   /** The row's key in `selectedKeys`. */
@@ -26,6 +31,7 @@ export interface TableRowProps extends ComponentProps<'div'> {
   check?: ReactNode;
   /** Set it yourself for a selection without the table's checkboxes. */
   selected?: boolean;
+  /** Fades the row, disables its checkbox and ignores `onClick`. @default false */
   disabled?: boolean;
 }
 
@@ -43,27 +49,36 @@ export function TableRow({
   children,
   ...props
 }: TableRowProps) {
-  const { variant, columns, selection } = useContext(TableContext);
+  const { variant, columns, selection, selectionColumnLabel } = useContext(TableContext);
   const section = useContext(TableSectionContext);
   const listKey = useListKey();
   const interactive = Boolean(onClick) && !disabled && section === 'body';
-  useSelectableRow(section === 'body' ? value : undefined, disabled);
+  // A row on its way out is no longer one "select all" works through.
+  const exiting = useListExiting();
+  useSelectableRow(section === 'body' && !exiting ? value : undefined, disabled);
   const selected =
     selectedProp ?? (value !== undefined && Boolean(selection?.selected.has(value)));
   const stacked = useContext(StackedRowContext);
   const checkColumn = !stacked && Boolean(selection?.renderCheckbox);
+  // Columns are not squeezed until words come apart: past this the table scrolls.
+  const cells = Children.toArray(children).length;
+  const minWidth =
+    cells > 1 ? `calc(${cells} * ${columnFloor} + ${checkColumn ? '3.5rem' : '0rem'})` : undefined;
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (disabled) return;
+    const row = event.currentTarget;
     const target = event.target as Element;
     // Portalled menus bubble through React but are not inside the row.
-    if (!event.currentTarget.contains(target) || target.closest(controls)) return;
+    if (!row.contains(target)) return;
+    const control = target.closest(controls);
+    if (control && control !== row && row.contains(control)) return;
     onClick?.(event);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
-    if (!interactive || event.target !== event.currentTarget) return;
+    if (!interactive || event.defaultPrevented || event.target !== event.currentTarget) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     event.currentTarget.click();
@@ -78,12 +93,13 @@ export function TableRow({
       data-list-key={listKey}
       data-selected={selected ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
-      aria-selected={selected || undefined}
-      aria-disabled={disabled || undefined}
+      aria-selected={selected || props['aria-selected']}
+      aria-disabled={disabled || props['aria-disabled']}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       style={{
         gridTemplateColumns: checkColumn ? `3.5rem ${columns ?? ''}`.trim() : columns,
+        minWidth,
         ...style,
       }}
       className={cn(
@@ -94,7 +110,14 @@ export function TableRow({
       )}
     >
       {checkColumn ? (
-        <div role={section === 'header' ? 'columnheader' : 'cell'} className="flex items-center px-4">
+        <div
+          role={section === 'header' ? 'columnheader' : 'cell'}
+          className="flex items-center px-4"
+        >
+          {/* The checkbox names its column; what stands in for it does not. */}
+          {section === 'header' && check !== undefined ? (
+            <span className="sr-only">{selectionColumnLabel}</span>
+          ) : null}
           {section === 'header' ? (
             // A skeleton given as `check` while loading fades in and out.
             <CrossFade inline id={check === undefined ? 'checkbox' : 'check'}>
@@ -112,6 +135,9 @@ export function TableRow({
   );
 }
 
+/** The least a column gets, on average: enough for a word or a badge. */
+const columnFloor = '8rem';
+
 const headerRow = {
   tiled: 'min-h-11',
   simple: 'min-h-10 rounded-[16px] bg-table-header',
@@ -126,17 +152,29 @@ const bodyRow = [
   'data-disabled:opacity-45',
   // Above its neighbours, or their background covers the ring.
   'focus-visible:z-10 focus-visible:shadow-focus-accent',
+  // Forced colours drop fills and shadows: selection is a ring inside the row,
+  // focus a ring around it.
+  'forced-colors:data-selected:after:pointer-events-none forced-colors:data-selected:after:absolute forced-colors:data-selected:after:inset-[3px]',
+  'forced-colors:data-selected:after:rounded-[inherit] forced-colors:data-selected:after:border-2 forced-colors:data-selected:after:border-[Highlight]',
+  'forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:0px]',
 ];
 
 const bodyRowVariant = {
-  tiled: 'min-h-17 bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+  tiled: [
+    'min-h-17 bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    // The tile's edge, where its fill is dropped.
+    'forced-colors:[outline:1px_solid_CanvasText] forced-colors:[outline-offset:-1px]',
+  ],
   simple: [
-    'min-h-12',
-    // A line between rows, 2px away from each.
-    'not-first:before:absolute not-first:before:inset-x-0 not-first:before:-top-[3px] not-first:before:h-px not-first:before:bg-table-line',
-    // The lines above and below the hovered row fade out. Every `before:` here
-    // needs `not-first:`, or the first row gets an empty box in its grid.
-    'not-first:before:motion-tile not-first:not-data-disabled:hover:before:opacity-0',
+    'min-h-12 forced-colors:[outline:none]',
+    // A line between rows, 2px away from each. The first row has one too, out of
+    // sight, so that a row becoming first fades its line.
+    'before:absolute before:inset-x-0 before:-top-[3px] before:h-px before:bg-table-line first:before:opacity-0',
+    'forced-colors:before:bg-[CanvasText]',
+    // The lines above and below the hovered row fade out.
+    'before:motion-tile not-data-disabled:hover:before:opacity-0',
     '[@media(hover:hover)]:[[data-slot=table-row]:not([data-disabled]):hover+&]:before:opacity-0',
+    // So does the line under a first row that is leaving.
+    '[[data-slot=table-row][data-exiting]:first-child+&]:before:opacity-0',
   ],
 };

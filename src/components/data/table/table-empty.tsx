@@ -10,7 +10,9 @@ export interface TableEmptyProps extends Omit<ComponentProps<'div'>, 'title'> {
   tone?: 'neutral' | 'danger';
   /** A magnifier, or a warning triangle for `'danger'`. */
   icon?: ReactNode;
+  /** What happened. Screen readers hear it, with `description`, when it appears. */
   title: ReactNode;
+  /** What to do about it. */
   description?: ReactNode;
   /** A button: "Clear search", "Try again". */
   action?: ReactNode;
@@ -28,7 +30,10 @@ export function TableEmpty({
 }: TableEmptyProps) {
   return (
     <div role="row" {...props} className={cn('rounded-[20px] bg-row', className)}>
-      <div role="cell" className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+      <div
+        role="cell"
+        className="flex min-w-0 flex-col items-center gap-2 px-4 py-10 text-center wrap-anywhere"
+      >
         <span
           aria-hidden
           className={cn(
@@ -38,8 +43,14 @@ export function TableEmpty({
         >
           {icon ?? (tone === 'danger' ? <TriangleAlert /> : <Search />)}
         </span>
-        <span className="text-heading-h5 text-text">{title}</span>
-        {description ? <span className="text-body-sm text-text-muted">{description}</span> : null}
+        <span data-table-message className="text-heading-h5 text-text">
+          {title}
+        </span>
+        {description ? (
+          <span data-table-message className="text-body-sm text-text-muted">
+            {description}
+          </span>
+        ) : null}
         {action ? <div className="pt-3">{action}</div> : null}
       </div>
     </div>

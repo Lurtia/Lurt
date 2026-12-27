@@ -3,11 +3,18 @@
 import { Collapsible } from '@base-ui/react/collapsible';
 import {
   Children,
+  isValidElement,
+  useCallback,
   useContext,
+  useImperativeHandle,
   useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
+  type FocusEvent,
+  type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -20,6 +27,7 @@ import {
   type TableStatus,
   type TableVariant,
 } from './table-context';
+import { leaving, rescueFocus } from './table-focus';
 import { useTableSelection, type TableSelectionProps } from './table-selection';
 import { useControlledState } from './use-controlled-state';
 
@@ -34,11 +42,24 @@ export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
   columns?: string;
   /** The sorted column, for `<TableHead column>`. Sorting the rows is up to you. */
   sort?: TableSort | null;
+  /** The column sorted at first, when `sort` is not given. @default null */
   defaultSort?: TableSort | null;
+  /** A sort header was pressed. `null` means the rows are back in their own order. */
   onSortChange?: (sort: TableSort | null) => void;
+  /** Said by screen readers when the body starts loading. @default 'Loading' */
+  loadingLabel?: string;
+  /**
+   * Names the check column while its header holds `check` in place of the
+   * "select all" checkbox. @default 'Selection'
+   */
+  selectionColumnLabel?: string;
 }
 
-/** Name it with `aria-label` or `aria-labelledby`. */
+/**
+ * A table of rows and columns. Name it with `aria-label` or `aria-labelledby`.
+ * Rows keep at least 8rem a column; a narrower table scrolls sideways in its own
+ * box. On a phone, consider `TableStackedRow` instead.
+ */
 export function Table({
   variant = 'tiled',
   columns,
@@ -49,7 +70,14 @@ export function Table({
   selectedKeys,
   defaultSelectedKeys,
   onSelectedKeysChange,
+  selectAllLabel,
+  selectRowLabel,
+  loadingLabel = 'Loading',
+  selectionColumnLabel = 'Selection',
   className,
+  children,
+  ref,
+  tabIndex,
   ...props
 }: TableProps) {
   const [sort, setSort] = useControlledState(sortProp, defaultSort, onSortChange);
@@ -58,22 +86,87 @@ export function Table({
     selectedKeys,
     defaultSelectedKeys,
     onSelectedKeysChange,
+    selectAllLabel,
+    selectRowLabel,
   });
-  const [status, setStatus] = useState<TableStatus>('rows');
+  // Known from the start where the body is a child of the table, so that a table
+  // that opens in a state is rendered in it, on the server too.
+  const [status, setStatus] = useState(() => initialStatus(children));
+  const [message, setMessage] = useState('');
+  const { scrolls, scrollRef } = useScrolls<HTMLDivElement>(ref);
   return (
     <TableContext.Provider
-      value={{ variant, columns, sort, setSort, selection, status, setStatus }}
+      value={{
+        variant,
+        columns,
+        sort,
+        setSort,
+        selection,
+        status,
+        setStatus,
+        setMessage,
+        loadingLabel,
+        selectionColumnLabel,
+      }}
     >
       <div
         role="table"
         {...props}
+        ref={scrollRef}
+        // The keyboard has to be able to scroll it.
+        tabIndex={tabIndex ?? (scrolls ? 0 : undefined)}
         data-slot="table"
-        aria-busy={status === 'loading' || undefined}
+        aria-busy={status === 'loading' || props['aria-busy']}
         data-variant={variant}
-        className={cn('flex w-full flex-col', className)}
-      />
+        className={cn(
+          'flex w-full min-w-0 flex-col rounded-[20px]',
+          'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+          // The padding keeps focus rings from being cut off at the edges. Nothing
+          // scrolls up or down, not even while a row collapses past the end.
+          scrolls && '-m-1 w-auto overflow-x-auto overflow-y-hidden p-1',
+          className,
+        )}
+      >
+        {children}
+      </div>
+      {/* Outside the table, and there before it has anything to say. */}
+      <span role="status" className="sr-only">
+        {message}
+      </span>
     </TableContext.Provider>
   );
+}
+
+function statusOf({ loading, error, children }: TableBodyProps): TableStatus {
+  if (loading) return 'loading';
+  if (error) return 'error';
+  return Children.toArray(children).length === 0 ? 'empty' : 'rows';
+}
+
+function initialStatus(children: ReactNode) {
+  const body = Children.toArray(children).find(
+    (child): child is ReactElement<TableBodyProps> =>
+      isValidElement(child) && child.type === TableBody,
+  );
+  return body ? statusOf(body.props) : 'rows';
+}
+
+/** Whether the content is wider than the box, and a ref that also feeds `forwarded`. */
+function useScrolls<T extends HTMLElement>(forwarded: Ref<T> | undefined) {
+  const [element, setElement] = useState<T | null>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const measure = useCallback(() => {
+    if (element) setScrolls(element.scrollWidth > element.clientWidth + 1);
+  }, [element]);
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    if (!element) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, measure]);
+  useImperativeHandle(forwarded, () => element as T, [element]);
+  return { scrolls, scrollRef: setElement };
 }
 
 /** Folds away while the body shows an error. */
@@ -83,11 +176,12 @@ export function TableHeader({ className, children, ...props }: ComponentProps<'d
     <TableSectionContext.Provider value="header">
       <Collapsible.Root open={status !== 'error'}>
         <Collapsible.Panel
-          render={<div role="rowgroup" {...props} />}
-          // Clipped while it folds, with room left for the focus ring.
-          className={cn('motion-collapse [overflow-clip-margin:4px] [overflow:clip]!', className)}
+          render={<div role="rowgroup" inert={status === 'error'} {...props} />}
+          // Clipped while it folds, with room left for the focus ring. Safari
+          // has no overflow-clip-margin, so it is a clip path.
+          className={cn('motion-collapse min-w-min [clip-path:inset(-4px)] [overflow:visible]!', className)}
         >
-          <div className="pb-0.5">{children}</div>
+          <div className="min-w-min pb-0.5">{children}</div>
         </Collapsible.Panel>
       </Collapsible.Root>
     </TableSectionContext.Provider>
@@ -96,12 +190,20 @@ export function TableHeader({ className, children, ...props }: ComponentProps<'d
 
 function Rows({ children }: { children: ReactNode }) {
   const { variant } = useContext(TableContext);
-  // In the simple table the gap holds the line and 2px either side of it.
-  const list = useListMotion<HTMLDivElement>(children, { gap: variant === 'simple' ? 5 : 2 });
+  // In the simple table the gap holds the line and 2px either side of it, and
+  // a collapsing row keeps drawing that line.
+  const list = useListMotion<HTMLDivElement>(
+    children,
+    variant === 'simple' ? { gap: 5, overhang: 3 } : { gap: 2 },
+  );
   return (
     <div
       ref={list.ref}
-      className={cn('relative flex flex-col', variant === 'simple' ? 'gap-[5px]' : 'gap-0.5')}
+      // As wide as the widest row, so that every row is, when the table scrolls.
+      className={cn(
+        'relative flex min-w-min flex-col',
+        variant === 'simple' ? 'gap-[5px]' : 'gap-0.5',
+      )}
     >
       {list.children}
     </div>
@@ -119,6 +221,17 @@ export interface TableBodyProps extends ComponentProps<'div'> {
   error?: ReactNode;
 }
 
+/** What a screen reader is told about the state that replaced the rows. */
+function messageOf(body: HTMLElement) {
+  // The last layer is the one that is here; those before it are on their way out.
+  const layer = body.firstElementChild?.lastElementChild;
+  if (!layer) return '';
+  const parts = Array.from(layer.querySelectorAll('[data-table-message]'), (part) =>
+    (part.textContent ?? '').trim().replace(/[.!?]?$/, (end) => end || '.'),
+  );
+  return parts.length ? parts.join(' ') : (layer.textContent ?? '');
+}
+
 /** Give the rows a `key`: they are animated as they are added, removed and sorted. */
 export function TableBody({
   loading = false,
@@ -126,20 +239,59 @@ export function TableBody({
   empty,
   error,
   children,
+  ref,
+  onFocus,
+  onBlur,
   ...props
 }: TableBodyProps) {
-  const { setStatus } = useContext(TableContext);
-  const status: TableStatus = loading
-    ? 'loading'
-    : error
-      ? 'error'
-      : Children.toArray(children).length === 0
-        ? 'empty'
-        : 'rows';
-  useLayoutEffect(() => setStatus(status), [status, setStatus]);
+  const { setStatus, setMessage, loadingLabel } = useContext(TableContext);
+  const status = statusOf({ loading, error, children });
+
+  const body = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => body.current as HTMLDivElement, []);
+  const focused = useRef<HTMLElement | null>(null);
+
+  // Runs after the rows and states have been marked as leaving.
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (!element) return;
+    setStatus(status);
+    setMessage(
+      status === 'loading' ? loadingLabel : status === 'rows' ? '' : messageOf(element),
+    );
+
+    const { activeElement } = element.ownerDocument;
+    const held =
+      !activeElement || activeElement === element.ownerDocument.body
+        ? focused.current
+        : (activeElement as HTMLElement);
+    if (!held) return;
+    const table = element.closest('[data-slot="table"]');
+    const left = element.contains(held) && held.closest(leaving);
+    // The header folds away under an error.
+    const folding =
+      status === 'error' && table?.contains(held) && held.closest('[role="rowgroup"]') !== element;
+    if (left || folding) {
+      focused.current = null;
+      rescueFocus(element, held);
+    }
+  });
 
   return (
-    <div role="rowgroup" {...props}>
+    <div
+      role="rowgroup"
+      {...props}
+      ref={body}
+      onFocus={(event: FocusEvent<HTMLDivElement>) => {
+        onFocus?.(event);
+        focused.current = event.target as HTMLElement;
+      }}
+      onBlur={(event: FocusEvent<HTMLDivElement>) => {
+        onBlur?.(event);
+        // Some browsers blur what turns inert at once: that one is remembered.
+        if (!(event.target as Element).closest(leaving)) focused.current = null;
+      }}
+    >
       <CrossFade id={status}>
         {status === 'rows' ? <Rows>{children}</Rows> : null}
         {status === 'loading' ? <Rows>{skeleton}</Rows> : null}

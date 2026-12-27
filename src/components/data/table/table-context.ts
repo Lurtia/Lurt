@@ -4,9 +4,12 @@ import { createContext } from 'react';
 
 import type { TableSelection } from './table-selection';
 
+/** Tiles, or plain rows with lines between them. */
 export type TableVariant = 'tiled' | 'simple';
 
+/** Which column the rows are sorted by, and which way. */
 export interface TableSort {
+  /** The `column` of the sorted `TableHead`. */
   column: string;
   direction: 'ascending' | 'descending';
 }
@@ -22,6 +25,10 @@ export interface TableContextValue {
   selection: TableSelection | null;
   status: TableStatus;
   setStatus: (status: TableStatus) => void;
+  /** What the status region says. */
+  setMessage: (message: string) => void;
+  loadingLabel: string;
+  selectionColumnLabel: string;
 }
 
 export const TableContext = createContext<TableContextValue>({
@@ -32,6 +39,9 @@ export const TableContext = createContext<TableContextValue>({
   selection: null,
   status: 'rows',
   setStatus: () => {},
+  setMessage: () => {},
+  loadingLabel: 'Loading',
+  selectionColumnLabel: 'Selection',
 });
 
 /** A stacked row places its own checkbox. */

@@ -5,12 +5,14 @@ import { useCallback, useContext, useLayoutEffect, useState, type ReactNode } fr
 import { TableContext } from './table-context';
 import { useControlledState } from './use-controlled-state';
 
-/** What the table hands to `renderCheckbox`. */
+/** What the table hands to `renderCheckbox`. Spread it on a `Checkbox`. */
 export interface TableCheckboxProps {
   checked: boolean;
+  /** "Select all" when only some rows are selected. */
   indeterminate: boolean;
   disabled: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** The checkbox's name: `selectAllLabel` or `selectRowLabel`. */
   'aria-label': string;
 }
 
@@ -21,6 +23,8 @@ export interface TableSelection {
   rows: ReadonlyMap<string, boolean>;
   register: (key: string, disabled: boolean) => () => void;
   renderCheckbox: ((props: TableCheckboxProps) => ReactNode) | undefined;
+  selectAllLabel: string;
+  selectRowLabel: (label: string) => string;
 }
 
 export interface TableSelectionProps {
@@ -29,9 +33,16 @@ export interface TableSelectionProps {
    * header. Rows join in by having a `value`.
    */
   renderCheckbox?: (props: TableCheckboxProps) => ReactNode;
+  /** The selected rows, by their `value`. */
   selectedKeys?: string[];
+  /** The rows selected at first, when `selectedKeys` is not given. @default [] */
   defaultSelectedKeys?: string[];
+  /** A checkbox changed. Keys of rows that are not on screen are kept. */
   onSelectedKeysChange?: (keys: string[]) => void;
+  /** Names the checkbox in the header. @default 'Select all rows' */
+  selectAllLabel?: string;
+  /** Names a row's checkbox, given the row's `label`. @default "Select Anna Kowalska" */
+  selectRowLabel?: (label: string) => string;
 }
 
 export function useTableSelection({
@@ -39,6 +50,8 @@ export function useTableSelection({
   selectedKeys,
   defaultSelectedKeys,
   onSelectedKeysChange,
+  selectAllLabel = 'Select all rows',
+  selectRowLabel = (label) => `Select ${label}`,
 }: TableSelectionProps): TableSelection {
   const [initial] = useState(() => defaultSelectedKeys ?? []);
   const [keys, setSelected] = useControlledState(selectedKeys, initial, onSelectedKeysChange);
@@ -54,7 +67,15 @@ export function useTableSelection({
       });
   }, []);
 
-  return { selected: new Set(keys), setSelected, rows, register, renderCheckbox };
+  return {
+    selected: new Set(keys),
+    setSelected,
+    rows,
+    register,
+    renderCheckbox,
+    selectAllLabel,
+    selectRowLabel,
+  };
 }
 
 /** Puts a body row on the list "select all" works through. */
@@ -85,7 +106,7 @@ export function SelectAllCheckbox() {
           ? [...new Set([...selected, ...enabled])]
           : [...selected].filter((key) => !enabled.includes(key)),
       ),
-    'aria-label': 'Select all rows',
+    'aria-label': selection.selectAllLabel,
   });
 }
 
@@ -108,6 +129,6 @@ export function RowCheckbox({
     disabled,
     onCheckedChange: (next) =>
       setSelected(next ? [...selected, value] : [...selected].filter((key) => key !== value)),
-    'aria-label': `Select ${label}`,
+    'aria-label': selection.selectRowLabel(label),
   });
 }

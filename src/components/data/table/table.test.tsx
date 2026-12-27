@@ -61,8 +61,10 @@ describe('Table', () => {
   it('fades out the lines next to a hovered row in the simple table', () => {
     render(<Members variant="simple" />);
     expect(row('Anna')).toHaveClass(
-      'not-first:before:motion-tile',
-      'not-first:not-data-disabled:hover:before:opacity-0',
+      'before:motion-tile',
+      // The first row has no line to show.
+      'first:before:opacity-0',
+      'not-data-disabled:hover:before:opacity-0',
       '[@media(hover:hover)]:[[data-slot=table-row]:not([data-disabled]):hover+&]:before:opacity-0',
     );
   });
