@@ -127,7 +127,8 @@ test('survives being toggled over and over', async ({ page }) => {
 // What a change of content moves.
 const inside = {
   popup: '[role="dialog"]',
-  actions: '[role="dialog"] > div:last-child',
+  // Not `:last-child`: a field announcing its error adds a region after it.
+  actions: '[role="dialog"] .justify-end',
 };
 
 async function openSteps(page: Page, reducedMotion = false) {
