@@ -48,7 +48,12 @@ export function Checkbox({
             if (!details.isCanceled) setUncontrolled(next);
           }}
           inputRef={input}
-          className={cn(checkboxBox, checkboxSizes[size])}
+          className={cn(
+            checkboxBox,
+            checkboxSizes[size],
+            // A 24px target around the box, for a finger and for a box alone.
+            'after:absolute after:-inset-1.5',
+          )}
         >
           <BaseCheckbox.Indicator
             render={(indicator, state) => (
