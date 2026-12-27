@@ -9,6 +9,7 @@ import { Presence } from '../../../lib/presence';
 import { useListKey } from '../internal/list-motion';
 import { useAvatarGroup } from './avatar-group-context';
 import { avatarVariants } from './avatar-variants';
+import { Layers } from './layers';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 export type AvatarColor = 'blue' | 'violet' | 'pink' | 'green' | 'amber' | 'cyan';
@@ -47,7 +48,7 @@ export interface AvatarProps extends Omit<
   src?: string | undefined;
   /** Names the whole avatar. Leave it out where the name is written next to it. */
   alt?: string;
-  initials?: string;
+  initials?: string | undefined;
   /** Shown when there are no initials. @default <User /> */
   icon?: ReactNode;
   /** Shows the status dot. */
@@ -74,9 +75,12 @@ export function Avatar({
   const group = useAvatarGroup();
   const size = sizeProp ?? group?.size ?? 'xs';
   const listKey = useListKey();
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState<string[]>([]);
 
-  const placeholder = !initials && !icon && Boolean(src);
+  const picture = src || imageProps?.srcSet;
+  const isLoaded = picture !== undefined && loaded.includes(picture);
+  const unload = (gone: string) => setLoaded((list) => list.filter((entry) => entry !== gone));
+  const content = initials || (icon ? ':icon' : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
   // too faint to read.
@@ -97,25 +101,36 @@ export function Avatar({
     >
       <span
         className={cn(
-          'motion-fade absolute inset-0 grid place-items-center',
+          'motion-fade absolute inset-0 grid place-content-center place-items-center overflow-hidden rounded-full whitespace-nowrap',
           iconSize[size],
-          loaded && 'opacity-0',
+          isLoaded && 'opacity-0',
         )}
-        aria-hidden={loaded || undefined}
+        aria-hidden={isLoaded || !initials || undefined}
       >
-        {initials ?? <span aria-hidden>{icon ?? (placeholder ? <ImageIcon /> : <User />)}</span>}
+        <Layers id={content} marked className="motion-fade [grid-area:1/1]">
+          {initials || icon || (picture ? <ImageIcon /> : <User />)}
+        </Layers>
       </span>
-      {/* Always there, so that taking `src` away fades the picture out. */}
-      <BaseAvatar.Image
-        {...imageProps}
-        src={src}
-        alt=""
-        className="motion-fade absolute inset-0 size-full rounded-full object-cover"
-        onLoadingStatusChange={(next) => {
-          setLoaded(next === 'loaded');
-          imageProps?.onLoadingStatusChange?.(next);
-        }}
-      />
+      {/* A layer each, so that the old one stays drawn while it fades out. */}
+      <Layers
+        id={picture ?? null}
+        appear={false}
+        onGone={unload}
+        className="motion-fade absolute inset-0 rounded-full"
+      >
+        <BaseAvatar.Image
+          {...imageProps}
+          src={src}
+          alt=""
+          className="motion-fade size-full rounded-full object-cover"
+          onLoadingStatusChange={(next) => {
+            if (!picture) return;
+            if (next === 'loaded') setLoaded((list) => [...list, picture]);
+            else unload(picture);
+            imageProps?.onLoadingStatusChange?.(next);
+          }}
+        />
+      </Layers>
       <Presence present={status}>
         <span
           className={cn(

@@ -77,11 +77,11 @@ describe('Avatar', () => {
   it('fades the initials out under a loaded picture, and back in when it is gone', async () => {
     const { container, rerender } = render(<Avatar initials="AK" src="/anna.png" />);
     await waitFor(() => expect(container.querySelector('img')).toHaveAttribute('src', '/anna.png'));
-    expect(screen.getByText('AK')).toHaveClass('opacity-0', 'motion-fade');
+    expect(screen.getByText('AK').parentElement).toHaveClass('opacity-0', 'motion-fade');
 
     rerender(<Avatar initials="AK" />);
     await waitFor(() => expect(container.querySelector('img')).not.toBeInTheDocument());
-    expect(screen.getByText('AK')).not.toHaveClass('opacity-0');
+    expect(screen.getByText('AK').parentElement).not.toHaveClass('opacity-0');
   });
 });
 
