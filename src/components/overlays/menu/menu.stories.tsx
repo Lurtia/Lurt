@@ -18,12 +18,14 @@ import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
 import { Button } from '../../forms/button';
+import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuLinkItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -103,7 +105,11 @@ function StateColumn({ state }: { state: 'default' | 'hover' | 'disabled' }) {
       <div ref={setContainer} className="relative h-60">
         {container ? (
           <Menu open modal={false}>
-            <MenuTrigger nativeButton={false} render={<span className="block h-px w-62" />} />
+            <MenuTrigger
+              aria-label={`${state} items`}
+              nativeButton={false}
+              render={<span className="block h-px w-62" />}
+            />
             <MenuContent container={container} sideOffset={0} finalFocus={false}>
               <MenuItem icon={<File />} {...forced}>
                 Menu item
@@ -155,7 +161,7 @@ export const Examples: Story = {
 
       <Menu>
         <MenuTrigger
-          aria-label="Account"
+          aria-label="AK, account"
           className="cursor-pointer rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
         >
           {avatar}
@@ -179,7 +185,7 @@ export const Examples: Story = {
 /** Checkbox items toggle and radio items pick one; the menu stays open. */
 export const Selection: Story = {
   render: () => (
-    <div className="flex h-96 justify-center pt-4">
+    <div className="flex h-96 items-start justify-center pt-4">
       <Menu>
         <MenuTrigger render={<Button variant="secondary" size="md" />}>View</MenuTrigger>
         <MenuContent>
@@ -191,6 +197,87 @@ export const Selection: Story = {
             <MenuRadioItem value="date">Sort by date</MenuRadioItem>
             <MenuRadioItem value="size">Sort by size</MenuRadioItem>
           </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
+const folders = Array.from({ length: 40 }, (_, index) => `Folder ${index + 1}`);
+
+/** Long texts are cut to one line, and a long menu scrolls. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex h-110 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Workspaces</MenuTrigger>
+        <MenuContent>
+          <MenuHeader
+            avatar={avatar}
+            title="Anna Maria Kowalska-Wiśniewska of the Northern Office"
+            description="anna.maria.kowalska-wisniewska@northern-office.lurt.dev"
+          />
+          <MenuSeparator />
+          <MenuItem icon={<File />} shortcut="⌘⇧N">
+            Create a new file from the current selection and open it
+          </MenuItem>
+          <MenuLinkItem href="#help" icon={<Link />}>
+            Donaudampfschifffahrtsgesellschaftskapitänskajüte
+          </MenuLinkItem>
+          {folders.map((folder) => (
+            <MenuItem key={folder}>{folder}</MenuItem>
+          ))}
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
+/** A menu in a dialog: Escape closes the menu first, then the dialog. */
+export const InDialog: Story = {
+  render: () => (
+    <div className="flex h-96 items-start justify-center">
+      <Modal>
+        <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit file</ModalTrigger>
+        <ModalContent title="Edit file">
+          <Menu>
+            <MenuTrigger render={<Button variant="secondary" size="md" />}>Actions</MenuTrigger>
+            <MenuContent>
+              <FileItems />
+            </MenuContent>
+          </Menu>
+        </ModalContent>
+      </Modal>
+    </div>
+  ),
+};
+
+function RecentFiles() {
+  const [files, setFiles] = useState(['Roadmap.pdf', 'Budget.xlsx', 'Notes.md']);
+  return (
+    <>
+      {files.map((file) => (
+        <MenuItem
+          key={file}
+          icon={<File />}
+          closeOnClick={false}
+          onClick={() => setFiles((all) => all.filter((other) => other !== file))}
+        >
+          {file}
+        </MenuItem>
+      ))}
+    </>
+  );
+}
+
+/** Choosing an item takes it off the list; focus moves to the next one. */
+export const RemovableItems: Story = {
+  render: () => (
+    <div className="flex h-72 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Recent files</MenuTrigger>
+        <MenuContent>
+          <RecentFiles />
         </MenuContent>
       </Menu>
     </div>

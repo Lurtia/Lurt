@@ -30,7 +30,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Right click the tile (long press on touch). */
+/** Right click the tile, long press it on touch, or Tab to it and press Shift+F10. */
 export const Playground: Story = {
   render: (args) => (
     <div className="h-96">

@@ -8,6 +8,7 @@ import { cn } from '../../../lib/cn';
 import type { OverlayPlacement } from '../types';
 import { ContextKeyboardContext, MenuKindContext } from './menu-context';
 
+/** `danger` marks a destructive action. */
 export type MenuItemVariant = 'default' | 'danger';
 
 const itemBase = [
@@ -88,7 +89,7 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
 /** The check of a selected item. Its space is kept while unchecked. */
 const checkClass = cn(slot, 'text-accent', trailingIcon);
 
-/** Holds the open state of a dropdown menu. */
+/** A dropdown menu: holds its open state (`open`, `defaultOpen`, `onOpenChange`). */
 export function Menu(props: BaseMenu.Root.Props) {
   return (
     <MenuKindContext value="dropdown">
@@ -101,12 +102,21 @@ export function Menu(props: BaseMenu.Root.Props) {
 export const MenuTrigger = BaseMenu.Trigger;
 
 export interface MenuContentProps extends Omit<BaseMenu.Popup.Props, 'className'> {
+  /** Classes of the popup. */
   className?: string;
   /** @default 'bottom', or beside the parent item for a submenu */
   placement?: OverlayPlacement;
   /** @default 'start' */
   align?: BaseMenu.Positioner.Props['align'];
+  /**
+   * Gap to the trigger in px.
+   * @default 8, 16 for a submenu; a context menu opens at the pointer
+   */
   sideOffset?: number;
+  /**
+   * Shift along the trigger's edge in px.
+   * @default 0, -8 for a submenu
+   */
   alignOffset?: number;
   /** Where the popup is portalled to. */
   container?: BaseMenu.Portal.Props['container'];
@@ -175,11 +185,13 @@ export function MenuContent({
 
 export interface MenuItemProps
   extends Omit<BaseMenu.Item.Props, 'className'>, ItemContentProps {
+  /** Added to the item's classes. */
   className?: string;
   /** @default 'default' */
   variant?: MenuItemVariant;
 }
 
+/** An action. It closes the menu unless `closeOnClick` is false. */
 export function MenuItem({
   className,
   variant = 'default',
@@ -199,6 +211,7 @@ export function MenuItem({
 
 export interface MenuLinkItemProps
   extends Omit<BaseMenu.LinkItem.Props, 'className'>, ItemContentProps {
+  /** Added to the item's classes. */
   className?: string;
   /**
    * Whether following the link closes the menu, as a client-side router keeps
@@ -232,6 +245,7 @@ export function MenuLinkItem({
 
 export interface MenuCheckboxItemProps
   extends Omit<BaseMenu.CheckboxItem.Props, 'className'>, ItemContentProps {
+  /** Added to the item's classes. */
   className?: string;
 }
 
@@ -275,6 +289,7 @@ export function MenuRadioGroup({ className, ...props }: MenuRadioGroupProps) {
 
 export interface MenuRadioItemProps
   extends Omit<BaseMenu.RadioItem.Props, 'className'>, ItemContentProps {
+  /** Added to the item's classes. */
   className?: string;
 }
 
@@ -300,6 +315,7 @@ export function MenuRadioItem({
   );
 }
 
+/** A menu inside a menu: a MenuSubmenuTrigger and its MenuContent. */
 export function MenuSubmenu(props: BaseMenu.SubmenuRoot.Props) {
   return (
     <MenuKindContext value="submenu">
@@ -310,6 +326,7 @@ export function MenuSubmenu(props: BaseMenu.SubmenuRoot.Props) {
 
 export interface MenuSubmenuTriggerProps
   extends Omit<BaseMenu.SubmenuTrigger.Props, 'className'>, ItemContentProps {
+  /** Added to the item's classes. */
   className?: string;
 }
 
