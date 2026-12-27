@@ -85,7 +85,7 @@ export const Content: Story = {
         Hold <KeyboardKey>Caps Lock</KeyboardKey> and press{' '}
         <KeyboardKey size="md">Page Down</KeyboardKey> to go on.
       </p>
-      <div dir="ltr" className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap gap-1">
         {['[', ']', '<', '>', '(', ')', '{', '}', '/', '?'].map((key) => (
           <KeyboardKey key={key}>{key}</KeyboardKey>
         ))}
