@@ -42,13 +42,16 @@ function useAnnounced(text: string | null) {
 }
 
 export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
-  /** @default 'accent' */
+  /** The colour. For a spinner on a fill, set a text colour in `className`. @default 'accent' */
   tone?: SpinnerTone;
-  /** @default 'sm' */
+  /** 16, 24, 32 or 48px across. @default 'sm' */
   size?: SpinnerSize;
   /**
-   * What a screen reader hears. Pass `null` when the text next to it already says
-   * what is happening. @default 'Loading'
+   * What a screen reader hears, once, as the spinner appears. Pass `null` (or an
+   * empty string) to hide the spinner from it, when the text next to it already
+   * says what is happening; announce that text yourself, for example in a
+   * `role="status"` that is on the page before the wait starts.
+   * @default 'Loading'
    */
   label?: string | null;
 }
@@ -56,7 +59,7 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 /**
  * A wait of unknown length. It turns once a second on average, speeding up and
  * slowing down; under reduced motion it turns steadily. It fades in by itself. To
- * fade it out, wrap it in `Presence`.
+ * fade it out, wrap it in `Presence`. Set `aria-busy` on what is loading.
  */
 export function Spinner({
   tone = 'accent',
