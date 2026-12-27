@@ -152,6 +152,23 @@
   }
 }
 
+/* An item over a sliding indicator: like motion-state, but selecting it changes
+   the label's colour at the indicator's pace (--indicator-duration), so the old
+   label stays readable until the indicator has left it. Hover stays quick. */
+@utility motion-indicated {
+  transition-property: color, background-color, box-shadow;
+  transition-duration:
+    var(--indicator-duration, var(--lurt-duration-base)),
+    var(--indicator-duration, var(--lurt-duration-base)), var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (hover: hover) {
+    &:not([aria-current], [data-checked], [data-active]):hover {
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+}
+
 /* A label that turns semibold when selected. The variable font animates it. */
 @utility motion-weight {
   transition-property: font-weight;

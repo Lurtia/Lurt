@@ -96,7 +96,7 @@ export function BottomNavigation({
     <span
       aria-hidden
       className={cn(
-        'motion-indicator bg-accent',
+        'motion-indicator -z-10 bg-accent',
         variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
       )}
       style={style}
@@ -152,7 +152,10 @@ const item: Record<BottomNavigationVariant, string> = {
     // The tile fill sits below the sliding accent tile, the content above it.
     'before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:bg-surface-raised before:motion-state',
   ),
-  dock: 'size-12 justify-center rounded-full',
+  dock: cn(
+    'size-12 justify-center rounded-full',
+    'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+  ),
   line: 'w-20 rounded-md text-label-2xs',
 };
 
@@ -163,8 +166,9 @@ const corners: Record<BottomNavigationShape, string> = {
 
 const idle: Record<BottomNavigationVariant, string> = {
   tiles: 'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
-  dock: 'text-text-muted hover:bg-surface-hover hover:text-text active:bg-surface-pressed',
-  line: 'text-text-subtle hover:text-text',
+  dock: 'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
+  // Not text-text: that is what marks the active item, with the marker above it.
+  line: 'text-text-subtle hover:text-text-muted',
 };
 
 const current: Record<BottomNavigationVariant, string> = {
@@ -215,7 +219,7 @@ export function BottomNavigationItem({
         onClick: () => select(key),
         className: cn(
           'relative flex shrink-0 cursor-pointer flex-col items-center gap-1 whitespace-nowrap select-none',
-          'outline-hidden motion-state focus-visible:shadow-focus-accent',
+          'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
           item[variant],
           variant === 'tiles' && corners[shape],
           active ? current[variant] : idle[variant],

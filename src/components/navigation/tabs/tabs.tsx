@@ -59,12 +59,13 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
     <BaseTabs.List
       {...props}
       className={cn(
-        'relative col-start-1 row-start-1 flex w-max',
+        // The indicator sits between the hover hints and the labels.
+        'relative isolate col-start-1 row-start-1 flex w-max',
         variant === 'pill' ? 'gap-1 rounded-full bg-surface-hover p-1' : 'items-end gap-2',
         className,
       )}
     >
-      <BaseTabs.Indicator className={cn('motion-indicator', indicator[variant])} />
+      <BaseTabs.Indicator className={cn('motion-indicator -z-10', indicator[variant])} />
       {children}
     </BaseTabs.List>
   );
@@ -73,7 +74,8 @@ export function TabsList({ className, children, ...props }: TabsListProps) {
 const tab: Record<TabsVariant, string> = {
   pill: cn(
     'h-9 items-center rounded-full px-4 data-active:text-on-accent',
-    'not-data-disabled:not-data-active:hover:bg-surface-pressed',
+    'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+    'not-data-disabled:hover:before:bg-surface-pressed',
   ),
   underline: 'h-[37px] items-start rounded-sm px-2 pt-2.5 data-active:text-accent',
 };
@@ -89,7 +91,7 @@ export function Tab({ className, children, ...props }: TabProps) {
       {...props}
       className={cn(
         'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none',
-        'text-label-md text-text-muted outline-hidden motion-state focus-visible:shadow-focus-accent',
+        'text-label-md text-text-muted outline-hidden motion-indicated focus-visible:shadow-focus-accent',
         'not-data-disabled:not-data-active:hover:text-text',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
         tab[variant],
@@ -101,8 +103,8 @@ export function Tab({ className, children, ...props }: TabProps) {
         <span
           aria-hidden
           className={cn(
-            'absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-line-input opacity-0 motion-state',
-            'group-hover/tab:opacity-100 group-data-active/tab:opacity-0! group-data-disabled/tab:opacity-0!',
+            'absolute inset-x-2 bottom-0 -z-20 h-0.5 rounded-full bg-line-input opacity-0 motion-state',
+            'group-hover/tab:opacity-100 group-data-disabled/tab:opacity-0!',
           )}
         />
       ) : null}
