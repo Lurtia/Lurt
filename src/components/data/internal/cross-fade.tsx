@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import { motionTiming, prefersReducedMotion } from './motion-timing';
+import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 export interface CrossFadeProps {
   /** Content with a new id replaces the old one with a cross-fade. */

@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { motionTiming, prefersReducedMotion } from './motion-timing';
+import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 const ListKeyContext = createContext<string | undefined>(undefined);
 
