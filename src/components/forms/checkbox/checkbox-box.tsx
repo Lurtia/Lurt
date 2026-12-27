@@ -23,6 +23,14 @@ export const checkboxBox = [
   'text-on-accent data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
   'data-disabled:data-unchecked:border-line',
   'data-disabled:data-checked:border-disabled-bg data-disabled:data-indeterminate:border-disabled-bg',
+  // Forced colours keep the border but no fill, so it and the mark carry the
+  // state. Over the hover and disabled colours above, whose selectors are the
+  // more specific.
+  'forced-colors:data-checked:not-data-disabled:border-[Highlight]!',
+  'forced-colors:data-checked:not-data-disabled:text-[Highlight]!',
+  'forced-colors:data-indeterminate:not-data-disabled:border-[Highlight]!',
+  'forced-colors:data-indeterminate:not-data-disabled:text-[Highlight]!',
+  'forced-colors:data-disabled:border-[GrayText]! forced-colors:data-disabled:text-[GrayText]!',
 ];
 
 export const checkboxSizes: Record<CheckboxSize, string> = {
