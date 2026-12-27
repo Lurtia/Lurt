@@ -1,0 +1,86 @@
+# Adding a component
+
+Read [design/rules.md](design/rules.md), then the component's page in [design/components](design/README.md). Sizes, spacing, colours and states come from that export; screenshots are for checking. [`forms/button`](../src/components/forms/button) is the reference.
+
+## Where it goes
+
+| Folder | Design pages |
+|---|---|
+| `forms` | 08 Buttons (done), 09 Inputs, 10 Select, 11 Checkbox, 12 Radio, 13 Switch, 28 OTP input, 29 Number input, 31 Date picker, 32 Slider, 43 Combobox, 45 File upload, 49 Time picker, 57 Color picker, 58 Rating |
+| `overlays` | 21 Tooltip, 24 Modal, 30 Menu, 37 Popover, 38 Drawer, 47 Command palette |
+| `navigation` | 17 Tabs, 18 Breadcrumbs, 19 Pagination, 20 Sidebar, 40 Navbar, 41 Bottom navigation, 42 Drawer layout, 44 Segmented control, 46 Stepper, 60 Link |
+| `data` | 14 Avatar, 15 Badge, 16 Card, 25 Table, 26 Divider, 27 Keyboard key, 39 Accordion, 48 Stats and charts, 50 List, 51 Filters and bulk actions, 52 Timeline, 54 Chat, 55 Tree view, 56 Kanban, 59 Carousel, 61 Code block, 63 Pricing |
+| `feedback` | 22 Alert, 23 Toast, 33 Progress, 34 Spinner, 35 Skeleton, 36 Empty state, 53 Notification center, 62 Banner |
+
+Stay inside your folder. `src/index.ts`, `package.json`, the theme and the test setup are already wired up; every dependency you should need is installed. If you need a component from another folder that does not exist yet, take it as a `ReactNode` prop instead of writing a private copy.
+
+## Files
+
+```
+src/components/<group>/
+  index.ts            export * from './<component>';
+  styles.css          keyframes or @utility rules of this group
+  <component>/
+    <component>.tsx
+    <component>.stories.tsx
+    <component>.test.tsx
+    index.ts          the public exports
+```
+
+## API
+
+- File names in `kebab-case`, components in `PascalCase`. Prop names follow the Figma properties (`variant`, `size`), values in lower case; defaults are the Figma defaults.
+- Start from the Base UI part when there is one, and pass its props through. `className` is a string, merged last with `cn`.
+- Put `'use client'` on files that use hooks or Base UI. Import with relative paths.
+- Control it both ways where it holds state (`value` / `defaultValue` / `onValueChange`), as Base UI does.
+
+## Styling
+
+- Tailwind classes, joined with `cn`; `cva` for variants. No hex values, no `dark:` colour overrides: the tokens switch themselves.
+- Colours are the names in `theme.json`: `bg-surface`, `text-text-muted`, `border-line-input`, `bg-accent-soft`, `bg-surface-elevation-2`. `bg-swatch-*` is for the colour picker.
+- Type is the Figma text style with `/` as `-`: `label/sm` → `text-label-sm`, `body/md/medium` → `text-body-md-medium`, `body/md/regular` → `text-body-md`. `code/*` also needs `font-mono`.
+- Spacing is Tailwind's 4px scale: 2px `0.5`, 8px `2`, 12px `3`, 16px `4`, 24px `6`.
+- Radii: 4 `rounded-sm`, 8 `rounded-md`, 12 `rounded-lg`, 24 `rounded-xl`, 32 `rounded-2xl`, pill `rounded-full`; others arbitrary (`rounded-[6px]`, `rounded-[20px]`).
+- Effect styles: `shadow-elevation-1`, `shadow-soft-3`, `shadow-inset-1`, `shadow-float-label`, `shadow-focus-accent`, `blur-2`, `backdrop-blur-2`.
+- Focus is `outline-hidden focus-visible:shadow-focus-accent`. Fields use a 2px accent border instead (see the rules).
+- Every portalled layer (backdrop, dialog, popover, menu, tooltip) uses `z-modal`, so DOM order stacks them and a select inside a dialog stays on top. Toasts use `z-toast`, sticky bars `z-sticky`.
+- Icons are Lucide, passed in as elements; size them with a wrapper, as `iconSlot` does.
+- In raw CSS use the `--lurt-*` variables (`var(--lurt-accent)`, `var(--lurt-duration-base)`).
+
+## Motion
+
+Put one `motion-*` utility on the element that changes. They set the transition, the hidden state and reduced motion, from [theme tokens](../src/styles/motion.css). Do not add your own `transition-*`, `duration-*` or `ease-*` on the same element.
+
+| Utility | For |
+|---|---|
+| `motion-state` | anything with hover, press, focus, checked or selected |
+| `motion-pop` | tooltip, hover label, popover, menu, select and combobox popups |
+| `motion-dialog`, `motion-backdrop` | dialog popup and its backdrop |
+| `motion-drawer-right` / `-left` / `-top` / `-bottom` | drawer and sheet popups |
+| `motion-from-top` / `-bottom` / `-left` / `-right` | toasts, banners, alerts, floating bars |
+| `motion-fade` | plain fade |
+| `motion-collapse` | `Accordion.Panel`, `Collapsible.Panel` (padding goes on a child) |
+| `motion-collapse-x` | a fixed-width item joining or leaving a row; set `--collapse-gap` |
+| `motion-swap` | stacked alternatives; mark the hidden one `data-inactive` |
+| `motion-indicator` | the sliding pill or underline |
+
+- Base UI parts set `data-starting-style` and `data-ending-style` themselves; the utility is all you add. Do not turn transitions off on `data-instant`.
+- For anything rendered conditionally by you, wrap it: `<Presence present={open}><div className="motion-from-bottom">…</div></Presence>`. `{open && …}` alone vanishes abruptly.
+- Indicators: `Tabs.Indicator` works as is; elsewhere use `useIndicator`.
+- Working examples: [`src/stories/motion.stories.tsx`](../src/stories/motion.stories.tsx) (Storybook: Foundations/Motion).
+
+## Stories
+
+Title `Group/Component`. Give each component a `Playground` with controls and one story that lays out the variants and states like the Figma page; `StateMatrix` and `pseudoStates` from [`src/stories`](../src/stories/state-matrix.tsx) force hover, press and focus. Check it against the screenshots in light and dark (toolbar theme switch).
+
+## Tests
+
+Vitest with Testing Library, next to the component. Test what a user does: roles and names, keyboard, controlled and uncontrolled values, disabled, and that closing or removing works. jsdom has no transitions, so exits finish at once; use `waitFor`.
+
+## Before you finish
+
+```sh
+pnpm check   # typecheck, test, build, build-storybook
+```
+
+If another Storybook is running, start yours on a free port: `pnpm exec storybook dev -p 6007`.
