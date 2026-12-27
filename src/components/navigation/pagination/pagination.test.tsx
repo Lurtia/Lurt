@@ -121,10 +121,10 @@ describe('Pagination', () => {
 
   it('slides the pill to the current item', async () => {
     const { container } = render(<Pagination count={3} />);
-    const pill = container.querySelector<HTMLElement>('.motion-indicator')!;
-    expect(pill.style.getPropertyValue('--indicator-left')).toBe('calc(1 * 2.5rem)');
+    const pill = container.querySelector<HTMLElement>('.motion-page-pill')!;
+    expect(pill.style.getPropertyValue('--pagination-at')).toBe('1');
     await userEvent.click(page(3));
-    expect(pill.style.getPropertyValue('--indicator-left')).toBe('calc(3 * 2.5rem)');
+    expect(pill.style.getPropertyValue('--pagination-at')).toBe('3');
   });
 
   it('can be disabled as a whole', async () => {

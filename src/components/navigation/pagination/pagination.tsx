@@ -30,8 +30,8 @@ export interface PaginationItemProps extends Omit<BaseButton.Props, 'className' 
 }
 
 const arrows = {
-  previous: { label: 'Previous page', icon: <ChevronLeft className="size-4" /> },
-  next: { label: 'Next page', icon: <ChevronRight className="size-4" /> },
+  previous: { label: 'Previous page', icon: <ChevronLeft className="size-4 rtl:rotate-180" /> },
+  next: { label: 'Next page', icon: <ChevronRight className="size-4 rtl:rotate-180" /> },
 };
 
 /** One round item of a pager: a page number or an arrow. */
@@ -50,13 +50,13 @@ export function PaginationItem({
       focusableWhenDisabled
       {...props}
       className={cn(
-        'relative isolate grid size-9 shrink-0 cursor-pointer place-items-center rounded-full select-none',
+        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none',
         'text-label-md text-text outline-hidden',
         'motion-indicated focus-visible:shadow-focus-accent',
         'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
         current
-          ? 'bg-accent text-on-accent'
+          ? 'bg-accent text-on-accent data-disabled:bg-disabled-bg'
           : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
         className,
       )}
@@ -87,11 +87,13 @@ function SlotLabel({
   const previous = before[slot] ?? item;
   const changed = item !== previous;
   const text = (value: number | string) => (typeof value === 'number' ? value : '…');
-  // How many slots away the label comes from, or goes to.
+  // A distance in slots, towards the end of the pager.
   const from = before.indexOf(item);
   const to = items.indexOf(previous);
   const offset = (slots: number) =>
-    ({ '--step': `calc(${slots} * (100% + 0.25rem))` }) as CSSProperties;
+    ({
+      '--step': `calc(var(--pagination-direction, 1) * ${slots} * (100% + 0.25rem))`,
+    }) as CSSProperties;
   const box =
     'pointer-events-none col-start-1 row-start-1 grid size-full place-items-center motion-step';
 
@@ -162,7 +164,8 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
 
 /**
  * Page numbers between a previous and a next arrow, in a `nav` landmark named
- * "Pagination" (rename it with `aria-label`).
+ * "Pagination" (rename it with `aria-label`). On a narrow screen the items
+ * shrink to fit.
  */
 export function Pagination({
   count,
@@ -217,28 +220,45 @@ export function Pagination({
       ?.focus({ preventScroll: true });
   }, [shown]);
 
-  // The items are a fixed size, so where the pill goes is arithmetic.
-  const pill = {
-    '--indicator-left': `calc(${items.indexOf(current) + 1} * 2.5rem)`,
-    '--indicator-width': '2.25rem',
-    '--indicator-height': '2.25rem',
+  // Every item is as wide as the next, 36px unless the numbers need more, and
+  // shrinks with the others when there is no room.
+  const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
+  const sizes = {
+    '--pagination-item': `${width}rem`,
+    '--pagination-ratio': width / 2.25,
   } as CSSProperties;
 
+  const item = 'h-auto w-(--pagination-item) max-w-full aspect-(--pagination-ratio)';
   // The pill sits between the hover fills and the numbers.
-  const layered = 'isolation-auto before:-z-20';
+  const layered = cn(item, 'isolation-auto before:-z-20');
 
   return (
-    <nav aria-label="Pagination" {...props} className={cn('w-max', className)}>
-      <ul ref={list} className="relative isolate flex items-center gap-1">
-        <li
-          aria-hidden
-          className={cn(
-            'motion-indicator -z-10 rounded-full',
-            disabled ? 'bg-disabled-bg' : 'bg-accent',
-          )}
-          style={pill}
-        />
-        <li>
+    <nav
+      aria-label="Pagination"
+      {...props}
+      className={cn('w-max max-w-full min-w-0', className)}
+    >
+      <ul
+        ref={list}
+        style={sizes}
+        // Translations run left to right; in RTL the pager runs the other way.
+        className="relative isolate flex items-center gap-1 rtl:[--pagination-direction:-1]"
+      >
+        <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
+          {/* Items of one width, so it only needs to know how many are before it. */}
+          <span
+            className="motion-page-pill rounded-full"
+            style={{ '--pagination-at': items.indexOf(current) + 1 } as CSSProperties}
+          >
+            <span
+              className={cn(
+                'block size-full rounded-full motion-state',
+                disabled ? 'bg-disabled-bg' : 'bg-accent',
+              )}
+            />
+          </span>
+        </li>
+        <li className="min-w-0">
           <PaginationItem
             type="previous"
             aria-label={previousLabel}
@@ -247,24 +267,27 @@ export function Pagination({
             onClick={() => go(current - 1)}
           />
         </li>
-        {items.map((item, slot) => {
-          const gap = typeof item !== 'number';
+        {items.map((value, slot) => {
+          const gap = typeof value !== 'number';
           return (
             // The slots never move or change in number; their content does.
-            <li key={slot}>
+            <li key={slot} className="min-w-0">
               <PaginationItem
                 data-slot=""
-                aria-label={gap ? undefined : getPageLabel(item)}
+                aria-label={gap ? undefined : getPageLabel(value)}
                 aria-hidden={gap || undefined}
-                current={item === current}
+                current={value === current}
                 disabled={disabled || gap}
                 focusableWhenDisabled={!gap}
                 className={cn(
                   layered,
-                  'aria-[current=page]:bg-transparent',
-                  gap && 'data-disabled:cursor-default data-disabled:text-text',
+                  'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
+                  gap && 'data-disabled:cursor-default',
+                  gap &&
+                    !disabled &&
+                    'data-disabled:text-text',
                 )}
-                onClick={gap ? undefined : () => go(item)}
+                onClick={gap ? undefined : () => go(value)}
               >
                 <SlotLabel
                   slot={slot}
@@ -276,7 +299,7 @@ export function Pagination({
             </li>
           );
         })}
-        <li>
+        <li className="min-w-0">
           <PaginationItem
             type="next"
             aria-label={nextLabel}
