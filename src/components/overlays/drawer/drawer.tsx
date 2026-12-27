@@ -62,10 +62,20 @@ export interface DrawerProps extends Omit<BaseDrawer.Root.Props, 'swipeDirection
   variant?: DrawerVariant;
 }
 
-export function Drawer({ side = 'right', variant = 'edge', ...props }: DrawerProps) {
+export function Drawer({ side = 'right', variant = 'edge', onOpenChange, ...props }: DrawerProps) {
+  const change: DrawerProps['onOpenChange'] = (open, details) => {
+    // The second click of a double-click on the trigger lands outside the drawer
+    // the first one opened.
+    if (!open && details.reason === 'outside-press' && (details.event as MouseEvent).detail > 1) {
+      details.cancel();
+      return;
+    }
+    onOpenChange?.(open, details);
+  };
+
   return (
     <DrawerContext value={{ side, variant }}>
-      <BaseDrawer.Root {...props} swipeDirection={swipeDirections[side]} />
+      <BaseDrawer.Root {...props} onOpenChange={change} swipeDirection={swipeDirections[side]} />
     </DrawerContext>
   );
 }
@@ -101,6 +111,8 @@ export function DrawerContent({
   closeLabel = 'Close',
   container,
   children,
+  onClickCapture,
+  onSubmitCapture,
   ...props
 }: DrawerContentProps) {
   const { side, variant } = useContext(DrawerContext);
@@ -109,18 +121,33 @@ export function DrawerContent({
   const scrollTabStop = useScrollTabStop();
   const handle = sheet ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
-      <span className="h-1 w-10 rounded-full bg-neutral-soft" />
+      <span className="h-1 w-10 rounded-full bg-neutral-soft forced-colors:bg-[CanvasText]" />
     </div>
   ) : null;
 
   return (
     <BaseDrawer.Portal container={container}>
-      <BaseDrawer.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop" />
+      {/* The `starting:` classes animate a drawer that is open from its first render. */}
+      <BaseDrawer.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
       <BaseDrawer.Viewport
         className={cn('fixed inset-0 z-modal flex', sides[side].viewport, floating && 'p-3')}
       >
         <BaseDrawer.Popup
           {...props}
+          // A drawer on its way out still has focus: a second Enter or click must
+          // not run its action again.
+          onClickCapture={(event) => {
+            if (event.currentTarget.hasAttribute('data-closed')) {
+              event.preventDefault();
+              event.stopPropagation();
+            } else onClickCapture?.(event);
+          }}
+          onSubmitCapture={(event) => {
+            if (event.currentTarget.hasAttribute('data-closed')) {
+              event.preventDefault();
+              event.stopPropagation();
+            } else onSubmitCapture?.(event);
+          }}
           // A floating drawer has 12px more to travel before it is off screen.
           style={
             {
@@ -132,6 +159,8 @@ export function DrawerContent({
             // It scrolls as a whole only if title and footer alone do not fit.
             'flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain',
             'bg-surface-raised p-5 text-text shadow-soft-6 outline-hidden wrap-break-word',
+            'starting:opacity-0 starting:[transform:var(--lurt-drawer-closed)]',
+            'motion-reduce:starting:[transform:var(--lurt-drawer-rest)]',
             floating ? 'rounded-2xl' : sides[side].edge,
             sides[side].popup,
             // On a narrow screen a strip of the page stays in sight.
