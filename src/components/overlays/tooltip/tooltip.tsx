@@ -4,7 +4,9 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import {
   cloneElement,
   isValidElement,
+  useEffect,
   useId,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -76,6 +78,32 @@ export function Tooltip({
   const generatedId = useId();
   const popupId = id ?? generatedId;
 
+  const actionsRef = useRef<BaseTooltip.Root.Actions>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const openedByUser = useRef(false);
+
+  // Base UI hears Escape on the trigger. A tooltip opened by the pointer has
+  // focus elsewhere, where a dialog around it would close along with it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const document = triggerRef.current?.ownerDocument;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!openedByUser.current || event.key !== 'Escape' || event.isComposing) return;
+      const target = event.target as Node;
+      if (
+        triggerRef.current?.contains(target) ||
+        document?.getElementById(popupId)?.contains(target)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      actionsRef.current?.close();
+    };
+    document?.addEventListener('keydown', onKeyDown, true);
+    return () => document?.removeEventListener('keydown', onKeyDown, true);
+  }, [isOpen, popupId]);
+
   // The trigger's own description stays; the tooltip's is added while it is open.
   const described =
     isValidElement<{ 'aria-describedby'?: string }>(children) && children.props['aria-describedby']
@@ -89,12 +117,19 @@ export function Tooltip({
     <BaseTooltip.Root
       open={isOpen}
       disabled={disabled}
+      actionsRef={actionsRef}
       onOpenChange={(next, details) => {
         onOpenChange?.(next, details);
-        if (!details.isCanceled) setOwnOpen(next);
+        if (details.isCanceled) return;
+        if (!next || !isOpen) {
+          openedByUser.current =
+            next && (details.reason === 'trigger-hover' || details.reason === 'trigger-focus');
+        }
+        setOwnOpen(next);
       }}
     >
       <BaseTooltip.Trigger
+        ref={triggerRef}
         // The element's own props win over the trigger's, so merge there.
         render={
           described ? cloneElement(described, { 'aria-describedby': describedBy }) : children
