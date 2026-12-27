@@ -55,13 +55,15 @@ describe('Badge', () => {
     expect(screen.getByText('A long label')).toHaveClass('truncate');
   });
 
-  it('leaves elements in the label as they are', () => {
+  it('keeps elements and the spaces between them in one label', () => {
     render(
       <Badge>
-        <em>New</em>
+        <strong>3</strong> seats
       </Badge>,
     );
-    expect(screen.getByText('New').parentElement).not.toHaveClass('truncate');
+    const label = screen.getByText('3').parentElement!;
+    expect(label).toHaveTextContent('3 seats');
+    expect(label).toHaveClass('truncate');
   });
 
   it('replaces a changed label', async () => {

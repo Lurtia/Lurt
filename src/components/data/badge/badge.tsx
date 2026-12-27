@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, type ComponentProps, type CSSProperties } from 'react';
+import { Children, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -15,8 +15,13 @@ export interface BadgeProps extends ComponentProps<'span'> {
   variant?: BadgeVariant;
   /** @default 'neutral' */
   tone?: BadgeTone;
-  /** A dot in the text colour before the label. */
+  /** A dot in the text colour before the label. @default false */
   dot?: boolean;
+  /**
+   * The label. Plain text cross-fades when it changes and ends in an ellipsis
+   * when it does not fit; elements are shown as they are.
+   */
+  children?: ReactNode;
 }
 
 export function Badge({
@@ -27,8 +32,7 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  // A label that is plain text cross-fades when it changes, and ends in an
-  // ellipsis when it does not fit.
+  // Text put together from several parts is one label.
   const parts = Children.toArray(children);
   const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
   const label = isText ? parts.join('') : '';
@@ -42,8 +46,10 @@ export function Badge({
           style={{ '--collapse-gap': '6px' } as CSSProperties}
         />
       </Presence>
-      <CrossFade inline clip={false} id={label}>
-        {label ? <span className="truncate">{label}</span> : children}
+      {/* As high as a line even without a label, or the text would sink while it fades. */}
+      <CrossFade inline clip={false} id={label} className="min-h-4">
+        {/* One box, so that spaces between parts stay; an icon sits in the line. */}
+        <span className="truncate [&>svg]:inline">{label || children}</span>
       </CrossFade>
     </span>
   );
