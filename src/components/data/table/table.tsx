@@ -4,7 +4,13 @@ import { useContext, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { useListMotion } from '../internal/list-motion';
-import { TableContext, TableSectionContext, type TableVariant } from './table-context';
+import {
+  TableContext,
+  TableSectionContext,
+  type TableSort,
+  type TableVariant,
+} from './table-context';
+import { useControlledState } from './use-controlled-state';
 
 export interface TableProps extends ComponentProps<'div'> {
   /** Rows are tiles, or plain with lines and no card around them. @default 'tiled' */
@@ -15,12 +21,25 @@ export interface TableProps extends ComponentProps<'div'> {
    * lays itself out on its own.
    */
   columns?: string;
+  /** The sorted column, for `<TableHead column>`. Sorting the rows is up to you. */
+  sort?: TableSort | null;
+  defaultSort?: TableSort | null;
+  onSortChange?: (sort: TableSort | null) => void;
 }
 
 /** Name it with `aria-label` or `aria-labelledby`. */
-export function Table({ variant = 'tiled', columns, className, ...props }: TableProps) {
+export function Table({
+  variant = 'tiled',
+  columns,
+  sort: sortProp,
+  defaultSort = null,
+  onSortChange,
+  className,
+  ...props
+}: TableProps) {
+  const [sort, setSort] = useControlledState(sortProp, defaultSort, onSortChange);
   return (
-    <TableContext.Provider value={{ variant, columns }}>
+    <TableContext.Provider value={{ variant, columns, sort, setSort }}>
       <div
         role="table"
         {...props}

@@ -4,6 +4,7 @@ import { useContext, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { TableContext } from './table-context';
+import { SortButton } from './table-sort';
 
 export interface TableCellProps extends ComponentProps<'div'> {
   /** `'end'` for row actions and numbers. @default 'start' */
@@ -29,19 +30,36 @@ export function TableCell({ align = 'start', className, ...props }: TableCellPro
   );
 }
 
+export interface TableHeadProps extends TableCellProps {
+  /** Makes the header a sort button for this column. */
+  column?: string;
+}
+
 /** A column header. */
-export function TableHead({ align = 'start', className, ...props }: TableCellProps) {
+export function TableHead({
+  align = 'start',
+  column,
+  className,
+  children,
+  ...props
+}: TableHeadProps) {
+  const { sort } = useContext(TableContext);
   return (
     <div
       role="columnheader"
+      aria-sort={column && sort?.column === column ? sort.direction : undefined}
       {...props}
       className={cn(
         cell,
         'text-body-xs-semibold text-text-muted',
         align === 'end' && 'justify-end',
+        // The button brings its own padding and covers the cell.
+        column && 'px-0',
         className,
       )}
-    />
+    >
+      {column ? <SortButton column={column}>{children}</SortButton> : children}
+    </div>
   );
 }
 
