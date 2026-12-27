@@ -353,7 +353,10 @@ export function BottomNavigationAction({ className, ...props }: BottomNavigation
       {...props}
       className={cn(
         'grid shrink-0 cursor-pointer place-items-center bg-text text-bg shadow-soft-5 outline-hidden',
-        'motion-state hover:bg-text-muted focus-visible:shadow-focus-accent [&_svg]:size-6',
+        'motion-state not-data-disabled:hover:bg-text-muted focus-visible:shadow-focus-accent [&_svg]:size-6',
+        'data-disabled:cursor-not-allowed data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
+        'data-disabled:shadow-none data-disabled:focus-visible:shadow-focus-accent',
+        'forced-colors:data-disabled:text-[GrayText]',
         shape === 'full' ? 'size-15 rounded-full' : 'h-15 w-19 rounded-[20px]',
         className,
       )}
