@@ -269,16 +269,20 @@ export function Select<Multiple extends boolean | undefined = false>({
         <BaseSelect.Positioner
           className="z-modal outline-hidden"
           sideOffset={8}
-          align="start"
+          align="center"
           alignItemWithTrigger={false}
         >
           <BaseSelect.Popup
             className={cn(
               'flex max-h-[min(var(--available-height),25rem)] max-w-(--available-width) flex-col gap-1',
+              // As wide as the field, and grown from the middle of its edge. A
+              // very narrow field gets a 10rem menu, centred on it.
+              'w-(--anchor-width) min-w-40',
+              'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
               'rounded-[28px] bg-surface-raised p-2 shadow-elevation-4 outline-hidden motion-pop',
-              // A search field keeps its width while the options change. The
-              // rows carry the gap below them, hence the smaller bottom padding.
-              searchable ? 'w-60 pb-1' : 'w-max min-w-60',
+              // The rows of a search carry the gap below them, hence the smaller
+              // bottom padding.
+              searchable && 'pb-1',
               popupClassName,
             )}
           >

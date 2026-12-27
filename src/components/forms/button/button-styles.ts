@@ -8,6 +8,18 @@ export const buttonBase = [
   'data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed',
 ];
 
+// Ghost and Soft stay blue under the pointer: more accent in the soft fill, and
+// the text steps up with it to keep its contrast. Figma's neutral surface fills
+// would turn them grey.
+const tintedHover = [
+  'not-data-disabled:hover:bg-[color-mix(in_srgb,var(--lurt-accent)_10%,var(--lurt-accent-soft))]',
+  'not-data-disabled:hover:text-accent-hover',
+];
+const tintedPressed = [
+  'not-data-disabled:active:bg-[color-mix(in_srgb,var(--lurt-accent)_20%,var(--lurt-accent-soft))]',
+  'not-data-disabled:active:text-accent-pressed',
+];
+
 const accentFocus = 'focus-visible:shadow-focus-accent';
 // Figma fills Outline and Ghost with the surface colour when focused.
 const surfaceFocus = 'focus-visible:not-hover:not-active:bg-surface';
@@ -39,14 +51,16 @@ export const buttonVariantStyles = {
   ],
   ghost: [
     'text-accent',
-    'not-data-disabled:hover:bg-accent-soft not-data-disabled:active:bg-surface-pressed',
+    'not-data-disabled:hover:bg-accent-soft',
+    tintedPressed,
     'data-disabled:not-data-loading:text-disabled-text',
     accentFocus,
     surfaceFocus,
   ],
   soft: [
     'bg-accent-soft text-accent',
-    'not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-pressed',
+    tintedHover,
+    tintedPressed,
     'data-disabled:not-data-loading:bg-disabled-bg data-disabled:not-data-loading:text-disabled-text',
     accentFocus,
   ],

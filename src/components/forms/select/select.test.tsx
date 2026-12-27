@@ -43,6 +43,13 @@ describe('Select', () => {
     expect(container.firstChild).toHaveClass('w-40');
   });
 
+  it('opens a menu as wide as the field, centred on it', async () => {
+    render(<Select label="City" options={cities} />);
+    const popup = (await open()).parentElement;
+    expect(popup).toHaveAttribute('data-align', 'center');
+    expect(popup).toHaveClass('w-(--anchor-width)', 'min-w-40', 'motion-pop');
+  });
+
   it('picks an option and shows its label, uncontrolled', async () => {
     const onValueChange = vi.fn();
     render(<Select label="City" options={cities} onValueChange={onValueChange} />);

@@ -43,6 +43,16 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toHaveClass(expected, 'motion-state');
   });
 
+  it.each(['ghost', 'soft'] as const)('keeps %s blue under the pointer', (variant) => {
+    render(<Button variant={variant}>Save</Button>);
+    const states = screen
+      .getByRole('button')
+      .className.split(' ')
+      .filter((name) => /^not-data-disabled:(hover|active):bg-/.test(name));
+    expect(states).toHaveLength(2);
+    for (const state of states) expect(state).toContain('accent');
+  });
+
   it('calls onClick', async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);

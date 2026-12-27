@@ -47,12 +47,17 @@ describe('Switch', () => {
   });
 
   it.each([
-    ['sm', 'w-7', 'size-3', 'data-checked:translate-x-3'],
-    ['md', 'w-9', 'size-4', 'data-checked:translate-x-4'],
-    ['lg', 'w-11', 'size-5', 'data-checked:translate-x-5'],
-  ] as const)('sizes %s', (size, track, thumb, travel) => {
+    ['sm', 'w-7', '3', '3px'],
+    ['md', 'w-9', '4', '4px'],
+    ['lg', 'w-11', '5', '5px'],
+  ] as const)('sizes %s', (size, track, step, stretch) => {
     render(<Switch aria-label="Sounds" size={size} />);
     expect(toggle()).toHaveClass(track, 'motion-state');
-    expect(toggle().firstElementChild).toHaveClass(thumb, travel, 'motion-state');
+    expect(toggle().firstElementChild).toHaveClass(
+      'switch-thumb',
+      `[--switch-size:--spacing(${step})]`,
+      `[--switch-travel:--spacing(${step})]`,
+      `[--switch-stretch:${stretch}]`,
+    );
   });
 });
