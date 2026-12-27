@@ -1,2 +1,138 @@
 /* CSS owned by the feedback group. Utilities first; put only keyframes and
    selectors Tailwind cannot express here. */
+
+/* Progress fills. Figma uses the palette steps success, warning and danger 500,
+   the same in light and dark, and the theme has no semantic token for them. */
+@theme {
+  --color-progress-success: #3ea260;
+  --color-progress-warning: #c08b22;
+  --color-progress-danger: #da503d;
+}
+
+/* An element that opens and closes its own space in the page while it slides and
+   fades, so what comes after it moves up instead of jumping. Content fades once
+   the space has opened, and leaves before it closes. In a gapped column set
+   --collapse-gap to the gap. Takes one child. */
+@utility motion-reflow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, margin, translate, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-delay: 0s, 0s, var(--lurt-duration-instant), var(--lurt-duration-instant);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  & > * {
+    min-height: 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: 0fr;
+    margin-block-end: calc(-1 * var(--collapse-gap, 0px));
+    translate: 0 -0.75rem;
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-fast),
+      var(--lurt-duration-fast);
+    transition-delay: var(--lurt-duration-instant), var(--lurt-duration-instant), 0s, 0s;
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    transition-delay: 0s;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: 1fr;
+      margin-block-end: 0;
+      translate: none;
+    }
+  }
+}
+
+/* A toast in the stack. `transform` holds its place (and follows a swipe),
+   `translate` the way in and out, so the two never fight. Toasts stack upwards;
+   set --lurt-toast-direction: 1 to stack downwards. */
+@utility motion-toast {
+  transform: translate(
+    var(--toast-swipe-movement-x, 0px),
+    calc(
+      var(--toast-swipe-movement-y, 0px) + var(--lurt-toast-direction, -1) *
+        (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 0.75rem)
+    )
+  );
+  translate: 0 0;
+  transition-property: opacity, transform, translate, box-shadow;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  /* Over the limit: kept in the list until there is room for it. */
+  &[data-limited] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -0.75rem);
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-ending-style][data-swipe-direction='right'] {
+    translate: calc(100% + 1rem) 0;
+  }
+  &[data-ending-style][data-swipe-direction='left'] {
+    translate: calc(-100% - 1rem) 0;
+  }
+  &[data-ending-style][data-swipe-direction='down'] {
+    translate: 0 calc(100% + 1rem);
+  }
+  &[data-ending-style][data-swipe-direction='up'] {
+    translate: 0 calc(-100% - 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, box-shadow;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      translate: none;
+    }
+  }
+}
+
+/* The fill of a progress bar growing and changing tone. */
+@utility motion-progress {
+  transition-property: width, background-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
+
+/* The arc of a progress circle. */
+@utility motion-progress-arc {
+  transition-property: stroke-dashoffset, stroke, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: stroke, opacity;
+  }
+}

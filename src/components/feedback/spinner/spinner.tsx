@@ -1,0 +1,76 @@
+import type { ComponentProps } from 'react';
+
+import { cn } from '../../../lib/cn';
+
+export type SpinnerTone = 'accent' | 'neutral';
+export type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
+
+// Diameter and line width in px.
+const sizes: Record<SpinnerSize, { box: number; line: number; className: string }> = {
+  sm: { box: 16, line: 2, className: 'size-4' },
+  md: { box: 24, line: 3, className: 'size-6' },
+  lg: { box: 32, line: 4, className: 'size-8' },
+  xl: { box: 48, line: 5, className: 'size-12' },
+};
+
+export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
+  /** @default 'accent' */
+  tone?: SpinnerTone;
+  /** @default 'sm' */
+  size?: SpinnerSize;
+  /**
+   * What a screen reader hears. Pass `null` when the text next to it already says
+   * what is happening. @default 'Loading'
+   */
+  label?: string | null;
+}
+
+/**
+ * A wait of unknown length; turns once a second, also under reduced motion. It
+ * fades in by itself. To fade it out, wrap it in `Presence`.
+ */
+export function Spinner({
+  tone = 'accent',
+  size = 'sm',
+  label = 'Loading',
+  className,
+  ...props
+}: SpinnerProps) {
+  const { box, line, className: sizeClass } = sizes[size];
+  const radius = (box - line) / 2;
+  const length = 2 * Math.PI * radius;
+  const circle = {
+    cx: box / 2,
+    cy: box / 2,
+    r: radius,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: line,
+  };
+
+  return (
+    <span
+      role={label ? 'status' : undefined}
+      aria-hidden={label ? undefined : true}
+      {...props}
+      className={cn(
+        'inline-block shrink-0 motion-fade starting:opacity-0',
+        tone === 'accent' ? 'text-accent' : 'text-text-muted',
+        sizeClass,
+        className,
+      )}
+    >
+      <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="block size-full animate-spin">
+        <circle {...circle} opacity={0.22} />
+        <circle
+          {...circle}
+          strokeLinecap="round"
+          // A 100 degree arc, from twelve o'clock.
+          strokeDasharray={`${(length * 100) / 360} ${length}`}
+          transform={`rotate(-90 ${box / 2} ${box / 2})`}
+        />
+      </svg>
+      {label ? <span className="sr-only">{label}</span> : null}
+    </span>
+  );
+}
