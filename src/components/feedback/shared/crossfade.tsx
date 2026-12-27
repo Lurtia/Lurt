@@ -12,7 +12,7 @@ interface Layer {
 
 /**
  * Cross-fades its content whenever `swapKey` changes: the old content stays,
- * inert, while it fades out underneath the new one.
+ * inert, while it fades out behind the new one.
  */
 export function Crossfade({
   swapKey,
@@ -38,7 +38,12 @@ export function Crossfade({
 
   const current = { key: swapKey, node: children };
   const { previous } = state;
-  const layers = previous && previous.key !== swapKey ? [previous, current] : [current];
+  // Ordered by key, not by age: a node React moves loses its running transition,
+  // so swapping straight back would jump to full opacity.
+  const layers =
+    previous && previous.key !== swapKey
+      ? [previous, current].sort((a, b) => a.key.localeCompare(b.key))
+      : [current];
 
   return (
     <span className={cn('grid grid-cols-[minmax(0,1fr)]', className)}>
