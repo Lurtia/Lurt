@@ -1,11 +1,15 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
-import { StrictMode } from 'react';
+// Spinner is not interactive: it takes no focus, keys, pointer or value, so there
+// is nothing controlled, disabled or submitted with a form to test.
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createRef, StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Presence } from '../../../lib/presence';
 import { Spinner } from './spinner';
+import * as stories from './spinner.stories';
 
 afterEach(() => vi.useRealTimers());
 
@@ -15,6 +19,7 @@ describe('Spinner', () => {
   it('is a status that says it is loading', async () => {
     render(<Spinner />);
     expect(await screen.findByText('Loading')).toBe(screen.getByRole('status').lastElementChild);
+    await expectNoA11yViolations();
   });
 
   it('takes its own label', async () => {
@@ -54,10 +59,11 @@ describe('Spinner', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('is hidden from screen readers without a label', () => {
-    const { container } = render(<Spinner label={null} />);
+  it.each([null, ''])('is hidden from screen readers with the label %j', (label) => {
+    const { container } = render(<Spinner label={label} />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+    expect(container).toHaveTextContent('');
   });
 
   it.each([
@@ -71,13 +77,45 @@ describe('Spinner', () => {
     expect(spinner).toHaveClass(className);
     expect(spinner.querySelector('[stroke-linecap="round"]')).toHaveAttribute('stroke-width', line);
     expect(spinner.querySelector('svg')).toHaveClass('animate-spinner');
+    expect(spinner.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('is accent by default and can be neutral', () => {
+  it('is small and accent by default and can be neutral', () => {
     const { rerender } = render(<Spinner />);
-    expect(screen.getByRole('status')).toHaveClass('text-accent');
+    expect(screen.getByRole('status')).toHaveClass('size-4', 'text-accent');
     rerender(<Spinner tone="neutral" />);
     expect(screen.getByRole('status')).toHaveClass('text-text-muted');
+  });
+
+  it('forwards its ref, attributes and handlers to the element', () => {
+    const ref = createRef<HTMLSpanElement>();
+    const onClick = vi.fn();
+    render(
+      <Spinner
+        ref={ref}
+        id="sync"
+        data-kind="sync"
+        aria-describedby="why"
+        style={{ marginBlockStart: 4 }}
+        onClick={onClick}
+      />,
+    );
+    const spinner = screen.getByRole('status');
+    expect(ref.current).toBe(spinner);
+    expect(spinner).toHaveAttribute('id', 'sync');
+    expect(spinner).toHaveAttribute('data-kind', 'sync');
+    expect(spinner).toHaveAttribute('aria-describedby', 'why');
+    expect(spinner.style.marginBlockStart).toBe('4px');
+    fireEvent.click(spinner);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('lets a class of the caller win', () => {
+    render(<Spinner className="absolute text-on-accent" />);
+    const spinner = screen.getByRole('status');
+    expect(spinner).toHaveClass('absolute', 'text-on-accent', 'motion-fade');
+    expect(spinner).not.toHaveClass('relative');
+    expect(spinner).not.toHaveClass('text-accent');
   });
 
   it('keeps its hidden label inside itself', () => {
@@ -121,4 +159,6 @@ describe('Spinner', () => {
     );
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
   });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
 });
