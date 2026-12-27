@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
-import { Alert, type AlertTone, type AlertVariant } from './alert';
+import { Alert, type AlertProps, type AlertTone, type AlertVariant } from './alert';
 
 const tones: AlertTone[] = ['info', 'success', 'warning', 'danger'];
 const variants: AlertVariant[] = ['tinted', 'card'];
@@ -99,6 +99,65 @@ export const Dismissible: Story = {
             title="A new version is ready"
             message="Reload to get it."
           />
+        </div>
+        <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
+      </div>
+    );
+  },
+};
+
+export const TitleOnly: Story = {
+  render: () => (
+    <div className="flex w-110 flex-col gap-3">
+      <Alert title="Saved" />
+      <Alert title="Saved" dismiss={false} />
+      <Alert variant="card" tone="warning" title="You are offline" message="" />
+    </div>
+  ),
+};
+
+/** Long words and texts wrap, and two actions that do not fit go on two lines. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="max-w-110">
+      <Alert
+        tone="danger"
+        title="The export of Quarterly_revenue_by_region_and_product_line_final_v3.csv failed"
+        message={`The server answered with ${'internal_server_error_'.repeat(5)}while it was writing the file. Nothing was changed. Try again in a few minutes, or export fewer rows at a time if it keeps happening.`}
+        action={
+          <>
+            <Button variant="secondary">Try the export again</Button>
+            <Button variant="secondary">Choose fewer rows to export</Button>
+          </>
+        }
+      />
+    </div>
+  ),
+};
+
+const steps: Pick<AlertProps, 'tone' | 'title' | 'message' | 'action' | 'dismiss'>[] = [
+  { tone: 'info', title: 'Uploading', message: 'Three files left.', dismiss: false },
+  {
+    tone: 'success',
+    title: 'Upload complete',
+    message:
+      'All three files are in the project. Everyone with access can open them now, and you will find them under Files.',
+    action: learnMore('tinted'),
+  },
+  { tone: 'danger', title: 'Upload failed' },
+];
+
+/** New content in an open alert cross-fades, and the height eases to it. */
+export const ContentChanges: Story = {
+  render: function Render() {
+    const [step, setStep] = useState(0);
+    return (
+      <div className="flex w-110 flex-col items-start gap-3">
+        <Button variant="secondary" size="md" onClick={() => setStep((step + 1) % steps.length)}>
+          Next step
+        </Button>
+        <div className="self-stretch">
+          <Alert {...steps[step]!} title={steps[step]!.title} />
         </div>
         <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
       </div>
