@@ -1,3 +1,4 @@
+export { ContextMenu, ContextMenuTrigger } from './context-menu';
 export {
   Menu,
   MenuCheckboxItem,
