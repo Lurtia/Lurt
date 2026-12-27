@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Copy, Share2, Trash2 } from 'lucide-react';
+import { Copy, Link2, Share2, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
-import { IconButton } from '../../forms/button';
+import { Button, IconButton } from '../../forms/button';
+import { Modal, ModalContent, ModalTrigger } from '../modal';
 import type { OverlayPlacement } from '../types';
 import { Tooltip, TooltipProvider, type TooltipVariant } from './tooltip';
 
@@ -102,5 +103,105 @@ export const Examples: Story = {
         </Tooltip>
       </div>
     </TooltipProvider>
+  ),
+};
+
+/**
+ * A long sentence wraps, a word with no break is broken, and a side with no room
+ * gives way to another one.
+ */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-full justify-between gap-2 pt-40">
+      <Tooltip label="Copies a public link that anyone in your organisation can open" placement="left">
+        <Button variant="secondary">Sentence</Button>
+      </Tooltip>
+      <Tooltip label={'Pneumonoultramicroscopicsilicovolcanoconiosis'}>
+        <Button variant="secondary">Word</Button>
+      </Tooltip>
+      <Tooltip
+        label={
+          <>
+            Copies the <strong>whole</strong> link
+          </>
+        }
+        placement="right"
+      >
+        <Button variant="secondary">Markup</Button>
+      </Tooltip>
+    </div>
+  ),
+};
+
+/** No text, no bubble; a disabled tooltip leaves its trigger usable. */
+export const Empty: Story = {
+  render: () => (
+    <div className="flex w-max gap-8 p-6 pt-16">
+      <Tooltip label="">
+        <Button variant="secondary">No text</Button>
+      </Tooltip>
+      <Tooltip label="Never shown" disabled>
+        <Button variant="secondary">Disabled tooltip</Button>
+      </Tooltip>
+    </div>
+  ),
+};
+
+/**
+ * Move between the two to see the group open at once. Pressing the link button
+ * keeps its tooltip open and changes its text: the bubble eases to the new size.
+ */
+export const Motion: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [copied, setCopied] = useState(false);
+    return (
+      <TooltipProvider>
+        <div className="flex justify-center gap-8 p-24">
+          <Tooltip
+            id="tooltip-copy-link"
+            label={copied ? 'Link copied to the clipboard' : 'Copy link'}
+            open={open}
+            onOpenChange={(next, details) => {
+              if (details.reason === 'trigger-press') {
+                details.cancel();
+                return;
+              }
+              setOpen(next);
+              if (next) setCopied(false);
+            }}
+          >
+            <IconButton
+              variant="secondary"
+              aria-label="Copy link"
+              onClick={() => setCopied((value) => !value)}
+            >
+              <Link2 />
+            </IconButton>
+          </Tooltip>
+          <Tooltip id="tooltip-delete" label="Delete this file">
+            <IconButton variant="secondary" aria-label="Delete">
+              <Trash2 />
+            </IconButton>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
+    );
+  },
+};
+
+/** Escape closes the tooltip first and the dialog second. */
+export const InDialog: Story = {
+  render: () => (
+    <Modal>
+      <ModalTrigger render={<Button variant="secondary">Open dialog</Button>} />
+      <ModalContent title="Share">
+        <Tooltip label="Copy link">
+          <IconButton variant="secondary" aria-label="Copy link">
+            <Copy />
+          </IconButton>
+        </Tooltip>
+      </ModalContent>
+    </Modal>
   ),
 };
