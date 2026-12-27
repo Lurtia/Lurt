@@ -17,6 +17,7 @@ import { IconButton } from '../../forms/button';
 import type { OverlayPlacement } from '../types';
 import { useFocusRescue } from './use-focus-rescue';
 import { useScrollTabStop } from './use-scroll-tab-stop';
+import { useSheetHeight } from './use-sheet-height';
 
 export type DrawerSide = OverlayPlacement;
 export type DrawerVariant = 'edge' | 'floating';
@@ -132,14 +133,19 @@ export function DrawerContent({
   const floating = variant === 'floating';
   const sheet = side === 'bottom' || side === 'top';
   const scrollTabStop = useScrollTabStop();
+  const sheetHeight = useSheetHeight();
   const focusRescue = useFocusRescue(opener);
   // On the header: it is always there, and the popup is its parent.
   const popupChild = useCallback(
     (node: HTMLDivElement | null) => {
       const stopRescue = focusRescue(node);
-      return stopRescue;
+      const stopEasing = sheet ? sheetHeight(node) : undefined;
+      return () => {
+        stopRescue?.();
+        stopEasing?.();
+      };
     },
-    [focusRescue],
+    [sheet, focusRescue, sheetHeight],
   );
   const handle = sheet ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
