@@ -484,7 +484,9 @@ test.describe('keyboard and focus', () => {
     await openStory(page, 'forms-select--playground');
     const trigger = page.getByRole('combobox');
     await tabTo(page, trigger);
-    // Typing on the closed field picks.
+    // Typing on the closed field picks, once a tick after focus has mounted the
+    // options.
+    await expect(page.locator('[role=option]').first()).toBeAttached();
     await page.keyboard.press('a');
     await expect(trigger).toHaveText('Alphabetical');
     await expect(listbox(page)).toBeHidden();
@@ -563,7 +565,7 @@ test.describe('keyboard and focus', () => {
         : [city, teams];
       await tabTo(page, from);
       await page.keyboard.press('Enter');
-      await expect(listbox(page)).toBeVisible();
+      await expect(searchable ? page.getByRole('searchbox') : active(page)).toBeFocused();
       await pressTab(page);
       await expect(listbox(page)).toBeHidden();
       await expect(to).toBeFocused();
@@ -588,6 +590,7 @@ test.describe('keyboard and focus', () => {
     await toggle(page, 'more options')();
     await combobox(page).focus();
     await page.keyboard.press('Enter');
+    await expect(active(page)).toBeFocused();
     await page.keyboard.press('End');
     await expect(active(page)).toHaveText('Leek');
     await toggle(page, 'more options')();
@@ -623,6 +626,7 @@ test.describe('keyboard and focus', () => {
     });
     await expectSmooth(recording);
     await expect(page.getByRole('option', { name: 'Option 150' })).toBeInViewport();
+    await expect(active(page)).toBeFocused();
     await page.keyboard.press('End');
     await expect(page.getByRole('option', { name: 'Option 300' })).toBeInViewport();
     await page.keyboard.press('Home');
@@ -748,7 +752,9 @@ test.describe('forced colours', () => {
       });
       await page.getByRole('combobox').focus();
       await page.keyboard.press('Enter');
-      await expect(listbox(page)).toBeVisible();
+      await expect(
+        searchable ? page.getByRole('searchbox') : page.locator('[role=option]:focus'),
+      ).toBeFocused();
       await page.keyboard.press('ArrowDown');
       await settle(page);
       const options = await page.getByRole('option').all();
