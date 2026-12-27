@@ -1,9 +1,13 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { Form } from '@base-ui/react/form';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState } from 'react';
+import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { keepLeaving, toRows } from './rows';
 import { Select, type SelectOptions } from './select';
+import * as stories from './select.stories';
 
 const cities: SelectOptions = [
   { value: 'ber', label: 'Berlin' },
@@ -197,5 +201,369 @@ describe('Select', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(onSubmit).toHaveBeenCalledWith('waw');
+  });
+});
+
+describe('Select props', () => {
+  it('puts attributes and handlers on the trigger, next to its own', async () => {
+    const onClick = vi.fn();
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <>
+        <span id="note">A note.</span>
+        <Select
+          label="City"
+          helper="Where you live."
+          options={cities}
+          id="city"
+          data-testid="field"
+          style={{ width: 100 }}
+          title="Pick one"
+          aria-describedby="note"
+          onClick={onClick}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+        />
+      </>,
+    );
+    expect(screen.getByTestId('field')).toBe(trigger());
+    expect(trigger()).toHaveAttribute('id', 'city');
+    expect(trigger()).toHaveAttribute('title', 'Pick one');
+    expect(trigger()).toHaveStyle({ width: '100px' });
+    expect(trigger()).toHaveAccessibleDescription('A note. Where you live.');
+
+    await userEvent.tab();
+    await userEvent.keyboard('x');
+    await userEvent.tab();
+    expect(onFocus).toHaveBeenCalled();
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(onBlur).toHaveBeenCalled();
+    await open();
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('forwards the ref of the hidden input', () => {
+    const input = createRef<HTMLInputElement>();
+    render(<Select label="City" name="city" options={cities} inputRef={input} />);
+    expect(input.current).toHaveAttribute('name', 'city');
+  });
+
+  it('keeps a value the parent does not change', async () => {
+    const onValueChange = vi.fn();
+    render(<Select label="City" options={cities} value="ber" onValueChange={onValueChange} />);
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    expect(onValueChange).toHaveBeenCalledWith('lis', expect.anything());
+    expect(trigger()).toHaveTextContent('Berlin');
+  });
+
+  it('keeps its value when the change is canceled', async () => {
+    render(
+      <Select
+        label="City"
+        options={cities}
+        defaultValue="ber"
+        onValueChange={(_, details) => details.cancel()}
+      />,
+    );
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    expect(trigger()).toHaveTextContent('Berlin');
+  });
+
+  it('can be opened from outside, and stays as the parent says', async () => {
+    const onOpenChange = vi.fn();
+    const view = render(
+      <Select label="City" options={cities} open onOpenChange={onOpenChange} />,
+    );
+    await screen.findByRole('listbox');
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    view.rerender(<Select label="City" options={cities} open={false} />);
+    await closed();
+  });
+
+  it('starts open with defaultOpen', async () => {
+    render(<Select label="City" options={cities} defaultOpen />);
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  });
+});
+
+describe('Select in a form', () => {
+  const data = (form: HTMLFormElement) => [...new FormData(form)];
+
+  it('goes back to its default on reset', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <form aria-label="Trip">
+        <Select
+          label="City"
+          name="city"
+          options={cities}
+          defaultValue="waw"
+          onValueChange={onValueChange}
+        />
+        <Select label="Stops" name="stops" options={cities} multiple searchable />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const form = screen.getByRole<HTMLFormElement>('form');
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    await closed();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Stops' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Berlin' }));
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    expect(data(form)).toEqual([
+      ['city', 'lis'],
+      ['stops', 'ber'],
+    ]);
+    onValueChange.mockClear();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(trigger()).toHaveTextContent('Warsaw'));
+    expect(screen.getByRole('combobox', { name: 'Stops' })).toHaveTextContent('Choose an option');
+    expect(data(form)).toEqual([['city', 'waw']]);
+    // As with a native field, a reset is not a change.
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps its value when the reset is canceled, or belongs to another form', async () => {
+    render(
+      <>
+        <form id="trip" onReset={(event) => event.preventDefault()}>
+          <button type="reset">Reset trip</button>
+        </form>
+        <form>
+          <button type="reset">Reset other</button>
+        </form>
+        <Select label="City" name="city" form="trip" options={cities} defaultValue="waw" />
+      </>,
+    );
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    await closed();
+    for (const name of ['Reset trip', 'Reset other']) {
+      await userEvent.click(screen.getByRole('button', { name }));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+      expect(trigger()).toHaveTextContent('Lisbon');
+    }
+  });
+
+  it('is reset by the form named in `form`', async () => {
+    render(
+      <>
+        <form id="trip">
+          <button type="reset">Reset</button>
+        </form>
+        <Select label="City" name="city" form="trip" options={cities} />
+      </>,
+    );
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    await closed();
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(trigger()).toHaveTextContent('Choose an option'));
+  });
+
+  it('holds back a form while a required value is missing', async () => {
+    const onSubmit = vi.fn((event) => event.preventDefault());
+    render(
+      <Form onSubmit={onSubmit}>
+        <Select label="City" name="city" options={cities} required />
+        <button>Send</button>
+      </Form>,
+    );
+    expect(trigger()).toHaveAttribute('aria-required', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(trigger()).toHaveFocus();
+    expect(trigger()).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger()).toHaveAccessibleDescription('Constraints not satisfied');
+
+    await open();
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    await closed();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it('submits nothing while disabled', () => {
+    render(
+      <form aria-label="Trip">
+        <Select label="City" name="city" options={cities} defaultValue="waw" disabled />
+      </form>,
+    );
+    expect(data(screen.getByRole<HTMLFormElement>('form'))).toEqual([]);
+  });
+});
+
+describe('Select content', () => {
+  it('says there is nothing to pick, and describes the list with it', async () => {
+    render(<Select label="City" options={[]} emptyMessage="Nowhere to go" />);
+    const listbox = await open();
+    expect(within(listbox).queryByRole('option')).not.toBeInTheDocument();
+    expect(listbox).toHaveAccessibleDescription('Nowhere to go');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    expect(trigger()).toHaveFocus();
+  });
+
+  it('has no heading for a group without options', async () => {
+    render(<Select label="City" options={[{ label: 'Empty', options: [] }, ...cities]} />);
+    await open();
+    expect(screen.queryByText('Empty')).not.toBeInTheDocument();
+  });
+
+  it('follows its options while open', async () => {
+    const view = render(<Select label="City" options={[]} defaultValue="lis" open />);
+    // Until its option arrives, the value stands for itself.
+    expect(screen.getByRole('combobox', { hidden: true })).toHaveTextContent('lis');
+    view.rerender(<Select label="City" options={cities} defaultValue="lis" open />);
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(4));
+    expect(screen.getByRole('option', { name: 'Lisbon' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('combobox', { hidden: true })).toHaveTextContent('Lisbon');
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+
+    view.rerender(<Select label="City" options={food} defaultValue="lis" open />);
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2));
+    expect(screen.getByRole('group', { name: 'Fruit' })).toHaveTextContent('Apple');
+    await waitFor(() => expect(screen.queryByText('Berlin')).not.toBeInTheDocument());
+
+    view.rerender(<Select label="City" options={[]} defaultValue="lis" open />);
+    await waitFor(() => expect(screen.queryByText('Apple')).not.toBeInTheDocument());
+    expect(screen.queryByText('Fruit')).not.toBeInTheDocument();
+    expect(screen.getByText('No results')).toBeInTheDocument();
+  });
+
+  it('takes hundreds of options', async () => {
+    const many = Array.from({ length: 300 }, (_, index) => ({
+      value: String(index),
+      label: `Option ${index}`,
+    }));
+    render(<Select label="City" options={many} searchable />);
+    await userEvent.click(trigger());
+    await userEvent.type(await screen.findByRole('searchbox'), '299');
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1));
+  });
+
+  it('reports how many options a search left, in words of your own', async () => {
+    render(
+      <Select
+        label="City"
+        options={cities}
+        searchable
+        resultsMessage={(count) => `Znaleziono: ${count}`}
+      />,
+    );
+    await userEvent.click(trigger());
+    const search = await screen.findByRole('searchbox');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    await userEvent.type(search, 'a');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Znaleziono: \d$/));
+  });
+
+  it('takes a translated search field', async () => {
+    render(<Select label="City" options={cities} searchable searchPlaceholder="Szukaj" />);
+    await userEvent.click(trigger());
+    expect(await screen.findByRole('searchbox', { name: 'Szukaj' })).toHaveAttribute(
+      'placeholder',
+      'Szukaj',
+    );
+  });
+});
+
+describe('Select lifecycle', () => {
+  it('works in Strict Mode', async () => {
+    render(
+      <StrictMode>
+        <Select label="City" options={cities} searchable />
+      </StrictMode>,
+    );
+    await userEvent.click(trigger());
+    const search = await screen.findByRole('searchbox');
+    await userEvent.type(search, 'zz');
+    await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0));
+    await userEvent.clear(search);
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(4));
+    await userEvent.click(screen.getByRole('option', { name: 'Lisbon' }));
+    expect(trigger()).toHaveTextContent('Lisbon');
+    await closed();
+  });
+
+  it('takes being opened and closed quickly, and removed while open', async () => {
+    const view = render(<Select label="City" options={cities} />);
+    for (let index = 0; index < 4; index++) {
+      await open();
+      await userEvent.keyboard('{Escape}');
+    }
+    await open();
+    view.unmount();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('Select accessibility', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('names the list and the search like the field', async () => {
+    render(<Select aria-label="City" options={cities} searchable />);
+    await userEvent.click(trigger());
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('City');
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('City');
+  });
+
+  it('names the list by another element', async () => {
+    render(
+      <>
+        <h2 id="heading">City</h2>
+        <Select aria-labelledby="heading" options={cities} />
+      </>,
+    );
+    expect(await open()).toHaveAccessibleName('City');
+  });
+
+  it.each([
+    ['open', {}],
+    ['open with groups', { options: food }],
+    ['empty', { options: [] }],
+    ['empty and searchable', { options: [], searchable: true }],
+    ['invalid and multiple', { error: 'This field is required.', multiple: true }],
+  ])('is accessible when %s', async (_, props) => {
+    render(<Select label="City" options={cities} {...props} />);
+    await userEvent.click(trigger());
+    await screen.findByRole('listbox');
+    await expectNoA11yViolations();
+  });
+});
+
+describe('rows of the list', () => {
+  const rows = (options: SelectOptions) =>
+    toRows([{ label: undefined, options: options as { value: string; label: string }[] }]);
+  const names = (list: ReturnType<typeof rows>) =>
+    list.map((row) => `${row.option!.value}${row.gone ? '!' : ''}`);
+  const option = (value: string) => ({ value, label: value });
+
+  it('keeps a row that is gone after the one it followed', () => {
+    const before = rows(['a', 'b', 'c', 'd'].map(option));
+    expect(names(keepLeaving(before, rows(['a', 'd', 'e'].map(option))))).toEqual([
+      'a',
+      'b!',
+      'c!',
+      'd',
+      'e',
+    ]);
+    expect(names(keepLeaving(before, rows(['b', 'c'].map(option))))).toEqual([
+      'a!',
+      'b',
+      'c',
+      'd!',
+    ]);
+    expect(names(keepLeaving(before, []))).toEqual(['a!', 'b!', 'c!', 'd!']);
   });
 });
