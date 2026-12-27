@@ -1,12 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Plus, RefreshCw, X } from 'lucide-react';
+import { MailCheck, Plus, RefreshCw, Rocket, Upload, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
-import { EmptyState, type EmptyStateSize, type EmptyStateType } from './empty-state';
+import {
+  EmptyState,
+  type EmptyStateSize,
+  type EmptyStateTone,
+  type EmptyStateType,
+} from './empty-state';
 
 const sizes: EmptyStateSize[] = ['default', 'compact'];
 const types: EmptyStateType[] = ['no-data', 'no-results', 'error'];
+const tones: EmptyStateTone[] = ['neutral', 'success', 'warning', 'danger', 'info'];
 
 const copy: Record<EmptyStateType, { title: string; description: string }> = {
   'no-data': {
@@ -48,8 +54,12 @@ const meta = {
   argTypes: {
     size: { control: 'inline-radio', options: sizes },
     type: { control: 'inline-radio', options: types },
+    tone: { control: 'inline-radio', options: tones },
+    iconColor: { control: 'color' },
     action: { control: false },
     icon: { control: false },
+    children: { control: false },
+    swapKey: { control: false },
   },
 } satisfies Meta<typeof EmptyState>;
 
@@ -97,6 +107,104 @@ export const Examples: Story = {
       <div className={`${card} w-70`}>{example('error', 'compact')}</div>
     </div>
   ),
+};
+
+/** Every tone, and any colour of your own. */
+export const Tones: Story = {
+  render: () => (
+    <div className="grid w-max grid-cols-[repeat(3,280px)] items-start gap-6 rounded-xl bg-surface p-6">
+      {tones.map((tone) => (
+        <div key={tone} className={card}>
+          <EmptyState size="compact" tone={tone} title={tone} description="A preset tone." />
+        </div>
+      ))}
+      <div className={card}>
+        <EmptyState
+          size="compact"
+          iconColor="var(--lurt-avatar-violet-fg)"
+          icon={<Rocket />}
+          title="Own colour"
+          description="Any CSS colour."
+        />
+      </div>
+    </div>
+  ),
+};
+
+/** `children` takes anything; `icon={null}` leaves the whole block to you. */
+export const CustomContent: Story = {
+  render: () => (
+    <div className="flex w-max items-start gap-6 rounded-xl bg-surface p-6">
+      <div className={`${card} w-90`}>
+        <EmptyState
+          tone="info"
+          icon={<Upload />}
+          title="No files yet"
+          description="These formats work."
+          action={
+            <Button size="md" leftIcon={<Upload />}>
+              Upload
+            </Button>
+          }
+        >
+          <ul className="flex justify-center gap-2">
+            {['PDF', 'PNG', 'CSV'].map((format) => (
+              <li key={format} className="rounded-full bg-row px-3 py-1 text-body-xs">
+                {format}
+              </li>
+            ))}
+          </ul>
+        </EmptyState>
+      </div>
+      <div className={`${card} w-90`}>
+        <EmptyState icon={null}>
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex gap-0.5">
+              {['bg-avatar-blue-bg', 'bg-avatar-pink-bg', 'bg-avatar-green-bg'].map((colour) => (
+                <span key={colour} className={`${colour} size-12 rounded-lg`} />
+              ))}
+            </div>
+            <p className="text-body-md text-text-muted">A drawing of your own, and nothing else.</p>
+          </div>
+        </EmptyState>
+      </div>
+    </div>
+  ),
+};
+
+/** States of your own cross-fade by `swapKey`, and the height follows. */
+export const ChangingCustom: Story = {
+  render: function Render() {
+    const [sent, setSent] = useState(false);
+    return (
+      <div className="w-90 rounded-xl bg-surface p-3">
+        <div className={card}>
+          <EmptyState
+            swapKey={sent ? 'sent' : 'invite'}
+            tone={sent ? 'success' : 'neutral'}
+            icon={sent ? <MailCheck /> : <UserPlus />}
+            title={sent ? 'Invites sent' : 'Invite your team'}
+            description={sent ? undefined : 'Projects are better shared.'}
+            action={
+              <Button variant="secondary" size="md" onClick={() => setSent((value) => !value)}>
+                {sent ? 'Back' : 'Send invites'}
+              </Button>
+            }
+          >
+            {sent ? null : (
+              <ul className="flex flex-col gap-0.5 text-body-sm">
+                {['ada@lurt.dev', 'grace@lurt.dev'].map((address) => (
+                  <li key={address} className="rounded-md bg-row px-3 py-2">
+                    {address}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </EmptyState>
+        </div>
+      </div>
+    );
+  },
 };
 
 /** A change of type cross-fades. */
