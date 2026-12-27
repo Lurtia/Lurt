@@ -139,7 +139,7 @@ export function BottomNavigation({
           aria-hidden
           data-indicator
           className={cn(
-            'motion-glide -z-10 bg-accent data-ending-style:opacity-0 data-starting-style:opacity-0',
+            'motion-bottom-pill -z-10 bg-accent data-ending-style:opacity-0 data-starting-style:opacity-0',
             'motion-reduce:hidden forced-colors:hidden',
             variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
           )}

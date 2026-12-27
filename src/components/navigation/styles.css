@@ -219,7 +219,7 @@
    fade is a transition; the component animates the slide, so that the pill keeps
    up with a bar that is changing width. The duration and easing here are its
    timing too. */
-@utility motion-glide {
+@utility motion-bottom-pill {
   @apply motion-indicator;
   transition-property: opacity;
   transition-duration: var(--lurt-duration-slow);
