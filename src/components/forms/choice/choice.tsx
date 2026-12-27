@@ -57,7 +57,7 @@ export function Choice({
           {hasLabel ? (
             <span
               id={`${id}label`}
-              className="text-label-md text-text motion-state group-has-data-disabled/choice:text-disabled-text"
+              className="text-label-md text-text motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
             >
               {label}
             </span>
@@ -65,7 +65,7 @@ export function Choice({
           {hasDescription ? (
             <span
               id={`${id}description`}
-              className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text"
+              className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
             >
               {description}
             </span>
