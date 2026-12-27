@@ -11,6 +11,14 @@ export type TabsVariant = 'underline' | 'pill';
 
 const VariantContext = createContext<TabsVariant>('underline');
 
+// Ring in forced colours, where the focus shadow is dropped. Not outline-hidden:
+// that draws its outline there whether or not the part has focus.
+const focus = cn(
+  'outline-none focus-visible:shadow-focus-accent',
+  'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid',
+  'forced-colors:focus-visible:outline-[Highlight]',
+);
+
 export interface TabsProps extends Omit<BaseTabs.Root.Props, 'className'> {
   className?: string;
   /** The Figma `Style` property. @default 'underline' */
@@ -44,7 +52,10 @@ export function Tabs({ className, variant = 'underline', ref, ...props }: TabsPr
 }
 
 const list: Record<TabsVariant, string> = {
-  pill: 'max-w-full gap-1 scroll-px-8 rounded-full bg-surface-hover p-1',
+  pill: cn(
+    'max-w-full gap-1 scroll-px-8 rounded-full bg-surface-hover p-1',
+    'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
+  ),
   // The padding is room for a focus ring inside the scrolling box.
   underline: '-m-1 max-w-[calc(100%+0.5rem)] items-end gap-2 scroll-px-8 p-1',
 };
@@ -87,7 +98,10 @@ export function TabsList({ className, children, onFocus, ref, ...props }: TabsLi
         className,
       )}
     >
-      <BaseTabs.Indicator className={cn('motion-indicator -z-10', indicator[variant])} />
+      <BaseTabs.Indicator
+        data-indicator=""
+        className={cn('motion-indicator -z-10 forced-colors:bg-[Highlight]', indicator[variant])}
+      />
       {children}
     </BaseTabs.List>
   );
@@ -98,6 +112,12 @@ const tab: Record<TabsVariant, string> = {
     'h-9 items-center rounded-full px-4 data-active:text-on-accent',
     'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
     'not-data-disabled:hover:before:bg-surface-pressed',
+    // The label sits on the indicator, without the backplate that would hide it.
+    'forced-colors:data-active:text-[HighlightText]',
+    'forced-colors:data-active:forced-color-adjust-none',
+    // Until the indicator is measured, as in server HTML, the tab paints itself.
+    '[[data-indicator][hidden]~&]:data-active:bg-accent',
+    'forced-colors:[[data-indicator][hidden]~&]:data-active:bg-[Highlight]',
   ),
   underline: 'h-[37px] items-start rounded-sm px-2 pt-2.5 data-active:text-accent',
 };
@@ -113,9 +133,11 @@ export function Tab({ className, children, ...props }: TabProps) {
       {...props}
       className={cn(
         'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none',
-        'text-label-md text-text-muted outline-hidden motion-indicated focus-visible:shadow-focus-accent',
+        'text-label-md text-text-muted motion-indicated',
+        focus,
         'not-data-disabled:not-data-active:hover:text-text',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+        'forced-colors:data-disabled:text-[GrayText]',
         tab[variant],
         className,
       )}
@@ -127,6 +149,8 @@ export function Tab({ className, children, ...props }: TabProps) {
           className={cn(
             'absolute inset-x-2 bottom-0 -z-20 h-0.5 rounded-full bg-line-input opacity-0 motion-state',
             'group-hover/tab:opacity-100 group-data-disabled/tab:opacity-0!',
+            '[[data-indicator][hidden]~[data-active]>&]:bg-accent',
+            '[[data-indicator][hidden]~[data-active]>&]:opacity-100',
           )}
         />
       ) : null}
@@ -143,8 +167,8 @@ export function TabsPanel({ className, ...props }: TabsPanelProps) {
     <BaseTabs.Panel
       {...props}
       className={cn(
-        'col-start-1 col-end-2 row-start-2 w-full rounded-sm text-body-md wrap-break-word outline-hidden',
-        'motion-state focus-visible:shadow-focus-accent',
+        'col-start-1 col-end-2 row-start-2 w-full rounded-sm text-body-md wrap-break-word motion-state',
+        focus,
         'data-ending-style:opacity-0 data-starting-style:opacity-0',
         // A closing panel is inert and leaves the layout, so the height is already
         // the new one's. Not data-ending-style: a panel reopened mid-fade keeps
