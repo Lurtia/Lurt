@@ -4,7 +4,7 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { createContext, useContext, useImperativeHandle, useRef } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { usePanelHeight } from './use-panel-height';
+import { usePanelChange } from './use-panel-change';
 import { useTabList } from './use-tab-list';
 
 export type TabsVariant = 'underline' | 'pill';
@@ -20,7 +20,7 @@ export interface TabsProps extends Omit<BaseTabs.Root.Props, 'className'> {
 export function Tabs({ className, variant = 'underline', ref, ...props }: TabsProps) {
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
-  usePanelHeight(root);
+  usePanelChange(root);
   return (
     <VariantContext.Provider value={variant}>
       <BaseTabs.Root
@@ -65,15 +65,19 @@ export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className'> {
 }
 
 /** The row of tabs. It scrolls sideways when they do not fit. */
-export function TabsList({ className, children, ref, ...props }: TabsListProps) {
+export function TabsList({ className, children, onFocus, ref, ...props }: TabsListProps) {
   const variant = useContext(VariantContext);
   const element = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
-  useTabList(element);
+  const enterOnSelected = useTabList(element);
   return (
     <BaseTabs.List
       {...props}
       ref={element}
+      onFocus={(event) => {
+        onFocus?.(event);
+        enterOnSelected(event);
+      }}
       className={cn(
         // The indicator sits between the hover hints and the labels.
         'relative isolate col-start-1 row-start-1 flex w-max',

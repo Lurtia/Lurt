@@ -5,19 +5,23 @@ import { useLayoutEffect, type RefObject } from 'react';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 /**
- * Eases a Tabs from its height with one panel to its height with the next. The
- * panel on its way out must not take part in the layout.
+ * Follows a Tabs from one panel to the next: eases its height, and keeps focus
+ * that was inside the old panel from falling to the body. The panel on its way
+ * out must not take part in the layout.
  */
-export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
+export function usePanelChange(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
+    const doc = root.ownerDocument;
 
-    // The open panel of these tabs, not of tabs nested in them. A closing one is inert.
-    const openPanel = () =>
-      Array.from(root.querySelectorAll('[role="tabpanel"]:not([inert])')).find(
-        (panel) => panel.closest('[data-tabs]') === root,
+    // Only these tabs' own parts, not those of tabs nested in them.
+    const own = (selector: string) =>
+      Array.from(root.querySelectorAll<HTMLElement>(selector)).find(
+        (element) => element.closest('[data-tabs]') === root,
       );
+    // A closing panel is inert.
+    const openPanel = () => own('[role="tabpanel"]:not([inert])');
 
     let panel = openPanel();
     let height = root.offsetHeight;
@@ -28,6 +32,20 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
     const frame = requestAnimationFrame(() => {
       painted = true;
     });
+    let focused: Node | null = root.contains(doc.activeElement) ? doc.activeElement : null;
+
+    const onFocusIn = (event: FocusEvent) => {
+      focused = event.target as Node;
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const left = event.target as Node;
+      // Forget it if the user moved on, not if it is being taken away.
+      queueMicrotask(() => {
+        if (focused === left && left.isConnected && doc.activeElement !== left) focused = null;
+      });
+    };
+    root.addEventListener('focusin', onFocusIn);
+    root.addEventListener('focusout', onFocusOut);
 
     const resize = new ResizeObserver(() => {
       height = root.offsetHeight;
@@ -38,7 +56,14 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
     const mutation = new MutationObserver(() => {
       const next = openPanel();
       if (next === panel) return;
+      const previous = panel;
       panel = next;
+
+      const active = doc.activeElement;
+      if (focused && previous?.contains(focused) && (active === focused || active === doc.body)) {
+        (next ?? own('[role="tab"][aria-selected="true"]'))?.focus({ preventScroll: true });
+      }
+
       if (!painted || typeof root.animate !== 'function' || prefersReducedMotion()) return;
 
       // Mid-way through the last switch, carry on from what is on screen.
@@ -62,6 +87,8 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
     });
 
     return () => {
+      root.removeEventListener('focusin', onFocusIn);
+      root.removeEventListener('focusout', onFocusOut);
       resize.disconnect();
       mutation.disconnect();
       cancelAnimationFrame(frame);

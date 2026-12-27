@@ -1,12 +1,14 @@
 'use client';
 
-import { useLayoutEffect, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type FocusEvent, type RefObject } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 /** How much of the next tab stays in view beside the selected one, in px. */
 const peek = 32;
 
+const tabsOf = (list: HTMLElement) =>
+  Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
 const selectedTab = (list: HTMLElement) =>
   list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
 
@@ -49,15 +51,64 @@ function reveal(list: HTMLElement, smooth: boolean) {
   };
 }
 
-/** Keeps the selected tab in view when the list scrolls, which Base UI leaves to us. */
+/**
+ * What Base UI leaves to a tab list: the selected tab stays in view when the
+ * list scrolls, Tab enters on the selected tab, and removing the focused tab
+ * moves focus to its neighbour. Returns the list's focus handler.
+ */
 export function useTabList(ref: RefObject<HTMLElement | null>) {
+  const tabbing = useRef(false);
+
+  useEffect(() => {
+    const doc = ref.current?.ownerDocument;
+    if (!doc) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      tabbing.current = event.key === 'Tab';
+    };
+    const release = () => {
+      tabbing.current = false;
+    };
+    doc.addEventListener('keydown', onKeyDown, true);
+    doc.addEventListener('keyup', release, true);
+    doc.addEventListener('pointerdown', release, true);
+    return () => {
+      doc.removeEventListener('keydown', onKeyDown, true);
+      doc.removeEventListener('keyup', release, true);
+      doc.removeEventListener('pointerdown', release, true);
+    };
+  }, [ref]);
+
   useLayoutEffect(() => {
     const list = ref.current;
     if (!list) return;
+    const doc = list.ownerDocument;
+
+    let focused: HTMLElement | null = null;
+    let focusedIndex = -1;
+    const onFocusIn = (event: globalThis.FocusEvent) => {
+      focused = event.target as HTMLElement;
+      focusedIndex = tabsOf(list).indexOf(focused);
+    };
+    const onFocusOut = (event: globalThis.FocusEvent) => {
+      const left = event.target;
+      // Forget it if the user moved on, not if it is being taken away.
+      queueMicrotask(() => {
+        if (focused === left && focused?.isConnected && doc.activeElement !== left) focused = null;
+      });
+    };
+    list.addEventListener('focusin', onFocusIn);
+    list.addEventListener('focusout', onFocusOut);
 
     let selected = selectedTab(list);
     let stop: (() => void) | undefined;
     const mutation = new MutationObserver(() => {
+      if (focused && !focused.isConnected) {
+        const rest = tabsOf(list);
+        if (doc.activeElement === doc.body) {
+          rest[Math.min(Math.max(focusedIndex, 0), rest.length - 1)]?.focus();
+        } else focused = null;
+      } else if (focused) focusedIndex = tabsOf(list).indexOf(focused);
+
       const next = selectedTab(list);
       if (next === selected) return;
       selected = next;
@@ -83,9 +134,24 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
     resize.observe(list);
 
     return () => {
+      list.removeEventListener('focusin', onFocusIn);
+      list.removeEventListener('focusout', onFocusOut);
       mutation.disconnect();
       resize.disconnect();
       stop?.();
     };
   }, [ref]);
+
+  // A React handler, so that it runs together with Base UI's own.
+  return (event: FocusEvent<HTMLElement>) => {
+    const list = event.currentTarget;
+    const target = event.target;
+    if (!tabbing.current || list.contains(event.relatedTarget)) return;
+    const tab = selectedTab(list);
+    if (!tab || tab === target || tab.hasAttribute('data-disabled')) return;
+    // After Base UI has taken note of the tab that got focus first.
+    queueMicrotask(() => {
+      if (list.ownerDocument.activeElement === target) tab.focus();
+    });
+  };
 }
