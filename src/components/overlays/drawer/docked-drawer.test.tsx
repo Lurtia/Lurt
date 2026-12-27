@@ -1,9 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Folder, House } from 'lucide-react';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+
 import { DockedDrawer, DockedDrawerItem, type DockedDrawerProps } from './docked-drawer';
+import * as stories from './docked-drawer.stories';
 
 function Example({ onClick, ...props }: Partial<DockedDrawerProps> & { onClick?: () => void }) {
   return (
@@ -76,5 +80,100 @@ describe('DockedDrawer', () => {
     await userEvent.click(item('Archive'));
     expect(item('Archive')).toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it.each(['expanded', 'rail'] as const)('is accessible when %s', async (mode) => {
+    render(<Example mode={mode} />);
+    await expectNoA11yViolations();
+  });
+
+  it('is one Tab stop per enabled item, in reading order', async () => {
+    render(<Example />);
+    for (const element of [item('Home'), item('Projects'), screen.getByRole('link')]) {
+      await userEvent.tab();
+      expect(element).toHaveFocus();
+    }
+    await userEvent.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('keeps a disabled link from being followed or acted on', async () => {
+    const onClick = vi.fn();
+    render(
+      <DockedDrawer aria-label="Main">
+        <DockedDrawerItem icon={<Folder />} disabled render={<a href="#team" />} onClick={onClick}>
+          Team
+        </DockedDrawerItem>
+      </DockedDrawer>,
+    );
+    const link = screen.getByRole('link', { name: 'Team' });
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(link);
+    link.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onClick).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('');
+  });
+
+  it('forwards refs, attributes, classes and handlers', async () => {
+    const nav = createRef<HTMLElement>();
+    const button = createRef<HTMLButtonElement>();
+    const handlers = { onClick: vi.fn(), onBlur: vi.fn(), onPointerLeave: vi.fn() };
+    render(
+      <DockedDrawer ref={nav} id="nav" data-kind="main" aria-label="Main" className="h-60">
+        <DockedDrawerItem
+          ref={button}
+          icon={<House />}
+          className="font-bold"
+          style={{ color: 'red' }}
+          data-page="home"
+          aria-current="location"
+          {...handlers}
+        >
+          Home
+        </DockedDrawerItem>
+      </DockedDrawer>,
+    );
+    expect(nav.current).toBe(screen.getByRole('navigation'));
+    expect(nav.current).toHaveAttribute('data-kind', 'main');
+    expect(nav.current).toHaveClass('h-60', 'w-60');
+    expect(button.current).toBe(item('Home'));
+    expect(button.current).toHaveClass('font-bold', 'rounded-full');
+    expect(button.current!.style.color).toBe('red');
+    expect(button.current).toHaveAttribute('data-page', 'home');
+    expect(button.current).toHaveAttribute('aria-current', 'location');
+    await userEvent.hover(button.current!);
+    await userEvent.click(button.current!);
+    await userEvent.unhover(button.current!);
+    await userEvent.tab();
+    expect(handlers.onClick).toHaveBeenCalledOnce();
+    expect(handlers.onPointerLeave).toHaveBeenCalled();
+    expect(handlers.onBlur).toHaveBeenCalledOnce();
+  });
+
+  it('dismisses a rail label on Escape until the focus leaves', async () => {
+    render(<Example mode="rail" />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Escape}');
+    expect(item('Home')).toHaveAttribute('data-dismissed');
+    await userEvent.tab();
+    expect(item('Home')).not.toHaveAttribute('data-dismissed');
+  });
+
+  it('works with no brand, account or items, and with hundreds', () => {
+    const { rerender } = render(<DockedDrawer aria-label="Main">{null}</DockedDrawer>);
+    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    rerender(
+      <DockedDrawer aria-label="Main">
+        {Array.from({ length: 300 }, (_, index) => (
+          <DockedDrawerItem key={index} icon={<House />}>
+            Page {index}
+          </DockedDrawerItem>
+        ))}
+      </DockedDrawer>,
+    );
+    expect(screen.getAllByRole('button')).toHaveLength(300);
   });
 });
