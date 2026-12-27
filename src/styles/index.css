@@ -6,3 +6,5 @@
 @source '../lib';
 @source not '../**/*.stories.tsx';
 @source not '../**/*.test.tsx';
+@source not '../**/*.e2e.ts';
+@source not '../**/*.ssr.tsx';

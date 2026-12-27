@@ -5,5 +5,13 @@
     "types": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.tsx", "src/**/*.stories.tsx", "src/test", "src/stories"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.e2e.ts",
+    "src/**/*.ssr.tsx",
+    "src/**/*.stories.tsx",
+    "src/test",
+    "src/stories"
+  ]
 }

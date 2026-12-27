@@ -1,0 +1,171 @@
+// The harness tested against itself: broken animations it has to catch, and the
+// emulation each engine supports.
+import {
+  analyzeMotion,
+  describeFocus,
+  emulate,
+  expect,
+  expectFocusTrapped,
+  expectFocusVisible,
+  expectNoAxeViolations,
+  expectSmooth,
+  openStory,
+  pressTab,
+  recordMotion,
+  storiesOf,
+  tabTo,
+  test,
+  type ProblemKind,
+} from '.';
+import type { Page } from '@playwright/test';
+
+const fixture = (css: string, body = '<div id="box">Box</div>') => `<!doctype html>
+  <html lang="en"><head><title>fixture</title><style>
+    :root { --lurt-duration-base: 160ms; }
+    body { margin: 0; }
+    #box { position: absolute; top: 50px; left: 50px; width: 100px; height: 60px; background: #ccc; }
+    ${css}
+  </style></head><body>${body}</body></html>`;
+
+const slide = `
+  #box { transition: translate var(--lurt-duration-base) ease-out; }
+  #box.go { translate: 200px 0; }`;
+
+async function problemsOf(page: Page, css: string) {
+  await page.setContent(fixture(css));
+  const recording = await recordMotion(page, {
+    targets: { box: '#box' },
+    action: () => page.evaluate(() => document.getElementById('box')!.classList.add('go')),
+  });
+  return { recording, kinds: analyzeMotion(recording).map((problem) => problem.kind) };
+}
+
+test.describe('motion recorder', () => {
+  test('passes a transition and records its frames', async ({ page }) => {
+    const { recording } = await problemsOf(page, slide);
+    await expectSmooth(recording);
+    const xs = new Set(recording.frames.map((frame) => Math.round(frame.targets.box!.x)));
+    // Slowed down four times, 160ms is some forty frames.
+    expect(xs.size).toBeGreaterThan(10);
+    expect(recording.settled.box!.x).toBe(250);
+  });
+
+  const broken: [string, ProblemKind, string][] = [
+    ['a change without a transition', 'jump', '#box.go { translate: 200px 0; }'],
+    [
+      'a move backward',
+      'backward',
+      `@keyframes back { 50% { translate: 150px 0; } 70% { translate: 90px 0; } to { translate: 200px 0; } }
+       #box.go { animation: back 300ms linear forwards; }`,
+    ],
+    [
+      'a snap after the last frame',
+      'unsettled',
+      `@keyframes short { to { translate: 100px 0; } }
+       #box.go { animation: short 300ms linear; translate: 200px 0; }`,
+    ],
+  ];
+
+  for (const [name, kind, css] of broken) {
+    test(`catches ${name}`, async ({ page }) => {
+      const { kinds } = await problemsOf(page, css);
+      expect(kinds).toContain(kind);
+    });
+  }
+
+  test('catches an element added without a fade', async ({ page }) => {
+    await page.setContent(fixture('', '<main></main>'));
+    const recording = await recordMotion(page, {
+      targets: { box: '#box' },
+      action: () =>
+        page.evaluate(() => {
+          document.querySelector('main')!.innerHTML = '<div id="box">Box</div>';
+        }),
+    });
+    expect(analyzeMotion(recording).map((problem) => problem.kind)).toContain('abrupt-enter');
+  });
+});
+
+test.describe('keyboard', () => {
+  const buttons = `<style>button:focus-visible { outline: 3px solid blue; }
+      #flat:focus-visible { outline: none; }</style>
+    <div id="trap"><button>One</button><button id="flat">Two</button></div>`;
+
+  test('tabs, sees focus and notices a missing ring', async ({ page }) => {
+    await page.setContent(buttons);
+    const one = page.getByRole('button', { name: 'One' });
+    await tabTo(page, one);
+    await expectFocusVisible(one);
+    await pressTab(page);
+    expect(await describeFocus(page)).toBe('button "Two"');
+    await expect(expectFocusVisible(page.getByRole('button', { name: 'Two' }))).rejects.toThrow(
+      'changes nothing',
+    );
+  });
+
+  test('notices focus leaving a container', async ({ page }) => {
+    await page.setContent(`${buttons}<button>Outside</button>`);
+    await page.getByRole('button', { name: 'One' }).focus();
+    test.setTimeout(30_000);
+    await expect(expectFocusTrapped(page, page.locator('#trap'), 3)).rejects.toThrow('focus left');
+  });
+});
+
+test.describe('emulation', () => {
+  const media = (query: string) => `matchMedia('${query}').matches`;
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+    test('is on', async ({ page }) => {
+      expect(await page.evaluate(media('(prefers-reduced-motion: reduce)'))).toBe(true);
+    });
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+    test('is on', async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+      expect(await page.evaluate(media('(forced-colors: active)'))).toBe(true);
+    });
+  });
+
+  test.describe('200% zoom', () => {
+    test.use(emulate.zoom200);
+    test('halves the viewport', async ({ page }) => {
+      expect(await page.evaluate('[innerWidth, devicePixelRatio]')).toEqual([640, 2]);
+    });
+  });
+
+  test.describe('touch', () => {
+    test.use(emulate.touch);
+    test('taps with a finger', async ({ page }) => {
+      await page.setContent('<button>Tap</button>');
+      await page.evaluate(() => {
+        const button = document.querySelector('button')!;
+        button.addEventListener('pointerdown', (event) => {
+          button.textContent = event.pointerType;
+        });
+      });
+      await page.locator('button').tap();
+      await expect(page.locator('button')).toHaveText('touch');
+    });
+  });
+});
+
+test.describe('Storybook', () => {
+  test('opens a story in both themes and directions', async ({ page }) => {
+    const [first] = await storiesOf(page, 'Forms/Button');
+    await openStory(page, first!.id, { theme: 'dark', dir: 'rtl', args: { size: 'lg' } });
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByRole('button')).toHaveClass(/\bh-12\b/);
+    await openStory(page, first!.id);
+    await expect(page.locator('html')).toHaveClass(/\blight\b/);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  });
+
+  test('runs axe on a story', async ({ page }) => {
+    await openStory(page, 'forms-button--playground');
+    await expectNoAxeViolations(page);
+  });
+});
