@@ -1,6 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode, createRef, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import * as stories from './tabs.stories';
 
 import { Tab, Tabs, TabsList, TabsPanel, type TabsProps } from './tabs';
 
@@ -99,5 +104,212 @@ describe('Tabs', () => {
     rerender(<Example variant="pill" />);
     expect(indicators()[0]).not.toHaveClass('[--indicator-height:2px]');
     expect(tab('Overview')).toHaveClass('h-9', 'data-active:text-on-accent');
+  });
+});
+
+// Not a form control, has no popup, status message, loading or error state, and
+// no built-in strings: those points of the definition of done do not apply.
+describe('Tabs, definition of done', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('relates tabs and panels both ways', async () => {
+    render(<Example />);
+    const panel = screen.getByRole('tabpanel');
+    await waitFor(() => expect(tab('Overview')).toHaveAttribute('aria-controls', panel.id));
+    expect(panel).toHaveAttribute('aria-labelledby', tab('Overview').id);
+    expect(panel).toHaveAttribute('tabindex', '0');
+    await expectNoA11yViolations();
+  });
+
+  it('is one tab stop, and arrows, Home and End move in it', async () => {
+    render(<Example />);
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+    expect(tab('Billing')).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(tab('Overview')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(tab('Billing')).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(tab('Overview')).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('tabpanel')).toHaveFocus();
+  });
+
+  it('enters the list on the selected tab, not where the arrows left it', async () => {
+    render(<Example />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(tab('Overview')).toHaveFocus());
+  });
+
+  it('selects the first tab without a defaultValue', async () => {
+    render(
+      <Tabs>
+        <TabsList aria-label="Project">
+          <Tab value="overview">Overview</Tab>
+          <Tab value="activity">Activity</Tab>
+        </TabsList>
+      </Tabs>,
+    );
+    await waitFor(() => expect(tab('Overview')).toHaveAttribute('aria-selected', 'true'));
+  });
+
+  it('moves focus to the neighbour of a removed tab', async () => {
+    const Closable = () => {
+      const [names, setNames] = useState(['One', 'Two', 'Three']);
+      return (
+        <Tabs defaultValue="One">
+          <TabsList aria-label="Files">
+            {names.map((name) => (
+              <Tab
+                key={name}
+                value={name}
+                onKeyDown={(event) => {
+                  if (event.key === 'Delete') setNames(names.filter((other) => other !== name));
+                }}
+              >
+                {name}
+              </Tab>
+            ))}
+          </TabsList>
+        </Tabs>
+      );
+    };
+    render(<Closable />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}{Delete}');
+    await waitFor(() => expect(tab('Three')).toHaveFocus());
+    await userEvent.keyboard('{Delete}');
+    await waitFor(() => expect(tab('One')).toHaveFocus());
+    expect(tab('One')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('leaves focus alone when a tab goes after the user has left the list', async () => {
+    const Removable = ({ names }: { names: string[] }) => (
+      <Tabs defaultValue="One">
+        <TabsList aria-label="Files">
+          {names.map((name) => (
+            <Tab key={name} value={name}>
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
+      </Tabs>
+    );
+    const { rerender } = render(<Removable names={['One', 'Two']} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.click(document.body);
+    rerender(<Removable names={['One']} />);
+    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(1));
+    expect(document.body).toHaveFocus();
+  });
+
+  it('keeps focus that was in a panel when the value changes', async () => {
+    const Steps = () => {
+      const [value, setValue] = useState('first');
+      return (
+        <Tabs value={value}>
+          <TabsList aria-label="Steps">
+            <Tab value="first">First</Tab>
+            <Tab value="second">Second</Tab>
+          </TabsList>
+          <TabsPanel value="first">
+            <button type="button" onClick={() => setValue('second')}>
+              Next
+            </button>
+          </TabsPanel>
+          <TabsPanel value="second">Done</TabsPanel>
+        </Tabs>
+      );
+    };
+    render(<Steps />);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(screen.getByRole('tabpanel', { name: 'Second' })).toHaveFocus());
+  });
+
+  it('forwards refs, attributes and handlers from every part', async () => {
+    const refs = [1, 2, 3, 4].map(() => createRef<never>());
+    const [onFocus, onClick, onPanelClick] = [vi.fn(), vi.fn(), vi.fn()];
+    const extra = (name: string) => ({
+      'data-testid': name,
+      id: `id-${name}`,
+      className: `class-${name}`,
+      style: { order: 1 },
+    });
+    render(
+      <Tabs ref={refs[0]} defaultValue="a" {...extra('root')}>
+        <TabsList ref={refs[1]} aria-label="Parts" onFocus={onFocus} {...extra('list')}>
+          <Tab ref={refs[2]} value="a" onClick={onClick} {...extra('tab')}>
+            A
+          </Tab>
+        </TabsList>
+        <TabsPanel ref={refs[3]} value="a" onClick={onPanelClick} {...extra('panel')}>
+          Panel
+        </TabsPanel>
+      </Tabs>,
+    );
+    await userEvent.click(screen.getByTestId('tab'));
+    await userEvent.click(screen.getByTestId('panel'));
+    expect([onFocus, onClick, onPanelClick].map((spy) => spy.mock.calls.length > 0)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    ['root', 'list', 'tab', 'panel'].forEach((name, index) => {
+      const element = screen.getByTestId(name);
+      expect(refs[index]!.current).toBe(element);
+      expect(element).toHaveClass(`class-${name}`);
+      expect(element).toHaveAttribute('id', `id-${name}`);
+      expect(element.style.order).toBe('1');
+    });
+  });
+
+  it('does not submit a form', async () => {
+    const onSubmit = vi.fn((event: { preventDefault(): void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Example />
+      </form>,
+    );
+    await userEvent.click(tab('Activity'));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('takes no tabs, one tab and hundreds, in Strict Mode', async () => {
+    const Many = ({ count }: { count: number }) => (
+      <StrictMode>
+        <Tabs defaultValue={0}>
+          <TabsList aria-label="Many">
+            {Array.from({ length: count }, (_, index) => (
+              <Tab key={index} value={index}>
+                {index}
+              </Tab>
+            ))}
+          </TabsList>
+          {count > 0 && <TabsPanel value={count - 1}>Last</TabsPanel>}
+        </Tabs>
+      </StrictMode>
+    );
+    const { rerender, unmount } = render(<Many count={0} />);
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    rerender(<Many count={1} />);
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    rerender(<Many count={300} />);
+    await userEvent.click(tab('299'));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Last');
+    // Mid-switch: nothing is left behind to throw.
+    unmount();
+  });
+
+  it('renders the selection on the server, and marks it until it is measured', () => {
+    const html = document.createElement('div');
+    html.innerHTML = renderToString(<Example variant="pill" />);
+    expect(html.querySelector('[aria-selected="true"]')).toHaveTextContent('Overview');
+    expect(html.querySelector('[role="tabpanel"]')).toHaveTextContent('Overview panel');
+    expect(html.querySelector('[data-indicator]')).toHaveAttribute('hidden');
   });
 });
