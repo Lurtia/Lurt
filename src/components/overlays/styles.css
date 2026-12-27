@@ -22,3 +22,14 @@
     transition-property: opacity;
   }
 }
+
+/* A context menu asked for again somewhere else glides to the new point. */
+@utility motion-glide {
+  transition-property: transform;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}

@@ -135,7 +135,7 @@ export function MenuContent({
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
-        className="z-modal outline-none"
+        className={cn('z-modal outline-none', kind === 'context' && 'motion-glide')}
         side={placement}
         align={align}
         sideOffset={sideOffset ?? offsets[kind].sideOffset}
