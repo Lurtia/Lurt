@@ -6,6 +6,7 @@
 
 import {
   Children,
+  Component,
   createContext,
   isValidElement,
   useContext,
@@ -19,8 +20,11 @@ import {
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 const ListKeyContext = createContext<string | undefined>(undefined);
+const ListExitingContext = createContext(false);
 
 export const useListKey = () => useContext(ListKeyContext);
+/** The item has been removed and is only here to animate out. */
+export const useListExiting = () => useContext(ListExitingContext);
 
 interface Entry {
   key: string;
@@ -52,8 +56,32 @@ function merge(previous: Entry[], next: Entry[]) {
 
 interface Item {
   element: HTMLElement;
-  top: number;
+  /** Opening up, or closing: only one of the two runs. */
+  open?: Animation | undefined;
   exit?: Animation | undefined;
+  move?: Animation | undefined;
+}
+
+/** Runs `take` after a render and before React touches the DOM, which no hook can. */
+class BeforeUpdate extends Component<{ take: () => void }> {
+  override getSnapshotBeforeUpdate() {
+    this.props.take();
+    return null;
+  }
+  // React asks for it next to getSnapshotBeforeUpdate.
+  override componentDidUpdate() {}
+  override render() {
+    return null;
+  }
+}
+
+const itemsOf = (container: HTMLElement) =>
+  container.querySelectorAll<HTMLElement>(':scope > [data-list-key]');
+
+/** Where an item is drawn, which is not where it is laid out while it moves. */
+function drawnTop(element: HTMLElement) {
+  const [, y = ''] = (getComputedStyle(element).translate || '').split(' ');
+  return element.offsetTop + (parseFloat(y) || 0);
 }
 
 /**
@@ -80,7 +108,9 @@ export function useListEntries(children: ReactNode) {
     /** What to render in place of `children`. */
     children: entries.map((entry) => (
       <ListKeyContext.Provider key={entry.key} value={entry.key}>
-        {entry.element}
+        <ListExitingContext.Provider value={entry.exiting}>
+          {entry.element}
+        </ListExitingContext.Provider>
       </ListKeyContext.Provider>
     )),
   };
@@ -89,21 +119,34 @@ export function useListEntries(children: ReactNode) {
 export interface ListMotionOptions {
   /** The flex gap between items, which closes with them. */
   gap?: number;
+  /** How far an item draws above its own box, such as a line, and must keep drawing. */
+  overhang?: number;
 }
 
-function collapsed(element: HTMLElement, { gap = 0 }: ListMotionOptions): [Keyframe, Keyframe] {
-  if (prefersReducedMotion()) return [{ opacity: 0 }, { opacity: getComputedStyle(element).opacity }];
-  const open = getComputedStyle(element).opacity || '1';
+/** Cuts off what no longer fits a collapsing item. */
+const clip = ({ overhang }: ListMotionOptions): Keyframe =>
+  overhang ? { clipPath: `inset(-${overhang}px 0 0)` } : { overflow: 'clip' };
+
+/** The item closed, and as it is drawn right now. */
+function collapsed(element: HTMLElement, options: ListMotionOptions): [Keyframe, Keyframe] {
+  const { opacity = '1', marginTop = '0px' } = getComputedStyle(element);
+  if (prefersReducedMotion()) return [{ opacity: 0 }, { opacity: opacity || '1' }];
   return [
     {
       height: '0px',
       minHeight: '0px',
       paddingBlock: '0px',
-      marginTop: `${-gap}px`,
+      marginTop: `${-(options.gap ?? 0)}px`,
       opacity: 0,
-      overflow: 'clip',
+      ...clip(options),
     },
-    { height: `${element.offsetHeight}px`, minHeight: '0px', opacity: open, overflow: 'clip' },
+    {
+      height: `${element.offsetHeight}px`,
+      minHeight: '0px',
+      marginTop: marginTop || '0px',
+      opacity: opacity || '1',
+      ...clip(options),
+    },
   ];
 }
 
@@ -117,15 +160,28 @@ export function useListMotion<T extends HTMLElement>(
   const ref = useRef<T>(null);
   const items = useRef<Map<string, Item> | null>(null);
   const order = useRef<string[]>([]);
+  const tops = useRef(new Map<string, number>());
+
+  // Read at the last moment: items may have moved since the last render.
+  const measure = () => {
+    if (!ref.current) return;
+    tops.current = new Map(
+      Array.from(itemsOf(ref.current), (element) => [
+        element.dataset.listKey as string,
+        drawnTop(element),
+      ]),
+    );
+  };
 
   useLayoutEffect(() => {
     const container = ref.current;
     if (!container) return;
     const previous = items.current;
     const next = new Map<string, Item>();
-    for (const element of container.querySelectorAll<HTMLElement>(':scope > [data-list-key]')) {
+    for (const element of itemsOf(container)) {
       const key = element.dataset.listKey as string;
-      next.set(key, { element, top: element.offsetTop, exit: previous?.get(key)?.exit });
+      const { open, exit, move } = previous?.get(key) ?? {};
+      next.set(key, { element, open, exit, move });
     }
 
     const alive = entries.filter((entry) => !entry.exiting).map((entry) => entry.key);
@@ -142,7 +198,6 @@ export function useListMotion<T extends HTMLElement>(
       }
       const { element } = item;
       const canAnimate = typeof element.animate === 'function';
-      const before = previous?.get(entry.key);
 
       if (entry.exiting) {
         element.inert = true;
@@ -153,7 +208,10 @@ export function useListMotion<T extends HTMLElement>(
           remove(entry.key);
           continue;
         }
+        // Read before the item stops opening, so that it closes from there.
         const [closed, open] = collapsed(element, options);
+        item.open?.cancel();
+        item.open = undefined;
         const exit = element.animate([open, closed], {
           ...motionTiming(element, 'base', 'standard'),
           fill: 'forwards',
@@ -167,22 +225,40 @@ export function useListMotion<T extends HTMLElement>(
       }
 
       if (item.exit) {
-        // Back again before it had left.
+        // Back again before it had left: open up again from where it got to.
+        const [, from] = collapsed(element, options);
         item.exit.cancel();
         item.exit = undefined;
         element.inert = false;
         element.removeAttribute('aria-hidden');
         element.removeAttribute('data-exiting');
-      } else if (previous && !before && canAnimate) {
-        element.animate(collapsed(element, options), motionTiming(element, 'base', 'standard'));
-      } else if (reordered && before && canAnimate && !prefersReducedMotion()) {
-        const distance = before.top - item.top;
-        if (distance !== 0) {
-          element.animate(
-            [{ translate: `0 ${distance}px` }, { translate: '0 0' }],
-            motionTiming(element, 'base', 'standard'),
-          );
-        }
+        const [, open] = collapsed(element, options);
+        item.open = element.animate(
+          [from, { ...open, marginTop: '0px' }],
+          motionTiming(element, 'base', 'standard'),
+        );
+      } else if (previous && !previous.has(entry.key) && canAnimate) {
+        item.open = element.animate(
+          collapsed(element, options),
+          motionTiming(element, 'base', 'standard'),
+        );
+      }
+    }
+
+    // Once every item that joins or leaves is as it starts out, the others are
+    // laid out where their move ends.
+    if (reordered && !prefersReducedMotion()) {
+      for (const key of kept) {
+        const item = next.get(key);
+        const before = tops.current.get(key);
+        if (!item || before === undefined || typeof item.element.animate !== 'function') continue;
+        item.move?.cancel();
+        const distance = before - item.element.offsetTop;
+        if (distance === 0) continue;
+        item.move = item.element.animate(
+          [{ translate: `0 ${distance}px` }, { translate: '0 0' }],
+          motionTiming(item.element, 'base', 'standard'),
+        );
       }
     }
 
@@ -190,5 +266,8 @@ export function useListMotion<T extends HTMLElement>(
     order.current = alive;
   });
 
-  return { ref, children: list.children };
+  return {
+    ref,
+    children: [<BeforeUpdate key="before-update" take={measure} />, ...list.children],
+  };
 }

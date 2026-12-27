@@ -59,15 +59,23 @@ export function CrossFade({
         const cut = text ? text.scrollWidth > text.clientWidth + 1 : false;
         const overflow = clip ? { overflow: 'clip' } : {};
         const timing = motionTiming(element, 'base', 'standard');
-        running.current = [
-          element.animate(
-            [
-              { width: `${width}px`, height: `${height}px`, ...overflow },
-              { width: `${next.width}px`, height: `${next.height}px`, ...overflow },
-            ],
-            timing,
-          ),
+        const sizes = (end: { width: number; height: number }) => [
+          { width: `${width}px`, height: `${height}px`, ...overflow },
+          { width: `${end.width}px`, height: `${end.height}px`, ...overflow },
         ];
+        const resize = element.animate(sizes(next), timing);
+        running.current = [resize];
+        // The content can change height while the box is on its way to it, as
+        // rows collapse: aim where it is going now, or it snaps there at the end.
+        if (!inline && layer) {
+          const follow = new ResizeObserver(() => {
+            const effect = resize.effect as KeyframeEffect | null;
+            effect?.setKeyframes?.(sizes({ ...next, height: layer.offsetHeight }));
+          });
+          follow.observe(layer);
+          const stop = () => follow.disconnect();
+          resize.finished?.then(stop, stop);
+        }
         // New content that fits is laid out at its final width from the start,
         // so it does not truncate or move while the box is still growing to it.
         // Text that will be cut anyway follows the edge: its final width can
