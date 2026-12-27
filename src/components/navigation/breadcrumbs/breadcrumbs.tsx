@@ -3,10 +3,23 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { ChevronRight } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Presence } from '../../../lib/presence';
 import { TransitionList } from '../transition-list';
+import { useTrailMotion } from './use-trail-motion';
+
+/** Whether a crumb starts the trail, and so has no separator before it. */
+const FirstCrumb = createContext(false);
 
 /**
  * The props of `nav`. Its name is "Breadcrumb"; replace it with `aria-label` to
@@ -15,17 +28,38 @@ import { TransitionList } from '../transition-list';
 export type BreadcrumbsProps = ComponentProps<'nav'>;
 
 /**
- * A trail of crumbs. Give each a `key` that stays with its page, so that only
- * the crumbs that come and go are animated.
+ * A trail of `Breadcrumb`s in a `nav` landmark. It wraps onto more lines where
+ * it does not fit. Give each crumb a `key` that stays with its page, so that
+ * only the crumbs that come and go are animated.
  */
 export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps) {
+  const trail = useRef<HTMLDivElement>(null);
+  useTrailMotion(trail);
+
   return (
-    <nav aria-label="Breadcrumb" {...props} className={cn('w-max', className)}>
-      <ol className="flex items-center gap-1 rounded-full bg-surface-inset p-1">
-        <TransitionList itemClassName="motion-item group/crumb [--collapse-gap:0.25rem]">
-          {children}
-        </TransitionList>
-      </ol>
+    <nav aria-label="Breadcrumb" {...props} className={cn('w-fit max-w-full min-w-0', className)}>
+      <div
+        ref={trail}
+        className={cn(
+          // 20px is a pill at one line, and stays concentric with the crumbs on more.
+          'max-w-full rounded-[20px] motion-state has-[li:not([inert])]:bg-surface-inset',
+          'forced-colors:has-[li]:outline-1 forced-colors:has-[li]:-outline-offset-1',
+          'forced-colors:has-[li]:outline-solid',
+        )}
+      >
+        <ol className="relative flex flex-wrap items-center gap-1 has-[li:not([inert])]:p-1">
+          <TransitionList itemClassName="flex max-w-full min-w-0 motion-fade">
+            {/* A leaving crumb keeps the element, and so the place, it had. */}
+            {Children.toArray(children)
+              .filter(isValidElement)
+              .map((crumb, index) => (
+                <FirstCrumb key={crumb.key} value={index === 0}>
+                  {crumb}
+                </FirstCrumb>
+              ))}
+          </TransitionList>
+        </ol>
+      </div>
     </nav>
   );
 }
@@ -61,9 +95,10 @@ export function Breadcrumb({
   ...props
 }: BreadcrumbProps) {
   // Text is an `a` without `href`, so that a link that becomes the current page
-  // stays the same element and its colours ease over.
+  // stays the same element: its colours ease over and it keeps the focus.
   const tag = href === undefined && props.onClick ? 'button' : 'a';
   const interactive = href !== undefined || tag === 'button' || Boolean(render);
+  const first = useContext(FirstCrumb);
 
   const pill = useRender({
     render,
@@ -75,7 +110,10 @@ export function Breadcrumb({
         ...(tag === 'button' && { type: 'button' }),
         'aria-current': current ? 'page' : undefined,
         className: cn(
-          'flex h-8 items-center justify-center gap-2 rounded-full px-3 text-label-md whitespace-nowrap',
+          // 16px is a pill at one line; a long label wraps inside it.
+          'flex min-h-8 min-w-0 items-center justify-center gap-2 rounded-[16px] px-3 py-1.5',
+          // `anywhere`, so that a word with no break in it lets the pill shrink.
+          'text-label-md wrap-anywhere',
           'outline-hidden motion-state focus-visible:shadow-focus-accent',
           current ? 'bg-accent-soft text-accent' : 'text-text-muted',
           // Forced colours drop the fill that marks the current page.
@@ -107,14 +145,16 @@ export function Breadcrumb({
   });
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex min-w-0 items-center gap-1">
       {/* Before the pill, so it arrives and leaves with its crumb. */}
-      <span
-        aria-hidden
-        className="grid h-8 w-4 shrink-0 place-items-center text-text-subtle group-first/crumb:hidden"
-      >
-        <ChevronRight className="size-4 rtl:-scale-x-100" />
-      </span>
+      <Presence present={!first}>
+        <span
+          aria-hidden
+          className="grid h-8 w-4 shrink-0 place-items-center text-text-subtle motion-fade data-ending-style:absolute"
+        >
+          <ChevronRight className="size-4 rtl:-scale-x-100" />
+        </span>
+      </Presence>
       {pill}
     </div>
   );
