@@ -1,7 +1,7 @@
 'use client';
 
 import { Progress } from '@base-ui/react/progress';
-import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { progressStroke, type ProgressTone } from './tones';
@@ -42,6 +42,7 @@ export function ProgressCircle({
   format,
   locale,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: ProgressCircleProps) {
   const { box, line, root, figure } = sizes[size];
@@ -49,6 +50,8 @@ export function ProgressCircle({
   const length = 2 * Math.PI * radius;
   const current = finiteValue(value, min);
   const fraction = filledShare(current, min, max);
+  const captionId = useId();
+  const captioned = caption != null && typeof caption !== 'boolean' && caption !== '';
   const arc = useRef<SVGCircleElement>(null);
   const shown = useArcShare(arc, fraction, length);
   // As Base UI: the server does not know the visitor's locale, so both sides of
@@ -76,7 +79,9 @@ export function ProgressCircle({
       format={format}
       locale={locale}
       data-tone={tone}
-      className={cn('relative inline-grid shrink-0 place-items-center', root, className)}
+      // A progressbar's content is not read out, so the caption is given to it.
+      aria-describedby={[describedBy, captioned && captionId].filter(Boolean).join(' ') || undefined}
+      className={cn('relative inline-grid shrink-0 grid-cols-1 place-items-center', root, className)}
     >
       {children}
       <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="col-start-1 row-start-1 size-full">
@@ -94,10 +99,19 @@ export function ProgressCircle({
           transform={`rotate(-90 ${box / 2} ${box / 2})`}
         />
       </svg>
-      <span aria-hidden className="col-start-1 row-start-1 flex flex-col items-center gap-0.5">
+      {/* No wider than the hole of the ring, however long the caption. */}
+      <span
+        aria-hidden
+        className="col-start-1 row-start-1 flex max-w-3/4 min-w-0 flex-col items-center gap-0.5 text-center"
+      >
         <span className={cn('text-text tabular-nums', figure)}>{text}</span>
-        {caption ? (
-          <span className="text-body-xs leading-[15px] text-text-muted">{caption}</span>
+        {captioned ? (
+          <span
+            id={captionId}
+            className="max-w-full text-body-xs leading-[15px] wrap-anywhere text-text-muted"
+          >
+            {caption}
+          </span>
         ) : null}
       </span>
     </Progress.Root>
