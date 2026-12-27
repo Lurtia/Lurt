@@ -4,11 +4,18 @@ import { cva } from 'class-variance-authority';
 export const badgeVariants = cva(
   // As wide as its label, but never wider than its container. It clips at its
   // own edge, so a label that is changing size is never cut off short of it.
-  'inline-flex h-6 w-max max-w-full shrink-0 items-center gap-1.5 overflow-clip whitespace-nowrap rounded-full px-2.5 text-label-xs motion-state',
+  // Every variant has a border, transparent unless outlined: a change of variant
+  // fades it, and forced colours, which drop backgrounds, keep the pill.
+  'inline-flex h-6 w-max max-w-full shrink-0 items-center gap-1.5 overflow-clip whitespace-nowrap rounded-full border text-label-xs motion-state forced-colors:border-[CanvasText]',
   {
     variants: {
       // The Figma "Style" property; `style` is taken in React.
-      variant: { soft: '', solid: '', outline: 'border' },
+      // 10px from the edge to the label as in Figma, the border counted in.
+      variant: {
+        soft: 'border-transparent px-[9px]',
+        solid: 'border-transparent px-[9px]',
+        outline: 'px-2.5',
+      },
       tone: { neutral: '', accent: '', success: '', warning: '', danger: '', info: '' },
     },
     compoundVariants: [

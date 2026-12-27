@@ -37,7 +37,7 @@ export function Badge({
       <Presence present={dot}>
         <span
           aria-hidden
-          className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x"
+          className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x forced-colors:bg-[CanvasText]"
           style={{ '--collapse-gap': '6px' } as CSSProperties}
         />
       </Presence>
