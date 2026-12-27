@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../../../lib/cn';
 import { progressStroke, type ProgressTone } from './tones';
 import { useTweenedNumber } from './use-tweened-number';
+import { filledShare, finiteValue } from './value';
 
 export type ProgressCircleSize = 'md' | 'lg';
 
@@ -42,14 +43,15 @@ export function ProgressCircle({
   const { box, line, root, figure } = sizes[size];
   const radius = (box - line) / 2;
   const length = 2 * Math.PI * radius;
-  const fraction = Math.min(Math.max((value - min) / (max - min), 0), 1) || 0;
+  const current = finiteValue(value, min);
+  const fraction = filledShare(current, min, max);
   const percent = useTweenedNumber(Math.round(fraction * 100));
   const circle = { cx: box / 2, cy: box / 2, r: radius, strokeWidth: line, fill: 'none' };
 
   return (
     <Progress.Root
       {...props}
-      value={value}
+      value={current}
       min={min}
       max={max}
       data-tone={tone}

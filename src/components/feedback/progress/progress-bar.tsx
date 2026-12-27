@@ -4,6 +4,7 @@ import { Progress } from '@base-ui/react/progress';
 
 import { cn } from '../../../lib/cn';
 import { progressBg, type ProgressTone } from './tones';
+import { finiteValue } from './value';
 
 export interface ProgressBarProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
   className?: string;
@@ -17,12 +18,19 @@ export interface ProgressBarProps extends Omit<Progress.Root.Props, 'className' 
 export function ProgressBar({
   className,
   value = 0,
+  min = 0,
   tone = 'accent',
   children,
   ...props
 }: ProgressBarProps) {
   return (
-    <Progress.Root {...props} value={value} data-tone={tone} className={cn('w-full', className)}>
+    <Progress.Root
+      {...props}
+      value={finiteValue(value, min)}
+      min={min}
+      data-tone={tone}
+      className={cn('w-full', className)}
+    >
       {children}
       <Progress.Track className="h-2 w-full overflow-hidden rounded-full bg-neutral-soft">
         <Progress.Indicator className={cn('rounded-full motion-progress', progressBg[tone])} />
