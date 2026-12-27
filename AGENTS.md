@@ -1,0 +1,13 @@
+# Lurt
+
+React UI library. Work happens on the `dev` branch.
+
+Before building anything, read `docs/design/README.md` and `docs/design/rules.md`. The export in `docs/design` is the source of truth for sizes, spacing, tokens and states; do not guess them from screenshots.
+
+## Stack
+React 19, TypeScript, Tailwind CSS v4, Base UI (behaviour and accessibility), Storybook, tsdown, Vitest with Testing Library, pnpm.
+
+## Commits
+Split a pull request into several logical commits. Merge with a merge commit, never squash.
+
+Write commit messages, pull requests and everything in the repository in English. Split commits naturally, never as one big commit. Add no AI attribution: no co-author trailers and no "generated with" lines.
