@@ -15,14 +15,14 @@ import {
 import { cn } from '../../lib/cn';
 import { usePresence } from '../../lib/presence';
 
-interface Entry {
+export interface Entry {
   key: string;
   node: ReactElement;
   present: boolean;
 }
 
 /** Puts the entries that are gone back where they were, marked as leaving. */
-function merge(previous: Entry[], next: ReactElement[]): Entry[] {
+export function mergeEntries(previous: Entry[], next: ReactElement[]): Entry[] {
   const merged: Entry[] = next.map((node) => ({ key: String(node.key), node, present: true }));
   let at = 0;
   for (const entry of previous) {
@@ -82,7 +82,7 @@ export function TransitionList({
   const started = useRef(false);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
 
-  const entries = merge(previous.current, Children.toArray(children).filter(isValidElement));
+  const entries = mergeEntries(previous.current, Children.toArray(children).filter(isValidElement));
 
   useLayoutEffect(() => {
     previous.current = entries;
