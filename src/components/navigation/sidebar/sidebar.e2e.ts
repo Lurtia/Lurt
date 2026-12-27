@@ -191,6 +191,38 @@ test.describe('motion', () => {
     );
   });
 
+  test('swaps the mark for the action, and turns the chevron', async ({ page }) => {
+    const header = {
+      mark: '[data-sidebar] > div:first-child > span:first-child',
+      action: '[data-sidebar] > div:first-child > span:last-child > span',
+      chevron: '[data-sidebar] > div:first-child svg',
+    };
+    const mark = page.locator(header.mark);
+    await openStory(page, motion, rail);
+    await expectSmoothAction(page, () => mark.hover({ force: true }), {}, header);
+    await expectSmoothAction(page, () => page.mouse.move(600, 600), {}, header);
+    await expectSmoothAction(
+      page,
+      async () => {
+        await mark.hover({ force: true });
+        await halfway(page, 200);
+        await page.mouse.move(600, 600);
+      },
+      reversed,
+      header,
+    );
+    // A turning square has a box that grows and shrinks back.
+    await trigger(page).focus();
+    await settle(page);
+    await expectSmoothAction(
+      page,
+      () => page.keyboard.press('Enter'),
+      { allowReturn: true, properties: ['opacity'] },
+      header,
+    );
+    await expect(trigger(page).locator('svg').locator('xpath=..')).toHaveCSS('rotate', 'none');
+  });
+
   test('items join and leave a group smoothly', async ({ page }) => {
     await openStory(page, motion);
     for (let round = 0; round < 2; round++) {
@@ -234,6 +266,10 @@ test.describe('reduced motion', () => {
     await openStory(page, motion);
     await expectSmoothAction(page, () => trigger(page).click(), still);
     await page.mouse.move(600, 600);
+    const header = { mark: '[data-sidebar] > div:first-child > span:first-child' };
+    const mark = page.locator(header.mark);
+    await expectSmoothAction(page, () => mark.hover({ force: true }), still, header);
+    await expectSmoothAction(page, () => page.mouse.move(600, 600), still, header);
     await expectSmoothAction(page, () => item(page, 'Settings').click(), still);
     await page.mouse.move(600, 600);
     await expectSmoothAction(page, () => item(page, 'Inbox').hover(), still);
