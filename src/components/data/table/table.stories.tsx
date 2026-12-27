@@ -91,7 +91,13 @@ const initials = (name: string) =>
 
 function memberRow(member: Member, props: { disabled?: boolean } = {}) {
   return (
-    <TableRow key={member.id} value={member.id} label={member.name} {...props}>
+    <TableRow
+      key={member.id}
+      value={member.id}
+      label={member.name}
+      data-member={member.id}
+      {...props}
+    >
       <TableCell>{person(member)}</TableCell>
       <TableCell>{member.role}</TableCell>
       <TableCell>{member.active}</TableCell>
@@ -114,7 +120,9 @@ const header = (sortable: boolean, loading = false) => (
       <TableHead {...(sortable ? { column: 'role' } : {})}>Role</TableHead>
       <TableHead {...(sortable ? { column: 'ago' } : {})}>Last active</TableHead>
       <TableHead>Status</TableHead>
-      <TableHead aria-label="Actions" />
+      <TableHead>
+        <span className="sr-only">Actions</span>
+      </TableHead>
     </TableRow>
   </TableHeader>
 );
@@ -145,7 +153,13 @@ const skeleton = [140, 128, 116, 104].map((width, index) => (
 
 type State = 'rows' | 'loading' | 'error';
 
-function MembersTable({ initialState = 'rows' }: { initialState?: State }) {
+function MembersTable({
+  initialState = 'rows',
+  variant = 'tiled',
+}: {
+  initialState?: State;
+  variant?: TableVariant;
+}) {
   const [list, setList] = useState(members);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>(['marek']);
@@ -162,7 +176,7 @@ function MembersTable({ initialState = 'rows' }: { initialState?: State }) {
   }
 
   return (
-    <div className="flex w-230.5 flex-col gap-4">
+    <div className="flex w-230.5 max-w-full flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         {(['rows', 'loading', 'error'] as const).map((next) => (
           <Button key={next} variant="secondary" onClick={() => setState(next)}>
@@ -203,6 +217,7 @@ function MembersTable({ initialState = 'rows' }: { initialState?: State }) {
         </TableSelectionBar>
         <Table
           aria-label="Members"
+          variant={variant}
           columns={columns}
           sort={sort}
           onSortChange={setSort}
@@ -303,7 +318,7 @@ function Playable({ variant }: { variant: TableVariant }) {
     </Table>
   );
   return (
-    <div className="w-230.5">
+    <div className="w-230.5 max-w-full">
       {variant === 'tiled' ? <TableContainer>{table}</TableContainer> : table}
     </div>
   );
@@ -320,7 +335,9 @@ export const Simple: Story = {
 };
 
 /** Sort, select, search, remove members and switch states. */
-export const Members: Story = { render: () => <MembersTable /> };
+export const Members: Story = {
+  render: ({ variant }) => <MembersTable variant={variant ?? 'tiled'} />,
+};
 
 export const Loading: Story = { render: () => <MembersTable initialState="loading" /> };
 
@@ -328,7 +345,7 @@ export const LoadError: Story = { render: () => <MembersTable initialState="erro
 
 export const Empty: Story = {
   render: () => (
-    <TableContainer className="w-230.5">
+    <TableContainer className="w-230.5 max-w-full">
       <Table aria-label="Members" columns={columns} renderCheckbox={renderCheckbox}>
         {header(false)}
         <TableBody
@@ -391,7 +408,7 @@ export const RowStates: Story = {
     },
   },
   render: () => (
-    <div className="flex w-207.5 flex-col gap-3 rounded-xl bg-surface p-6">
+    <div className="flex w-207.5 max-w-full flex-col gap-3 rounded-xl bg-surface p-6">
       {rowStates.map((state) => (
         <div key={state} data-matrix={state}>
           <Table
@@ -432,7 +449,7 @@ export const Narrow: Story = {
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState<string[]>(['marek']);
     return (
-      <TableContainer className="w-90">
+      <TableContainer className="w-90 max-w-full">
         <TableToolbar title="Members">
           <SearchField value={query} onValueChange={setQuery} className="w-full" />
         </TableToolbar>
@@ -469,4 +486,114 @@ export const Narrow: Story = {
       </TableContainer>
     );
   },
+};
+
+/** A row with `onClick` is a Tab stop and answers Enter and Space. */
+export const ClickableRows: Story = {
+  render: function Render() {
+    const [opened, setOpened] = useState('nothing');
+    return (
+      <div className="flex w-230.5 max-w-full flex-col gap-3">
+        <TableContainer>
+          <Table aria-label="Projects" columns="minmax(0,1fr) minmax(0,160px) 72px">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Project</TableHead>
+                <TableHead>Owner</TableHead>
+                <TableHead>
+        <span className="sr-only">Actions</span>
+      </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.slice(0, 3).map((member) => (
+                <TableRow
+                  key={member.id}
+                  disabled={member.id === 'julia'}
+                  onClick={() => setOpened(member.name)}
+                >
+                  <TableCell>{member.role} handbook</TableCell>
+                  <TableCell>{member.name}</TableCell>
+                  <TableCell align="end">
+                    <MoreButton name={member.name} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <p className="text-body-sm text-text-muted">Opened: {opened}</p>
+      </div>
+    );
+  },
+};
+
+const long = 'Aleksandra-Konstancja Brzęczyszczykiewicz-Wiśniowiecka of the Department of Very Long Names';
+
+/** Long words and texts, missing parts and empty values. */
+export const LongContent: Story = {
+  render: () => (
+    <TableContainer className="w-230.5 max-w-full">
+      <TableToolbar title={long} description={long} />
+      <TableSelectionBar count={1234} formatCount={(count) => `${count} selected, ${long}`} />
+      <Table aria-label="Members" renderCheckbox={renderCheckbox} selectedKeys={['long']}>
+        <TableHeader>
+          <TableRow>
+            <TableHead column="name">{long}</TableHead>
+            <TableHead>Pneumonoultramicroscopicsilicovolcanoconiosis</TableHead>
+            <TableHead>
+        <span className="sr-only">Actions</span>
+      </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow key="long" value="long" label={long}>
+            <TableCell>
+              <TablePerson
+                avatar={<Avatar size="lg" initials="AB" />}
+                name={long}
+                description="aleksandra.konstancja.brzeczyszczykiewicz@a-very-long-domain.example"
+              />
+            </TableCell>
+            <TableCell>https://example.com/a/very/long/path/without/a/single/space/in/it</TableCell>
+            <TableCell align="end">
+              <MoreButton name={long} />
+            </TableCell>
+          </TableRow>
+          <TableRow key="empty" value="empty" label="Unnamed">
+            <TableCell>
+              <TablePerson name="" />
+            </TableCell>
+            <TableCell>{''}</TableCell>
+            <TableCell />
+          </TableRow>
+        </TableBody>
+      </Table>
+      <TableFooter summary={long} />
+    </TableContainer>
+  ),
+};
+
+/** Hundreds of rows. */
+export const ManyRows: Story = {
+  render: () => (
+    <TableContainer className="w-230.5 max-w-full">
+      <Table aria-label="Log" renderCheckbox={renderCheckbox}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Event</TableHead>
+            <TableHead>Number</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: 300 }, (_, index) => (
+            <TableRow key={index} value={String(index)} label={`event ${index + 1}`}>
+              <TableCell>Signed in</TableCell>
+              <TableCell>{index + 1}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  ),
 };
