@@ -1,9 +1,12 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef, StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Pagination, PaginationItem } from './pagination';
 import { paginationRange } from './pagination-range';
+import * as stories from './pagination.stories';
 
 const page = (number: number) => screen.getByRole('button', { name: `Page ${number}` });
 const previous = () => screen.getByRole('button', { name: 'Previous page' });
@@ -151,6 +154,230 @@ describe('Pagination', () => {
     render(<Pagination count={5} defaultPage={3} disabled onPageChange={onPageChange} />);
     for (const button of screen.getAllByRole('button')) await userEvent.click(button);
     expect(onPageChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('keyboard', () => {
+  it('tabs through the items in reading order, past the gap', async () => {
+    render(<Pagination count={12} defaultPage={2} />);
+    const stops: (string | null)[] = [];
+    for (let index = 0; index < 8; index += 1) {
+      await userEvent.tab();
+      stops.push(document.activeElement!.getAttribute('aria-label'));
+    }
+    expect(stops).toEqual([
+      'Previous page',
+      'Page 1',
+      'Page 2',
+      'Page 3',
+      'Page 4',
+      'Page 5',
+      'Page 12',
+      'Next page',
+    ]);
+  });
+
+  it('pages with Enter and Space', async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination count={5} onPageChange={onPageChange} />);
+    next().focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onPageChange.mock.calls).toEqual([[2], [3]]);
+    expect(next()).toHaveFocus();
+  });
+
+  it('keeps focus in the pager when a smaller count removes the focused slot', async () => {
+    const { rerender } = render(<Pagination count={12} page={12} />);
+    page(12).focus();
+    rerender(<Pagination count={3} page={12} />);
+    await waitFor(() => expect(page(3)).toHaveFocus());
+  });
+
+  it('keeps focus in the pager when a controlled page turns the focused slot into a gap', () => {
+    const { rerender } = render(<Pagination count={12} page={1} />);
+    page(2).focus();
+    rerender(<Pagination count={12} page={12} />);
+    expect(page(12)).toHaveFocus();
+  });
+
+  it('leaves focus alone outside the pager', () => {
+    const { rerender } = render(
+      <>
+        <input aria-label="Search" />
+        <Pagination count={12} page={1} />
+      </>,
+    );
+    screen.getByRole('textbox').focus();
+    rerender(
+      <>
+        <input aria-label="Search" />
+        <Pagination count={3} page={1} />
+      </>,
+    );
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+});
+
+describe('content', () => {
+  it.each([
+    ['no pages', 0, 1],
+    ['a negative count', -4, 1],
+    ['a count that is not a number', Number.NaN, 1],
+    ['an endless count', Number.POSITIVE_INFINITY, 1],
+    ['a fraction', 3.9, 3],
+  ])('copes with %s', (_, count, pages) => {
+    render(<Pagination count={count} />);
+    expect(screen.getAllByRole('button', { name: /^Page / })).toHaveLength(pages);
+  });
+
+  it('copes with a page and siblings that are not whole numbers', () => {
+    render(<Pagination count={20} page={7.6} siblingCount={-1} />);
+    expect(page(7)).toHaveAttribute('aria-current', 'page');
+    expect(screen.getAllByRole('button', { name: /^Page / })).toHaveLength(3);
+  });
+
+  it('widens every item alike for long numbers', () => {
+    const { container, rerender } = render(<Pagination count={999} />);
+    const list = () => container.querySelector('ul')!;
+    expect(list().style.getPropertyValue('--pagination-item')).toBe('2.25rem');
+    rerender(<Pagination count={25000} />);
+    expect(list().style.getPropertyValue('--pagination-item')).toBe('3.3125rem');
+  });
+
+  it('adds and removes slots with the count', async () => {
+    const { container, rerender } = render(<Pagination count={3} />);
+    const slots = () => container.querySelectorAll('[data-slot]');
+    rerender(<Pagination count={12} />);
+    expect(slots()).toHaveLength(7);
+    rerender(<Pagination count={2} />);
+    await waitFor(() => expect(slots()).toHaveLength(2));
+  });
+
+  it('drops a number once it has faded out', async () => {
+    const finish = fades();
+    const { container } = render(<Pagination count={12} defaultPage={6} />);
+    await userEvent.click(page(7));
+    expect(container.querySelectorAll('[data-leaving]')).toHaveLength(3);
+    await finish();
+    expect(container.querySelector('[data-leaving]')).not.toBeInTheDocument();
+    expect(page(7)).toHaveTextContent(/^7$/);
+  });
+
+  it('lets a number finish fading when the page changes again', async () => {
+    const finish = fades();
+    const { container } = render(<Pagination count={12} defaultPage={6} />);
+    await userEvent.click(page(7));
+    await userEvent.click(page(8));
+    const slot = container.querySelectorAll('[data-slot]')[2]!;
+    expect(Array.from(slot.children, (label) => label.textContent).sort()).toEqual(['5', '6', '7']);
+    // And back again, before it has gone.
+    await userEvent.click(previous());
+    expect(Array.from(slot.children, (label) => label.textContent).sort()).toEqual(['5', '6', '7']);
+    await finish();
+    expect(Array.from(slot.children, (label) => label.textContent)).toEqual(['6']);
+  });
+
+  it('works in Strict Mode', async () => {
+    render(
+      <StrictMode>
+        <Pagination count={12} defaultPage={6} />
+      </StrictMode>,
+    );
+    await userEvent.click(page(7));
+    expect(page(7)).toHaveAttribute('aria-current', 'page');
+    expect(page(8)).toHaveTextContent('8');
+  });
+});
+
+describe('API', () => {
+  it('takes translated names', () => {
+    render(
+      <Pagination
+        count={3}
+        aria-label="Paginierung"
+        previousLabel="Zurück"
+        nextLabel="Weiter"
+        getPageLabel={(number) => `Seite ${number}`}
+      />,
+    );
+    expect(screen.getByRole('navigation', { name: 'Paginierung' })).toBeInTheDocument();
+    for (const name of ['Zurück', 'Seite 2', 'Weiter']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('forwards to the nav', () => {
+    const ref = createRef<HTMLElement>();
+    const onClick = vi.fn();
+    render(
+      <Pagination
+        count={3}
+        ref={ref}
+        id="pages"
+        className="mt-2"
+        style={{ order: 2 }}
+        data-testid="pager"
+        aria-describedby="hint"
+        onClick={onClick}
+      />,
+    );
+    const nav = screen.getByRole('navigation');
+    expect(ref.current).toBe(nav);
+    expect(nav).toHaveAttribute('id', 'pages');
+    expect(nav).toHaveAttribute('data-testid', 'pager');
+    expect(nav).toHaveAttribute('aria-describedby', 'hint');
+    expect(nav).toHaveClass('mt-2', 'w-max');
+    expect(nav).toHaveStyle({ order: 2 });
+    // The caller's handler does not replace the pager's.
+    fireEvent.click(page(2));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(page(2)).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('forwards to the item', async () => {
+    const ref = createRef<HTMLButtonElement>();
+    const onClick = vi.fn();
+    render(
+      <PaginationItem ref={ref} className="mt-2" data-testid="item" onClick={onClick}>
+        3
+      </PaginationItem>,
+    );
+    const button = screen.getByRole('button', { name: '3' });
+    await userEvent.click(button);
+    expect(ref.current).toBe(button);
+    expect(button).toHaveAttribute('data-testid', 'item');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('mt-2');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('stays where the parent keeps it', async () => {
+    render(<Pagination count={5} page={2} />);
+    await userEvent.click(next());
+    expect(page(2)).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('keeps disabled items reachable and says they are disabled', async () => {
+    render(<Pagination count={5} defaultPage={3} disabled />);
+    await userEvent.tab();
+    expect(previous()).toHaveFocus();
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    }
+    expect(page(3)).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('accessibility', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible while numbers and slots are on their way out', async () => {
+    const { rerender } = render(<Pagination count={12} page={6} />);
+    rerender(<Pagination count={12} page={7} />);
+    await expectNoA11yViolations();
+    rerender(<Pagination count={12} page={7} disabled />);
+    await expectNoA11yViolations();
   });
 });
 
