@@ -13,6 +13,10 @@ const questions = [
   ['export', 'Can I export my data?', 'Yes, as CSV or JSON from the workspace settings.'],
 ] as const;
 
+const long =
+  'Invoices are sent on the first day of each month to the address in your workspace settings, and every one of them stays there for as long as the workspace does.';
+const word = 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung';
+
 const items = questions.map(([value, title, text]) => (
   <AccordionItem key={value} value={value} title={title}>
     {text}
@@ -23,7 +27,10 @@ const meta = {
   title: 'Data/Accordion',
   component: Accordion,
   args: { variant: 'tiles', multiple: false, disabled: false },
-  argTypes: { variant: { control: 'inline-radio', options: variants } },
+  argTypes: {
+    variant: { control: 'inline-radio', options: variants },
+    keepMounted: { control: 'boolean' },
+  },
   render: (args) => (
     <Accordion {...args} className="w-90">
       {items}
@@ -94,17 +101,126 @@ export const Examples: Story = {
   ),
 };
 
-/** Items join and leave with their height. */
+/** Items join and leave with their height, and an open answer eases to its new one. */
 export const Motion: Story = {
-  render: function Render() {
-    const [shown, setShown] = useState(true);
+  render: function Render(args) {
+    const [second, setSecond] = useState(true);
+    const [last, setLast] = useState(true);
+    const [more, setMore] = useState(false);
     return (
       <div className="flex w-90 flex-col items-start gap-4">
-        <Button variant="secondary" onClick={() => setShown(!shown)}>
-          Toggle the second item
-        </Button>
-        <Accordion>{items.filter((_, index) => shown || index !== 1)}</Accordion>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setSecond(!second)}>
+            Toggle the second item
+          </Button>
+          <Button variant="secondary" onClick={() => setMore(!more)}>
+            Toggle more text
+          </Button>
+          <Button variant="secondary" onClick={() => setLast(!last)}>
+            Toggle the last item
+          </Button>
+        </div>
+        <Accordion {...args}>
+          <AccordionItem key="billing" value="billing" title="How does billing work?">
+            <p>{answer}</p>
+            {more && <p className="pt-3">{long}</p>}
+          </AccordionItem>
+          {second && items[1]}
+          <AccordionItem key="nested" value="nested" title="Where else can I read more?">
+            <Accordion variant="plain">
+              <AccordionItem key="docs" value="docs" title="In the docs">
+                Every component has a page of its own.
+              </AccordionItem>
+              <AccordionItem key="blog" value="blog" title="On the blog">
+                Releases are written up there.
+              </AccordionItem>
+            </Accordion>
+          </AccordionItem>
+          {last && items[3]}
+        </Accordion>
+        <p className="text-body-md">Text under the accordion.</p>
       </div>
     );
   },
+};
+
+/** The parent holds the value, and the answer can close itself. */
+export const Controlled: Story = {
+  render: function Render(args) {
+    const [value, setValue] = useState<unknown[]>([]);
+    return (
+      <div className="flex w-90 flex-col items-start gap-4">
+        <Accordion {...args} value={value} onValueChange={setValue}>
+          <AccordionItem key="billing" value="billing" title="How does billing work?">
+            <p className="pb-3">{answer}</p>
+            <Button size="sm" variant="secondary" onClick={() => setValue([])}>
+              Got it
+            </Button>
+          </AccordionItem>
+          {items[1]}
+        </Accordion>
+        <Button variant="secondary" onClick={() => setValue(['team'])}>
+          Open the second item
+        </Button>
+      </div>
+    );
+  },
+};
+
+/** An answer can remove its own question; focus moves on to the next one. */
+export const Removable: Story = {
+  render: function Render(args) {
+    const [kept, setKept] = useState<string[]>(questions.map(([value]) => value));
+    return (
+      <Accordion {...args} className="w-90">
+        {questions
+          .filter(([value]) => kept.includes(value))
+          .map(([value, title, text]) => (
+            <AccordionItem key={value} value={value} title={title}>
+              <p className="pb-3">{text}</p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setKept((current) => current.filter((other) => other !== value))}
+              >
+                Remove this question
+              </Button>
+            </AccordionItem>
+          ))}
+      </Accordion>
+    );
+  },
+};
+
+/** Long words wrap, long titles grow their row, and many items stay a list. */
+export const LongContent: Story = {
+  render: (args) => (
+    <Accordion {...args} className="max-w-90" defaultValue={['word']}>
+      <AccordionItem value="title" title={long}>
+        {answer}
+      </AccordionItem>
+      <AccordionItem value="word" title={word}>
+        {word} {long}
+      </AccordionItem>
+    </Accordion>
+  ),
+};
+
+/** No items, one item, and an item without an answer. */
+export const Empty: Story = {
+  render: (args) => (
+    <div className="flex w-full max-w-90 flex-col gap-4">
+      <Accordion {...args} data-empty="">
+        {[]}
+      </Accordion>
+      <Accordion {...args}>
+        <AccordionItem value="one" title="The only item">
+          {answer}
+        </AccordionItem>
+      </Accordion>
+      <Accordion {...args} defaultValue={['none']}>
+        <AccordionItem value="none" title="An item without an answer" />
+      </Accordion>
+    </div>
+  ),
 };
