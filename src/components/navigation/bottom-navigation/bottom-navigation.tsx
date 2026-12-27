@@ -1,0 +1,278 @@
+'use client';
+
+import { Button as BaseButton } from '@base-ui/react/button';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
+
+import { cn } from '../../../lib/cn';
+import { Presence } from '../../../lib/presence';
+import { useIndicator } from '../../../lib/use-indicator';
+
+export type BottomNavigationVariant = 'tiles' | 'dock' | 'line';
+export type BottomNavigationShape = 'rounded' | 'full';
+
+interface BottomNavigationContextValue {
+  variant: BottomNavigationVariant;
+  shape: BottomNavigationShape;
+  value: string | undefined;
+  select: (value: string) => void;
+}
+
+const BottomNavigationContext = createContext<BottomNavigationContextValue>({
+  variant: 'tiles',
+  shape: 'rounded',
+  value: undefined,
+  select: () => {},
+});
+
+export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defaultValue'> {
+  /** @default 'tiles' */
+  variant?: BottomNavigationVariant;
+  /** The outer corners of the tile bar and its action. @default 'rounded' */
+  shape?: BottomNavigationShape;
+  /** The `value` of the active item, when controlled. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** A `BottomNavigationAction` beside the bar. */
+  action?: ReactNode;
+}
+
+const bar: Record<BottomNavigationVariant, string> = {
+  tiles: 'shadow-soft-5',
+  dock: 'rounded-full bg-surface-raised p-1.5 shadow-soft-5',
+  line: 'flex h-20 w-full items-center bg-surface-raised px-2 pb-2 shadow-soft-5',
+};
+
+const list: Record<BottomNavigationVariant, string> = {
+  tiles: 'flex gap-0.5',
+  dock: 'flex gap-1',
+  line: 'flex w-full justify-between',
+};
+
+// Half the 60px height when full; never 999px next to the 6px inner corners.
+const outer: Record<BottomNavigationShape, string> = {
+  rounded: 'rounded-[20px]',
+  full: 'rounded-[30px]',
+};
+
+export function BottomNavigation({
+  variant = 'tiles',
+  shape = 'rounded',
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  action,
+  className,
+  children,
+  ...props
+}: BottomNavigationProps) {
+  const [uncontrolled, setUncontrolled] = useState(defaultValue);
+  const value = valueProp ?? uncontrolled;
+  const { ref, style, hidden } = useIndicator<HTMLDivElement>(
+    variant === 'line' ? '[aria-current] [data-marker]' : '[aria-current]',
+  );
+
+  const context: BottomNavigationContextValue = {
+    variant,
+    shape,
+    value,
+    select: (next) => {
+      if (next === value) return;
+      if (valueProp === undefined) setUncontrolled(next);
+      onValueChange?.(next);
+    },
+  };
+
+  const indicator = style ? (
+    <span
+      aria-hidden
+      className={cn(
+        'motion-indicator bg-accent',
+        variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
+      )}
+      style={style}
+      data-hidden={hidden || undefined}
+    />
+  ) : null;
+
+  return (
+    <BottomNavigationContext.Provider value={context}>
+      <nav
+        aria-label="Main"
+        {...props}
+        className={cn(
+          'flex items-center gap-2',
+          variant === 'line' ? 'w-full' : 'w-max',
+          className,
+        )}
+      >
+        <div
+          ref={ref}
+          className={cn('relative isolate', bar[variant], variant === 'tiles' && outer[shape])}
+        >
+          {variant === 'tiles' ? (
+            // Clips the sliding tile to the outer corners, so it takes the
+            // shape of whichever end it reaches.
+            <span
+              aria-hidden
+              className={cn(
+                'pointer-events-none absolute inset-0 -z-10 overflow-hidden',
+                outer[shape],
+              )}
+            >
+              {indicator}
+            </span>
+          ) : (
+            indicator
+          )}
+          <ul className={list[variant]}>{children}</ul>
+        </div>
+        <Presence present={Boolean(action)}>
+          <div className="motion-item [--collapse-bleed:-4rem] [--collapse-gap:0.5rem]">
+            <div className="flex">{action}</div>
+          </div>
+        </Presence>
+      </nav>
+    </BottomNavigationContext.Provider>
+  );
+}
+
+const item: Record<BottomNavigationVariant, string> = {
+  tiles: cn(
+    'h-15 w-20 justify-center rounded-[6px] text-label-2xs',
+    // The tile fill sits below the sliding accent tile, the content above it.
+    'before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:bg-surface-raised before:motion-state',
+  ),
+  dock: 'size-12 justify-center rounded-full',
+  line: 'w-20 rounded-md text-label-2xs',
+};
+
+const corners: Record<BottomNavigationShape, string> = {
+  rounded: 'in-[li:first-child]:rounded-l-[20px] in-[li:last-child]:rounded-r-[20px]',
+  full: 'in-[li:first-child]:rounded-l-[30px] in-[li:last-child]:rounded-r-[30px]',
+};
+
+const idle: Record<BottomNavigationVariant, string> = {
+  tiles: 'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
+  dock: 'text-text-muted hover:bg-surface-hover hover:text-text active:bg-surface-pressed',
+  line: 'text-text-subtle hover:text-text',
+};
+
+const current: Record<BottomNavigationVariant, string> = {
+  tiles: 'text-on-accent',
+  dock: 'text-on-accent',
+  line: 'text-text',
+};
+
+export interface BottomNavigationItemProps extends Omit<
+  useRender.ComponentProps<'a'>,
+  'className'
+> {
+  className?: string;
+  /** 20px in tiles, 22px in the dock and the line. */
+  icon: ReactNode;
+  /** Matches the bar's `value`. @default `href`, else the label */
+  value?: string;
+}
+
+/**
+ * A destination: a link with `href`, otherwise a button. `render` swaps in a
+ * router link. The label names it even in the dock, where it is not shown.
+ */
+export function BottomNavigationItem({
+  className,
+  render,
+  ref,
+  href,
+  icon,
+  value,
+  children,
+  ...props
+}: BottomNavigationItemProps) {
+  const { variant, shape, value: selected, select } = useContext(BottomNavigationContext);
+  const id = useId();
+  const key = value ?? href ?? (typeof children === 'string' ? children : id);
+  const active = selected === key;
+  const tag = href !== undefined ? 'a' : 'button';
+
+  const element = useRender({
+    render,
+    ref,
+    defaultTagName: tag,
+    props: mergeProps<'a'>(
+      {
+        ...(tag === 'a' ? { href } : { type: 'button' }),
+        'aria-current': active ? 'page' : undefined,
+        onClick: () => select(key),
+        className: cn(
+          'relative flex shrink-0 cursor-pointer flex-col items-center gap-1 whitespace-nowrap select-none',
+          'outline-hidden motion-state focus-visible:shadow-focus-accent',
+          item[variant],
+          variant === 'tiles' && corners[shape],
+          active ? current[variant] : idle[variant],
+          className,
+        ),
+        children: (
+          <>
+            {variant === 'line' ? (
+              <>
+                <span aria-hidden data-marker className="h-1 w-5 shrink-0" />
+                <span aria-hidden className="size-1 shrink-0" />
+              </>
+            ) : null}
+            <span
+              aria-hidden
+              className={cn(
+                'grid shrink-0 place-items-center',
+                variant === 'tiles' ? 'size-5 [&_svg]:size-5' : 'size-5.5 [&_svg]:size-5.5',
+              )}
+            >
+              {icon}
+            </span>
+            <span
+              className={
+                variant === 'dock'
+                  ? 'sr-only'
+                  : cn('leading-[13px] motion-weight', active && 'font-semibold')
+              }
+            >
+              {children}
+            </span>
+          </>
+        ),
+      },
+      props,
+    ),
+  });
+
+  return <li className="flex">{element}</li>;
+}
+
+export type BottomNavigationActionProps = Omit<BaseButton.Props, 'className'> & {
+  className?: string;
+} & ({ 'aria-label': string } | { 'aria-labelledby': string });
+
+/** The one main action beside the bar, with a 24px icon. */
+export function BottomNavigationAction({ className, ...props }: BottomNavigationActionProps) {
+  const { shape } = useContext(BottomNavigationContext);
+  return (
+    <BaseButton
+      {...props}
+      className={cn(
+        'grid shrink-0 cursor-pointer place-items-center bg-text text-bg shadow-soft-5 outline-hidden',
+        'motion-state hover:bg-text-muted focus-visible:shadow-focus-accent [&_svg]:size-6',
+        shape === 'full' ? 'size-15 rounded-full' : 'h-15 w-19 rounded-[20px]',
+        className,
+      )}
+    />
+  );
+}
