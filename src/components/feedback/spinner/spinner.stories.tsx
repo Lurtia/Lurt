@@ -46,14 +46,19 @@ export const Variants: Story = {
 
 const card = 'flex flex-col rounded-xl bg-surface-raised shadow-soft-4';
 
+/**
+ * Where text already says what is happening, the spinner has no label and the
+ * text is the status. To have it announced, the `role="status"` has to be on the
+ * page before the text arrives.
+ */
 export const Examples: Story = {
   render: () => (
     <div className="flex w-max items-start gap-6 rounded-xl bg-surface p-6">
-      <div className={`${card} w-70 items-center gap-4 p-8`}>
+      <div role="status" className={`${card} w-70 items-center gap-4 p-8`}>
         <Spinner size="xl" label={null} />
         <span className="text-body-md-medium">Loading your projects</span>
       </div>
-      <div className={`${card} w-70 gap-3 p-6`}>
+      <div role="status" className={`${card} w-70 gap-3 p-6`}>
         {['Saving changes…', 'Syncing calendar…'].map((line) => (
           <div key={line} className="flex items-center gap-2.5 text-body-md text-text-muted">
             <Spinner tone="neutral" label={null} />
@@ -86,4 +91,19 @@ export const Toggling: Story = {
       </div>
     );
   },
+};
+
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex max-w-80 flex-col gap-4">
+      <div role="status" className="flex items-center gap-2.5 text-body-md text-text-muted">
+        <Spinner tone="neutral" label={null} />
+        <span className="min-w-0 wrap-anywhere">
+          Synchronising the calendars of everyone in the workspace, which can take a few minutes
+          when there are a great many of them: Donaudampfschifffahrtsgesellschaftskapitänsmütze
+        </span>
+      </div>
+      <Spinner label="A label far too long to show, which only a screen reader ever hears, and hears in full" />
+    </div>
+  ),
 };
