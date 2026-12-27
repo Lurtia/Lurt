@@ -4,7 +4,7 @@
 // the disabled colours need `not-data-loading`.
 export const buttonBase = [
   'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center',
-  'whitespace-nowrap rounded-full outline-hidden motion-state',
+  'outline-hidden motion-state',
   'data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed',
   // Forced colours drop backgrounds and shadows. The outline that outline-hidden
   // leaves there is drawn inside as the edge of the button, and focus moves it

@@ -18,13 +18,13 @@ describe('Button', () => {
 
   it('defaults to the primary SM variant', () => {
     render(<Button>Save</Button>);
-    expect(screen.getByRole('button')).toHaveClass('bg-accent', 'h-8', 'text-label-sm');
+    expect(screen.getByRole('button')).toHaveClass('bg-accent', 'min-h-8', 'text-label-sm');
   });
 
   it.each([
-    ['sm', 'h-8', 'text-label-sm'],
-    ['md', 'h-10', 'text-label-md'],
-    ['lg', 'h-12', 'text-label-xl'],
+    ['sm', 'min-h-8', 'text-label-sm'],
+    ['md', 'min-h-10', 'text-label-md'],
+    ['lg', 'min-h-12', 'text-label-xl'],
   ] as const)('sizes %s', (size, height, text) => {
     render(<Button size={size}>Save</Button>);
     // The text style must survive next to the text colour.
@@ -146,8 +146,8 @@ describe('Button', () => {
   });
 
   it('lets className override its classes', () => {
-    render(<Button className="h-14">Save</Button>);
-    expect(screen.getByRole('button')).toHaveClass('h-14');
-    expect(screen.getByRole('button')).not.toHaveClass('h-8');
+    render(<Button className="min-h-14 px-8">Save</Button>);
+    expect(screen.getByRole('button')).toHaveClass('min-h-14', 'px-8');
+    expect(screen.getByRole('button')).not.toHaveClass('min-h-8', 'px-3');
   });
 });

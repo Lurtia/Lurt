@@ -11,6 +11,9 @@ import { buttonVariants } from './button-variants';
 
 const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
 
+// A word this long may not fit on any line, so this one may break anywhere.
+const longWord = /\S{20,}/;
+
 export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
   className?: string;
   /** @default 'primary' */
@@ -35,10 +38,12 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
+
   return (
     <BaseButton
       {...props}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant, size }), breaks && 'wrap-anywhere', className)}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
       aria-busy={loading || undefined}

@@ -3,19 +3,25 @@ import { cva } from 'class-variance-authority';
 
 import { buttonBase, buttonVariantStyles } from './button-styles';
 
-export const buttonVariants = cva(buttonBase, {
-  variants: {
-    variant: buttonVariantStyles,
-    size: {
-      sm: 'h-8 gap-1.5 px-3 text-label-sm',
-      md: 'h-10 gap-2 px-4 text-label-md',
-      lg: 'h-12 gap-2 px-5 text-label-xl',
+export const buttonVariants = cva(
+  // A label too long for its container wraps between words; a word never breaks,
+  // so the button is at least as wide as its longest one. 24px is a pill up to
+  // 48px high, and stays clear of the text on a taller button.
+  [buttonBase, 'max-w-full min-w-min rounded-[24px] text-center'],
+  {
+    variants: {
+      variant: buttonVariantStyles,
+      size: {
+        sm: 'min-h-8 gap-1.5 px-3 py-1.5 text-label-sm',
+        md: 'min-h-10 gap-2 px-4 py-2 text-label-md',
+        lg: 'min-h-12 gap-2 px-5 py-2.5 text-label-xl',
+      },
     },
+    defaultVariants: { variant: 'primary', size: 'sm' },
   },
-  defaultVariants: { variant: 'primary', size: 'sm' },
-});
+);
 
-export const iconButtonVariants = cva(buttonBase, {
+export const iconButtonVariants = cva([buttonBase, 'rounded-full'], {
   variants: {
     variant: buttonVariantStyles,
     size: { sm: 'size-8', md: 'size-10', lg: 'size-12' },
