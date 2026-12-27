@@ -3,15 +3,20 @@
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
 import {
+  Children,
   createContext,
+  isValidElement,
   useContext,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   type ReactNode,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { useListKey, useListMotion } from '../internal/list-motion';
+import { AccordionPanelElement } from './accordion-panel';
+import { focusNear } from './focus-near';
 
 /** Separate tiles, or rows with dividers on one card. */
 export type AccordionVariant = 'tiles' | 'plain';
@@ -46,6 +51,22 @@ export function Accordion<Value = unknown>({
   ...props
 }: AccordionProps<Value>) {
   const root = useRef<HTMLDivElement>(null);
+
+  // Before the list makes a removed item inert: its focus moves to a neighbour.
+  useLayoutEffect(() => {
+    const element = root.current;
+    const focused = document.activeElement;
+    if (!element || !focused) return;
+    const item = [...element.children].find((child) => child.contains(focused));
+    if (!item?.hasAttribute('data-list-key')) return;
+    const keys = new Set(
+      Children.toArray(children)
+        .filter(isValidElement)
+        .map((child) => String(child.key)),
+    );
+    const gone = (other: Element) => !keys.has(other.getAttribute('data-list-key') as string);
+    if (gone(item)) focusNear(element, item, gone);
+  });
 
   const list = useListMotion<HTMLDivElement>(children, { gap: variant === 'tiles' ? 2 : 0 });
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
@@ -184,7 +205,11 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         className="text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]"
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (
-          <div {...panelProps} aria-disabled={state.disabled || undefined} />
+          <AccordionPanelElement
+            {...panelProps}
+            aria-disabled={state.disabled || undefined}
+            open={state.open}
+          />
         )}
       >
         <div
