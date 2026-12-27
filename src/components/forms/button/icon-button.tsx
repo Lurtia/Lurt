@@ -31,6 +31,7 @@ export function IconButton({
   disabled,
   focusableWhenDisabled,
   children,
+  'aria-busy': busy,
   ...props
 }: IconButtonProps) {
   return (
@@ -39,7 +40,7 @@ export function IconButton({
       className={cn(iconButtonVariants({ variant, size }), className)}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}
     >
       <span aria-hidden className={iconSlot[size]}>

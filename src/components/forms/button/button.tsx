@@ -44,6 +44,7 @@ export function Button({
   disabled,
   focusableWhenDisabled,
   children,
+  'aria-busy': busy,
   ...props
 }: ButtonProps) {
   const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
@@ -58,7 +59,7 @@ export function Button({
       className={cn(buttonVariants({ variant, size }), breaks && 'wrap-anywhere', className)}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}
     >
       <Presence present={loading || Boolean(leftIcon)}>
