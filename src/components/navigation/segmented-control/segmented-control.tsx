@@ -4,6 +4,7 @@ import { useDirection } from '@base-ui/react/direction-provider';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import {
+  Children,
   createContext,
   useContext,
   useEffect,
@@ -146,13 +147,14 @@ export function SegmentedControl({
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          // The indicator sits between the hover fills and the labels.
-          'relative isolate flex items-center gap-0.5 rounded-full bg-row p-1',
+          // The indicator sits between the hover fills and the labels. 24px is a
+          // pill around one row, and stays a shape when the segments wrap.
+          'relative isolate flex min-w-0 flex-wrap gap-0.5 rounded-[24px] bg-row p-1 empty:hidden',
           // The browser points its "required" bubble at a hidden input: from the
           // bottom edge it opens under the control, not over the choices.
           '[&>input]:bottom-0',
           'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
-          fullWidth ? 'w-full' : 'w-max',
+          fullWidth ? 'w-full' : 'w-max max-w-full',
           className,
         )}
       >
@@ -161,7 +163,7 @@ export function SegmentedControl({
             ref={pill}
             aria-hidden
             className={cn(
-              'motion-indicator -z-10 rounded-full bg-accent',
+              'motion-indicator -z-10 rounded-[20px] bg-accent',
               // Under reduced motion and in forced colours the segments show it.
               'motion-reduce:hidden forced-colors:hidden',
               startedEmpty && 'starting:opacity-0',
@@ -180,9 +182,9 @@ const hasModifier = (event: KeyboardEvent) =>
   event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 
 const sizes: Record<SegmentedControlSize, string> = {
-  sm: 'h-6 text-label-sm',
-  md: 'h-8 text-label-md',
-  lg: 'h-10 text-label-lg',
+  sm: 'min-h-6 text-label-sm',
+  md: 'min-h-8 text-label-md',
+  lg: 'min-h-10 text-label-lg',
 };
 
 export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className' | 'ref'> {
@@ -195,6 +197,11 @@ export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className'
 
 export function Segment({ ref: forwardedRef, className, icon, children, ...props }: SegmentProps) {
   const { size, fullWidth, sliding } = useContext(SegmentedContext);
+
+  // Bare text in a flex button cannot get narrower than its longest word, so a
+  // text label gets a box that can. Anything else is left as the caller built it.
+  const parts = Children.toArray(children);
+  const isText = parts.length > 0 && parts.every((part) => typeof part !== 'object');
 
   const ref = useRef<HTMLElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current as HTMLButtonElement, []);
@@ -218,11 +225,11 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
       nativeButton
       render={<button type="button" />}
       className={cn(
-        'relative flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4',
-        'whitespace-nowrap text-text-muted outline-hidden select-none',
+        'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[20px]',
+        'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
         // The track is a tinted fill, where surface-hover does not show.
-        'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+        'before:absolute before:inset-0 before:-z-20 before:rounded-[20px] before:motion-state',
         'not-data-disabled:hover:before:bg-row-hover',
         'not-data-disabled:not-data-checked:hover:text-text',
         'data-checked:text-on-accent data-disabled:cursor-not-allowed',
@@ -242,7 +249,9 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
         'forced-colors:data-checked:data-disabled:bg-[GrayText]',
         'forced-colors:data-disabled:not-data-checked:text-[GrayText]',
         sizes[size],
-        fullWidth && 'flex-1',
+        // Hugging segments move to a new row before they shrink. Full width
+        // shares instead, and must not squeeze a segment below its longest word.
+        fullWidth ? 'flex-1' : 'min-w-0',
         className,
       )}
     >
@@ -251,7 +260,7 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
           {icon}
         </span>
       ) : null}
-      {children}
+      {isText ? <span className="min-w-0">{children}</span> : children}
     </Radio.Root>
   );
 }

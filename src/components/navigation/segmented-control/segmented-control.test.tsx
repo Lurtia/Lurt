@@ -62,9 +62,9 @@ describe('SegmentedControl', () => {
   });
 
   it.each([
-    ['sm', 'h-6', 'text-label-sm'],
-    ['md', 'h-8', 'text-label-md'],
-    ['lg', 'h-10', 'text-label-lg'],
+    ['sm', 'min-h-6', 'text-label-sm'],
+    ['md', 'min-h-8', 'text-label-md'],
+    ['lg', 'min-h-10', 'text-label-lg'],
   ] as const)('sizes %s', (size, height, text) => {
     render(<Example size={size} />);
     expect(segment('Day')).toHaveClass(height, text);
