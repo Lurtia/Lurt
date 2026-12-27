@@ -19,11 +19,27 @@ export interface ModalProps extends BaseDialog.Root.Props {
   type?: ModalType;
 }
 
-export function Modal({ type = 'info', disablePointerDismissal, ...props }: ModalProps) {
+export function Modal({
+  type = 'info',
+  disablePointerDismissal,
+  onOpenChange,
+  ...props
+}: ModalProps) {
+  const change: ModalProps['onOpenChange'] = (open, details) => {
+    // The second click of a double-click on the trigger lands outside the dialog
+    // the first one opened.
+    if (!open && details.reason === 'outside-press' && (details.event as MouseEvent).detail > 1) {
+      details.cancel();
+      return;
+    }
+    onOpenChange?.(open, details);
+  };
+
   return (
     <ModalTypeContext value={type}>
       <BaseDialog.Root
         {...props}
+        onOpenChange={change}
         disablePointerDismissal={disablePointerDismissal ?? type === 'danger'}
       />
     </ModalTypeContext>
@@ -60,6 +76,8 @@ export function ModalContent({
   container,
   initialFocus,
   children,
+  onClickCapture,
+  onSubmitCapture,
   ...props
 }: ModalContentProps) {
   const type = useContext(ModalTypeContext);
@@ -79,6 +97,20 @@ export function ModalContent({
           {...(type === 'danger' && { role: 'alertdialog' })}
           initialFocus={initialFocus ?? (type === 'form' ? firstField : undefined)}
           {...props}
+          // A dialog on its way out still has focus: a second Enter or click
+          // must not run its action again.
+          onClickCapture={(event) => {
+            if (event.currentTarget.hasAttribute('data-closed')) {
+              event.preventDefault();
+              event.stopPropagation();
+            } else onClickCapture?.(event);
+          }}
+          onSubmitCapture={(event) => {
+            if (event.currentTarget.hasAttribute('data-closed')) {
+              event.preventDefault();
+              event.stopPropagation();
+            } else onSubmitCapture?.(event);
+          }}
           className={cn(
             'relative flex w-105 max-w-full flex-col gap-4 rounded-xl bg-surface-raised p-6',
             'text-text shadow-elevation-6 outline-hidden wrap-break-word motion-dialog',
