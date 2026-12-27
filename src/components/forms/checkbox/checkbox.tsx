@@ -1,0 +1,46 @@
+'use client';
+
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+
+import { cn } from '../../../lib/cn';
+import { Choice, type ChoiceTextProps } from '../choice/choice';
+import { checkboxBox, CheckboxMark, checkboxSizes, type CheckboxSize } from './checkbox-box';
+
+export interface CheckboxProps
+  extends Omit<BaseCheckbox.Root.Props, 'className' | 'children'>, ChoiceTextProps {
+  /** Goes on the outermost element; other props go on the control. */
+  className?: string;
+  /** @default 'sm' */
+  size?: CheckboxSize;
+}
+
+export function Checkbox({
+  className,
+  size = 'sm',
+  label,
+  description,
+  ...props
+}: CheckboxProps) {
+  return (
+    <Choice className={className} label={label} description={description}>
+      {(aria) => (
+        <BaseCheckbox.Root
+          {...aria}
+          {...props}
+          className={cn(checkboxBox, checkboxSizes[size])}
+        >
+          <BaseCheckbox.Indicator
+            render={(indicator, state) => (
+              <CheckboxMark
+                {...indicator}
+                checked={state.checked}
+                indeterminate={state.indeterminate}
+              />
+            )}
+            className="motion-swap"
+          />
+        </BaseCheckbox.Root>
+      )}
+    </Choice>
+  );
+}
