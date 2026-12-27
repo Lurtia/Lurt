@@ -2,13 +2,17 @@
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Trash2, X } from 'lucide-react';
-import { createContext, useContext, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useRef, type ReactNode, type RefObject } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { FocusRescue } from './focus-rescue';
 
 export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
 
-const ModalTypeContext = createContext<ModalType>('info');
+const ModalContext = createContext<{
+  type: ModalType;
+  opener: RefObject<Element | null>;
+}>({ type: 'info', opener: { current: null } });
 
 export interface ModalProps extends BaseDialog.Root.Props {
   /**
@@ -25,6 +29,8 @@ export function Modal({
   onOpenChange,
   ...props
 }: ModalProps) {
+  const opener = useRef<Element | null>(null);
+
   const change: ModalProps['onOpenChange'] = (open, details) => {
     // The second click of a double-click on the trigger lands outside the dialog
     // the first one opened.
@@ -32,17 +38,18 @@ export function Modal({
       details.cancel();
       return;
     }
+    if (open) opener.current = details.trigger ?? null;
     onOpenChange?.(open, details);
   };
 
   return (
-    <ModalTypeContext value={type}>
+    <ModalContext value={{ type, opener }}>
       <BaseDialog.Root
         {...props}
         onOpenChange={change}
         disablePointerDismissal={disablePointerDismissal ?? type === 'danger'}
       />
-    </ModalTypeContext>
+    </ModalContext>
   );
 }
 
@@ -66,6 +73,20 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   container?: BaseDialog.Portal.Props['container'];
 }
 
+// What a `form` modal may put focus in, the custom controls of Base UI included.
+const fields = [
+  'input:not([type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])',
+  'textarea',
+  'select',
+  '[contenteditable="true"]',
+  '[role="combobox"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  '[role="switch"]',
+  '[role="slider"]',
+  '[role="spinbutton"]',
+].join();
+
 export function ModalContent({
   className,
   title,
@@ -75,16 +96,18 @@ export function ModalContent({
   closeLabel = 'Close',
   container,
   initialFocus,
+  finalFocus,
   children,
   onClickCapture,
   onSubmitCapture,
   ...props
 }: ModalContentProps) {
-  const type = useContext(ModalTypeContext);
+  const { type, opener } = useContext(ModalContext);
   const bodyRef = useRef<HTMLDivElement>(null);
+  // Skips the hidden inputs behind custom controls, which are not Tab stops.
   const firstField = () =>
-    bodyRef.current?.querySelector<HTMLElement>(
-      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)',
+    Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(fields) ?? []).find(
+      (field) => field.tabIndex >= 0 && !field.matches(':disabled, [aria-disabled="true"]'),
     ) ?? true;
 
   return (
@@ -97,6 +120,7 @@ export function ModalContent({
           {...(type === 'danger' && { role: 'alertdialog' })}
           initialFocus={initialFocus ?? (type === 'form' ? firstField : undefined)}
           {...props}
+          finalFocus={finalFocus}
           // A dialog on its way out still has focus: a second Enter or click
           // must not run its action again.
           onClickCapture={(event) => {
@@ -119,6 +143,7 @@ export function ModalContent({
             className,
           )}
         >
+          {finalFocus === false ? null : <FocusRescue opener={opener} />}
           <div className="flex items-center gap-3">
             {type === 'danger' ? (
               <span
