@@ -41,6 +41,29 @@ interface ItemContentProps {
   shortcut?: ReactNode;
 }
 
+const items = '[role^="menuitem"]';
+
+/**
+ * Removing the focused item would drop focus to the page, and Firefox and Safari
+ * do not say so: hand it to the neighbour. A ref callback, whose cleanup runs
+ * while the item is still in the document.
+ */
+function keepFocus(label: HTMLElement) {
+  return () => {
+    const item = label.closest<HTMLElement>(items);
+    if (!item || item !== item.ownerDocument.activeElement) return;
+    const menu = item.closest<HTMLElement>('[role="menu"]');
+    const all = [...(menu?.querySelectorAll<HTMLElement>(items) ?? [])];
+    const index = all.indexOf(item);
+    const neighbours = [...all.slice(index + 1), ...all.slice(0, index).reverse()];
+    queueMicrotask(() => {
+      const { activeElement, body } = item.ownerDocument;
+      if (item.isConnected || (activeElement && activeElement !== body)) return;
+      (neighbours.find((other) => other.isConnected) ?? menu)?.focus();
+    });
+  };
+}
+
 function ItemContent({ icon, shortcut, children }: ItemContentProps & { children: ReactNode }) {
   return (
     <>
@@ -49,7 +72,9 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span ref={keepFocus} className="min-w-0 flex-1 truncate">
+        {children}
+      </span>
       {shortcut ? (
         <span className={cn('shrink-0 text-body-xs text-text-muted', trailingIcon)}>{shortcut}</span>
       ) : null}
