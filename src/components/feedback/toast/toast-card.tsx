@@ -23,10 +23,10 @@ export function ToastBody({
   return (
     <>
       <ToneIcon tone={tone} tones={tones} className="size-5" />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">{children}</div>
       {close}
     </>
   );
 }
 
-export const toastRow = 'flex items-center gap-3 py-3 pr-3.5 pl-4';
+export const toastRow = 'flex items-center gap-3 py-3 ps-4 pe-3.5';
