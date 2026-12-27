@@ -8,6 +8,8 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -93,6 +95,19 @@ export function BottomNavigation({
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  // An action that leaves with focus on it hands it to the current destination,
+  // not to <body>.
+  const actionRef = useRef<HTMLDivElement>(null);
+  const hasAction = Boolean(action);
+  useLayoutEffect(() => {
+    if (hasAction || !actionRef.current?.contains(document.activeElement)) return;
+    const list = barRef.current?.querySelector('ul');
+    (
+      list?.querySelector<HTMLElement>('[aria-current]') ??
+      list?.querySelector<HTMLElement>('li > *')
+    )?.focus();
+  }, [hasAction, barRef]);
+
   const context: BottomNavigationContextValue = {
     variant,
     shape,
@@ -163,7 +178,10 @@ export function BottomNavigation({
           <ul className={list[variant]}>{children}</ul>
         </div>
         <Presence present={Boolean(action)}>
-          <div className="motion-item shrink-0 [--collapse-bleed:-4rem] [--collapse-gap:0.5rem]">
+          <div
+            ref={actionRef}
+            className="motion-item shrink-0 [--collapse-bleed:-4rem] [--collapse-gap:0.5rem]"
+          >
             <div className="flex">{action}</div>
           </div>
         </Presence>
