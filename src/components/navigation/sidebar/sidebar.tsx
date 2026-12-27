@@ -229,7 +229,7 @@ export function SidebarSearch({
         className: cn(
           'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted outline-hidden',
-          'motion-resize hover:bg-surface-pressed hover:text-text focus-visible:shadow-focus-accent',
+          'motion-resize hover:bg-row-hover hover:text-text focus-visible:shadow-focus-accent',
           collapsed ? 'pr-0 pl-[13px]' : 'px-4',
           className,
         ),

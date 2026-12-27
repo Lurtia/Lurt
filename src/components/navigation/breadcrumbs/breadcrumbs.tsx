@@ -64,8 +64,8 @@ export function Breadcrumb({
           'flex h-8 items-center justify-center gap-2 rounded-full px-3 text-label-md whitespace-nowrap',
           'outline-hidden motion-state focus-visible:shadow-focus-accent',
           current ? 'bg-accent-soft text-accent' : 'text-text-muted',
-          // surface-pressed, not surface-hover: the trail itself is surface-inset.
-          !current && interactive && 'cursor-pointer hover:bg-surface-pressed hover:text-text',
+          // The trail is a tinted fill, where surface-hover does not show.
+          !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text',
           className,
         ),
         children: (

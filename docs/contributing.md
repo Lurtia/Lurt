@@ -38,6 +38,7 @@ src/components/<group>/
 
 - Tailwind classes, joined with `cn`; `cva` for variants. No hex values, no `dark:` colour overrides: the tokens switch themselves.
 - Colours are the names in `theme.json`: `bg-surface`, `text-text-muted`, `border-line-input`, `bg-accent-soft`, `bg-surface-elevation-2`. `bg-swatch-*` is for the colour picker.
+- Hover is `surface-hover` on a surface (`bg`, `surface`, `surface-raised`) and `row-hover` on a tinted fill (`row`, `surface-inset`), where `surface-hover` is the same colour or close to it. Pill tabs are the exception: Figma gives them `surface-pressed`.
 - Type is the Figma text style with `/` as `-`: `label/sm` → `text-label-sm`, `body/md/medium` → `text-body-md-medium`, `body/md/regular` → `text-body-md`. `code/*` also needs `font-mono`.
 - Spacing is Tailwind's 4px scale: 2px `0.5`, 8px `2`, 12px `3`, 16px `4`, 24px `6`.
 - Radii: 4 `rounded-sm`, 8 `rounded-md`, 12 `rounded-lg`, 24 `rounded-xl`, 32 `rounded-2xl`, pill `rounded-full`; others arbitrary (`rounded-[6px]`, `rounded-[20px]`).

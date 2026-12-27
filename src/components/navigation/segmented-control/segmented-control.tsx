@@ -79,7 +79,7 @@ export function Segment({ className, icon, children, ...props }: SegmentProps) {
         'relative flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4',
         'whitespace-nowrap text-text-muted outline-hidden select-none',
         'motion-state focus-visible:shadow-focus-accent',
-        // row-hover, not surface-hover: on the row fill the latter barely shows.
+        // The track is a tinted fill, where surface-hover does not show.
         'not-data-disabled:not-data-checked:hover:bg-row-hover',
         'not-data-disabled:not-data-checked:hover:text-text',
         'data-checked:text-on-accent data-disabled:cursor-not-allowed',
