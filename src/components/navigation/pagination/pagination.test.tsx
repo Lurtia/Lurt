@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Pagination, PaginationItem } from './pagination';
 import { paginationRange } from './pagination-range';
@@ -8,6 +8,24 @@ import { paginationRange } from './pagination-range';
 const page = (number: number) => screen.getByRole('button', { name: `Page ${number}` });
 const previous = () => screen.getByRole('button', { name: 'Previous page' });
 const next = () => screen.getByRole('button', { name: 'Next page' });
+
+/** jsdom has no transitions: this stands in for fades that end when told to. */
+function fades() {
+  const ends: (() => void)[] = [];
+  let running = true;
+  Element.prototype.getAnimations = () =>
+    running
+      ? [{ finished: new Promise<void>((resolve) => ends.push(resolve)) } as unknown as Animation]
+      : [];
+  return async () => {
+    running = false;
+    await act(async () => ends.forEach((end) => end()));
+  };
+}
+
+afterEach(() => {
+  delete (Element.prototype as Partial<Element>).getAnimations;
+});
 
 describe('paginationRange', () => {
   it.each([
@@ -86,6 +104,7 @@ describe('Pagination', () => {
   });
 
   it('shows the number that steps out to no one', async () => {
+    fades();
     const { container } = render(<Pagination count={12} defaultPage={6} />);
     expect(container.querySelector('[data-leaving]')).not.toBeInTheDocument();
     await userEvent.click(page(7));

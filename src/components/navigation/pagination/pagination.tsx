@@ -3,6 +3,7 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -67,6 +68,50 @@ export function PaginationItem({
 }
 
 /**
+ * One number in a slot. Once it is leaving, `onGone` runs when it has finished
+ * fading. Not `transitionend`: a number replaced before its fade began never
+ * sends one.
+ */
+function Label({
+  leaving,
+  onGone,
+  ...props
+}: ComponentProps<'span'> & { leaving: boolean; onGone: () => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const gone = useRef(onGone);
+
+  useLayoutEffect(() => {
+    gone.current = onGone;
+  });
+
+  useEffect(() => {
+    if (!leaving) return;
+    let cancelled = false;
+    const wait = () => {
+      const running = ref.current?.getAnimations?.() ?? [];
+      if (running.length === 0) return gone.current();
+      // Retargeted animations reject; whatever replaced them is waited for too.
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+        if (!cancelled) wait();
+      });
+    };
+    wait();
+    return () => {
+      cancelled = true;
+    };
+  }, [leaving]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden={leaving || undefined}
+      data-leaving={leaving ? '' : undefined}
+      {...props}
+    />
+  );
+}
+
+/**
  * The label of a slot. When the slot's content changes, a number that stays in
  * the pager glides to its new slot (drawn once in each, so the two cross-fade
  * on the same spot), and one that leaves or arrives takes a step the way the
@@ -84,12 +129,16 @@ function SlotLabel({
   direction: 1 | -1;
 }) {
   const item = items[slot]!;
-  const previous = before[slot] ?? item;
-  const changed = item !== previous;
+
+  // What the slot shows, last, and what it showed before and may still be
+  // fading out: paging again quickly must not cut a fade short.
+  const [seen, setSeen] = useState([item]);
+  if (seen.at(-1) !== item) setSeen([...seen.filter((value) => value !== item), item]);
+  const forget = (gone: number | string) =>
+    setSeen((values) => values.filter((value) => value !== gone || value === values.at(-1)));
+
   const text = (value: number | string) => (typeof value === 'number' ? value : '…');
   // A distance in slots, towards the end of the pager.
-  const from = before.indexOf(item);
-  const to = items.indexOf(previous);
   const offset = (slots: number) =>
     ({
       '--step': `calc(var(--pagination-direction, 1) * ${slots} * (100% + 0.25rem))`,
@@ -97,36 +146,49 @@ function SlotLabel({
   const box =
     'pointer-events-none col-start-1 row-start-1 grid size-full place-items-center motion-step';
 
-  const labels = [
-    <span
-      key={item}
-      style={changed ? offset(from === -1 ? direction : from - slot) : undefined}
-      className={cn(
-        box,
-        changed && 'starting:opacity-0 motion-safe:starting:translate-x-(--step)',
-        changed && from === -1 && '[--step-wait:var(--lurt-duration-instant)]',
-      )}
-    >
-      {text(item)}
-    </span>,
-  ];
-  if (changed) {
-    labels.push(
-      <span
-        key={previous}
-        aria-hidden
-        data-leaving=""
-        style={offset(to === -1 ? -direction : to - slot)}
+  const labels = seen.map((value) => {
+    if (value !== item) {
+      const to = items.indexOf(value);
+      return (
+        <Label
+          key={value}
+          leaving
+          onGone={() => forget(value)}
+          data-label={value}
+          style={offset(to === -1 ? -direction : to - slot)}
+          className={cn(
+            box,
+            'opacity-0 motion-safe:[translate:var(--step)]',
+            to === -1 && '[--step-fade:var(--lurt-duration-instant)]',
+          )}
+        >
+          {text(value)}
+        </Label>
+      );
+    }
+    // Where the label comes from. Only a span that is new to the slot starts
+    // there; one that was already fading carries on from where it is.
+    const changed = (before[slot] ?? item) !== item;
+    const from = before.indexOf(item);
+    return (
+      <Label
+        key={value}
+        leaving={false}
+        onGone={() => forget(value)}
+        data-label={value}
+        style={changed ? offset(from === -1 ? direction : from - slot) : undefined}
         className={cn(
           box,
-          'opacity-0 motion-safe:translate-x-(--step)',
-          to === -1 && '[--step-fade:var(--lurt-duration-instant)]',
+          // Not translate-x-*: WebKit drops its registered variable from
+          // @starting-style, and the arriving number would not move.
+          changed && 'starting:opacity-0 motion-safe:starting:[translate:var(--step)]',
+          changed && from === -1 && '[--step-wait:var(--lurt-duration-instant)]',
         )}
       >
-        {text(previous)}
-      </span>,
+        {text(value)}
+      </Label>
     );
-  }
+  });
 
   // Keyed by what they show, so the span that was current carries on from where
   // it is, also when the page changes again half way. The order is fixed: a
