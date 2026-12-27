@@ -83,7 +83,9 @@ export function Crossfade({
           <Tag
             className={cn(
               'col-start-1 row-start-1 motion-fade',
-              resize && 'inert:absolute inert:inset-x-0 inert:top-0',
+              // Its own `inert`, not an ancestor's: Tailwind's `inert:` matches both,
+              // and a surface that is closing must keep its height.
+              resize && '[&[inert]]:absolute [&[inert]]:inset-x-0 [&[inert]]:top-0',
             )}
           >
             {layer.node}
