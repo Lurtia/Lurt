@@ -4,7 +4,7 @@ import { Switch } from './switch';
 
 const sizes = ['sm', 'md', 'lg'] as const;
 const values = ['off', 'on'] as const;
-const states = ['default', 'hover', 'focus', 'disabled'] as const;
+const states = ['default', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
 const meta = {
   title: 'Forms/Switch',
@@ -34,11 +34,12 @@ export const AllStates: Story = {
   parameters: {
     pseudo: {
       hover: ["[data-state-cell='hover'] > label"],
+      active: ["[data-state-cell='pressed'] > label"],
       focusVisible: ["[data-state-cell='focus'] [role='switch']"],
     },
   },
   render: () => (
-    <div className="grid grid-cols-[120px_repeat(4,150px)] items-center gap-x-10 gap-y-6">
+    <div className="grid grid-cols-[120px_repeat(5,150px)] items-center gap-x-10 gap-y-6">
       <span />
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">

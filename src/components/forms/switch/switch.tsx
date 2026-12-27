@@ -17,10 +17,20 @@ const track = [
   'data-disabled:bg-disabled-bg',
 ];
 
+// The thumb's size, how far it travels and how much it stretches while pressed.
 const sizes: Record<SwitchSize, { track: string; thumb: string }> = {
-  sm: { track: 'h-4 w-7', thumb: 'size-3 data-checked:translate-x-3 rtl:data-checked:-translate-x-3' },
-  md: { track: 'h-5 w-9', thumb: 'size-4 data-checked:translate-x-4 rtl:data-checked:-translate-x-4' },
-  lg: { track: 'h-6 w-11', thumb: 'size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5' },
+  sm: {
+    track: 'h-4 w-7',
+    thumb: 'h-3 [--switch-size:--spacing(3)] [--switch-travel:--spacing(3)] [--switch-stretch:3px]',
+  },
+  md: {
+    track: 'h-5 w-9',
+    thumb: 'h-4 [--switch-size:--spacing(4)] [--switch-travel:--spacing(4)] [--switch-stretch:4px]',
+  },
+  lg: {
+    track: 'h-6 w-11',
+    thumb: 'h-5 [--switch-size:--spacing(5)] [--switch-travel:--spacing(5)] [--switch-stretch:5px]',
+  },
 };
 
 export interface SwitchProps
@@ -38,7 +48,7 @@ export function Switch({ className, size = 'sm', label, description, ...props }:
         <BaseSwitch.Root {...aria} {...props} className={cn(track, sizes[size].track)}>
           <BaseSwitch.Thumb
             className={cn(
-              'block rounded-full bg-knob motion-state data-disabled:bg-disabled-text',
+              'block shrink-0 rounded-full bg-knob switch-thumb data-disabled:bg-disabled-text',
               sizes[size].thumb,
             )}
           />

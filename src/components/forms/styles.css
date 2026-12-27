@@ -101,3 +101,36 @@
     }
   }
 }
+
+/* The thumb of a switch (13). While the switch or its text is pressed it
+   stretches into a pill toward the other side, as on iOS, and turns round again
+   where it lands. The switch sets --switch-size, --switch-travel and
+   --switch-stretch. Not motion-state: the pace must not depend on whether the
+   press landed on the thumb or beside it. */
+@utility switch-thumb {
+  --switch-grow: 0px;
+  width: calc(var(--switch-size) + var(--switch-grow));
+  translate: 0;
+  transition-property: translate, width, background-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-checked] {
+    translate: calc(var(--switch-travel) - var(--switch-grow));
+  }
+
+  &[data-checked]:dir(rtl) {
+    translate: calc(var(--switch-grow) - var(--switch-travel));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .group\/choice:active &:not([data-disabled], [data-readonly]) {
+      --switch-grow: var(--switch-stretch);
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
