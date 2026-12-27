@@ -1,2 +1,24 @@
 /* CSS owned by the overlays group. Utilities first; put only keyframes and
    selectors Tailwind cannot express here. */
+
+/* The docked drawer turning into a rail and back. */
+@utility motion-rail-width {
+  transition-property: width;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* A label opening and closing its width: a grid column between 0fr and 1fr. */
+@utility motion-rail-reveal {
+  transition-property: grid-template-columns, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}

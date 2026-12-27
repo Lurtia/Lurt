@@ -1,4 +1,11 @@
 export {
+  DockedDrawer,
+  DockedDrawerItem,
+  type DockedDrawerItemProps,
+  type DockedDrawerMode,
+  type DockedDrawerProps,
+} from './docked-drawer';
+export {
   Drawer,
   DrawerClose,
   DrawerContent,
