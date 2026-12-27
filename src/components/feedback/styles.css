@@ -230,3 +230,25 @@
     }
   }
 }
+
+/* An empty state fading in and out, and its focus ring easing: motion-fade with
+   the shadow added. */
+@utility motion-empty-state {
+  transition-property: opacity, box-shadow;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+}
