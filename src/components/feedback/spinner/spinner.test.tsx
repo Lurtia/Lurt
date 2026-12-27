@@ -41,6 +41,11 @@ describe('Spinner', () => {
     expect(screen.getByRole('status')).toHaveClass('text-text-muted');
   });
 
+  it('keeps its hidden label inside itself', () => {
+    render(<Spinner />);
+    expect(screen.getByRole('status')).toHaveClass('relative');
+  });
+
   it('can be animated out with Presence', async () => {
     const { rerender } = render(
       <Presence present>

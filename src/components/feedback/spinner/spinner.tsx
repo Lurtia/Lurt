@@ -55,7 +55,9 @@ export function Spinner({
       aria-hidden={label ? undefined : true}
       {...props}
       className={cn(
-        'inline-block shrink-0 motion-fade starting:opacity-0',
+        // `relative` holds the hidden label: left to a further ancestor, it can
+        // lengthen the page from inside a scrolling box.
+        'relative inline-block shrink-0 motion-fade starting:opacity-0',
         tone === 'accent' ? 'text-accent' : 'text-text-muted',
         sizeClass,
         className,
