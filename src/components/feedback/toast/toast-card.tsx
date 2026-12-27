@@ -23,7 +23,9 @@ export function ToastBody({
   return (
     <>
       <ToneIcon tone={tone} tones={tones} className="size-5" />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere">{children}</div>
+      <div className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] wrap-anywhere">
+        {children}
+      </div>
       {close}
     </>
   );

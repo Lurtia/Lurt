@@ -7,7 +7,6 @@ import {
   useLayoutEffect,
   useRef,
   type ComponentProps,
-  type CSSProperties,
   type FocusEvent,
   type ReactNode,
   type RefObject,
@@ -18,14 +17,7 @@ import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
-import {
-  ToastBody,
-  toastMessage,
-  toastRow,
-  toastSurface,
-  toastTitle,
-  type ToastTone,
-} from './toast-card';
+import { ToastBody, toastMessage, toastRow, toastTitle, type ToastTone } from './toast-card';
 
 /**
  * The corner or edge the stack sits in. `left` and `right` are the start and the
@@ -86,19 +78,40 @@ const textKey = (node: ReactNode, updateKey = 0) =>
 /** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
 const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
 
-// Forced colours drop the fill and the shadows: the edge and the focus ring need
-// outlines of their own.
-const forcedEdge = [
-  'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
-  'forced-colors:focus-visible:outline-4 forced-colors:focus-visible:-outline-offset-4',
-  'forced-colors:focus-visible:outline-[Highlight]',
+// The text on its way out leaves the layout at once, so the card has one new
+// height to ease to, and stays where it was drawn (--lurt-toast-shift).
+const swapping = cn(
+  'relative [&>[inert]]:absolute [&>[inert]]:inset-x-0 [&>[inert]]:top-0',
+  '[&>[inert]]:translate-y-(--lurt-toast-shift,0px)',
+);
+
+/** A whole line that comes or goes with an update, in its own row of the text. */
+const line = [
+  'col-start-1 motion-fade [&[inert]]:absolute [&[inert]]:inset-x-0',
+  '[&[inert]]:translate-y-(--lurt-toast-shift,0px)',
+];
+
+// The card is drawn behind the content, so that it can ease to a new height (see
+// motion-toast) while the toast takes that height at once, as Base UI measures it.
+const card = [
+  'isolate rounded-xl outline-none',
+  'before:absolute before:inset-x-0 before:-z-10 before:rounded-xl',
+  'before:bg-surface-raised before:shadow-soft-4',
+  'focus-visible:before:shadow-focus-accent',
+  // Forced colours drop the fill and the shadows: the edge and the focus ring
+  // need outlines of their own.
+  'forced-colors:before:outline-1 forced-colors:before:-outline-offset-1',
+  'forced-colors:before:outline-solid',
+  'forced-colors:focus-visible:before:outline-4 forced-colors:focus-visible:before:-outline-offset-4',
+  'forced-colors:focus-visible:before:outline-[Highlight]',
 ];
 
 // F6 focuses the viewport, which has no box: the toast at its edge shows it.
 const frontOfFocusedViewport = [
-  'in-focus-visible:shadow-focus-accent',
-  'forced-colors:in-focus-visible:outline-4 forced-colors:in-focus-visible:-outline-offset-4',
-  'forced-colors:in-focus-visible:outline-[Highlight]',
+  'in-focus-visible:before:shadow-focus-accent',
+  'forced-colors:in-focus-visible:before:outline-4',
+  'forced-colors:in-focus-visible:before:-outline-offset-4',
+  'forced-colors:in-focus-visible:before:outline-[Highlight]',
 ];
 
 function ToastList({
@@ -137,6 +150,21 @@ function ToastList({
     else focusElsewhere(box, cameFrom.current);
   }, [toasts, viewport, cameFrom]);
 
+  // Text is centred on the card, so when an update makes the card taller or
+  // shorter, the new text starts half the difference away from the old one.
+  const drawn = useRef(new Map<string, { height: number; updateKey?: number }>());
+  useLayoutEffect(() => {
+    for (const { id, ref, height, updateKey } of toasts) {
+      const element = ref?.current;
+      if (!element || !height) continue;
+      const last = drawn.current.get(id);
+      if (last && (last.height !== height || last.updateKey !== updateKey)) {
+        element.style.setProperty('--lurt-toast-shift', `${(height - last.height) / 2}px`);
+      }
+      drawn.current.set(id, { height, updateKey });
+    }
+  }, [toasts]);
+
   const front = toasts.find((toast) => toast.transitionStatus !== 'ending')?.id;
 
   return toasts.map((toast) => {
@@ -162,26 +190,24 @@ function ToastList({
           if (event.key === 'Escape') event.stopPropagation();
         }}
         className={cn(
-          'absolute inset-x-0 cursor-default outline-none select-none motion-toast',
-          toastSurface,
-          'focus-visible:shadow-focus-accent',
-          forcedEdge,
+          'absolute inset-x-0 cursor-default select-none motion-toast',
+          card,
           toast.id === front && frontOfFocusedViewport,
           // Covers the gap to the next toast, so hovering the stack stays one hover.
           'after:absolute after:inset-x-0 after:h-3',
-          top ? 'top-0 after:top-full' : 'bottom-0 after:bottom-full',
+          top
+            ? 'top-0 before:top-0 after:top-full'
+            : 'bottom-0 before:bottom-0 after:bottom-full',
         )}
       >
-        <Toast.Content className={toastRow}>
+        <Toast.Content className={cn(toastRow, 'motion-toast-content')}>
           <ToastBody
             tone={tone}
             close={
               <Presence present={toast.data?.close !== false}>
-                <span
-                  // 32px to aim at, 16px in the layout, as drawn.
-                  className="-m-2 w-8 shrink-0 motion-collapse-x not-data-ending-style:not-data-starting-style:overflow-visible"
-                  style={{ '--collapse-gap': '4px' } as CSSProperties}
-                >
+                {/* 32px to aim at, 16px in the layout, as drawn. The text takes or
+                    gives up the room at once; only the X fades. */}
+                <span className="-m-2 w-8 shrink-0 motion-fade [&[inert]]:absolute [&[inert]]:end-1.5">
                   <Toast.Close
                     aria-label={closeLabel}
                     // Base UI hides it until the stack is hovered; this stack is always open.
@@ -194,18 +220,26 @@ function ToastList({
               </Presence>
             }
           >
-            {hasTitle ? (
-              <Toast.Title className={toastTitle}>
-                <Crossfade swapKey={textKey(toast.title, toast.updateKey)}>{toast.title}</Crossfade>
+            <Presence present={hasTitle}>
+              <Toast.Title className={cn(toastTitle, line, 'row-start-1')}>
+                <Crossfade className={swapping} swapKey={textKey(toast.title, toast.updateKey)}>
+                  {toast.title}
+                </Crossfade>
               </Toast.Title>
-            ) : null}
-            {hasDescription ? (
-              <Toast.Description id={descriptionId} className={toastMessage}>
-                <Crossfade swapKey={textKey(toast.description, toast.updateKey)}>
+            </Presence>
+            <Presence present={hasDescription}>
+              <Toast.Description
+                id={descriptionId}
+                className={cn(toastMessage, line, 'row-start-2', hasTitle && 'mt-0.5')}
+              >
+                <Crossfade
+                  className={swapping}
+                  swapKey={textKey(toast.description, toast.updateKey)}
+                >
                   {toast.description}
                 </Crossfade>
               </Toast.Description>
-            ) : null}
+            </Presence>
           </ToastBody>
         </Toast.Content>
       </Toast.Root>

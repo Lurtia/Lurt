@@ -68,12 +68,22 @@
     )
   );
   translate: 0 0;
-  transition-property: opacity, transform, translate, box-shadow;
+  transition-property: opacity, transform, translate;
   transition-duration: var(--lurt-duration-slower);
   transition-timing-function: var(--lurt-toast-ease);
 
   &[data-swiping] {
     transition-duration: 0ms;
+  }
+
+  /* The card, drawn behind the content. An update that changes how tall the
+     toast is eases it, in step with the toasts it pushes. */
+  &::before {
+    height: var(--toast-height, 100%);
+    /* The box-shadow is the focus ring. */
+    transition-property: height, box-shadow;
+    transition-duration: var(--lurt-duration-slower), var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-toast-ease);
   }
 
   /* Over the limit: kept in the list until there is room for it. */
@@ -93,9 +103,8 @@
     opacity: 0;
     pointer-events: none;
     translate: 0 calc(var(--lurt-toast-direction, -1) * -0.75rem);
-    transition-duration:
-      var(--lurt-duration-base), 0s, var(--lurt-duration-base), var(--lurt-duration-base);
-    transition-delay: 0s, var(--lurt-duration-base), 0s, 0s;
+    transition-duration: var(--lurt-duration-base), 0s, var(--lurt-duration-base);
+    transition-delay: 0s, var(--lurt-duration-base), 0s;
     transition-timing-function: var(--lurt-ease-exit);
   }
 
@@ -113,7 +122,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition-property: opacity, box-shadow;
+    transition-property: opacity;
+
+    &::before {
+      transition-property: box-shadow;
+      transition-duration: var(--lurt-duration-quick);
+    }
 
     /* The others take its place at once, so it fades out over them. */
     &[data-ending-style] {
@@ -128,6 +142,21 @@
     &[data-ending-style][data-swipe-direction] {
       translate: none;
     }
+  }
+}
+
+/* What is on a toast, while its card eases to a new height: it stays centred on
+   the card and inside it. 100% is its own height, which is the new one. */
+@utility motion-toast-content {
+  --lurt-toast-hidden: calc((100% - var(--toast-height, 100%)) / 2);
+  translate: 0 calc(var(--lurt-toast-hidden) * var(--lurt-toast-direction, -1) * -1);
+  clip-path: inset(var(--lurt-toast-hidden) 0);
+  transition-property: translate, clip-path;
+  transition-duration: var(--lurt-duration-slower);
+  transition-timing-function: var(--lurt-toast-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
   }
 }
 
