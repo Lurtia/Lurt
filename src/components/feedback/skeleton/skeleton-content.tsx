@@ -2,17 +2,21 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { Presence } from '../../../lib/presence';
+import { Crossfade } from '../shared/crossfade';
 
 export interface SkeletonContentProps extends ComponentProps<'div'> {
+  /** Shows `skeleton` while true and the children once false. */
   loading: boolean;
-  /** Skeletons laid out like the content, shown while `loading`. */
+  /** Skeletons laid out like the content. Hidden from screen readers. */
   skeleton: ReactNode;
   /** The content. Not rendered while `loading`. */
   children?: ReactNode;
 }
 
-/** Cross-fades from skeletons to the content in the same spot, and back. */
+/**
+ * Cross-fades from skeletons to the content in the same spot, and back. Where the
+ * two differ in height, the height eases too; the width is the container's to set.
+ */
 export function SkeletonContent({
   loading,
   skeleton,
@@ -23,16 +27,15 @@ export function SkeletonContent({
   return (
     <div {...props} aria-busy={loading || undefined} className={className}>
       {/* Its own element, so a `className` such as `flex` cannot unstack the two. */}
-      <div className="grid grid-cols-[minmax(0,1fr)]">
-        <Presence present={loading}>
-          <div aria-hidden className="col-start-1 row-start-1 motion-fade">
+      <Crossfade as="div" resize swapKey={loading ? 'skeleton' : 'content'}>
+        {loading ? (
+          <div aria-hidden data-slot="skeleton-placeholder">
             {skeleton}
           </div>
-        </Presence>
-        <Presence present={!loading}>
-          <div className="col-start-1 row-start-1 motion-fade">{children}</div>
-        </Presence>
-      </div>
+        ) : (
+          children
+        )}
+      </Crossfade>
     </div>
   );
 }
