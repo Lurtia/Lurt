@@ -11,11 +11,14 @@ const variants: DividerVariant[] = ['full', 'inset', 'label', 'vertical'];
 const meta = {
   title: 'Data/Divider',
   component: Divider,
-  args: { variant: 'full' },
-  argTypes: { variant: { control: 'inline-radio', options: variants } },
-  render: (args) => (
-    <div className="flex w-60 justify-center rounded-xl bg-surface p-6">
-      <Divider {...args}>{args.variant === 'label' ? (args.children ?? 'Label') : null}</Divider>
+  args: { variant: 'full', children: 'Label' },
+  argTypes: {
+    variant: { control: 'inline-radio', options: variants },
+    children: { control: 'text' },
+  },
+  render: ({ children, ...args }) => (
+    <div className="flex w-60 max-w-full justify-center rounded-xl bg-surface p-6">
+      <Divider {...args}>{args.variant === 'label' ? children : null}</Divider>
     </div>
   ),
 } satisfies Meta<typeof Divider>;
@@ -27,9 +30,9 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex w-max items-start gap-8 rounded-xl bg-surface p-6">
+    <div className="flex flex-wrap items-start gap-8 rounded-xl bg-surface p-6">
       {variants.map((variant) => (
-        <div key={variant} className="flex w-60 flex-col gap-5">
+        <div key={variant} className="flex w-60 max-w-full flex-col gap-5">
           <span className="text-body-xs-semibold text-text-muted capitalize">{variant}</span>
           <Divider variant={variant}>{variant === 'label' ? 'Label' : null}</Divider>
         </div>
@@ -41,7 +44,7 @@ export const Variants: Story = {
 export const Examples: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-8 rounded-xl bg-surface p-6">
-      <Card variant="soft" className="w-90 gap-3.5 shadow-soft-4">
+      <Card variant="soft" className="w-90 max-w-full gap-3.5 shadow-soft-4">
         {[
           ['Plan', 'Team'],
           ['Seats', '12 of 20'],
@@ -56,7 +59,7 @@ export const Examples: Story = {
           </div>
         ))}
       </Card>
-      <Card variant="soft" className="w-90 gap-4 shadow-soft-4">
+      <Card variant="soft" className="w-90 max-w-full gap-4 shadow-soft-4">
         <Button size="md">Sign in with email</Button>
         <Divider>or continue with</Divider>
         <Button size="md" variant="outline">
@@ -75,6 +78,27 @@ export const Examples: Story = {
           <Trash2 />
         </IconButton>
       </div>
+    </div>
+  ),
+};
+
+/** Labels that wrap, in a narrow box. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-60 max-w-full flex-col gap-5 rounded-xl bg-surface p-6">
+      <Divider>or continue with an account your organisation has already connected</Divider>
+      <Divider>Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalter</Divider>
+    </div>
+  ),
+};
+
+/** A label divider with nothing to say is a full line. */
+export const EmptyLabel: Story = {
+  render: () => (
+    <div className="flex w-60 max-w-full flex-col gap-5 rounded-xl bg-surface p-6">
+      <Divider variant="label" />
+      <Divider>{''}</Divider>
+      <Divider>{0}</Divider>
     </div>
   ),
 };
