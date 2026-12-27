@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   render: (args) => (
-    <div className="flex w-80 flex-col items-center gap-6">
+    <div className="flex w-full max-w-80 flex-col items-center gap-6">
       <ProgressBar {...args} />
       <ProgressCircle value={args.value} tone={args.tone} aria-label="Progress" />
     </div>
