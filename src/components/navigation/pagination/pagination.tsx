@@ -57,8 +57,16 @@ export function PaginationItem({
         'motion-indicated focus-visible:shadow-focus-accent',
         'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+        'forced-colors:data-disabled:text-[GrayText]',
         current
-          ? 'bg-accent text-on-accent data-disabled:bg-disabled-bg'
+          ? [
+              'bg-accent text-on-accent data-disabled:bg-disabled-bg',
+              // Forced colours paint over backgrounds; without these the current
+              // page would look like any other.
+              'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+              'forced-colors:forced-color-adjust-none forced-colors:data-disabled:bg-[GrayText]',
+              'forced-colors:data-disabled:text-[HighlightText]',
+            ]
           : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
         className,
       )}
@@ -329,7 +337,9 @@ export function Pagination({
             <span
               className={cn(
                 'block size-full rounded-full motion-state',
-                disabled ? 'bg-disabled-bg' : 'bg-accent',
+                disabled
+                  ? 'bg-disabled-bg forced-colors:bg-[GrayText]'
+                  : 'bg-accent forced-colors:bg-[Highlight]',
               )}
             />
           </span>
@@ -360,13 +370,15 @@ export function Pagination({
                 className={cn(
                   layered,
                   'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
+                  'forced-colors:aria-[current=page]:bg-transparent',
+                  'forced-colors:aria-[current=page]:data-disabled:bg-transparent',
                   // A slot on its way out keeps its last look, but the pill has
                   // left it.
                   'in-[[inert]]:overflow-clip in-[[inert]]:text-text',
                   gap && 'data-disabled:cursor-default',
                   gap &&
                     !disabled &&
-                    'data-disabled:text-text',
+                    'data-disabled:text-text forced-colors:data-disabled:text-[CanvasText]',
                 )}
                 onClick={gap ? undefined : () => go(value)}
               >
