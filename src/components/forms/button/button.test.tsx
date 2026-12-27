@@ -1,9 +1,15 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ArrowRight, Plus } from 'lucide-react';
-import { describe, expect, it, vi } from 'vitest';
+import { createRef, StrictMode, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Button } from './button';
+import * as stories from './button.stories';
+
+// Button holds no state of its own (`loading` and `disabled` are the parent's),
+// so there is no controlled and uncontrolled pair to test.
 
 const icons = (element: HTMLElement) =>
   [...element.querySelectorAll('svg')].map(
@@ -149,5 +155,218 @@ describe('Button', () => {
     render(<Button className="min-h-14 px-8">Save</Button>);
     expect(screen.getByRole('button')).toHaveClass('min-h-14', 'px-8');
     expect(screen.getByRole('button')).not.toHaveClass('min-h-8', 'px-3');
+  });
+});
+
+describe('Button forwarding', () => {
+  it('passes ref, attributes and handlers to the button', async () => {
+    const ref = createRef<HTMLButtonElement>();
+    const handlers = { onClick: vi.fn(), onKeyDown: vi.fn(), onFocus: vi.fn() };
+    render(
+      <Button
+        ref={ref}
+        id="save"
+        style={{ marginTop: 4 }}
+        data-track="save"
+        aria-describedby="hint"
+        aria-busy="true"
+        {...handlers}
+      >
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole('button');
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(ref.current).toBe(button);
+    expect(button).toHaveAttribute('id', 'save');
+    expect(button).toHaveStyle({ marginTop: '4px' });
+    expect(button).toHaveAttribute('data-track', 'save');
+    expect(button).toHaveAttribute('aria-describedby', 'hint');
+    // The caller's aria-busy stands when the button itself is not loading.
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalled();
+    expect(button).not.toHaveAttribute('loadinglabel');
+  });
+});
+
+describe('Button in a form', () => {
+  function Form({ loading = false, type = 'submit' as 'submit' | 'reset' }) {
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const submitter = (event.nativeEvent as SubmitEvent).submitter;
+          event.currentTarget.dataset.sent = new URLSearchParams(
+            new FormData(event.currentTarget, submitter) as unknown as Record<string, string>,
+          ).toString();
+        }}
+        aria-label="Profile"
+      >
+        <input aria-label="Name" name="name" defaultValue="Ada" />
+        <Button type={type} name="intent" value="save" loading={loading}>
+          Save
+        </Button>
+      </form>
+    );
+  }
+
+  it('submits with its name and value', async () => {
+    render(<Form />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByRole('form').dataset.sent).toBe('name=Ada&intent=save');
+  });
+
+  it('is not submitted by Enter in a field while loading', async () => {
+    render(<Form loading />);
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}');
+    expect(screen.getByRole('form').dataset.sent).toBeUndefined();
+  });
+
+  it('resets its form, but not while loading', async () => {
+    const { rerender } = render(<Form type="reset" loading />);
+    const input = screen.getByRole('textbox');
+    await userEvent.type(input, ' Lovelace');
+    await userEvent.click(screen.getByRole('button'));
+    expect(input).toHaveValue('Ada Lovelace');
+
+    rerender(<Form type="reset" />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(input).toHaveValue('Ada');
+  });
+});
+
+describe('Button announcing that it is loading', () => {
+  // Regions of earlier tests are still waiting to be removed.
+  beforeEach(() => document.body.replaceChildren());
+  afterEach(() => vi.useRealTimers());
+
+  const regions = () => screen.queryAllByRole('status').map((region) => region.textContent);
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  it('says it once each time loading starts, then clears up', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Button>Save</Button>, { wrapper: StrictMode });
+    rerender(<Button loading>Save</Button>);
+    // The region is there before its text, or it is not read.
+    expect(regions()).toEqual(['']);
+    wait(200);
+    expect(regions()).toEqual(['Loading']);
+    rerender(<Button loading>Saving</Button>);
+    expect(regions()).toEqual(['Loading']);
+    wait(5000);
+    expect(regions()).toEqual([]);
+
+    rerender(<Button>Save</Button>);
+    rerender(<Button loading loadingLabel="Speichern">Save</Button>);
+    wait(200);
+    expect(regions()).toEqual(['Speichern']);
+    wait(5000);
+  });
+
+  it('keeps out of the button name', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Button>Save</Button>);
+    rerender(<Button loading>Save</Button>);
+    wait(200);
+    expect(screen.getByRole('button')).toHaveAccessibleName('Save');
+    wait(5000);
+  });
+
+  it('says nothing for a button that starts out loading, or with an empty label', () => {
+    const { rerender } = render(<Button loading>Save</Button>, { wrapper: StrictMode });
+    expect(regions()).toEqual([]);
+    rerender(<Button loadingLabel="">Save</Button>);
+    rerender(
+      <Button loading loadingLabel="">
+        Save
+      </Button>,
+    );
+    expect(regions()).toEqual([]);
+  });
+
+  it('speaks inside the dialog the button is in, which may be modal', () => {
+    vi.useFakeTimers();
+    const dialog = (loading: boolean) => (
+      <div role="dialog" aria-label="Edit">
+        <div>
+          <Button loading={loading}>Save</Button>
+        </div>
+      </div>
+    );
+    const { rerender } = render(dialog(false));
+    rerender(dialog(true));
+    wait(200);
+    expect(screen.getByRole('dialog')).toContainElement(screen.getByRole('status'));
+    wait(5000);
+  });
+});
+
+describe('Button edge cases', () => {
+  it('runs once when activated twice and the handler starts loading', async () => {
+    const onClick = vi.fn();
+    function Saving() {
+      const [loading, setLoading] = useState(false);
+      return (
+        <Button
+          loading={loading}
+          onClick={() => {
+            onClick();
+            setLoading(true);
+          }}
+        >
+          Save
+        </Button>
+      );
+    }
+    render(<Saving />);
+    await userEvent.dblClick(screen.getByRole('button'));
+    await userEvent.keyboard('{Enter} ');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('unmounts in the middle of a change', () => {
+    const { rerender, unmount } = render(<Button rightIcon={<ArrowRight />}>Save</Button>);
+    rerender(<Button loading>Save</Button>);
+    expect(unmount).not.toThrow();
+  });
+
+  it('lets only a very long word break', () => {
+    const { rerender } = render(<Button>Save the notification settings</Button>);
+    const button = screen.getByRole('button');
+    expect(button).not.toHaveClass('wrap-anywhere');
+
+    rerender(<Button>{['Open ', 'https://example.com/a/very/long/address']}</Button>);
+    expect(button).toHaveClass('wrap-anywhere');
+  });
+
+  it('closes no gap for a spinner that is alone', () => {
+    render(<Button loading />);
+    const slot = screen.getByRole('button').firstElementChild as HTMLElement;
+    expect(slot.style.getPropertyValue('--collapse-gap')).toBe('0px');
+  });
+
+  it('removes the right icon once it has left', async () => {
+    const { rerender } = render(<Button rightIcon={<ArrowRight />}>Next</Button>);
+    rerender(<Button>Next</Button>);
+    await waitFor(() => expect(icons(screen.getByRole('button'))).toEqual([]));
+  });
+
+  it('has no spinner until it loads', () => {
+    render(<Button leftIcon={<Plus />}>Save</Button>);
+    expect(icons(screen.getByRole('button'))).toEqual(['plus']);
+  });
+
+  it('is accessible in its stories, loading and disabled', async () => {
+    await expectStoriesAccessible(stories);
+    render(
+      <>
+        <Button loading>Save</Button>
+        <Button disabled focusableWhenDisabled>
+          Send
+        </Button>
+      </>,
+    );
+    await expectNoA11yViolations();
   });
 });
