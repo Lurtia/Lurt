@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
+import { Button } from '../button';
 import { Switch } from './switch';
 
 const sizes = ['sm', 'md', 'lg'] as const;
@@ -18,7 +20,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-max rounded-xl bg-surface p-6">
+      <div className="w-fit rounded-xl bg-surface p-6">
         <Story />
       </div>
     ),
@@ -80,5 +82,80 @@ export const Examples: Story = {
         defaultChecked
       />
     </div>
+  ),
+};
+
+function Outside() {
+  const [checked, setChecked] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-6">
+      {sizes.map((size) => (
+        <Switch
+          key={size}
+          size={size}
+          data-testid={size}
+          label={`Size ${size.toUpperCase()}`}
+          checked={checked}
+          onCheckedChange={setChecked}
+          disabled={disabled}
+        />
+      ))}
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setChecked((on) => !on)}>
+          Flip from outside
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setDisabled((off) => !off)}>
+          Toggle disabled
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Flipped by click, by key and from outside, and disabled while on or off. */
+export const Motion: Story = {
+  render: () => <Outside />,
+};
+
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-full max-w-80 flex-col items-start gap-4">
+      <Switch
+        label="Send me a summary of everything that happened in the workspace while I was away"
+        description="It arrives on Monday morning, in the time zone set in your profile, and lists what changed."
+      />
+      <Switch label={'Unbreakable'.repeat(8)} description={'word'.repeat(30)} defaultChecked />
+    </div>
+  ),
+};
+
+/** Every part of the text is optional. Without a label, name it with `aria-label`. */
+export const OptionalText: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <Switch aria-label="Wi-Fi" />
+      <Switch label="Only a label" />
+      <Switch aria-label="Bluetooth" description="Only a description." />
+    </div>
+  ),
+};
+
+/** Submits `on` under its `name`, and goes back to where it started on reset. */
+export const InAForm: Story = {
+  render: () => (
+    <form className="flex flex-col items-start gap-4" onSubmit={(event) => event.preventDefault()}>
+      <Switch name="newsletter" label="Newsletter" />
+      <Switch name="updates" label="Updates" defaultChecked />
+      <Switch name="terms" label="I accept the terms" required />
+      <div className="flex gap-2">
+        <Button type="submit" size="sm">
+          Save
+        </Button>
+        <Button type="reset" size="sm" variant="ghost">
+          Reset
+        </Button>
+      </div>
+    </form>
   ),
 };
