@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react';
+
+import { ToneIcon, type Tone } from '../shared/tone-icon';
+
+export type ToastTone = Tone;
+
+const tones = ['neutral', 'success', 'warning', 'danger', 'info', 'loading'] as const;
+
+export const toastSurface = 'rounded-xl bg-surface-raised shadow-soft-4';
+export const toastTitle = 'text-body-md-semibold leading-[17px] text-text';
+export const toastMessage = 'text-body-sm leading-4 text-text-muted';
+
+/** What is inside a toast: icon, two lines and the X. */
+export function ToastBody({
+  tone,
+  children,
+  close,
+}: {
+  tone: ToastTone;
+  children: ReactNode;
+  close?: ReactNode;
+}) {
+  return (
+    <>
+      <ToneIcon tone={tone} tones={tones} className="size-5" />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+      {close}
+    </>
+  );
+}
+
+export const toastRow = 'flex items-center gap-3 py-3 pr-3.5 pl-4';
