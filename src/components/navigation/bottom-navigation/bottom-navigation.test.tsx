@@ -58,7 +58,7 @@ describe('BottomNavigation', () => {
   it.each(['tiles', 'dock', 'line'] as const)('keeps the label as the name in %s', (variant) => {
     const { container } = render(<Example variant={variant} />);
     expect(item('Home')).toBeInTheDocument();
-    expect(container.querySelectorAll('.motion-indicator')).toHaveLength(1);
+    expect(container.querySelectorAll('.motion-glide')).toHaveLength(1);
     expect(screen.getByText('Home').classList.contains('sr-only')).toBe(variant === 'dock');
   });
 

@@ -37,7 +37,8 @@ export function SegmentedControl({
         {...props}
         ref={ref}
         className={cn(
-          'relative flex items-center gap-0.5 rounded-full bg-row p-1',
+          // The indicator sits between the hover fills and the labels.
+          'relative isolate flex items-center gap-0.5 rounded-full bg-row p-1',
           fullWidth ? 'w-full' : 'w-max',
           className,
         )}
@@ -45,7 +46,7 @@ export function SegmentedControl({
         {style ? (
           <span
             aria-hidden
-            className="motion-indicator rounded-full bg-accent"
+            className="motion-indicator -z-10 rounded-full bg-accent"
             style={style}
             data-hidden={hidden || undefined}
           />
@@ -78,9 +79,10 @@ export function Segment({ className, icon, children, ...props }: SegmentProps) {
       className={cn(
         'relative flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4',
         'whitespace-nowrap text-text-muted outline-hidden select-none',
-        'motion-state focus-visible:shadow-focus-accent',
+        'motion-indicated focus-visible:shadow-focus-accent',
         // The track is a tinted fill, where surface-hover does not show.
-        'not-data-disabled:not-data-checked:hover:bg-row-hover',
+        'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+        'not-data-disabled:hover:before:bg-row-hover',
         'not-data-disabled:not-data-checked:hover:text-text',
         'data-checked:text-on-accent data-disabled:cursor-not-allowed',
         'data-disabled:not-data-checked:text-disabled-text',

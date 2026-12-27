@@ -48,7 +48,14 @@ const action = (
   </BottomNavigationAction>
 );
 
-export const Playground: Story = { render: (args) => <Bar {...args} /> };
+/** The line spans its container, so here the container fits it. */
+export const Playground: Story = {
+  render: (args) => (
+    <div className="w-max">
+      <Bar {...args} />
+    </div>
+  ),
+};
 
 /** The Figma "Bottom item": every style, default and active. */
 export const AllStates: Story = {

@@ -117,6 +117,12 @@ describe('Sidebar', () => {
     expect(item('Team')).not.toHaveAttribute('data-rail-item');
   });
 
+  it('clips its text rather than truncating it, so no ellipsis shows while it resizes', () => {
+    render(<Example />);
+    expect(sidebar().querySelector('.truncate, .text-ellipsis')).not.toBeInTheDocument();
+    expect(screen.getByText('Inbox')).toHaveClass('overflow-hidden');
+  });
+
   it('shows a badge when there is one', () => {
     const { rerender } = render(<Example />);
     expect(screen.queryByText('3')).not.toBeInTheDocument();
