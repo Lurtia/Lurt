@@ -14,7 +14,10 @@ export function AutoHeight({ children }: { children: ReactNode }) {
     const element = content.current;
     if (!element) return;
     // offsetHeight ignores transforms, so a popup that is still scaling in measures right.
-    const measure = () => setHeight(element.offsetHeight);
+    // Without a box (a hidden tab or dialog) there is nothing to measure: 'auto',
+    // or the content would slide open each time it is shown.
+    const measure = () =>
+      setHeight(element.getClientRects().length > 0 ? element.offsetHeight : undefined);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
