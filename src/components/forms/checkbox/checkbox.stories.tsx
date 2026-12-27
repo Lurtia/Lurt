@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import { Button } from '../button';
 import { Checkbox } from './checkbox';
 
 const sizes = ['sm', 'md'] as const;
@@ -20,7 +21,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-max rounded-xl bg-surface p-6">
+      <div className="w-fit max-w-full rounded-xl bg-surface p-6">
         <Story />
       </div>
     ),
@@ -103,6 +104,96 @@ export const Examples: Story = {
           }}
         />
       </div>
+    );
+  },
+};
+
+/**
+ * The buttons set the value from outside, so every change of the mark can be
+ * watched without the pointer on the box.
+ */
+export const Motion: Story = {
+  render: function Render(args) {
+    const [value, setValue] = useState<(typeof values)[number]>('off');
+    const [disabled, setDisabled] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Checkbox
+          {...args}
+          label="Watch the mark"
+          disabled={disabled}
+          checked={value === 'on'}
+          indeterminate={value === 'indeterminate'}
+          onCheckedChange={(checked) => setValue(checked ? 'on' : 'off')}
+        />
+        <div className="flex flex-wrap gap-2">
+          {values.map((next) => (
+            <Button key={next} size="sm" variant="soft" onClick={() => setValue(next)}>
+              {`Set ${next}`}
+            </Button>
+          ))}
+          <Button size="sm" variant="soft" onClick={() => setDisabled(!disabled)}>
+            Toggle disabled
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex max-w-80 flex-col items-start gap-4">
+      <Checkbox
+        size="md"
+        label="Email me a summary of everything that happened in every project I follow, every morning"
+        description="It lists new comments, changed files and finished tasks, grouped by project and by the person who made the change."
+      />
+      <Checkbox size="md" label="Donaudampfschifffahrtsgesellschaftskapitaensmuetzenbandhalterung" />
+      <Checkbox
+        size="md"
+        label="Webhook"
+        description="https://example.com/hooks/0123456789012345678901234567890123456789"
+      />
+    </div>
+  ),
+};
+
+/** No text: the control is named with `aria-label`, or described alone. */
+export const WithoutText: Story = {
+  render: () => (
+    <div className="flex items-center gap-6">
+      <Checkbox aria-label="Select row" />
+      <Checkbox aria-label="Select row" size="md" defaultChecked />
+      <Checkbox aria-label="Select all rows" size="md" indeterminate />
+    </div>
+  ),
+};
+
+export const Form: Story = {
+  render: function Render() {
+    const [sent, setSent] = useState('');
+    return (
+      <form
+        className="flex flex-col items-start gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSent(new URLSearchParams(new FormData(event.currentTarget) as never).toString());
+        }}
+        onReset={() => setSent('')}
+      >
+        <Checkbox label="I accept the terms" name="terms" required />
+        <Checkbox label="Send me the newsletter" name="news" defaultChecked />
+        <div className="flex gap-2">
+          <Button size="sm" type="submit">
+            Send
+          </Button>
+          <Button size="sm" type="reset" variant="soft">
+            Reset
+          </Button>
+        </div>
+        <output className="text-body-xs text-text-muted">{sent}</output>
+      </form>
     );
   },
 };
