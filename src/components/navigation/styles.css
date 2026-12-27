@@ -151,3 +151,10 @@
     }
   }
 }
+
+/* A label that turns semibold when selected. The variable font animates it. */
+@utility motion-weight {
+  transition-property: font-weight;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+}

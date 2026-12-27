@@ -1,4 +1,5 @@
 // src/index.ts already re-exports this file.
+export * from './bottom-navigation';
 export * from './breadcrumbs';
 export * from './pagination';
 export * from './segmented-control';
