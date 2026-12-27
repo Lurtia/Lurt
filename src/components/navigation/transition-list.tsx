@@ -12,7 +12,6 @@ import {
   type Ref,
 } from 'react';
 
-import { cn } from '../../lib/cn';
 import { usePresence } from '../../lib/presence';
 
 export interface Entry {
@@ -57,19 +56,19 @@ function Item({
   return (
     <li
       ref={ref as Ref<HTMLLIElement>}
-      className={cn('motion-item', className)}
+      className={className}
       inert={status === 'ending'}
       data-starting-style={status === 'starting' ? '' : undefined}
       data-ending-style={status === 'ending' ? '' : undefined}
     >
-      <div>{children}</div>
+      {children}
     </li>
   );
 }
 
 /**
- * The keyed children of a list, each in an `li` that grows in when it is added
- * and shrinks away when it is removed.
+ * The keyed children of a list, each in an `li` that stays until it has
+ * transitioned out. `itemClassName` says how, such as `motion-fade`.
  */
 export function TransitionList({
   itemClassName,

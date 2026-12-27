@@ -18,7 +18,7 @@ export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps)
   return (
     <nav aria-label="Breadcrumb" {...props} className={cn('w-max', className)}>
       <ol className="flex items-center gap-1 rounded-full bg-surface-inset p-1">
-        <TransitionList itemClassName="group/crumb [--collapse-gap:0.25rem]">
+        <TransitionList itemClassName="motion-item group/crumb [--collapse-gap:0.25rem]">
           {children}
         </TransitionList>
       </ol>
