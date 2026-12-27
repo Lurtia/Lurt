@@ -6,6 +6,8 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -39,8 +41,14 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   searchPlaceholder?: string;
   /** Shown when there is no option to show, or the search matches none. @default 'No results' */
   emptyMessage?: ReactNode;
+  /**
+   * Tells screen readers how many options a search left.
+   * @default (count) => `${count} results`, or '1 result'
+   */
+  resultsMessage?: (count: number) => string;
   /** Goes on the outermost element. */
   className?: string;
+  /** Goes on the menu. */
   popupClassName?: string;
   /** The trigger button. */
   ref?: Ref<HTMLButtonElement>;
@@ -48,13 +56,20 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   'aria-labelledby'?: ComponentProps<'button'>['aria-labelledby'];
 }
 
+const countResults = (count: number) => (count === 1 ? '1 result' : `${count} results`);
+
 // A selected option keeps its fill when highlighted, so the keyboard position
 // shows as a ring there.
 const option = [
-  'flex h-10 shrink-0 cursor-pointer select-none items-center rounded-full pr-3.5 pl-4',
-  'text-text outline-hidden motion-state',
+  // 20px is the pill of one line; a longer label wraps instead of being cut.
+  'flex min-h-10 shrink-0 cursor-pointer select-none items-center rounded-[20px] py-2 ps-4 pe-3.5',
+  'text-text outline-none motion-state',
   'data-highlighted:bg-surface-hover',
   'data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disabled-text',
+  // Forced colours drop the fills that show the keyboard position.
+  'forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2',
+  'forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:outline-[Highlight]',
+  'forced-colors:data-disabled:text-[GrayText]',
 ];
 
 const singleOption = [
@@ -68,9 +83,9 @@ const singleOption = [
 const multipleOption = 'gap-2.5 text-label-md';
 
 const groupLabel =
-  'flex h-8 items-start px-4 pt-3 pb-1.5 text-overline-sm uppercase text-text-muted';
+  'flex min-h-8 items-start px-4 pt-3 pb-1.5 text-overline-sm wrap-anywhere uppercase text-text-muted';
 
-const message = 'px-4 py-2.5 text-body-md text-text-muted';
+const message = 'px-4 py-2.5 text-body-md wrap-anywhere text-text-muted';
 
 /** A row of the list carries the 4px gap after it, so that it folds with it. */
 const row = 'flex flex-col pb-1';
@@ -88,13 +103,13 @@ function OptionContent({
     return (
       <>
         <CheckboxBox checked={selected} disabled={item.disabled ?? false} />
-        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
       </>
     );
   }
   return (
     <>
-      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
       <span aria-hidden className="size-4 shrink-0 motion-swap" data-inactive={!selected || undefined}>
         <Check className="size-4" />
       </span>
@@ -102,9 +117,28 @@ function OptionContent({
   );
 }
 
+/**
+ * Firefox and WebKit leave focus on <body> when the focused option is removed,
+ * and the keys stop working: hand it to the menu.
+ */
+function useKeepFocusInMenu() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    return () => {
+      if (!element || element !== element.ownerDocument.activeElement) return;
+      const menu = element.closest<HTMLElement>('[data-select-menu]');
+      queueMicrotask(() => menu?.focus({ preventScroll: true }));
+    };
+  }, []);
+  return ref;
+}
+
 function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
+  const ref = useKeepFocusInMenu();
   return (
     <BaseSelect.Item
+      ref={ref}
       value={item.value}
       label={item.label}
       disabled={item.disabled ?? false}
@@ -253,6 +287,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   searchable = false,
   searchPlaceholder = 'Search…',
   emptyMessage = 'No results',
+  resultsMessage = countResults,
   className,
   popupClassName,
   ref,
@@ -266,6 +301,8 @@ export function Select<Multiple extends boolean | undefined = false>({
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
+  const labelId = useId();
+  const emptyId = useId();
 
   // A copy of the value, for the pictures of options that are leaving.
   const [picked, setPicked] = useState<unknown>(props.defaultValue);
@@ -276,7 +313,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   const { contains } = BaseSelect.useFilter();
   const search = searchable ? query.trim() : '';
   const matches = (item: SelectOption) => search === '' || contains(item.label, search);
-  const nothing = !flat.some(matches);
+  const count = flat.filter(matches).length;
 
   const renderValue = (current: unknown) => {
     const text = toValues(current)
@@ -285,8 +322,16 @@ export function Select<Multiple extends boolean | undefined = false>({
     return <ValueText id={text}>{text || placeholder}</ValueText>;
   };
 
+  // The list is named like the trigger.
+  const listName = label
+    ? { 'aria-labelledby': ariaLabelledBy ?? labelId }
+    : {
+        ...(ariaLabel && { 'aria-label': ariaLabel }),
+        ...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy }),
+      };
+
   const emptyText = (
-    <div aria-hidden={searchable || undefined} className={message}>
+    <div id={emptyId} aria-hidden={searchable || undefined} className={message}>
       {emptyMessage}
     </div>
   );
@@ -307,7 +352,9 @@ export function Select<Multiple extends boolean | undefined = false>({
       }}
     >
       {label ? (
-        <BaseSelect.Label className={fieldLabel}>{label}</BaseSelect.Label>
+        <BaseSelect.Label className={cn(fieldLabel, 'max-w-full wrap-anywhere')}>
+          <span id={labelId}>{label}</span>
+        </BaseSelect.Label>
       ) : null}
       <BaseSelect.Trigger
         ref={ref}
@@ -317,7 +364,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         {...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy })}
         className={cn(
           'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
-          'text-left text-text motion-state',
+          'text-start text-text motion-state',
           'data-placeholder:not-data-disabled:text-text-muted',
           'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
           fieldSizes[size],
@@ -336,12 +383,13 @@ export function Select<Multiple extends boolean | undefined = false>({
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          className="z-modal outline-hidden"
+          className="z-modal"
           sideOffset={8}
           align="center"
           alignItemWithTrigger={false}
         >
           <BaseSelect.Popup
+            data-select-menu=""
             className={cn(
               'flex max-h-[min(var(--available-height),25rem)] max-w-(--available-width) flex-col gap-1',
               // As wide as the field, and grown from the middle of its edge. A
@@ -354,12 +402,18 @@ export function Select<Multiple extends boolean | undefined = false>({
             )}
           >
             {searchable ? (
-              <div className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset pr-3.5 pl-4">
+              <div
+                className={cn(
+                  'flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid',
+                  'forced-colors:outline-[CanvasText] forced-colors:focus-within:outline-[Highlight]',
+                )}
+              >
                 <Search aria-hidden className="size-4 shrink-0 text-text-muted" />
                 <BaseSelect.Input
                   aria-label={searchPlaceholder}
                   placeholder={searchPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-body-md text-text outline-hidden placeholder:text-text-muted"
+                  className="min-w-0 flex-1 bg-transparent text-body-md text-text outline-none placeholder:text-text-muted"
                 />
               </div>
             ) : null}
@@ -367,13 +421,18 @@ export function Select<Multiple extends boolean | undefined = false>({
               // What screen readers hear; the message they see folds with the rows.
               <>
                 <BaseSelect.Empty className="sr-only">{emptyMessage}</BaseSelect.Empty>
+                <span role="status" className="sr-only">
+                  {search !== '' && count > 0 ? resultsMessage(count) : ''}
+                </span>
               </>
             ) : null}
             <div className="flex min-h-0 flex-col">
-              <FoldRow name="empty" present={nothing} className={row} ghost={emptyText}>
+              <FoldRow name="empty" present={count === 0} className={row} ghost={emptyText}>
                 {emptyText}
               </FoldRow>
               <BaseSelect.List
+                {...listName}
+                {...(!searchable && count === 0 && { 'aria-describedby': emptyId })}
                 data-searchable={searchable ? '' : undefined}
                 className="flex min-h-0 flex-col overflow-y-auto"
               >
