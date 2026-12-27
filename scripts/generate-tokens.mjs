@@ -119,6 +119,11 @@ const plainLines = [
   '',
   ...swatches.map((n) => `--color-${slug(n)}: ${palette[n]['Mode 1'] ?? Object.values(palette[n])[0]};`),
   '',
+  // Progress fills are the 500 palette steps in Figma, the same in light and dark.
+  ...['success', 'warning', 'danger'].map(
+    (n) => `--color-progress-${n}: ${palette[`${n}/500`]['Mode 1'].toLowerCase()};`,
+  ),
+  '',
   ...radii.map(([n, v]) => `--radius-${n}: ${v / 16}rem;`),
   '--radius-2xl: 2rem;',
   '',
