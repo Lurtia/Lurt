@@ -1,3 +1,4 @@
+import { Field } from '@base-ui/react/field';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
@@ -34,6 +35,31 @@ describe('Switch', () => {
       await userEvent.click(screen.getByText('On new messages.'));
       expect(toggle()).not.toBeChecked();
       expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    });
+
+    it('is described by its description and by yours', () => {
+      render(
+        <>
+          <Switch label="Sounds" description="On new messages." aria-describedby="hint" />
+          <p id="hint">Saved at once.</p>
+        </>,
+      );
+      expect(toggle()).toHaveAccessibleDescription('On new messages. Saved at once.');
+    });
+
+    it('keeps its description when yours is undefined', () => {
+      render(<Switch label="Sounds" description="On new messages." aria-describedby={undefined} />);
+      expect(toggle()).toHaveAccessibleDescription('On new messages.');
+    });
+
+    it('takes the description of a field around it', () => {
+      render(
+        <Field.Root>
+          <Switch label="Sounds" />
+          <Field.Description>Saved at once.</Field.Description>
+        </Field.Root>,
+      );
+      expect(toggle()).toHaveAccessibleDescription('Saved at once.');
     });
 
     it('is one Tab stop, flipped by Space and by Enter', async () => {

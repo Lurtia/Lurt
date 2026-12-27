@@ -79,6 +79,12 @@ export interface SwitchProps
   id?: string;
 }
 
+/** Both lists of ids as one attribute, or none: an empty one would hide Base UI's. */
+function describe(...ids: (string | undefined)[]) {
+  const all = ids.filter(Boolean).join(' ');
+  return all ? { 'aria-describedby': all } : {};
+}
+
 /** Turns a setting on or off at once. */
 export function Switch({
   className,
@@ -89,6 +95,7 @@ export function Switch({
   defaultChecked = false,
   onCheckedChange,
   inputRef,
+  'aria-describedby': describedBy,
   ...props
 }: SwitchProps) {
   const [own, setOwn] = useState(defaultChecked);
@@ -103,6 +110,8 @@ export function Switch({
         <BaseSwitch.Root
           {...aria}
           {...props}
+          // Yours is read after the description, not instead of it.
+          {...describe(aria['aria-describedby'], describedBy)}
           checked={checked ?? own}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);
