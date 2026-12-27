@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
+  args: { 'aria-label': 'Breadcrumb' },
   render: (args) => (
     <Breadcrumbs {...args}>
       <Breadcrumb key="home" href="#" icon={<House />}>
@@ -72,33 +73,106 @@ export const Examples: Story = {
   ),
 };
 
-/** Go up and down a path to see crumbs grow in and shrink away. */
+const paths = {
+  Home: ['Home'],
+  Settings: ['Home', 'Projects', 'Lurt', 'Settings'],
+  Members: ['Home', 'Projects', 'Lurt', 'Settings', 'Members'],
+  'Another project': ['Home', 'Projects', 'Atlas', 'Roadmap'],
+  'Another workspace': ['Acme', 'Projects', 'Lurt'],
+  'Above home': ['Workspaces', 'Home', 'Projects', 'Lurt'],
+  Shortcut: ['Home', 'Lurt'],
+  Nowhere: [],
+} satisfies Record<string, string[]>;
+
+/**
+ * Move about to see crumbs fade in and out while the trail eases to its new
+ * size. The current page has no `href`, so it is not a link.
+ */
 export const ChangingPath: Story = {
   render: function Render() {
-    const path = ['Home', 'Projects', 'Lurt', 'Settings', 'Members'];
-    const [depth, setDepth] = useState(3);
+    const [path, setPath] = useState<string[]>(['Home', 'Projects', 'Lurt']);
+    // A crumb keeps its key while its label changes, as when a title arrives.
+    const [renamed, setRenamed] = useState(false);
     return (
       <div className="flex flex-col items-start gap-4">
         <Breadcrumbs>
-          {path.slice(0, depth).map((name, index) => (
-            <Breadcrumb
+          {path.map((name, index) => {
+            const current = index === path.length - 1;
+            return (
+              <Breadcrumb
+                key={name}
+                data-crumb={name}
+                current={current}
+                href={current ? undefined : `#${name}`}
+                onClick={
+                  current
+                    ? undefined
+                    : (event) => {
+                        event.preventDefault();
+                        setPath(path.slice(0, index + 1));
+                      }
+                }
+                icon={name === 'Home' ? <House /> : undefined}
+              >
+                {renamed && name === 'Lurt' ? 'Lurt design system' : name}
+              </Breadcrumb>
+            );
+          })}
+        </Breadcrumbs>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="min-h-6 cursor-pointer text-label-sm text-accent"
+            onClick={() => setRenamed((value) => !value)}
+          >
+            Rename Lurt
+          </button>
+          {Object.entries(paths).map(([name, next]) => (
+            <button
               key={name}
-              current={index === depth - 1}
-              onClick={() => setDepth(index + 1)}
-              icon={index === 0 ? <House /> : undefined}
+              type="button"
+              className="min-h-6 cursor-pointer text-label-sm text-accent"
+              onClick={() => setPath(next)}
             >
               {name}
-            </Breadcrumb>
+            </button>
           ))}
-        </Breadcrumbs>
-        <button
-          type="button"
-          className="cursor-pointer text-label-sm text-accent"
-          onClick={() => setDepth((value) => Math.min(path.length, value + 1))}
-        >
-          Go deeper
-        </button>
+        </div>
       </div>
     );
   },
+};
+
+/** A trail wraps where it does not fit, and a long name wraps inside its crumb. */
+export const LongContent: Story = {
+  render: () => (
+    <Breadcrumbs>
+      <Breadcrumb href="#" icon={<House />}>
+        Home
+      </Breadcrumb>
+      <Breadcrumb href="#">Engineering and product design</Breadcrumb>
+      <Breadcrumb href="#">
+        Quarterly planning for the second half of the year, including everything we moved over from
+        the first
+      </Breadcrumb>
+      <Breadcrumb href="#">Donaudampfschifffahrtsgesellschaftskapitänskajütenschlüsselbund</Breadcrumb>
+      <Breadcrumb current>Settings</Breadcrumb>
+    </Breadcrumbs>
+  ),
+};
+
+/** No crumbs draw nothing; one crumb has no separator. */
+export const FewCrumbs: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <Breadcrumbs aria-label="Empty trail" />
+      <Breadcrumbs aria-label="One crumb">
+        <Breadcrumb current>Home</Breadcrumb>
+      </Breadcrumbs>
+      <Breadcrumbs aria-label="Icon only">
+        <Breadcrumb href="#" icon={<House />} aria-label="Home" />
+        <Breadcrumb current>Settings</Breadcrumb>
+      </Breadcrumbs>
+    </div>
+  ),
 };
