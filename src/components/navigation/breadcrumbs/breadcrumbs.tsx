@@ -8,6 +8,10 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../../../lib/cn';
 import { TransitionList } from '../transition-list';
 
+/**
+ * The props of `nav`. Its name is "Breadcrumb"; replace it with `aria-label` to
+ * translate it or to tell two trails apart.
+ */
 export type BreadcrumbsProps = ComponentProps<'nav'>;
 
 /**
@@ -27,16 +31,24 @@ export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps)
 }
 
 export interface BreadcrumbProps extends Omit<useRender.ComponentProps<'a'>, 'className'> {
+  /** Classes for the pill, merged after its own. */
   className?: string;
-  /** A 16px icon before the label. */
+  /**
+   * A 16px icon before the label. It is decorative: a crumb with no label needs
+   * an `aria-label` on a link or button.
+   */
   icon?: ReactNode;
-  /** The page being shown, normally the last crumb. */
+  /**
+   * The page being shown, normally the last crumb. It gets
+   * `aria-current="page"` and the accent colours.
+   * @default false
+   */
   current?: boolean;
 }
 
 /**
  * A link with `href`, a button with only `onClick`, otherwise text. `render`
- * swaps in a router link.
+ * swaps in a router link. `ref` and all other props go to the pill.
  */
 export function Breadcrumb({
   className,
@@ -48,8 +60,10 @@ export function Breadcrumb({
   children,
   ...props
 }: BreadcrumbProps) {
-  const tag = href !== undefined ? 'a' : props.onClick ? 'button' : 'span';
-  const interactive = tag !== 'span' || Boolean(render);
+  // Text is an `a` without `href`, so that a link that becomes the current page
+  // stays the same element and its colours ease over.
+  const tag = href === undefined && props.onClick ? 'button' : 'a';
+  const interactive = href !== undefined || tag === 'button' || Boolean(render);
 
   const pill = useRender({
     render,
@@ -64,6 +78,9 @@ export function Breadcrumb({
           'flex h-8 items-center justify-center gap-2 rounded-full px-3 text-label-md whitespace-nowrap',
           'outline-hidden motion-state focus-visible:shadow-focus-accent',
           current ? 'bg-accent-soft text-accent' : 'text-text-muted',
+          // Forced colours drop the fill that marks the current page.
+          current &&
+            'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
           // The trail is a tinted fill, where surface-hover does not show.
           !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text',
           className,
@@ -75,7 +92,7 @@ export function Breadcrumb({
                 aria-hidden
                 className={cn(
                   'grid size-4 shrink-0 place-items-center motion-state [&_svg]:size-4',
-                  current ? 'text-accent' : 'text-text-muted',
+                  current ? 'text-accent forced-colors:text-[HighlightText]' : 'text-text-muted',
                 )}
               >
                 {icon}
@@ -96,7 +113,7 @@ export function Breadcrumb({
         aria-hidden
         className="grid h-8 w-4 shrink-0 place-items-center text-text-subtle group-first/crumb:hidden"
       >
-        <ChevronRight className="size-4" />
+        <ChevronRight className="size-4 rtl:-scale-x-100" />
       </span>
       {pill}
     </div>

@@ -42,7 +42,9 @@ describe('Breadcrumbs', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Home' }));
     expect(onClick).toHaveBeenCalledOnce();
-    expect(screen.getByText('Here').tagName).toBe('SPAN');
+    // Text: an `a` without `href`, which is no link and takes no focus.
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('Here')).not.toHaveAttribute('href');
     expect(screen.getByText('Here')).toHaveAttribute('aria-current', 'page');
   });
 
