@@ -1,9 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { File } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { createRef, StrictMode, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Modal, ModalContent } from '../modal';
 import {
   Menu,
   MenuCheckboxItem,
@@ -18,6 +20,7 @@ import {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from './menu';
+import * as stories from './menu.stories';
 
 function Example({ children }: { children: ReactNode }) {
   return (
@@ -176,5 +179,278 @@ describe('Menu', () => {
     await open();
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile');
     expect(screen.getByRole('menu')).toHaveTextContent('anna@lurt.dev');
+  });
+});
+
+describe('Menu state', () => {
+  it('stays closed when the parent refuses to open it, and open when it refuses to close', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Menu open={false} onOpenChange={onOpenChange}>
+        <MenuTrigger>Options</MenuTrigger>
+        <MenuContent>
+          <MenuItem>One</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await userEvent.click(trigger());
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything()));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    rerender(
+      <Menu open onOpenChange={onOpenChange}>
+        <MenuTrigger>Options</MenuTrigger>
+        <MenuContent>
+          <MenuItem>One</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await screen.findByRole('menu');
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('opens on its own with defaultOpen', async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Options</MenuTrigger>
+        <MenuContent>
+          <MenuItem>One</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await screen.findByRole('menu');
+  });
+
+  it('keeps a controlled check and choice that the parent does not change', async () => {
+    render(
+      <Example>
+        <MenuCheckboxItem checked={false}>Favourite</MenuCheckboxItem>
+        <MenuRadioGroup aria-label="Sort" defaultValue="name">
+          <MenuRadioItem value="name">Name</MenuRadioItem>
+          <MenuRadioItem value="date">Date</MenuRadioItem>
+        </MenuRadioGroup>
+      </Example>,
+    );
+    await open();
+    const favourite = screen.getByRole('menuitemcheckbox', { name: 'Favourite' });
+    await userEvent.click(favourite);
+    expect(favourite).toHaveAttribute('aria-checked', 'false');
+
+    // Uncontrolled.
+    expect(screen.getByRole('group', { name: 'Sort' })).toHaveClass('flex', 'gap-1');
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Date' }));
+    expect(screen.getByRole('menuitemradio', { name: 'Date' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
+  it('does not open while disabled', async () => {
+    render(
+      <Menu disabled>
+        <MenuTrigger>Options</MenuTrigger>
+        <MenuContent>
+          <MenuItem>One</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await userEvent.click(trigger());
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});
+
+describe('Menu parts', () => {
+  it('forward ref, className, style, data attributes and handlers', async () => {
+    const refs = Array.from({ length: 10 }, () => createRef<HTMLDivElement>());
+    const [button, popup, item, link, check, group, radio, sub, line, header] = refs;
+    const onClick = vi.fn();
+    const props = (name: string) => ({
+      className: `own-${name}`,
+      style: { color: 'red' },
+      'data-testid': name,
+    });
+    render(
+      <Menu>
+        <MenuTrigger ref={button as never} {...props('button')}>
+          Options
+        </MenuTrigger>
+        <MenuContent ref={popup as never} {...props('popup')}>
+          <MenuHeader ref={header as never} {...props('header')} title="Anna" />
+          <MenuItem ref={item} {...props('item')} onClick={onClick}>
+            Item
+          </MenuItem>
+          <MenuLinkItem ref={link as never} {...props('link')} href="#a">
+            Link
+          </MenuLinkItem>
+          <MenuCheckboxItem ref={check} {...props('check')}>
+            Check
+          </MenuCheckboxItem>
+          <MenuRadioGroup ref={group as never} {...props('group')}>
+            <MenuRadioItem ref={radio} {...props('radio')} value="a">
+              Radio
+            </MenuRadioItem>
+          </MenuRadioGroup>
+          <MenuSeparator ref={line as never} {...props('line')} />
+          <MenuSubmenu>
+            <MenuSubmenuTrigger ref={sub} {...props('sub')}>
+              Sub
+            </MenuSubmenuTrigger>
+          </MenuSubmenu>
+        </MenuContent>
+      </Menu>,
+    );
+    await open();
+    const names = 'button popup item link check group radio sub line header'.split(' ');
+    for (const [index, name] of names.entries()) {
+      const element = screen.getByTestId(name);
+      expect(refs[index]!.current, name).toBe(element);
+      expect(element, name).toHaveClass(`own-${name}`);
+      expect(element.style.color, name).toBe('red');
+    }
+    await userEvent.click(screen.getByTestId('item'));
+    expect(onClick).toHaveBeenCalledOnce();
+    await gone();
+  });
+
+  it('closes on a link, unless told not to', async () => {
+    render(
+      <Example>
+        <MenuLinkItem href="#stay" closeOnClick={false}>
+          Stay
+        </MenuLinkItem>
+        <MenuLinkItem href="#go">Go</MenuLinkItem>
+      </Example>,
+    );
+    await open();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Stay' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Go' }));
+    await gone();
+  });
+
+  it('gives a key hint its own text direction', async () => {
+    render(
+      <Example>
+        <MenuItem shortcut="⌘N">New</MenuItem>
+      </Example>,
+    );
+    await open();
+    expect(screen.getByText('⌘N')).toHaveAttribute('dir', 'auto');
+  });
+});
+
+describe('Menu content', () => {
+  it('copes with no items and with empty optional parts', async () => {
+    render(
+      <Example>
+        <MenuHeader title="" description="" />
+      </Example>,
+    );
+    await open();
+    await userEvent.keyboard('{ArrowDown}{Enter}{End}');
+    await userEvent.keyboard('{Escape}');
+    await gone();
+  });
+
+  it('holds hundreds of items and wraps around them', async () => {
+    render(
+      <Example>
+        {Array.from({ length: 300 }, (_, index) => (
+          <MenuItem key={index}>Item {index}</MenuItem>
+        ))}
+      </Example>,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Item 0' })).toHaveFocus());
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Item 299' })).toHaveFocus());
+  });
+
+  it('follows items added and removed while open, without losing focus to the page', async () => {
+    function Changing() {
+      const [items, setItems] = useState(['One', 'Two']);
+      return (
+        <Example>
+          {items.map((name) => (
+            <MenuItem
+              key={name}
+              closeOnClick={false}
+              onClick={() => setItems((all) => [...all.filter((other) => other !== name), 'Three'])}
+            >
+              {name}
+            </MenuItem>
+          ))}
+        </Example>
+      );
+    }
+    render(<Changing />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'One' })).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByRole('menuitem', { name: 'One' })).not.toBeInTheDocument();
+    // Focus moves to the neighbour, not to the page.
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Two' })).toHaveFocus());
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('menuitem', { name: 'Three' })).toHaveFocus();
+  });
+
+  it('survives fast toggling, Strict Mode and unmounting while open', async () => {
+    const { unmount } = render(
+      <StrictMode>
+        <Example>
+          <MenuItem>One</MenuItem>
+        </Example>
+      </StrictMode>,
+    );
+    trigger().focus();
+    for (let index = 0; index < 5; index++) {
+      await userEvent.keyboard('{Enter}{Escape}');
+    }
+    await gone();
+    await open();
+    act(() => unmount());
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('closes on Escape without closing the dialog around it', async () => {
+    render(
+      <Modal defaultOpen>
+        <ModalContent title="Edit file">
+          <Example>
+            <MenuItem>One</MenuItem>
+          </Example>
+        </ModalContent>
+      </Modal>,
+    );
+    await open();
+    await userEvent.keyboard('{Escape}');
+    await gone();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('Menu accessibility', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible when open, with every kind of item', async () => {
+    render(
+      <Example>
+        <MenuHeader title="Anna" description="anna@lurt.dev" />
+        <MenuSeparator />
+        <MenuItem shortcut="⌘N">New</MenuItem>
+        <MenuItem disabled>Download</MenuItem>
+        <MenuLinkItem href="#help">Help</MenuLinkItem>
+        <MenuCheckboxItem defaultChecked>Favourite</MenuCheckboxItem>
+        <MenuRadioGroup aria-label="Sort" defaultValue="name">
+          <MenuRadioItem value="name">Name</MenuRadioItem>
+        </MenuRadioGroup>
+      </Example>,
+    );
+    await open();
+    await expectNoA11yViolations();
   });
 });
