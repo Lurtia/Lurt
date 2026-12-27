@@ -1,2 +1,6 @@
-// Export the overlays components from here; src/index.ts already re-exports this file.
-export {};
+export * from './drawer';
+export * from './menu';
+export * from './modal';
+export * from './popover';
+export * from './tooltip';
+export type { OverlayPlacement } from './types';
