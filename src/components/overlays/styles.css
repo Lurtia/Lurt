@@ -33,3 +33,31 @@
     transition-property: none;
   }
 }
+
+/* The body of a popover: its height eases when what is in it changes. */
+@utility motion-popover-resize {
+  transition-property: height;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  /* At once, but a frame later: a ResizeObserver sets the height, and must not
+     resize what has already been measured in the same frame. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 1ms;
+  }
+}
+
+/* A popover's positioner and arrow sliding to another of its triggers. Only
+   while data-moving is set: otherwise the popup would trail behind a scroll. */
+@utility motion-popover-move {
+  &[data-moving],
+  &[data-moving] [data-side][aria-hidden] {
+    transition-property: transform, left, top;
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
+}
