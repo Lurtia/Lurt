@@ -23,15 +23,25 @@ const collapsing = [
 // A word this long may not fit on any line, so this one may break anywhere.
 const longWord = /\S{20,}/;
 
+/** Besides these, takes every prop of a `<button>` and of Base UI's `Button`. */
 export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
+  /** Merged with the button's classes; a conflicting class wins over the built-in one. */
   className?: string;
   /** @default 'primary' */
   variant?: ButtonVariant;
   /** @default 'sm' */
   size?: ButtonSize;
+  /** Icon before the label, which is on the right in right-to-left text. */
   leftIcon?: ReactNode;
+  /**
+   * Icon after the label, which is on the left in right-to-left text. Mirror one
+   * that points somewhere yourself, with `rtl:rotate-180`.
+   */
   rightIcon?: ReactNode;
-  /** Shows a spinner in place of the left icon and ignores clicks. Stays focusable. */
+  /**
+   * Shows a spinner in place of the left icon and ignores clicks. Stays focusable.
+   * @default false
+   */
   loading?: boolean;
   /**
    * What a screen reader announces when loading starts. An empty string says nothing.
@@ -40,6 +50,10 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
   loadingLabel?: string;
 }
 
+/**
+ * A button with a label. It does not submit a form unless given `type="submit"`.
+ * For an icon alone use `IconButton`, and for a link `buttonVariants`.
+ */
 export function Button({
   className,
   variant = 'primary',
@@ -55,8 +69,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   const spinner = useLoadingAnnouncement(loading, loadingLabel);
-  const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
   const hasLabel = children != null && typeof children !== 'boolean' && children !== '';
+  const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
   // Alone in the button, a slot has no gap to close.
   const slotStyle = (hasNeighbour: boolean) =>
     ({ '--collapse-gap': hasNeighbour ? gap[size] : '0px' }) as CSSProperties;

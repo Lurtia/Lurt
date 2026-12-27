@@ -83,7 +83,9 @@ export const buttonVariantStyles = {
   ],
 };
 
+/** The colour and emphasis of a button. */
 export type ButtonVariant = keyof typeof buttonVariantStyles;
+/** 32, 40 or 48px high. */
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 /** A square that holds one icon or spinner, so any child gets the specified size. */

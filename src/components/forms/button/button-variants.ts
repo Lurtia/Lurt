@@ -3,6 +3,10 @@ import { cva } from 'class-variance-authority';
 
 import { buttonBase, buttonVariantStyles } from './button-styles';
 
+/**
+ * The classes of a `Button`, for another element that should look like one, such
+ * as a link.
+ */
 export const buttonVariants = cva(
   // A label too long for its container wraps between words; a word never breaks,
   // so the button is at least as wide as its longest one. 24px is a pill up to
@@ -21,6 +25,7 @@ export const buttonVariants = cva(
   },
 );
 
+/** The classes of an `IconButton`, for another element that should look like one. */
 export const iconButtonVariants = cva([buttonBase, 'rounded-full'], {
   variants: {
     variant: buttonVariantStyles,

@@ -13,14 +13,19 @@ import { useLoadingAnnouncement } from './use-loading-announcement';
 type Named =
   { 'aria-label': string } | { 'aria-labelledby': string; 'aria-label'?: string | undefined };
 
+/** Besides these, takes every prop of a `<button>` and of Base UI's `Button`. */
 export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
   Named & {
+    /** Merged with the button's classes; a conflicting class wins over the built-in one. */
     className?: string;
     /** @default 'primary' */
     variant?: ButtonVariant;
     /** @default 'sm' */
     size?: ButtonSize;
-    /** Swaps the icon for a spinner and ignores clicks. Stays focusable. */
+    /**
+     * Swaps the icon for a spinner and ignores clicks. Stays focusable.
+     * @default false
+     */
     loading?: boolean;
     /**
      * What a screen reader announces when loading starts. An empty string says nothing.
@@ -29,6 +34,7 @@ export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
     loadingLabel?: string;
   };
 
+/** A round button holding one icon, its child. */
 export function IconButton({
   className,
   variant = 'primary',
