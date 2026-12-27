@@ -102,8 +102,10 @@ export function Avatar({
       className={cn(
         avatarVariants({ size }),
         color ? avatarVariants({ size, color }) : neutral,
-        group &&
-          'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border-2 after:border-surface',
+        group
+          ? 'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border-2 after:border-surface'
+          : // The fill that draws the circle is dropped in forced colours.
+            'forced-colors:after:pointer-events-none forced-colors:after:absolute forced-colors:after:inset-0 forced-colors:after:rounded-full forced-colors:after:border',
         className,
       )}
     >
@@ -142,7 +144,9 @@ export function Avatar({
       <Presence present={status}>
         <span
           className={cn(
-            'motion-fade absolute right-0 bottom-0 z-10 rounded-full border-surface bg-success',
+            'motion-fade absolute end-0 bottom-0 z-10 rounded-full border-surface bg-success',
+            // Background colours are dropped there.
+            'forced-colors:border-[Canvas] forced-colors:bg-[CanvasText]',
             dotSize[size],
           )}
         >
