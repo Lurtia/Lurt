@@ -37,7 +37,8 @@ export function Badge({
       <Presence present={dot}>
         <span
           aria-hidden
-          className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x forced-colors:bg-[CanvasText]"
+          // Under reduced motion it keeps its width while it fades.
+          className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x motion-reduce:data-ending-style:me-0 motion-reduce:data-ending-style:w-1.5 forced-colors:bg-[CanvasText]"
           style={{ '--collapse-gap': '6px' } as CSSProperties}
         />
       </Presence>
