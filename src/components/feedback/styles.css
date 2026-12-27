@@ -164,14 +164,23 @@
   }
 }
 
-/* The fill of a progress bar growing and changing tone. */
+/* The fill of a progress bar growing and changing tone. Under reduced motion it
+   does not grow, so to and from nothing (data-empty) it fades: the width changes
+   once the fill can no longer be seen. */
 @utility motion-progress {
   transition-property: width, background-color;
   transition-duration: var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
 
   @media (prefers-reduced-motion: reduce) {
-    transition-property: background-color;
+    transition-property: background-color, opacity;
+
+    &[data-empty] {
+      opacity: 0;
+      transition-property: background-color, opacity, width;
+      transition-duration: var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+      transition-delay: 0s, 0s, var(--lurt-duration-base);
+    }
   }
 }
 
@@ -183,5 +192,12 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition-property: stroke, opacity;
+
+    /* Its opacity attribute is 0 then: let the arc fade out before it empties. */
+    &[data-empty] {
+      transition-property: stroke, opacity, stroke-dashoffset;
+      transition-duration: var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+      transition-delay: 0s, 0s, var(--lurt-duration-base);
+    }
   }
 }
