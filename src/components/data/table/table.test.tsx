@@ -58,6 +58,15 @@ describe('Table', () => {
     expect(screen.getAllByRole('row')[0]).toHaveClass('bg-table-header');
   });
 
+  it('fades out the lines next to a hovered row in the simple table', () => {
+    render(<Members variant="simple" />);
+    expect(row('Anna')).toHaveClass(
+      'not-first:before:motion-tile',
+      'not-first:not-data-disabled:hover:before:opacity-0',
+      '[@media(hover:hover)]:[[data-slot=table-row]:not([data-disabled]):hover+&]:before:opacity-0',
+    );
+  });
+
   it('gives every row the column widths', () => {
     render(<Members columns="300px 1fr" />);
     for (const each of screen.getAllByRole('row')) {

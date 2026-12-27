@@ -128,7 +128,13 @@ const bodyRow = [
 
 const bodyRowVariant = {
   tiled: 'min-h-17 bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
-  // A line between rows, 2px away from each.
-  simple:
-    'min-h-12 not-first:before:absolute not-first:before:inset-x-0 not-first:before:-top-[3px] not-first:before:h-px not-first:before:bg-table-line',
+  simple: [
+    'min-h-12',
+    // A line between rows, 2px away from each.
+    'not-first:before:absolute not-first:before:inset-x-0 not-first:before:-top-[3px] not-first:before:h-px not-first:before:bg-table-line',
+    // The lines above and below the hovered row fade out. Every `before:` here
+    // needs `not-first:`, or the first row gets an empty box in its grid.
+    'not-first:before:motion-tile not-first:not-data-disabled:hover:before:opacity-0',
+    '[@media(hover:hover)]:[[data-slot=table-row]:not([data-disabled]):hover+&]:before:opacity-0',
+  ],
 };
