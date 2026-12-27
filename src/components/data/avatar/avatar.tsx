@@ -56,7 +56,7 @@ const dotSize: Record<AvatarSize, string> = {
   '2xl': 'size-5 border-[3px]',
 };
 
-// On a selected table row the accent-soft circle would disappear into the row.
+// On a selected table row the circle would sink into the row.
 const onSelectedRow = 'in-[[data-slot=table-row][data-selected]]:bg-surface-raised';
 
 export interface AvatarProps extends Omit<
@@ -66,7 +66,7 @@ export interface AvatarProps extends Omit<
   className?: string;
   /** @default 'xs' */
   size?: AvatarSize;
-  /** One of the avatar colours, so people in a list differ. Accent tint without it. */
+  /** One of the avatar colours, so people in a list differ. Grey without it. */
   color?: AvatarColor | undefined;
   /** The picture. It fades in over the initials or the icon once it has loaded. */
   src?: string | undefined;
@@ -102,12 +102,10 @@ export function Avatar({
   const [loaded, setLoaded] = useState(false);
 
   const placeholder = !initials && !icon && Boolean(src);
-  const tint = initials
-    ? cn('bg-accent-soft text-accent', onSelectedRow)
-    : placeholder
-      ? 'bg-surface-pressed text-text-muted'
-      : 'bg-surface-hover text-text-muted';
-
+  // The grey circle of an avatar without a colour. It has to stand out on a table
+  // row, which is as dark as the surface greys, and there muted initials would be
+  // too faint to read.
+  const neutral = cn('bg-neutral-soft', initials ? 'text-text' : 'text-text-muted', onSelectedRow);
   return (
     <BaseAvatar.Root
       data-list-key={listKey}
@@ -116,7 +114,7 @@ export function Avatar({
       {...props}
       className={cn(
         avatarVariants({ size }),
-        color ? avatarVariants({ size, color }) : tint,
+        color ? avatarVariants({ size, color }) : neutral,
         group &&
           'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border-2 after:border-surface',
         className,

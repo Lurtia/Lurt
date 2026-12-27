@@ -19,10 +19,10 @@ describe('Avatar', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows initials in an accent tint, XS by default', () => {
+  it('shows initials in grey, XS by default', () => {
     render(<Avatar initials="AK" data-testid="avatar" />);
     expect(screen.getByTestId('avatar')).toHaveTextContent('AK');
-    expect(screen.getByTestId('avatar')).toHaveClass('size-5', 'bg-accent-soft', 'text-accent');
+    expect(screen.getByTestId('avatar')).toHaveClass('size-5', 'bg-neutral-soft', 'text-text');
   });
 
   it.each([
@@ -36,13 +36,21 @@ describe('Avatar', () => {
     expect(screen.getByTestId('avatar')).toHaveClass(expected);
   });
 
+  it.each([
+    ['an icon', {}],
+    ['a picture still to come', { src: '/anna.png' }],
+  ])('is grey with %s too', (_, props) => {
+    render(<Avatar {...props} data-testid="avatar" />);
+    expect(screen.getByTestId('avatar')).toHaveClass('bg-neutral-soft');
+  });
+
   it('takes a colour', () => {
     render(<Avatar initials="MN" color="violet" data-testid="avatar" />);
     expect(screen.getByTestId('avatar')).toHaveClass(
       'bg-avatar-violet-bg',
       'text-avatar-violet-fg',
     );
-    expect(screen.getByTestId('avatar')).not.toHaveClass('bg-accent-soft');
+    expect(screen.getByTestId('avatar')).not.toHaveClass('bg-neutral-soft');
   });
 
   it('falls back to a user icon', () => {
