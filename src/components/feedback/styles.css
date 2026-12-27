@@ -1,2 +1,21 @@
 /* CSS owned by the feedback group. Utilities first; put only keyframes and
    selectors Tailwind cannot express here. */
+
+/* Progress fills. Figma uses the palette steps success, warning and danger 500,
+   the same in light and dark, and the theme has no semantic token for them. */
+@theme {
+  --color-progress-success: #3ea260;
+  --color-progress-warning: #c08b22;
+  --color-progress-danger: #da503d;
+}
+
+/* The fill of a progress bar growing and changing tone. */
+@utility motion-progress {
+  transition-property: width, background-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
