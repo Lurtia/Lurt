@@ -100,6 +100,8 @@ export function Sidebar({
         data-collapsed={collapsed ? '' : undefined}
         className={cn(
           'relative flex shrink-0 flex-col gap-5 rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
+          // Forced colours drop the shadow, which is all that bounds the sidebar.
+          'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
           // The rail's hover pills reach over the page.
           collapsed ? 'z-dropdown w-17' : 'w-66',
           className,
@@ -137,7 +139,7 @@ export function SidebarHeader({
       {...props}
       className={cn(
         'group/header relative flex h-10 shrink-0 items-center motion-resize',
-        collapsed ? 'gap-0 pl-0.5' : 'gap-3 pl-1',
+        collapsed ? 'gap-0 ps-0.5' : 'gap-3 ps-1',
         className,
       )}
     >
@@ -159,7 +161,7 @@ export function SidebarHeader({
         )}
       >
         {/* Room for the action, kept in the rail too so the text never jumps. */}
-        <span className={cn('flex flex-col gap-0.5', Boolean(action) && 'mr-11')}>
+        <span className={cn('flex flex-col gap-0.5', Boolean(action) && 'me-11')}>
           {title ? (
             <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">{title}</span>
           ) : null}
@@ -172,7 +174,7 @@ export function SidebarHeader({
         <span
           className={cn(
             'absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center motion-resize',
-            collapsed ? 'right-1.5' : 'right-0',
+            collapsed ? 'end-1.5' : 'end-0',
           )}
         >
           <span
@@ -221,7 +223,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
             ),
         children: (
           <span className={cn('grid place-items-center motion-state', collapsed && 'rotate-180')}>
-            <ChevronLeft aria-hidden className="size-4" />
+            <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           </span>
         ),
       },
@@ -263,7 +265,8 @@ export function SidebarSearch({
           'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted outline-hidden',
           'motion-resize hover:bg-row-hover hover:text-text focus-visible:shadow-focus-accent',
-          collapsed ? 'pr-0 pl-[13px]' : 'px-4',
+          collapsed ? 'ps-[13px] pe-0' : 'px-4',
+          'forced-colors:border forced-colors:border-[ButtonText]',
           className,
         ),
         children: (
@@ -308,7 +311,7 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         aria-hidden
         ref={pill}
         data-hidden=""
-        className="motion-indicator rounded-full bg-accent"
+        className="motion-indicator rounded-full bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
       />
       {children}
     </nav>
@@ -384,6 +387,10 @@ export function SidebarItem({
   const active = selected === key;
   const tag = href !== undefined && !disabled ? 'a' : 'button';
   const hasBadge = badge !== undefined && badge !== null && badge !== false;
+  // On the accent fill forced colours need their own pair, on the text itself or
+  // Chromium paints a backplate behind it.
+  const onFill =
+    active && 'forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none';
 
   const item = useRender({
     render: disabled ? undefined : render,
@@ -395,29 +402,35 @@ export function SidebarItem({
         'aria-current': active ? 'page' : undefined,
         onClick: () => select(key),
         className: cn(
-          'absolute top-0 left-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-left',
+          'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-start',
           'text-label-md whitespace-nowrap outline-hidden select-none',
           'motion-rail-item focus-visible:shadow-focus-accent',
           // One width rule for both states, so that reversing halfway has nothing
           // to snap to: only the limit changes, and it is transitioned.
           'w-max min-w-full',
-          collapsed ? 'max-w-60 pr-0 pl-3' : 'max-w-full pr-2.5 pl-4',
+          collapsed ? 'max-w-60 ps-3 pe-0' : 'max-w-full ps-4 pe-2.5',
           // Under reduced motion nothing resizes: the rail takes its width at
           // once, and the fading label must not stay behind over the page.
           collapsed &&
             'motion-reduce:not-hover:not-focus-visible:max-w-full motion-reduce:not-hover:not-focus-visible:overflow-hidden',
           collapsed &&
-            !disabled &&
-            'hover:z-10 hover:pr-4 hover:shadow-float-label focus-visible:z-10 focus-visible:pr-4',
+            !disabled && [
+              'hover:z-10 hover:pe-4 hover:shadow-float-label focus-visible:z-10 focus-visible:pe-4',
+              // The edge of the hover pill, where forced colours drop its shadow.
+              'forced-colors:after:absolute forced-colors:after:inset-0 forced-colors:after:rounded-[inherit]',
+              'forced-colors:after:border-[CanvasText] forced-colors:hover:after:border',
+            ],
           disabled && 'cursor-not-allowed',
           active
             ? [
                 // The pill of the nav is the fill; this one covers until it is
                 // measured (server rendering), and while the item leaves.
                 'text-on-accent not-in-data-sidebar-pill:bg-accent in-data-ending-style:bg-accent',
+                'forced-colors:not-in-data-sidebar-pill:bg-[Highlight]',
                 collapsed &&
                   !disabled && [
                     'hover:bg-accent focus-visible:bg-accent',
+                    'forced-colors:hover:bg-[Highlight] forced-colors:focus-visible:bg-[Highlight]',
                   ],
               ]
             : disabled
@@ -432,14 +445,14 @@ export function SidebarItem({
           <>
             <span
               aria-hidden
-              className="grid size-5 shrink-0 place-items-center [&_svg]:size-5"
+              className={cn('grid size-5 shrink-0 place-items-center [&_svg]:size-5', onFill)}
             >
               {icon}
             </span>
             <span
               // Grows in both states: dropping it for the rail would move the
               // badge to the label in one frame.
-              className="min-w-0 flex-auto motion-rail-label"
+              className={cn('min-w-0 flex-auto motion-rail-label', onFill)}
               data-collapsed={collapsed ? '' : undefined}
             >
               {/* As tall as a badge, so the box does not shrink when it goes. */}
@@ -448,7 +461,7 @@ export function SidebarItem({
                 <span className="flex-1 overflow-hidden">{children}</span>
                 <Presence present={hasBadge}>
                   <span className="motion-item shrink-0">
-                    <span className="flex pl-3">{badge}</span>
+                    <span className="flex ps-3 forced-colors:forced-color-adjust-auto">{badge}</span>
                   </span>
                 </Presence>
               </span>
@@ -519,8 +532,8 @@ export function SidebarAccount({
       className={cn(
         'mt-auto flex shrink-0 items-center overflow-hidden motion-resize',
         collapsed
-          ? 'h-11 gap-0 rounded-[22px] bg-transparent pr-0 pl-0.5'
-          : 'h-16 gap-3 rounded-[20px] bg-surface-inset pr-2 pl-3',
+          ? 'h-11 gap-0 rounded-[22px] bg-transparent ps-0.5 pe-0'
+          : 'h-16 gap-3 rounded-[20px] bg-surface-inset ps-3 pe-2',
         className,
       )}
     >

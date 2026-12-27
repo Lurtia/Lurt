@@ -72,14 +72,16 @@
 }
 
 /* The parts of the sidebar that change size when it collapses; they may also
-   have a hover colour, which is quicker than the resize. */
+   have a hover colour, which is quicker than the resize. Both sides of an end
+   offset are listed, for the two reading directions. */
 @utility motion-resize {
   transition-property:
-    width, height, padding, gap, right, border-radius, color, background-color, box-shadow;
+    width, height, padding, gap, right, left, border-radius, color, background-color, box-shadow;
   transition-duration:
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
-    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick);
+    var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 
   @media (prefers-reduced-motion: reduce) {
