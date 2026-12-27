@@ -18,8 +18,9 @@ export function useFormReset(
   });
 
   useEffect(() => {
-    const owner = input.current?.ownerDocument;
-    if (!owner) return;
+    // The document, or the shadow root: a reset does not leave one.
+    const root = input.current?.getRootNode();
+    if (!root) return;
     let timer: ReturnType<typeof setTimeout>;
     const handle = (event: Event) => {
       // `form` covers both an ancestor and the `form` attribute.
@@ -30,9 +31,9 @@ export function useFormReset(
       });
     };
     // Capturing: a listener on the form may stop the event.
-    owner.addEventListener('reset', handle, true);
+    root.addEventListener('reset', handle, true);
     return () => {
-      owner.removeEventListener('reset', handle, true);
+      root.removeEventListener('reset', handle, true);
       clearTimeout(timer);
     };
   }, []);
