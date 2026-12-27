@@ -14,6 +14,7 @@ import {
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -40,14 +41,20 @@ const BottomNavigationContext = createContext<BottomNavigationContextValue>({
   unmeasured: false,
 });
 
+/**
+ * A navigation landmark for three to five destinations. It is named "Main":
+ * give `aria-label` to translate that.
+ */
 export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defaultValue'> {
-  /** @default 'tiles' */
+  /** A row of tiles, a compact dock of icons, or a quiet line. @default 'tiles' */
   variant?: BottomNavigationVariant;
   /** The outer corners of the tile bar and its action. @default 'rounded' */
   shape?: BottomNavigationShape;
-  /** The `value` of the active item, when controlled. */
+  /** The `value` of the current item, when controlled. `''` when none is. */
   value?: string;
+  /** The `value` of the item that is current at first, when uncontrolled. */
   defaultValue?: string;
+  /** Called with the `value` of a newly chosen item. */
   onValueChange?: (value: string) => void;
   /** A `BottomNavigationAction` beside the bar. */
   action?: ReactNode;
@@ -210,7 +217,8 @@ const corners: Record<BottomNavigationShape, string> = {
 };
 
 const idle: Record<BottomNavigationVariant, string> = {
-  tiles: 'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
+  tiles:
+    'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
   dock: 'text-text-muted hover:text-text hover:before:bg-surface-hover active:before:bg-surface-pressed',
   // Not text-text: that is what marks the active item, with the marker above it.
   line: 'text-text-subtle hover:text-text-muted',
@@ -228,11 +236,16 @@ const current: Record<BottomNavigationVariant, string> = {
 
 export interface BottomNavigationItemProps extends Omit<
   useRender.ComponentProps<'a'>,
-  'className'
+  'className' | 'ref'
 > {
+  /** The `<a>` or `<button>`. */
+  ref?: Ref<HTMLElement>;
+  /** Added to the link or button. */
   className?: string;
   /** 20px in tiles, 22px in the dock and the line. */
   icon: ReactNode;
+  /** The label, which is also the accessible name. */
+  children?: ReactNode;
   /** Matches the bar's `value`. @default `href`, else the label */
   value?: string;
 }
@@ -341,7 +354,9 @@ export function BottomNavigationItem({
   return <li className="flex min-w-0">{element}</li>;
 }
 
+/** A Base UI button. It shows an icon only, so it needs a name. */
 export type BottomNavigationActionProps = Omit<BaseButton.Props, 'className'> & {
+  /** Added to the button. */
   className?: string;
 } & ({ 'aria-label': string } | { 'aria-labelledby': string });
 

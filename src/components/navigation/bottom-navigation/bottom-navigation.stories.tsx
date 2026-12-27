@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bell, Folder, House, Plus, User } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
+import { Button } from '../../forms/button';
 import { FigmaMatrix } from '../story-matrix';
 import {
   BottomNavigation,
@@ -51,7 +52,7 @@ const action = (
 /** The line spans its container, so here the container fits it. */
 export const Playground: Story = {
   render: (args) => (
-    <div className="w-max">
+    <div className="w-max max-w-full">
       <Bar {...args} />
     </div>
   ),
@@ -80,7 +81,7 @@ export const AllStates: Story = {
 
 export const TileBar: Story = {
   render: () => (
-    <div className="flex w-max flex-col gap-6 rounded-xl bg-surface p-6 pb-10">
+    <div className="flex w-max max-w-full flex-col gap-6 rounded-xl bg-surface p-6 pb-10">
       <Bar shape="rounded" defaultValue="Home" aria-label="Rounded" />
       <Bar shape="full" defaultValue="Home" aria-label="Full" />
     </div>
@@ -144,6 +145,103 @@ export const Examples: Story = {
         <Bar variant="line" defaultValue="Home" aria-label="Line" className="absolute bottom-0" />
       </Phone>
     </div>
+  ),
+};
+
+const variants = ['tiles', 'dock', 'line'] satisfies BottomNavigationVariant[];
+const places = ['Home', 'Projects', 'Alerts', 'Profile'];
+
+/**
+ * Everything that can change from outside: the destination, having none (a
+ * screen the bar does not list) and the action, which also removes itself.
+ */
+export const Motion: Story = {
+  args: { defaultValue: undefined },
+  render: function Render(args) {
+    const [value, setValue] = useState('Home');
+    const [withAction, setWithAction] = useState(false);
+    return (
+      <div className="flex w-90 max-w-full flex-col items-start gap-4">
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setValue('')}>
+            Go elsewhere
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setValue('Alerts')}>
+            Go to Alerts
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setWithAction(!withAction)}>
+            Toggle action
+          </Button>
+        </div>
+        <Bar
+          {...args}
+          count={3}
+          value={value}
+          onValueChange={setValue}
+          action={
+            withAction ? (
+              <BottomNavigationAction aria-label="New" onClick={() => setWithAction(false)}>
+                <Plus />
+              </BottomNavigationAction>
+            ) : undefined
+          }
+        />
+      </div>
+    );
+  },
+};
+
+/** Labels wrap and the bar grows: nothing is cut off or pushes the page wider. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex max-w-90 flex-col gap-6">
+      {variants.map((variant) => (
+        <BottomNavigation
+          key={variant}
+          variant={variant}
+          defaultValue="Benachrichtigungen"
+          aria-label={`Long labels, ${variant}`}
+          action={action}
+        >
+          <BottomNavigationItem icon={<House />}>Home</BottomNavigationItem>
+          <BottomNavigationItem icon={<Bell />}>Benachrichtigungen</BottomNavigationItem>
+          <BottomNavigationItem icon={<Folder />}>Shared with my team</BottomNavigationItem>
+          <BottomNavigationItem icon={<User />}>Profile</BottomNavigationItem>
+        </BottomNavigation>
+      ))}
+    </div>
+  ),
+};
+
+/** With `href` the destinations are links. */
+export const Links: Story = {
+  render: () => (
+    <BottomNavigation defaultValue="#home">
+      {places.map((name) => (
+        <BottomNavigationItem
+          key={name}
+          href={`#${name.toLowerCase()}`}
+          icon={destinations.find((destination) => destination.name === name)!.icon}
+        >
+          {name}
+        </BottomNavigationItem>
+      ))}
+    </BottomNavigation>
+  ),
+};
+
+/** A disabled action keeps its place and takes no press. */
+export const DisabledAction: Story = {
+  render: () => (
+    <Bar
+      count={3}
+      defaultValue="Home"
+      action={
+        <BottomNavigationAction aria-label="New" disabled>
+          <Plus />
+        </BottomNavigationAction>
+      }
+    />
   ),
 };
 
