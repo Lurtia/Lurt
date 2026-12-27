@@ -64,3 +64,13 @@
     }
   }
 }
+
+/* A key cap: motion-state, except that `pressed`, which :active does not see,
+   goes down like a press and comes up like any other state. */
+@utility motion-key {
+  @apply motion-state;
+
+  &[data-pressed] {
+    transition-duration: var(--lurt-duration-instant);
+  }
+}
