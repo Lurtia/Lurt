@@ -1,4 +1,11 @@
 export { Table, TableBody, TableHeader, type TableBodyProps, type TableProps } from './table';
+export {
+  TableContainer,
+  TableFooter,
+  TableToolbar,
+  type TableFooterProps,
+  type TableToolbarProps,
+} from './table-container';
 export { TableEmpty, type TableEmptyProps } from './table-empty';
 export {
   TableCell,
