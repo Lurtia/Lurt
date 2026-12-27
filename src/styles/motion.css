@@ -1,0 +1,338 @@
+/*
+ * Motion utilities. Rules: docs/design/rules.md, usage: docs/contributing.md.
+ * Put exactly one motion-* utility on an element: they each own `transition`.
+ *
+ * Entering and leaving is driven by Base UI's [data-starting-style] and
+ * [data-ending-style] (or by <Presence> for anything Base UI does not render).
+ * Every one of them animates opacity, which Base UI needs to know when an exit
+ * has finished, and which is all that is left under reduced motion.
+ */
+
+/* Hover, active, focus, checked, selected. */
+@utility motion-state {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, filter, translate, scale, rotate, transform;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  /* A press answers faster than a hover. */
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow, filter;
+  }
+}
+
+/* Opacity only. */
+@utility motion-fade {
+  transition-property: opacity;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+}
+
+/* Dialog and drawer backdrops; follows a drawer swipe. */
+@utility motion-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition-property: opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* Anchored popups: tooltip, hover label, popover, menu, select, combobox. */
+@utility motion-pop {
+  --lurt-motion-offset: translate(0, 0);
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, transform;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  &[data-side='top'] {
+    --lurt-motion-offset: translate(0, 4px);
+  }
+  &[data-side='bottom'] {
+    --lurt-motion-offset: translate(0, -4px);
+  }
+  &[data-side='left'],
+  &[data-side='inline-start'] {
+    --lurt-motion-offset: translate(4px, 0);
+  }
+  &[data-side='right'],
+  &[data-side='inline-end'] {
+    --lurt-motion-offset: translate(-4px, 0);
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: var(--lurt-motion-offset) scale(0.96);
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+/* Modal dialogs and the command palette. */
+@utility motion-dialog {
+  transition-property: opacity, transform;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+/* Small slide with a fade: toasts, banners, alerts, floating bars. The name
+   says which side the element comes from and leaves to. */
+@utility motion-from-top {
+  --lurt-slide-offset: translate(0, -12px);
+  @apply motion-slide;
+}
+
+@utility motion-from-bottom {
+  --lurt-slide-offset: translate(0, 12px);
+  @apply motion-slide;
+}
+
+@utility motion-from-left {
+  --lurt-slide-offset: translate(-12px, 0);
+  @apply motion-slide;
+}
+
+@utility motion-from-right {
+  --lurt-slide-offset: translate(12px, 0);
+  @apply motion-slide;
+}
+
+/* Shared part of motion-from-*; use one of those. */
+@utility motion-slide {
+  transition-property: opacity, transform;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: var(--lurt-slide-offset);
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+/* Drawers and sheets, full slide from one edge. Follows Base UI Drawer swipes. */
+@utility motion-drawer-right {
+  --lurt-drawer-rest: translateX(var(--drawer-swipe-movement-x, 0px));
+  --lurt-drawer-closed: translateX(100%);
+  @apply motion-drawer;
+}
+
+@utility motion-drawer-left {
+  --lurt-drawer-rest: translateX(var(--drawer-swipe-movement-x, 0px));
+  --lurt-drawer-closed: translateX(-100%);
+  @apply motion-drawer;
+}
+
+@utility motion-drawer-bottom {
+  --lurt-drawer-rest: translateY(
+    calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px))
+  );
+  --lurt-drawer-closed: translateY(100%);
+  @apply motion-drawer;
+}
+
+@utility motion-drawer-top {
+  --lurt-drawer-rest: translateY(var(--drawer-swipe-movement-y, 0px));
+  --lurt-drawer-closed: translateY(-100%);
+  @apply motion-drawer;
+}
+
+/* Shared part of motion-drawer-*; use one of those. */
+@utility motion-drawer {
+  transform: var(--lurt-drawer-rest);
+  transition-property: opacity, transform;
+  transition-duration: var(--lurt-duration-slow);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: var(--lurt-drawer-closed);
+  }
+
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--lurt-duration-base));
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: var(--lurt-drawer-rest);
+    }
+  }
+}
+
+/* Accordion.Panel and Collapsible.Panel. Padding goes on a child, not here. */
+@utility motion-collapse {
+  overflow: hidden;
+  height: var(--accordion-panel-height, var(--collapsible-panel-height, auto));
+  transition-property: height, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: var(--accordion-panel-height, var(--collapsible-panel-height, auto));
+    }
+  }
+}
+
+/* A fixed-width item (icon, spinner) joining or leaving a flex row.
+   Set --collapse-gap to the row's gap so the gap closes with it. */
+@utility motion-collapse-x {
+  overflow: hidden;
+  transition-property: opacity, width, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    width: 0;
+    margin-inline-end: calc(-1 * var(--collapse-gap, 0px));
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+/* Cross-fade between things stacked in one spot: icon to spinner, copy to check.
+   Mark the hidden one with data-inactive. */
+@utility motion-swap {
+  transition-property: opacity, transform;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-inactive],
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-inactive],
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+/* The sliding pill or underline of tabs, segments and navigation. Reads
+   Base UI's --active-tab-* or useIndicator's --indicator-*. */
+@utility motion-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--indicator-width, var(--active-tab-width, 0px));
+  height: var(--indicator-height, var(--active-tab-height, 0px));
+  translate: var(--indicator-left, var(--active-tab-left, 0px))
+    var(--indicator-top, var(--active-tab-top, 0px));
+  transition-property: opacity, translate, width, height;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-hidden] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}

@@ -33,3 +33,25 @@ Lurt is its own library. It must not look like Material Design.
 - Tooltips and floating labels use `float/label`.
 - No decorative ghost layers behind cards.
 - Avatars in lists use different colours (`avatar-*` tokens).
+
+## Motion
+Nothing appears, disappears or changes state abruptly.
+
+- Hover, press, focus, checked and selected changes are transitioned.
+- Whatever animates in also animates out: tooltips, hover labels, popovers, menus, dialogs, drawers, toasts, banners, alerts, accordion panels, and items added to or removed from a list.
+- Entering and leaving is a fade, plus a small slide or scale where it helps. Drawers slide from their edge; accordion panels animate their height.
+- The indicator of tabs, segments and navigation slides to the new item.
+- Content that replaces other content in the same spot (icon to spinner, copy to check) cross-fades.
+- Durations and easings come from the motion tokens only. Exits are shorter than entrances:
+
+| What | In | Out |
+|---|---|---|
+| Hover, focus, selection | `quick` · `standard` | same |
+| Press | `instant` · `standard` | `quick` · `standard` |
+| Tooltip, popover, menu, select | `quick` · `enter` | `fast` · `exit` |
+| Dialog, command palette | `base` · `emphasized` | `quick` · `exit` |
+| Drawer, sheet | `slow` · `emphasized` | `base` · `exit` |
+| Toast, banner, floating bar | `base` · `emphasized` | `quick` · `exit` |
+| Accordion, indicator | `base` · `standard` | same |
+
+- With `prefers-reduced-motion`, nothing moves, scales or changes size; fades and colour changes stay. Decorative loops (shimmer, pulse) stop. A spinner keeps turning, because it is the only sign of progress.

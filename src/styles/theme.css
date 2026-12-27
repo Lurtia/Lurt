@@ -2,6 +2,7 @@
    Everything except Tailwind itself and the fonts. */
 @import './tokens.css';
 @import './theme-tokens.css';
+@import './motion.css';
 @import './base.css';
 
 /* Per-group CSS (keyframes and the like). Each group owns its own file. */
