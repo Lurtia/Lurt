@@ -24,11 +24,10 @@ export function AutoHeight({ children }: { children: ReactNode }) {
   return (
     <div
       className="motion-collapse"
-      // motion-collapse reads the accordion variable first. Setting it here also
-      // stops an accordion around the field from handing down its own height.
+      // The variable Collapsible.Panel would set, for motion-collapse to read.
       style={
         {
-          '--accordion-panel-height': height === undefined ? 'auto' : `${height}px`,
+          '--collapsible-panel-height': height === undefined ? 'auto' : `${height}px`,
         } as CSSProperties
       }
     >

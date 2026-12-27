@@ -1,6 +1,7 @@
 // The motion utilities on the Base UI parts they are made for. Copy from here;
 // these are bare demos, not the Lurt components.
 import { Accordion } from '@base-ui/react/accordion';
+import { Collapsible } from '@base-ui/react/collapsible';
 import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { Menu } from '@base-ui/react/menu';
@@ -152,6 +153,15 @@ export const Collapse: Story = {
           <Accordion.Panel className="motion-collapse">
             <div className="text-body-md px-4 pb-4 text-text-muted">
               A React UI library. This panel animates its height both ways.
+              {/* A panel inside a panel keeps its own height. */}
+              <Collapsible.Root>
+                <Collapsible.Trigger className="motion-state text-label-sm mt-2 cursor-pointer rounded-full text-accent outline-hidden focus-visible:shadow-focus-accent">
+                  Read more
+                </Collapsible.Trigger>
+                <Collapsible.Panel className="motion-collapse">
+                  <p className="pt-2">A collapsible inside the accordion.</p>
+                </Collapsible.Panel>
+              </Collapsible.Root>
             </div>
           </Accordion.Panel>
         </Accordion.Item>

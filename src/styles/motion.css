@@ -245,6 +245,18 @@
   }
 }
 
+/* The heights Base UI measures for its panels. Not inherited: a panel nested in
+   another one, of either kind, must not take the outer panel's height. */
+@property --accordion-panel-height {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --collapsible-panel-height {
+  syntax: '*';
+  inherits: false;
+}
+
 /* Accordion.Panel and Collapsible.Panel. Padding goes on a child, not here. */
 @utility motion-collapse {
   overflow: hidden;

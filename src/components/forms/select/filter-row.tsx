@@ -30,7 +30,7 @@ export function FilterRow({
         ref.current = element;
       }}
       className="shrink-0 motion-collapse"
-      style={{ '--accordion-panel-height': `${height}px` } as CSSProperties}
+      style={{ '--collapsible-panel-height': `${height}px` } as CSSProperties}
       inert={status === 'ending'}
       aria-hidden={present ? undefined : true}
       data-starting-style={status === 'starting' ? '' : undefined}
