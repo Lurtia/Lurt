@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LayoutGrid, List, Monitor, Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import { FigmaMatrix } from '../story-matrix';
 import { Segment, SegmentedControl, type SegmentedControlSize } from './segmented-control';
@@ -113,6 +113,170 @@ export const Examples: Story = {
           </div>
         </div>
       </div>
+    );
+  },
+};
+
+
+export const Disabled: Story = {
+  render: () => (
+    <div className="flex w-max flex-col items-start gap-4">
+      <SegmentedControl disabled defaultValue="Week" aria-label="Disabled control">
+        {periods.map((period) => (
+          <Segment key={period} value={period}>
+            {period}
+          </Segment>
+        ))}
+      </SegmentedControl>
+      <SegmentedControl defaultValue="Week" aria-label="Disabled segment">
+        {periods.map((period) => (
+          <Segment key={period} value={period} disabled={period === 'Month'}>
+            {period}
+          </Segment>
+        ))}
+      </SegmentedControl>
+      <SegmentedControl defaultValue="Month" aria-label="Disabled selection">
+        {periods.map((period) => (
+          <Segment key={period} value={period} disabled={period === 'Month'}>
+            {period}
+          </Segment>
+        ))}
+      </SegmentedControl>
+    </div>
+  ),
+};
+
+const long = ['Billed every month', 'Billed once a year', 'Pay only for what you use'];
+
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <SegmentedControl defaultValue={long[0]} aria-label="Long labels">
+        {long.map((label) => (
+          <Segment key={label} value={label}>
+            {label}
+          </Segment>
+        ))}
+      </SegmentedControl>
+      <div className="w-60 max-w-full">
+        <SegmentedControl fullWidth defaultValue={long[0]} aria-label="Narrow and full width">
+          {long.map((label) => (
+            <Segment key={label} value={label}>
+              {label}
+            </Segment>
+          ))}
+        </SegmentedControl>
+      </div>
+      <SegmentedControl defaultValue="short" aria-label="One very long word">
+        <Segment value="short">Short</Segment>
+        <Segment value="long">{'Donaudampfschifffahrtsgesellschaft'.repeat(2)}</Segment>
+      </SegmentedControl>
+      <SegmentedControl defaultValue="1" aria-label="Many segments">
+        {Array.from({ length: 40 }, (_, index) => String(index + 1)).map((day) => (
+          <Segment key={day} value={day}>
+            {day}
+          </Segment>
+        ))}
+      </SegmentedControl>
+      <SegmentedControl defaultValue="only" aria-label="One segment">
+        <Segment value="only">Only</Segment>
+      </SegmentedControl>
+      <SegmentedControl defaultValue="empty" aria-label="Empty label">
+        <Segment value="empty" aria-label="Nothing" />
+        <Segment value="full">Something</Segment>
+      </SegmentedControl>
+      <SegmentedControl aria-label="No segments" />
+    </div>
+  ),
+};
+
+export const Motion: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('');
+    const [extra, setExtra] = useState(false);
+    const [long, setLong] = useState(false);
+    const [narrow, setNarrow] = useState(false);
+    const [hidden, setHidden] = useState(false);
+    const control = 'cursor-pointer rounded-full bg-surface-raised px-3 py-1 text-label-sm';
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-wrap gap-2">
+          {['Day', 'Year', 'None'].map((next) => (
+            <button
+              key={next}
+              type="button"
+              className={control}
+              onClick={() => setValue(next === 'None' ? '' : next)}
+            >
+              Set {next}
+            </button>
+          ))}
+          <button type="button" className={control} onClick={() => setExtra((on) => !on)}>
+            Toggle first segment
+          </button>
+          <button type="button" className={control} onClick={() => setLong((on) => !on)}>
+            Toggle long label
+          </button>
+          <button type="button" className={control} onClick={() => setNarrow((on) => !on)}>
+            Toggle width
+          </button>
+          <button type="button" className={control} onClick={() => setHidden((on) => !on)}>
+            Toggle display
+          </button>
+        </div>
+        <div className={narrow ? 'w-80' : 'w-120'} hidden={hidden}>
+          <SegmentedControl fullWidth value={value} onValueChange={setValue} aria-label="Full">
+            {extra ? <Segment value="Hour">Hour</Segment> : null}
+            {periods.map((period) => (
+              <Segment key={period} value={period}>
+                {period}
+              </Segment>
+            ))}
+          </SegmentedControl>
+        </div>
+        <div hidden={hidden}>
+          <SegmentedControl defaultValue="Week" aria-label="Hug">
+            {extra ? <Segment value="Hour">Hour</Segment> : null}
+            {periods.map((period) => (
+              <Segment key={period} value={period}>
+                {long && period === 'Week' ? 'This whole week' : period}
+              </Segment>
+            ))}
+          </SegmentedControl>
+        </div>
+      </div>
+    );
+  },
+};
+
+export const InAForm: Story = {
+  render: function Render() {
+    const [sent, setSent] = useState('');
+    const submit = (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setSent(new URLSearchParams(new FormData(event.currentTarget) as never).toString());
+    };
+    const button = 'cursor-pointer rounded-full bg-surface-raised px-3 py-1 text-label-sm';
+    return (
+      <form className="flex flex-col items-start gap-4" onSubmit={submit}>
+        <SegmentedControl name="period" defaultValue="week" aria-label="Period">
+          <Segment value="day">Day</Segment>
+          <Segment value="week">Week</Segment>
+        </SegmentedControl>
+        <SegmentedControl name="plan" required aria-label="Plan">
+          <Segment value="free">Free</Segment>
+          <Segment value="pro">Pro</Segment>
+        </SegmentedControl>
+        <div className="flex gap-2">
+          <button type="submit" className={button}>
+            Send
+          </button>
+          <button type="reset" className={button}>
+            Reset
+          </button>
+        </div>
+        <output className="text-body-sm">{sent}</output>
+      </form>
     );
   },
 };
