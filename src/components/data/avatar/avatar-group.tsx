@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps } from 'react';
+import { useCallback, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
 import type { AvatarSize } from './avatar';
@@ -13,17 +13,34 @@ export interface AvatarGroupProps extends ComponentProps<'div'> {
 }
 
 /**
- * Overlapping avatars. Give each a `key`: they are animated in and out. For the
- * rest of a long list, end with `<Avatar initials="+5" />`.
+ * Overlapping avatars in one row, which does not wrap. Give each a `key`: they
+ * are animated in and out. End a long list with how many more there are:
+ * `<Avatar initials="+5" alt="5 more" />`. Name the group with `aria-label`.
  */
-export function AvatarGroup({ size = 'md', className, children, ...props }: AvatarGroupProps) {
+export function AvatarGroup({
+  size = 'md',
+  className,
+  children,
+  ref,
+  ...props
+}: AvatarGroupProps) {
   const stack = useStackMotion<HTMLDivElement>(children);
+  const row = stack.ref;
+  // The row's own ref, and the caller's.
+  const setRow = useCallback(
+    (element: HTMLDivElement | null) => {
+      row.current = element;
+      if (typeof ref === 'function') return ref(element);
+      if (ref) ref.current = element;
+    },
+    [row, ref],
+  );
   return (
     <AvatarGroupContext.Provider value={{ size }}>
       <div
         role="group"
         {...props}
-        ref={stack.ref}
+        ref={setRow}
         // The overlap goes on whoever follows another, not counting those on their
         // way out: they are already out of the row.
         className={cn(
