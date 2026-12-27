@@ -8,6 +8,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { buttonVariants } from './button-variants';
+import { useLoadingAnnouncement } from './use-loading-announcement';
 
 const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
 
@@ -32,6 +33,11 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
   rightIcon?: ReactNode;
   /** Shows a spinner in place of the left icon and ignores clicks. Stays focusable. */
   loading?: boolean;
+  /**
+   * What a screen reader announces when loading starts. An empty string says nothing.
+   * @default 'Loading'
+   */
+  loadingLabel?: string;
 }
 
 export function Button({
@@ -41,12 +47,14 @@ export function Button({
   leftIcon,
   rightIcon,
   loading = false,
+  loadingLabel = 'Loading',
   disabled,
   focusableWhenDisabled,
   children,
   'aria-busy': busy,
   ...props
 }: ButtonProps) {
+  const spinner = useLoadingAnnouncement(loading, loadingLabel);
   const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
   const hasLabel = children != null && typeof children !== 'boolean' && children !== '';
   // Alone in the button, a slot has no gap to close.
@@ -72,7 +80,7 @@ export function Button({
             {leftIcon}
           </span>
           <Presence present={loading}>
-            <span className="motion-swap">
+            <span ref={spinner} className="motion-swap">
               <LoaderCircle className="animate-spinner" />
             </span>
           </Presence>

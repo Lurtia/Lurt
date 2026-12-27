@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { iconButtonVariants } from './button-variants';
+import { useLoadingAnnouncement } from './use-loading-announcement';
 
 /** An icon alone has no text, so the button must be named. */
 type Named =
@@ -21,6 +22,11 @@ export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
     size?: ButtonSize;
     /** Swaps the icon for a spinner and ignores clicks. Stays focusable. */
     loading?: boolean;
+    /**
+     * What a screen reader announces when loading starts. An empty string says nothing.
+     * @default 'Loading'
+     */
+    loadingLabel?: string;
   };
 
 export function IconButton({
@@ -28,12 +34,15 @@ export function IconButton({
   variant = 'primary',
   size = 'sm',
   loading = false,
+  loadingLabel = 'Loading',
   disabled,
   focusableWhenDisabled,
   children,
   'aria-busy': busy,
   ...props
 }: IconButtonProps) {
+  const spinner = useLoadingAnnouncement(loading, loadingLabel);
+
   return (
     <BaseButton
       {...props}
@@ -48,7 +57,7 @@ export function IconButton({
           {children}
         </span>
         <Presence present={loading}>
-          <span className="motion-swap">
+          <span ref={spinner} className="motion-swap">
             <LoaderCircle className="animate-spinner" />
           </span>
         </Presence>
