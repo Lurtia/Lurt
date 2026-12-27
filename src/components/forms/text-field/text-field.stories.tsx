@@ -24,7 +24,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-max rounded-xl bg-surface p-6">
+      <div className="w-max max-w-full rounded-xl bg-surface p-6 has-[[data-matrix]]:max-w-none">
         <Story />
       </div>
     ),
@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   render: (args) => (
-    <div className="w-70">
+    <div className="w-70 max-w-full">
       <TextField {...args} />
     </div>
   ),
@@ -51,7 +51,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div className="grid grid-cols-[repeat(6,280px)] gap-x-5 gap-y-6">
+    <div data-matrix="" className="grid grid-cols-[repeat(6,280px)] gap-x-5 gap-y-6">
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
           {state}
@@ -87,7 +87,7 @@ export const Examples: Story = {
     const [shown, setShown] = useState(false);
     const [query, setQuery] = useState('');
     return (
-      <div className="flex w-max flex-wrap items-start gap-5">
+      <div className="flex flex-wrap items-start gap-5">
         <div className="w-70">
           <TextField size="md" label="Email" type="email" placeholder="Placeholder" />
         </div>
@@ -173,17 +173,125 @@ export const Validation: Story = {
   },
 };
 
-/** Inside a Base UI `Form`, the browser's message takes the helper text's place. */
+/**
+ * Inside a Base UI `Form`, the browser's message takes the helper text's place,
+ * and an `error` of your own takes over from it.
+ */
 export const NativeValidation: Story = {
+  render: function Render() {
+    const [refused, setRefused] = useState(false);
+    return (
+      <Form
+        className="flex w-70 flex-col items-start gap-3"
+        onSubmit={(event) => event.preventDefault()}
+      >
+        <TextField
+          size="md"
+          label="Email"
+          name="email"
+          type="email"
+          helper="We reply here."
+          required
+          error={refused ? 'The server refused this address.' : undefined}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button size="md" type="submit">
+            Send
+          </Button>
+          <Button size="md" variant="secondary" onClick={() => setRefused((value) => !value)}>
+            Toggle server error
+          </Button>
+        </div>
+      </Form>
+    );
+  },
+};
+
+const long =
+  'A label that goes on and on, far past the width of its field, so that it has to wrap onto several lines';
+const unbroken = 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch_0123456789';
+
+/** Long sentences wrap, a word too long for the line breaks, and a long value scrolls. */
+export const LongContent: Story = {
   render: () => (
-    <Form
-      className="flex w-70 flex-col items-start gap-3"
-      onSubmit={(event) => event.preventDefault()}
-    >
-      <TextField size="md" label="Email" name="email" type="email" helper="We reply here." required />
-      <Button size="md" type="submit">
-        Send
-      </Button>
-    </Form>
+    <div className="flex w-70 max-w-full flex-col gap-4">
+      <TextField label={long} helper={long} defaultValue={long} />
+      <TextField label={unbroken} helper={unbroken} placeholder={unbroken} />
+      <TextField
+        label={unbroken}
+        error={unbroken}
+        defaultValue={unbroken}
+        leadingIcon={<Search />}
+        trailingIcon={<X />}
+      />
+    </div>
   ),
+};
+
+/** Without its optional parts, or with empty strings for them, it is only the control. */
+export const Empty: Story = {
+  render: () => (
+    <div className="flex w-70 max-w-full flex-col gap-4">
+      <TextField aria-label="Name" />
+      <TextField aria-label="Nickname" label="" helper="" error="" placeholder="" />
+    </div>
+  ),
+};
+
+/** Every part that can appear, leave or change state, each behind its own switch. */
+export const Motion: Story = {
+  render: function Render() {
+    const [on, setOn] = useState({
+      error: false,
+      longError: false,
+      invalid: false,
+      helper: true,
+      icons: false,
+      disabled: false,
+    });
+    const error = on.longError
+      ? 'This address is already taken by another account. Try signing in instead.'
+      : on.error
+        ? 'This field is required.'
+        : on.invalid;
+    const toggles = {
+      error: 'Toggle error',
+      longError: 'Toggle long error',
+      invalid: 'Toggle invalid',
+      helper: 'Toggle helper',
+      icons: 'Toggle icons',
+      disabled: 'Toggle disabled',
+    } as const;
+    return (
+      <div className="flex w-70 max-w-full flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(toggles) as (keyof typeof toggles)[]).map((key) => (
+            <Button
+              key={key}
+              variant="secondary"
+              aria-pressed={on[key]}
+              onClick={() => setOn((now) => ({ ...now, [key]: !now[key] }))}
+            >
+              {toggles[key]}
+            </Button>
+          ))}
+        </div>
+        <div data-testid="field">
+          <TextField
+            size="md"
+            label="Email"
+            placeholder="Placeholder"
+            helper={on.helper ? 'We never share it.' : undefined}
+            error={error}
+            disabled={on.disabled}
+            leadingIcon={on.icons ? <Search /> : null}
+            trailingIcon={on.icons ? <X /> : null}
+          />
+        </div>
+        <p data-testid="below" className="text-body-sm text-text">
+          What follows the field
+        </p>
+      </div>
+    );
+  },
 };
