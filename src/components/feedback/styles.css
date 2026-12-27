@@ -4,17 +4,20 @@
 /* An element that opens and closes its own space in the page while it slides and
    fades, so what comes after it moves up instead of jumping. Content fades once
    the space has opened, and leaves before it closes. In a gapped column set
-   --collapse-gap to the gap. Takes one child. */
+   --collapse-gap to the gap. --reflow-slide is how far it slides, 0px for one
+   inside a surface. Takes one child. */
 @utility motion-reflow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
   transition-property: grid-template-rows, margin, translate, opacity;
   transition-duration: var(--lurt-duration-base);
   transition-delay: 0s, 0s, var(--lurt-duration-instant), var(--lurt-duration-instant);
   transition-timing-function: var(--lurt-ease-emphasized);
 
+  /* min-width, not grid-template-columns: with a column set, WebKit sizes the
+     grid by its whole content, and the space snaps instead of easing. */
   & > * {
+    min-width: 0;
     min-height: 0;
   }
 
@@ -22,7 +25,7 @@
   &[data-ending-style] {
     grid-template-rows: 0fr;
     margin-block-end: calc(-1 * var(--collapse-gap, 0px));
-    translate: 0 -0.75rem;
+    translate: 0 var(--reflow-slide, -0.75rem);
     opacity: 0;
   }
 
