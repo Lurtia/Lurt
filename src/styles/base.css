@@ -1,0 +1,16 @@
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  body,
+  .light,
+  .dark,
+  [data-theme='light'],
+  [data-theme='dark'] {
+    color: var(--lurt-text);
+  }
+
+  body {
+    background-color: var(--lurt-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+}

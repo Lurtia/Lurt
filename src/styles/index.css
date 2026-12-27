@@ -1,0 +1,8 @@
+/* Entry of the built dist/styles.css, for apps without Tailwind. */
+@import 'tailwindcss' source(none);
+@import './theme.css';
+
+@source '../components';
+@source '../lib';
+@source not '../**/*.stories.tsx';
+@source not '../**/*.test.tsx';
