@@ -1,13 +1,19 @@
 import { Form } from '@base-ui/react/form';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Search } from 'lucide-react';
-import { createRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { createRef, StrictMode, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { TextField } from './text-field';
+import * as stories from './text-field.stories';
 
 const control = () => screen.getByRole('textbox').parentElement!;
+
+/** Long enough for an announcement, which is delayed twice. */
+const announced = () => act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+const announcements = () => screen.queryAllByRole('status').map((region) => region.textContent);
 
 describe('TextField', () => {
   it('is named by its label and described by the helper text', () => {
@@ -172,5 +178,210 @@ describe('TextField', () => {
     expect(container.querySelector('svg')).not.toBeNull();
     rerender(field(false));
     await waitFor(() => expect(container.querySelector('svg')).toBeNull());
+  });
+
+  it('forwards attributes and handlers to the input, beside its own', async () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    const onKeyDown = vi.fn();
+    const onChange = vi.fn();
+    const onMouseDown = vi.fn();
+    render(
+      <>
+        <p id="rules">Eight letters.</p>
+        <TextField
+          id="name"
+          label="Name"
+          helper="Help"
+          data-testid="input"
+          style={{ letterSpacing: '1px' }}
+          aria-describedby="rules"
+          {...{ onFocus, onBlur, onKeyDown, onChange, onMouseDown }}
+        />
+      </>,
+    );
+    const input = screen.getByTestId('input');
+    expect(input).toHaveAttribute('id', 'name');
+    expect(input).toHaveStyle({ letterSpacing: '1px' });
+    expect(input).toHaveAccessibleDescription('Eight letters. Help');
+    expect(screen.getByLabelText('Name')).toBe(input);
+
+    await userEvent.type(input, 'a');
+    await userEvent.tab();
+    for (const handler of [onFocus, onBlur, onChange, onMouseDown]) {
+      expect(handler).toHaveBeenCalledOnce();
+    }
+    expect(onKeyDown).toHaveBeenCalled();
+  });
+
+  it('keeps a value the parent refuses to change', async () => {
+    const onValueChange = vi.fn();
+    render(<TextField aria-label="Name" value="Lurt" onValueChange={onValueChange} />);
+    await userEvent.type(screen.getByRole('textbox'), 's');
+    expect(onValueChange).toHaveBeenCalledWith('Lurts', expect.anything());
+    expect(screen.getByRole('textbox')).toHaveValue('Lurt');
+  });
+
+  // Base UI does not listen for a reset: a browser message it is showing stays
+  // until the value is validated again.
+  it('submits under its name and resets with the form', async () => {
+    const onSubmit = vi.fn();
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit(Object.fromEntries(new FormData(event.currentTarget)));
+        }}
+      >
+        <TextField label="Name" name="name" defaultValue="Lu" />
+        <button type="submit">Send</button>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await userEvent.type(screen.getByRole('textbox'), 'rt');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Lurt' });
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Lu');
+  });
+
+  it('says that its faint label and helper text are disabled', () => {
+    const { rerender } = render(<TextField label="Name" helper="Help" disabled />);
+    for (const text of [screen.getByText('Name'), screen.getByText('Help').parentElement!]) {
+      expect(text).toHaveAttribute('aria-disabled', 'true');
+    }
+    rerender(<TextField label="Name" helper="Help" />);
+    expect(screen.getByText('Name')).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByText('Help').parentElement).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('turns the helper text red only when the error is just true', () => {
+    const { rerender } = render(<TextField label="Name" helper="Help" error />);
+    expect(screen.getByText('Help')).toHaveClass('text-danger');
+    // On its way out it must not change colour.
+    rerender(<TextField label="Name" helper="Help" error="Wrong." />);
+    expect(screen.queryByText('Help')?.className ?? '').not.toContain('invalid/field:text-danger');
+  });
+
+  it('takes empty strings as missing parts', () => {
+    const { container } = render(<TextField aria-label="Name" label="" helper="" error="" />);
+    expect(container.querySelector('label, p')).toBeNull();
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('shows one message in Strict Mode', () => {
+    render(
+      <StrictMode>
+        <TextField label="Name" helper="Help" error="Wrong." />
+      </StrictMode>,
+    );
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Wrong.');
+  });
+
+  it('hands over from the browser message to its own', async () => {
+    const field = (error?: string) => (
+      <Form>
+        <TextField label="Email" name="email" required error={error} />
+        <button type="submit">Send</button>
+      </Form>
+    );
+    const { container, rerender } = render(field());
+    await userEvent.click(screen.getByRole('button'));
+    const native = () => container.querySelector('[data-field-error]:not(p)');
+    expect(native()).not.toBeNull();
+    rerender(field('Refused.'));
+    await waitFor(() => expect(native()).toBeNull());
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Refused.');
+  });
+
+  it('hands focus to the input when a focused trailing button leaves', async () => {
+    function Search() {
+      const [query, setQuery] = useState('a');
+      return (
+        <TextField
+          aria-label="Search"
+          value={query}
+          onValueChange={setQuery}
+          trailingIcon={
+            query ? (
+              <button type="button" onClick={() => setQuery('')}>
+                Clear
+              </button>
+            ) : null
+          }
+        />
+      );
+    }
+    render(<Search />);
+    screen.getByRole('button', { name: 'Clear' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  describe('announcing an error', () => {
+    const field = (error?: string) => <TextField label="Name" helper="Help" error={error} />;
+
+    // A region outlives its test by a few seconds.
+    afterEach(() => document.querySelectorAll('[role=status]').forEach((node) => node.remove()));
+
+    it('says it once when it appears or changes, with the label', async () => {
+      const { rerender } = render(field());
+      rerender(field('Too short.'));
+      await announced();
+      expect(announcements()).toEqual(['Name: Too short.']);
+      rerender(field('Too short.'));
+      await announced();
+      expect(announcements()).toEqual(['Name: Too short.']);
+      rerender(field('Too long.'));
+      await announced();
+      expect(announcements()).toEqual(['Name: Too short.', 'Name: Too long.']);
+    });
+
+    it('stays quiet for an error there from the start, and for one that goes', async () => {
+      const { rerender } = render(field('Wrong.'));
+      rerender(field());
+      await announced();
+      expect(announcements()).toEqual([]);
+    });
+
+    it('leaves it to the field when focus has just arrived', async () => {
+      const { rerender } = render(field());
+      act(() => screen.getByRole('textbox').focus());
+      rerender(field('Wrong.'));
+      await announced();
+      expect(announcements()).toEqual([]);
+    });
+
+    it('speaks when the error appears after focus has been there a while', async () => {
+      const { rerender } = render(field());
+      act(() => screen.getByRole('textbox').focus());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+      rerender(field('Wrong.'));
+      await announced();
+      expect(announcements()).toEqual(['Name: Wrong.']);
+    });
+
+    it('stays inside a dialog, which hides the rest of the page', async () => {
+      const inDialog = (error?: string) => <div role="dialog">{field(error)}</div>;
+      const { rerender } = render(inDialog());
+      rerender(inDialog('Wrong.'));
+      await announced();
+      expect(screen.getByRole('dialog')).toContainElement(screen.getByRole('status'));
+    });
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible with a browser message and when disabled and invalid', async () => {
+    render(
+      <Form>
+        <TextField label="Email" name="email" required />
+        <TextField label="Name" helper="Help" error="Wrong." disabled />
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    await userEvent.click(screen.getByRole('button'));
+    await expectNoA11yViolations();
   });
 });
