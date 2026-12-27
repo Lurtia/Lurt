@@ -16,7 +16,13 @@ import { useListKey, useListMotion } from '../internal/list-motion';
 /** Separate tiles, or rows with dividers on one card. */
 export type AccordionVariant = 'tiles' | 'plain';
 
-const VariantContext = createContext<AccordionVariant>('tiles');
+/** The level of the heading around each title: `h2` to `h6`. */
+export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
+
+const AccordionContext = createContext<{
+  variant: AccordionVariant;
+  headingLevel: AccordionHeadingLevel;
+}>({ variant: 'tiles', headingLevel: 3 });
 
 export interface AccordionProps<Value = unknown> extends Omit<
   BaseAccordion.Root.Props<Value>,
@@ -26,12 +32,15 @@ export interface AccordionProps<Value = unknown> extends Omit<
   className?: string;
   /** Rows are tiles, or plain with dividers on one card. @default 'tiles' */
   variant?: AccordionVariant;
+  /** The heading around each title, to fit the page's outline. @default 3 */
+  headingLevel?: AccordionHeadingLevel;
 }
 
 /** One section open at a time; pass `multiple` for more. Give the items a `key` and a `value`. */
 export function Accordion<Value = unknown>({
   className,
   variant = 'tiles',
+  headingLevel = 3,
   children,
   ref,
   ...props
@@ -42,7 +51,7 @@ export function Accordion<Value = unknown>({
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
 
   return (
-    <VariantContext.Provider value={variant}>
+    <AccordionContext.Provider value={{ variant, headingLevel }}>
       <BaseAccordion.Root
         {...props}
         ref={(element: HTMLDivElement | null) => {
@@ -63,7 +72,7 @@ export function Accordion<Value = unknown>({
       >
         {list.children}
       </BaseAccordion.Root>
-    </VariantContext.Provider>
+    </AccordionContext.Provider>
   );
 }
 
@@ -116,15 +125,16 @@ export interface AccordionItemProps extends Omit<BaseAccordion.Item.Props, 'clas
 
 /** A title and the answer it opens. `value` names it in the accordion's `value`. */
 export function AccordionItem({ className, title, children, ...props }: AccordionItemProps) {
-  const variant = useContext(VariantContext);
+  const { variant, headingLevel } = useContext(AccordionContext);
   const listKey = useListKey();
+  const Heading = `h${headingLevel}` as const;
   return (
     <BaseAccordion.Item
       data-list-key={listKey}
       {...props}
       className={cn('relative', itemStyles[variant], className)}
     >
-      <BaseAccordion.Header data-slot="accordion-header" className="flex">
+      <BaseAccordion.Header data-slot="accordion-header" className="flex" render={<Heading />}>
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
