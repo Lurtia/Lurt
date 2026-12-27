@@ -204,6 +204,14 @@
       transition-duration: var(--lurt-duration-fast), 0s;
       transition-delay: 0s, var(--lurt-duration-fast);
     }
+
+    /* Again, or the rules of the hovered and focused item above would give the
+       width their duration. */
+    [data-rail-item]:focus-visible > &[data-collapsed],
+    [data-rail-item]:hover > &[data-collapsed] {
+      transition-duration: var(--lurt-duration-quick), 0s;
+      transition-delay: 0s;
+    }
   }
 }
 

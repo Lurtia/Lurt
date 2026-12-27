@@ -245,6 +245,18 @@ test.describe('reduced motion', () => {
     }
   });
 
+  test('gives the rail label its width at once, on hover and on focus', async ({ page }) => {
+    await openStory(page, motion, rail);
+    const inbox = item(page, 'Inbox');
+    const label = inbox.locator('.motion-rail-label');
+    // Only the fade may take time.
+    for (const reach of [() => inbox.hover(), () => inbox.focus()]) {
+      await reach();
+      await expect(label).toHaveCSS('transition-property', 'opacity, grid-template-columns');
+      await expect(label).toHaveCSS('transition-duration', '0.18s, 0s');
+    }
+  });
+
   test('leaves no label behind over the page when the rail snaps', async ({ page }) => {
     await openStory(page, motion);
     await trigger(page).dispatchEvent('click');
