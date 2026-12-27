@@ -1,18 +1,57 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Presence } from '../../../lib/presence';
 import { Spinner } from './spinner';
 
+afterEach(() => vi.useRealTimers());
+
+const wait = (milliseconds: number) => act(() => vi.advanceTimersByTime(milliseconds));
+
 describe('Spinner', () => {
-  it('is a status that says it is loading', () => {
+  it('is a status that says it is loading', async () => {
     render(<Spinner />);
+    expect(await screen.findByText('Loading')).toBe(screen.getByRole('status').lastElementChild);
+  });
+
+  it('takes its own label', async () => {
+    render(<Spinner label="Saving" />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saving'));
+  });
+
+  // A region that arrives with its text in it is not announced.
+  it.each([
+    ['', (children: React.ReactNode) => children],
+    [' in Strict Mode', (children: React.ReactNode) => <StrictMode>{children}</StrictMode>],
+  ])('gets its text just after it appears%s', (_, wrap) => {
+    vi.useFakeTimers();
+    render(wrap(<Spinner />));
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    wait(100);
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
   });
 
-  it('takes its own label', () => {
-    render(<Spinner label="Saving" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Saving');
+  it('changes its text in the same region', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Spinner label="Saving" />);
+    wait(100);
+    const region = screen.getByRole('status');
+    rerender(<Spinner label="Still saving" />);
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region).toHaveTextContent('Still saving');
+  });
+
+  it('can be removed before it has said anything', () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error');
+    const { unmount } = render(<Spinner />);
+    unmount();
+    wait(100);
+    expect(error).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('is hidden from screen readers without a label', () => {
@@ -44,6 +83,29 @@ describe('Spinner', () => {
   it('keeps its hidden label inside itself', () => {
     render(<Spinner />);
     expect(screen.getByRole('status')).toHaveClass('relative');
+  });
+
+  it('keeps the text from the server through hydration', async () => {
+    const html = renderToString(<Spinner label="Saving" />);
+    expect(html).toContain('>Saving</span>');
+
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = html;
+    const text = container.querySelector('.sr-only')!;
+    const changes = vi.fn();
+    const observer = new MutationObserver(changes);
+    observer.observe(container, { subtree: true, childList: true, characterData: true });
+    const onRecoverableError = vi.fn();
+    const root = await act(async () =>
+      hydrateRoot(container, <Spinner label="Saving" />, { onRecoverableError }),
+    );
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(text).toHaveTextContent('Saving');
+    expect(changes).not.toHaveBeenCalled();
+    observer.disconnect();
+    act(() => root.unmount());
+    container.remove();
   });
 
   it('can be animated out with Presence', async () => {

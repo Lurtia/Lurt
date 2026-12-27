@@ -1,4 +1,6 @@
-import type { ComponentProps } from 'react';
+'use client';
+
+import { useEffect, useState, useSyncExternalStore, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
 
@@ -12,6 +14,32 @@ const sizes: Record<SpinnerSize, { box: number; line: number; className: string 
   lg: { box: 32, line: 4, className: 'size-8' },
   xl: { box: 48, line: 5, className: 'size-12' },
 };
+
+// Nothing to subscribe to: the store only tells a render on the server, and its
+// hydration, apart from a render in the browser.
+const subscribe = () => () => {};
+
+/**
+ * A status region that arrives with its text already in it is not announced, so
+ * one mounted in the browser gets its text a moment later. Text that came from
+ * the server stays.
+ */
+function useAnnounced(text: string | null) {
+  const fromServer = useSyncExternalStore(
+    subscribe,
+    () => false,
+    () => true,
+  );
+  const [filled, setFilled] = useState(fromServer);
+
+  useEffect(() => {
+    if (filled) return;
+    const timer = setTimeout(() => setFilled(true), 100);
+    return () => clearTimeout(timer);
+  }, [filled]);
+
+  return filled ? text : null;
+}
 
 export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
   /** @default 'accent' */
@@ -40,6 +68,7 @@ export function Spinner({
   const { box, line, className: sizeClass } = sizes[size];
   const radius = (box - line) / 2;
   const length = 2 * Math.PI * radius;
+  const announced = useAnnounced(label);
   const circle = {
     cx: box / 2,
     cy: box / 2,
@@ -73,7 +102,7 @@ export function Spinner({
           transform={`rotate(-90 ${box / 2} ${box / 2})`}
         />
       </svg>
-      {label ? <span className="sr-only">{label}</span> : null}
+      {label ? <span className="sr-only">{announced}</span> : null}
     </span>
   );
 }
