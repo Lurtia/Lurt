@@ -45,7 +45,7 @@ describe('Select', () => {
 
   it('opens a menu as wide as the field, centred on it', async () => {
     render(<Select label="City" options={cities} />);
-    const popup = (await open()).parentElement;
+    const popup = (await open()).closest('[data-align]');
     expect(popup).toHaveAttribute('data-align', 'center');
     expect(popup).toHaveClass('w-(--anchor-width)', 'min-w-40', 'motion-pop');
   });

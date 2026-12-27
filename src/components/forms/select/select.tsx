@@ -2,14 +2,25 @@
 
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { useState, type ComponentProps, type ReactNode, type Ref } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
-import { FilterRow } from './filter-row';
+import { FoldRow } from './fold-row';
 import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
+import { keepLeaving, toRows, toRuns, type Row } from './rows';
 import { ValueText } from './value-text';
 
 type RootProps<Multiple extends boolean | undefined> = BaseSelect.Root.Props<string, Multiple>;
@@ -18,15 +29,15 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   extends Omit<RootProps<Multiple>, 'children' | 'items'>, FieldProps {
   /** Options, or groups of options with a heading. */
   options: SelectOptions;
-  /** @default 'Choose an option' */
+  /** Shown while nothing is picked. @default 'Choose an option' */
   placeholder?: ReactNode;
   /** @default 'sm' */
   size?: FieldSize;
-  /** Puts a search field above the options. */
+  /** Puts a search field above the options. @default false */
   searchable?: boolean;
   /** Placeholder and accessible name of the search field. @default 'Search…' */
   searchPlaceholder?: string;
-  /** Shown when the search matches nothing. @default 'No results' */
+  /** Shown when there is no option to show, or the search matches none. @default 'No results' */
   emptyMessage?: ReactNode;
   /** Goes on the outermost element. */
   className?: string;
@@ -56,10 +67,13 @@ const singleOption = [
 
 const multipleOption = 'gap-2.5 text-label-md';
 
-const groupLabel = 'flex h-8 shrink-0 items-start px-4 pt-3 pb-1.5 text-overline-sm uppercase text-text-muted';
+const groupLabel =
+  'flex h-8 items-start px-4 pt-3 pb-1.5 text-overline-sm uppercase text-text-muted';
 
-/** A row of the list and the 4px gap after it. */
-const rowHeight = { option: 44, label: 36 };
+const message = 'px-4 py-2.5 text-body-md text-text-muted';
+
+/** A row of the list carries the 4px gap after it, so that it folds with it. */
+const row = 'flex flex-col pb-1';
 
 function OptionContent({
   item,
@@ -104,20 +118,23 @@ function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
   );
 }
 
-/** What a filtered-out option looks like while it leaves. */
+/** What an option looks like while it leaves. */
 function OptionGhost({
   item,
   selected,
+  highlighted,
   multiple,
 }: {
   item: SelectOption;
   selected: boolean;
+  highlighted: boolean;
   multiple: boolean;
 }) {
   return (
     <div
       className={cn(option, multiple ? multipleOption : singleOption)}
       data-selected={selected ? '' : undefined}
+      data-highlighted={highlighted ? '' : undefined}
       data-disabled={item.disabled ? '' : undefined}
     >
       <OptionContent item={item} selected={selected} multiple={multiple} />
@@ -125,66 +142,94 @@ function OptionGhost({
   );
 }
 
-function Options({ sections, multiple }: { sections: Section[]; multiple: boolean }) {
-  return sections.map((section, index) => {
-    const items = section.options.map((item) => (
-      <Option key={item.value} item={item} multiple={multiple} />
-    ));
-    if (section.label === undefined) return items;
-    return (
-      <BaseSelect.Group key={`${index}${section.label}`} className="flex shrink-0 flex-col gap-1">
-        <BaseSelect.GroupLabel className={groupLabel}>{section.label}</BaseSelect.GroupLabel>
-        {items}
-      </BaseSelect.Group>
-    );
-  });
-}
-
 /**
- * The options while searching. Base UI would drop filtered options at once, so
- * the filtering happens here and each row folds away.
+ * The rows of the list. Base UI would drop a filtered or removed option at once,
+ * so the filtering happens here and each row folds away.
  */
-function FilteredOptions({
+function Rows({
   sections,
   multiple,
-  query,
+  matches,
   selected,
+  highlighted,
 }: {
   sections: Section[];
   multiple: boolean;
-  query: string;
+  matches: (item: SelectOption) => boolean;
   selected: readonly string[];
+  highlighted: RefObject<string | undefined>;
 }) {
-  const { contains } = BaseSelect.useFilter();
-  const matches = (item: SelectOption) => query.trim() === '' || contains(item.label, query.trim());
+  const next = toRows(sections);
+  const [kept, setKept] = useState(next);
+  const rows = keepLeaving(kept, next);
+  const signature = (list: Row[]) => list.map((entry) => `${entry.key} ${entry.gone}`).join('\n');
+  if (signature(rows) !== signature(kept)) setKept(rows);
+  // The rows the list opens with are just there; any added later unfolds.
+  const [opened, setOpened] = useState(false);
+  useEffect(() => setOpened(true), []);
+  const forget = useCallback(
+    (key: string) => setKept((list) => list.filter((entry) => entry.key !== key)),
+    [],
+  );
 
-  return sections.map((section, index) => {
-    const rows = section.options.map((item) => (
-      <FilterRow
-        key={item.value}
-        present={matches(item)}
-        height={rowHeight.option}
-        ghost={
-          <OptionGhost item={item} selected={selected.includes(item.value)} multiple={multiple} />
-        }
-      >
-        <Option item={item} multiple={multiple} />
-      </FilterRow>
-    ));
-    if (section.label === undefined) return rows;
+  const shown = (entry: Row) => !entry.gone && entry.option !== undefined && matches(entry.option);
+  const seen = new Map<string, number>();
+
+  return toRuns(rows).map((run) => {
+    const { section, group } = run[0]!;
+    const present = run.some(shown);
+    const content = run.map((entry) => {
+      const item = entry.option;
+      const fold = {
+        name: entry.key,
+        appear: opened,
+        onExit: entry.gone ? () => forget(entry.key) : undefined,
+        className: row,
+      };
+      if (item === undefined) {
+        const heading = (
+          <div aria-hidden className={groupLabel}>
+            {group}
+          </div>
+        );
+        return (
+          <FoldRow key={entry.key} {...fold} present={present} ghost={heading}>
+            {heading}
+          </FoldRow>
+        );
+      }
+      return (
+        <FoldRow
+          key={entry.key}
+          {...fold}
+          present={shown(entry)}
+          ghost={
+            <OptionGhost
+              item={item}
+              selected={selected.includes(item.value)}
+              highlighted={highlighted.current === item.value}
+              multiple={multiple}
+            />
+          }
+        >
+          <Option item={item} multiple={multiple} />
+        </FoldRow>
+      );
+    });
+
+    const repeat = seen.get(section) ?? 0;
+    seen.set(section, repeat + 1);
+    const key = `${section} ${repeat}`;
+    if (group === undefined) return <Fragment key={key}>{content}</Fragment>;
     // Not Select.Group: that hides itself as soon as its last option is filtered out.
-    const label = <div className={groupLabel}>{section.label}</div>;
     return (
       <div
-        key={`${index}${section.label}`}
-        role="group"
-        aria-label={section.label}
+        key={key}
+        role={present ? 'group' : undefined}
+        aria-label={present ? group : undefined}
         className="flex shrink-0 flex-col"
       >
-        <FilterRow present={section.options.some(matches)} height={rowHeight.label} ghost={label}>
-          {label}
-        </FilterRow>
-        {rows}
+        {content}
       </div>
     );
   });
@@ -194,6 +239,10 @@ function FilteredOptions({
 const toValues = (value: unknown) =>
   (Array.isArray(value) ? value : value == null ? [] : [value]) as string[];
 
+/**
+ * A field that picks one value, or several with `multiple`, from a menu. Name it
+ * with `label`, `aria-label` or `aria-labelledby`.
+ */
 export function Select<Multiple extends boolean | undefined = false>({
   options,
   label,
@@ -217,16 +266,30 @@ export function Select<Multiple extends boolean | undefined = false>({
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
-  // A copy of the value, for the pictures of options that are leaving the search.
+
+  // A copy of the value, for the pictures of options that are leaving.
   const [picked, setPicked] = useState<unknown>(props.defaultValue);
   const selected = toValues(props.value !== undefined ? props.value : picked);
+  // For the picture of an option that leaves while highlighted.
+  const highlighted = useRef<string | undefined>(undefined);
 
-  const renderValue = (value: unknown) => {
-    const text = toValues(value)
+  const { contains } = BaseSelect.useFilter();
+  const search = searchable ? query.trim() : '';
+  const matches = (item: SelectOption) => search === '' || contains(item.label, search);
+  const nothing = !flat.some(matches);
+
+  const renderValue = (current: unknown) => {
+    const text = toValues(current)
       .map((entry) => flat.find((item) => item.value === entry)?.label ?? entry)
       .join(', ');
     return <ValueText id={text}>{text || placeholder}</ValueText>;
   };
+
+  const emptyText = (
+    <div aria-hidden={searchable || undefined} className={message}>
+      {emptyMessage}
+    </div>
+  );
 
   const select = (
     <BaseSelect.Root<string, Multiple>
@@ -234,12 +297,18 @@ export function Select<Multiple extends boolean | undefined = false>({
       items={flat}
       multiple={multiple}
       disabled={disabled}
+      onItemHighlighted={(item, details) => {
+        highlighted.current = item;
+        props.onItemHighlighted?.(item, details);
+      }}
       onValueChange={(value, details) => {
         props.onValueChange?.(value, details);
         if (!details.isCanceled) setPicked(value);
       }}
     >
-      {label ? <BaseSelect.Label className={fieldLabel}>{label}</BaseSelect.Label> : null}
+      {label ? (
+        <BaseSelect.Label className={fieldLabel}>{label}</BaseSelect.Label>
+      ) : null}
       <BaseSelect.Trigger
         ref={ref}
         data-field-control=""
@@ -279,10 +348,8 @@ export function Select<Multiple extends boolean | undefined = false>({
               // very narrow field gets a 10rem menu, centred on it.
               'w-(--anchor-width) min-w-40',
               'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
-              'rounded-[28px] bg-surface-raised p-2 shadow-elevation-4 outline-hidden motion-pop',
-              // The rows of a search carry the gap below them, hence the smaller
-              // bottom padding.
-              searchable && 'pb-1',
+              // The rows carry the gap below them, hence the smaller bottom padding.
+              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop',
               popupClassName,
             )}
           >
@@ -297,27 +364,28 @@ export function Select<Multiple extends boolean | undefined = false>({
               </div>
             ) : null}
             {searchable ? (
-              <BaseSelect.Empty>
-                <div className="px-4 py-2.5 text-body-md text-text-muted motion-state starting:opacity-0">
-                  {emptyMessage}
-                </div>
-              </BaseSelect.Empty>
+              // What screen readers hear; the message they see folds with the rows.
+              <>
+                <BaseSelect.Empty className="sr-only">{emptyMessage}</BaseSelect.Empty>
+              </>
             ) : null}
-            <BaseSelect.List
-              data-searchable={searchable ? '' : undefined}
-              className={cn('flex min-h-0 flex-col overflow-y-auto', !searchable && 'gap-1')}
-            >
-              {searchable ? (
-                <FilteredOptions
+            <div className="flex min-h-0 flex-col">
+              <FoldRow name="empty" present={nothing} className={row} ghost={emptyText}>
+                {emptyText}
+              </FoldRow>
+              <BaseSelect.List
+                data-searchable={searchable ? '' : undefined}
+                className="flex min-h-0 flex-col overflow-y-auto"
+              >
+                <Rows
                   sections={sections}
                   multiple={isMultiple}
-                  query={query}
+                  matches={matches}
                   selected={selected}
+                  highlighted={highlighted}
                 />
-              ) : (
-                <Options sections={sections} multiple={isMultiple} />
-              )}
-            </BaseSelect.List>
+              </BaseSelect.List>
+            </div>
           </BaseSelect.Popup>
         </BaseSelect.Positioner>
       </BaseSelect.Portal>
