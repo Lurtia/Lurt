@@ -25,6 +25,8 @@ interface BottomNavigationContextValue {
   shape: BottomNavigationShape;
   value: string | undefined;
   select: (value: string) => void;
+  /** There is no pill yet, so the current destination paints itself. */
+  unmeasured: boolean;
 }
 
 const BottomNavigationContext = createContext<BottomNavigationContextValue>({
@@ -32,6 +34,7 @@ const BottomNavigationContext = createContext<BottomNavigationContextValue>({
   shape: 'rounded',
   value: undefined,
   select: () => {},
+  unmeasured: false,
 });
 
 export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defaultValue'> {
@@ -94,6 +97,7 @@ export function BottomNavigation({
     variant,
     shape,
     value,
+    unmeasured: !ready,
     select: (next) => {
       if (next === value) return;
       if (valueProp === undefined) setUncontrolled(next);
@@ -102,7 +106,8 @@ export function BottomNavigation({
   };
 
   // Without a current destination the pill fades out, and on the next one it
-  // fades in where that is, not sliding from where it was.
+  // fades in where that is, not sliding from where it was. Where nothing may
+  // move, and in forced colours, each destination paints itself instead.
   const indicator =
     shown === undefined ? null : (
       <Presence present={shown} appear={ready}>
@@ -112,6 +117,7 @@ export function BottomNavigation({
           data-indicator
           className={cn(
             'motion-glide -z-10 bg-accent data-ending-style:opacity-0 data-starting-style:opacity-0',
+            'motion-reduce:hidden forced-colors:hidden',
             variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
           )}
         />
@@ -133,6 +139,8 @@ export function BottomNavigation({
           ref={barRef}
           className={cn(
             'relative isolate min-w-0',
+            // Shadows are dropped there.
+            'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
             bar[variant],
             variant === 'tiles' && outer[shape],
           )}
@@ -189,9 +197,13 @@ const idle: Record<BottomNavigationVariant, string> = {
   line: 'text-text-subtle hover:text-text-muted',
 };
 
+// The accent on the destination itself, which fades where the pill would snap.
+const filled =
+  'text-on-accent motion-reduce:before:bg-accent forced-colors:text-[HighlightText] forced-colors:before:bg-[Highlight]';
+
 const current: Record<BottomNavigationVariant, string> = {
-  tiles: 'text-on-accent',
-  dock: 'text-on-accent',
+  tiles: filled,
+  dock: filled,
   line: 'text-text',
 };
 
@@ -220,11 +232,20 @@ export function BottomNavigationItem({
   children,
   ...props
 }: BottomNavigationItemProps) {
-  const { variant, shape, value: selected, select } = useContext(BottomNavigationContext);
+  const {
+    variant,
+    shape,
+    value: selected,
+    select,
+    unmeasured,
+  } = useContext(BottomNavigationContext);
   const id = useId();
   const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = selected === key;
   const tag = href !== undefined ? 'a' : 'button';
+  const filledByItself = active && variant !== 'line';
+  // Forced colours would draw a plate behind the icon and label on the highlight.
+  const bare = filledByItself && 'forced-colors:forced-color-adjust-none';
 
   const element = useRender({
     render,
@@ -239,16 +260,26 @@ export function BottomNavigationItem({
           'relative flex min-w-0 cursor-pointer flex-col items-center gap-1 select-none',
           'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
           '[--indicator-duration:var(--lurt-duration-slow)]',
+          'motion-reduce:[--indicator-duration:var(--lurt-duration-quick)]',
           item[variant],
           variant === 'tiles' && corners[shape],
           active ? current[variant] : idle[variant],
+          filledByItself && unmeasured && 'before:bg-accent',
           className,
         ),
         children: (
           <>
             {variant === 'line' ? (
               <>
-                <span aria-hidden data-marker className="h-1 w-5 shrink-0" />
+                <span
+                  aria-hidden
+                  data-marker
+                  className={cn(
+                    'h-1 w-5 shrink-0 rounded-full motion-state',
+                    active && 'motion-reduce:bg-accent forced-colors:bg-[Highlight]',
+                    active && unmeasured && 'bg-accent',
+                  )}
+                />
                 <span aria-hidden className="size-1 shrink-0" />
               </>
             ) : null}
@@ -257,6 +288,7 @@ export function BottomNavigationItem({
               className={cn(
                 'grid shrink-0 place-items-center',
                 variant === 'tiles' ? 'size-5 [&_svg]:size-5' : 'size-5.5 [&_svg]:size-5.5',
+                bare,
               )}
             >
               {icon}
@@ -268,6 +300,7 @@ export function BottomNavigationItem({
                   : cn(
                       'max-w-full px-0.5 text-center leading-[13px] wrap-anywhere motion-weight',
                       active && 'font-semibold',
+                      bare,
                     )
               }
             >
