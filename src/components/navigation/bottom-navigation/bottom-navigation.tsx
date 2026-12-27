@@ -96,7 +96,7 @@ export function BottomNavigation({
     <span
       aria-hidden
       className={cn(
-        'motion-indicator -z-10 bg-accent',
+        'motion-glide -z-10 bg-accent',
         variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
       )}
       style={style}
@@ -220,6 +220,7 @@ export function BottomNavigationItem({
         className: cn(
           'relative flex shrink-0 cursor-pointer flex-col items-center gap-1 whitespace-nowrap select-none',
           'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
+          '[--indicator-duration:var(--lurt-duration-slow)]',
           item[variant],
           variant === 'tiles' && corners[shape],
           active ? current[variant] : idle[variant],

@@ -152,6 +152,12 @@
   }
 }
 
+/* The sliding pill of the bottom navigation: a calmer motion-indicator. */
+@utility motion-glide {
+  @apply motion-indicator;
+  transition-duration: var(--lurt-duration-slow);
+}
+
 /* An item over a sliding indicator: like motion-state, but selecting it changes
    the label's colour at the indicator's pace (--indicator-duration), so the old
    label stays readable until the indicator has left it. Hover stays quick. */
