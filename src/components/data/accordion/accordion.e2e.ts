@@ -47,6 +47,17 @@ const turning = { ignore: ['jitter', 'backward'] as const };
 const only = <Name extends keyof typeof targets>(...names: Name[]) =>
   Object.fromEntries(names.map((name) => [name, targets[name]]));
 
+/**
+ * Waits until the element is part of the way open or closed, however slowly a
+ * busy machine gets there: a fixed pause can miss it.
+ */
+const partway = (page: Page, selector: string) =>
+  page.waitForFunction((css) => {
+    const element = document.querySelector<HTMLElement>(css);
+    const height = element?.offsetHeight ?? 0;
+    return height > 8 && height < element!.scrollHeight - 8;
+  }, selector);
+
 for (const variant of variants) {
   test.describe(variant, () => {
     const motion = (page: Page) =>
@@ -71,7 +82,7 @@ for (const variant of variants) {
       await motion(page);
       const twice = async () => {
         await billing(page).click();
-        await page.waitForTimeout(350);
+        await partway(page, panel('billing'));
         await billing(page).click();
       };
       const names = only('billing', 'billingPanel', 'team', 'under');
@@ -214,7 +225,7 @@ for (const variant of variants) {
       ] as const) {
         const twice = async () => {
           await page.getByRole('button', { name }).click();
-          await page.waitForTimeout(350);
+          await partway(page, item(key));
           await page.getByRole('button', { name }).click();
         };
         // Gone and back, then back and gone.
