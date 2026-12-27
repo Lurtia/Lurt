@@ -52,7 +52,8 @@ export function Choice({
     >
       {children(aria)}
       {hasLabel || hasDescription ? (
-        <span className="flex flex-col gap-0.5">
+        // Long words break instead of pushing the page wider.
+        <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
           {hasLabel ? (
             <span
               id={`${id}label`}
