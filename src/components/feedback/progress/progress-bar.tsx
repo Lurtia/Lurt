@@ -32,8 +32,14 @@ export function ProgressBar({
       className={cn('w-full', className)}
     >
       {children}
-      <Progress.Track className="h-2 w-full overflow-hidden rounded-full bg-neutral-soft">
-        <Progress.Indicator className={cn('rounded-full motion-progress', progressBg[tone])} />
+      {/* Forced colours drop both fills: an outlined track and a Highlight one. */}
+      <Progress.Track className="h-2 w-full overflow-hidden rounded-full bg-neutral-soft forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]">
+        <Progress.Indicator
+          className={cn(
+            'rounded-full motion-progress forced-colors:bg-[Highlight]',
+            progressBg[tone],
+          )}
+        />
       </Progress.Track>
     </Progress.Root>
   );

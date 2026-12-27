@@ -85,12 +85,19 @@ export function ProgressCircle({
     >
       {children}
       <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="col-start-1 row-start-1 size-full">
-        <circle {...circle} className="stroke-neutral-soft" />
+        {/* In forced colours a hairline ring, so the thick arc stands apart from it. */}
+        <circle
+          {...circle}
+          className="stroke-neutral-soft forced-colors:stroke-[CanvasText] forced-colors:[stroke-width:1px]"
+        />
         <circle
           {...circle}
           ref={arc}
           data-arc=""
-          className={cn('motion-progress-arc', progressStroke[tone])}
+          className={cn(
+            'motion-progress-arc forced-colors:stroke-[Highlight]',
+            progressStroke[tone],
+          )}
           strokeLinecap="round"
           strokeDasharray={length}
           strokeDashoffset={length * (1 - fraction)}
