@@ -6,6 +6,7 @@ import type { ReactNode, Ref } from 'react';
 import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { AutoHeight } from './auto-height';
+import { useErrorAnnouncement } from './use-error-announcement';
 
 export interface FieldProps {
   /** Text above the control. */
@@ -45,9 +46,11 @@ export function FieldFrame({
   // An `error` takes over from the browser's message and hands back to it with a
   // fade both ways: that message alone would come and go at once.
   const native = usePresence(!invalid);
+  const messages = useErrorAnnouncement();
 
   return (
     <Field.Root
+      data-field=""
       // Anywhere, or a word too long for the line widens the page.
       className={cn('group/field flex w-full flex-col wrap-anywhere', className)}
       disabled={disabled ?? false}
@@ -55,10 +58,12 @@ export function FieldFrame({
     >
       {children}
       <AutoHeight>
-        <div className="grid text-body-xs">
+        <div ref={messages} className="grid text-body-xs">
           {native.mounted ? (
             <Field.Error
               ref={native.ref as Ref<HTMLDivElement>}
+              data-field-error=""
+              data-leaving={invalid ? '' : undefined}
               className={cn(message, 'peer/error text-danger', native.status && 'opacity-0')}
             />
           ) : null}
@@ -89,7 +94,9 @@ export function FieldFrame({
             </Field.Description>
           </Presence>
           <Presence present={hasMessage}>
-            <Field.Description className={cn(message, 'text-danger')}>{error}</Field.Description>
+            <Field.Description data-field-error="" className={cn(message, 'text-danger')}>
+              {error}
+            </Field.Description>
           </Presence>
         </div>
       </AutoHeight>
