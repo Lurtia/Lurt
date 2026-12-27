@@ -102,6 +102,16 @@
   }
 }
 
+/* Which way a checked thumb travels: the nearest dir attribute wins. Not
+   :dir(rtl), which the CSS build rewrites to a list of :lang() selectors. */
+[dir='ltr'] {
+  --switch-direction: 1;
+}
+
+[dir='rtl'] {
+  --switch-direction: -1;
+}
+
 /* The thumb of a switch (13). While the switch or its text is pressed it
    stretches into a pill toward the other side, as on iOS, and turns round again
    where it lands. The switch sets --switch-size, --switch-travel and
@@ -116,11 +126,7 @@
   transition-timing-function: var(--lurt-ease-standard);
 
   &[data-checked] {
-    translate: calc(var(--switch-travel) - var(--switch-grow));
-  }
-
-  &[data-checked]:dir(rtl) {
-    translate: calc(var(--switch-grow) - var(--switch-travel));
+    translate: calc(var(--switch-direction, 1) * (var(--switch-travel) - var(--switch-grow)));
   }
 
   @media (prefers-reduced-motion: no-preference) {
