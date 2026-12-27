@@ -1,0 +1,92 @@
+[
+ {
+  "name": "grid/mobile",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 4,
+    "gutterSize": 12,
+    "alignment": "STRETCH",
+    "offset": 16,
+    "color": "#FF00001A"
+   }
+  ]
+ },
+ {
+  "name": "grid/mobile-wide",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 6,
+    "gutterSize": 12,
+    "alignment": "STRETCH",
+    "offset": 20,
+    "color": "#FF00001A"
+   }
+  ]
+ },
+ {
+  "name": "grid/tablet",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 8,
+    "gutterSize": 16,
+    "alignment": "STRETCH",
+    "offset": 24,
+    "color": "#FF00001A"
+   }
+  ]
+ },
+ {
+  "name": "grid/desktop",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 12,
+    "gutterSize": 24,
+    "alignment": "STRETCH",
+    "offset": 32,
+    "color": "#FF00001A"
+   }
+  ]
+ },
+ {
+  "name": "grid/dashboard",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 12,
+    "gutterSize": 16,
+    "alignment": "STRETCH",
+    "offset": 24,
+    "color": "#FF00001A"
+   }
+  ]
+ },
+ {
+  "name": "grid/wide",
+  "description": "",
+  "grids": [
+   {
+    "pattern": "COLUMNS",
+    "visible": true,
+    "count": 16,
+    "gutterSize": 24,
+    "alignment": "STRETCH",
+    "offset": 48,
+    "color": "#FF00001A"
+   }
+  ]
+ }
+]

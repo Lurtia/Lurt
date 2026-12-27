@@ -1,0 +1,320 @@
+{
+ "neutral/25": {
+  "Mode 1": "#FBFBFC"
+ },
+ "neutral/50": {
+  "Mode 1": "#F5F6F8"
+ },
+ "neutral/100": {
+  "Mode 1": "#EEF0F4"
+ },
+ "neutral/200": {
+  "Mode 1": "#E2E5EB"
+ },
+ "neutral/300": {
+  "Mode 1": "#C9CDD7"
+ },
+ "neutral/400": {
+  "Mode 1": "#A3A9B6"
+ },
+ "neutral/500": {
+  "Mode 1": "#868D9B"
+ },
+ "neutral/600": {
+  "Mode 1": "#646B79"
+ },
+ "neutral/700": {
+  "Mode 1": "#4A505C"
+ },
+ "neutral/800": {
+  "Mode 1": "#31353F"
+ },
+ "neutral/900": {
+  "Mode 1": "#1C1F26"
+ },
+ "neutral/950": {
+  "Mode 1": "#0B0C0F"
+ },
+ "accent/25": {
+  "Mode 1": "#F7F9FF"
+ },
+ "accent/50": {
+  "Mode 1": "#EFF3FF"
+ },
+ "accent/100": {
+  "Mode 1": "#E0E7FE"
+ },
+ "accent/200": {
+  "Mode 1": "#BDCDFD"
+ },
+ "accent/300": {
+  "Mode 1": "#95AEFC"
+ },
+ "accent/400": {
+  "Mode 1": "#6388FB"
+ },
+ "accent/500": {
+  "Mode 1": "#496DE8"
+ },
+ "accent/600": {
+  "Mode 1": "#2F52D6"
+ },
+ "accent/700": {
+  "Mode 1": "#2743AE"
+ },
+ "accent/800": {
+  "Mode 1": "#1E3486"
+ },
+ "accent/900": {
+  "Mode 1": "#172867"
+ },
+ "accent/950": {
+  "Mode 1": "#111C47"
+ },
+ "success/25": {
+  "Mode 1": "#F7FCF8"
+ },
+ "success/50": {
+  "Mode 1": "#EFFAF2"
+ },
+ "success/100": {
+  "Mode 1": "#DEF5E4"
+ },
+ "success/200": {
+  "Mode 1": "#BBE9C7"
+ },
+ "success/300": {
+  "Mode 1": "#90DCA5"
+ },
+ "success/400": {
+  "Mode 1": "#5CCB7A"
+ },
+ "success/500": {
+  "Mode 1": "#3EA260"
+ },
+ "success/600": {
+  "Mode 1": "#1F7A45"
+ },
+ "success/700": {
+  "Mode 1": "#1A633A"
+ },
+ "success/800": {
+  "Mode 1": "#154C2F"
+ },
+ "success/900": {
+  "Mode 1": "#103A27"
+ },
+ "success/950": {
+  "Mode 1": "#0C271E"
+ },
+ "warning/25": {
+  "Mode 1": "#FEFBF6"
+ },
+ "warning/50": {
+  "Mode 1": "#FEF8EC"
+ },
+ "warning/100": {
+  "Mode 1": "#FCF0DA"
+ },
+ "warning/200": {
+  "Mode 1": "#F9E0B0"
+ },
+ "warning/300": {
+  "Mode 1": "#F5CD80"
+ },
+ "warning/400": {
+  "Mode 1": "#F0B544"
+ },
+ "warning/500": {
+  "Mode 1": "#C08B22"
+ },
+ "warning/600": {
+  "Mode 1": "#8F6000"
+ },
+ "warning/700": {
+  "Mode 1": "#734E03"
+ },
+ "warning/800": {
+  "Mode 1": "#583C06"
+ },
+ "warning/900": {
+  "Mode 1": "#422E08"
+ },
+ "warning/950": {
+  "Mode 1": "#2C200B"
+ },
+ "danger/25": {
+  "Mode 1": "#FEF8F7"
+ },
+ "danger/50": {
+  "Mode 1": "#FEF0EF"
+ },
+ "danger/100": {
+  "Mode 1": "#FCE2DE"
+ },
+ "danger/200": {
+  "Mode 1": "#FAC2BA"
+ },
+ "danger/300": {
+  "Mode 1": "#F69C8F"
+ },
+ "danger/400": {
+  "Mode 1": "#F26D5B"
+ },
+ "danger/500": {
+  "Mode 1": "#DA503D"
+ },
+ "danger/600": {
+  "Mode 1": "#C2331F"
+ },
+ "danger/700": {
+  "Mode 1": "#9C2A1C"
+ },
+ "danger/800": {
+  "Mode 1": "#762119"
+ },
+ "danger/900": {
+  "Mode 1": "#581A16"
+ },
+ "danger/950": {
+  "Mode 1": "#3A1313"
+ },
+ "info/25": {
+  "Mode 1": "#F6FCFD"
+ },
+ "info/50": {
+  "Mode 1": "#EEF9FC"
+ },
+ "info/100": {
+  "Mode 1": "#DDF3F9"
+ },
+ "info/200": {
+  "Mode 1": "#B8E6F2"
+ },
+ "info/300": {
+  "Mode 1": "#8BD7EA"
+ },
+ "info/400": {
+  "Mode 1": "#55C4E0"
+ },
+ "info/500": {
+  "Mode 1": "#3099B5"
+ },
+ "info/600": {
+  "Mode 1": "#0B6E8A"
+ },
+ "info/700": {
+  "Mode 1": "#0A5971"
+ },
+ "info/800": {
+  "Mode 1": "#094559"
+ },
+ "info/900": {
+  "Mode 1": "#083445"
+ },
+ "info/950": {
+  "Mode 1": "#072431"
+ },
+ "violet/25": {
+  "Mode 1": "#FBF9FF"
+ },
+ "violet/50": {
+  "Mode 1": "#F6F3FE"
+ },
+ "violet/100": {
+  "Mode 1": "#EDE8FE"
+ },
+ "violet/200": {
+  "Mode 1": "#DACEFD"
+ },
+ "violet/300": {
+  "Mode 1": "#C3B0FC"
+ },
+ "violet/400": {
+  "Mode 1": "#A78BFA"
+ },
+ "violet/500": {
+  "Mode 1": "#8A65E5"
+ },
+ "violet/600": {
+  "Mode 1": "#6D3FD1"
+ },
+ "violet/700": {
+  "Mode 1": "#5834AA"
+ },
+ "violet/800": {
+  "Mode 1": "#432983"
+ },
+ "violet/900": {
+  "Mode 1": "#332064"
+ },
+ "violet/950": {
+  "Mode 1": "#221745"
+ },
+ "pink/25": {
+  "Mode 1": "#FEF8FB"
+ },
+ "pink/50": {
+  "Mode 1": "#FEF1F8"
+ },
+ "pink/100": {
+  "Mode 1": "#FDE3F0"
+ },
+ "pink/200": {
+  "Mode 1": "#FAC4E0"
+ },
+ "pink/300": {
+  "Mode 1": "#F89FCD"
+ },
+ "pink/400": {
+  "Mode 1": "#F472B6"
+ },
+ "pink/500": {
+  "Mode 1": "#D94E94"
+ },
+ "pink/600": {
+  "Mode 1": "#BE2A73"
+ },
+ "pink/700": {
+  "Mode 1": "#99235F"
+ },
+ "pink/800": {
+  "Mode 1": "#741C4B"
+ },
+ "pink/900": {
+  "Mode 1": "#56163B"
+ },
+ "pink/950": {
+  "Mode 1": "#39112B"
+ },
+ "swatch/blue": {
+  "Mode 1": "#2F52D6"
+ },
+ "swatch/violet": {
+  "Mode 1": "#7A4FD0"
+ },
+ "swatch/pink": {
+  "Mode 1": "#C23F8A"
+ },
+ "swatch/red": {
+  "Mode 1": "#D14343"
+ },
+ "swatch/orange": {
+  "Mode 1": "#D9731F"
+ },
+ "swatch/yellow": {
+  "Mode 1": "#C9A11B"
+ },
+ "swatch/green": {
+  "Mode 1": "#2E9E5B"
+ },
+ "swatch/teal": {
+  "Mode 1": "#1A9C8A"
+ },
+ "swatch/sky": {
+  "Mode 1": "#2389C9"
+ },
+ "swatch/slate": {
+  "Mode 1": "#5B6273"
+ }
+}
