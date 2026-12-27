@@ -1,12 +1,12 @@
 'use client';
 
 import { Progress } from '@base-ui/react/progress';
-import type { ReactNode } from 'react';
+import { useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { progressStroke, type ProgressTone } from './tones';
-import { useTweenedNumber } from './use-tweened-number';
-import { filledShare, finiteValue } from './value';
+import { useArcShare } from './use-arc-share';
+import { figureText, filledShare, finiteValue } from './value';
 
 export type ProgressCircleSize = 'md' | 'lg';
 
@@ -15,6 +15,8 @@ const sizes = {
   md: { box: 64, line: 6, root: 'size-16', figure: 'text-body-sm-semibold leading-4' },
   lg: { box: 128, line: 10, root: 'size-32', figure: 'text-heading-h2 leading-[29px]' },
 };
+
+const subscribe = () => () => {};
 
 export interface ProgressCircleProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
   className?: string;
@@ -37,6 +39,8 @@ export function ProgressCircle({
   tone = 'accent',
   size = 'md',
   caption,
+  format,
+  locale,
   children,
   ...props
 }: ProgressCircleProps) {
@@ -45,7 +49,22 @@ export function ProgressCircle({
   const length = 2 * Math.PI * radius;
   const current = finiteValue(value, min);
   const fraction = filledShare(current, min, max);
-  const percent = useTweenedNumber(Math.round(fraction * 100));
+  const arc = useRef<SVGCircleElement>(null);
+  const shown = useArcShare(arc, fraction, length);
+  // As Base UI: the server does not know the visitor's locale, so both sides of
+  // hydration write en-US.
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const text = figureText(shown, {
+    value: current,
+    min,
+    max,
+    format,
+    locale: locale ?? (hydrated ? undefined : 'en-US'),
+  });
   const circle = { cx: box / 2, cy: box / 2, r: radius, strokeWidth: line, fill: 'none' };
 
   return (
@@ -54,6 +73,8 @@ export function ProgressCircle({
       value={current}
       min={min}
       max={max}
+      format={format}
+      locale={locale}
       data-tone={tone}
       className={cn('relative inline-grid shrink-0 place-items-center', root, className)}
     >
@@ -62,6 +83,7 @@ export function ProgressCircle({
         <circle {...circle} className="stroke-neutral-soft" />
         <circle
           {...circle}
+          ref={arc}
           data-arc=""
           className={cn('motion-progress-arc', progressStroke[tone])}
           strokeLinecap="round"
@@ -73,7 +95,7 @@ export function ProgressCircle({
         />
       </svg>
       <span aria-hidden className="col-start-1 row-start-1 flex flex-col items-center gap-0.5">
-        <span className={cn('text-text tabular-nums', figure)}>{Math.round(percent)}%</span>
+        <span className={cn('text-text tabular-nums', figure)}>{text}</span>
         {caption ? (
           <span className="text-body-xs leading-[15px] text-text-muted">{caption}</span>
         ) : null}
