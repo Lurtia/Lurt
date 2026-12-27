@@ -11,7 +11,8 @@ export interface TableCellProps extends ComponentProps<'div'> {
   align?: 'start' | 'end';
 }
 
-const cell = 'flex min-w-0 items-center gap-3 px-4';
+// Long words break rather than run into the next column.
+const cell = 'flex min-w-0 items-center gap-3 px-4 wrap-anywhere';
 
 export function TableCell({ align = 'start', className, ...props }: TableCellProps) {
   const { variant } = useContext(TableContext);
@@ -35,7 +36,10 @@ export interface TableHeadProps extends TableCellProps {
   column?: string;
 }
 
-/** A column header. */
+/**
+ * A column header. One with nothing to see, such as over the row actions, still
+ * needs words: `<span className="sr-only">Actions</span>`.
+ */
 export function TableHead({
   align = 'start',
   column,
@@ -66,7 +70,9 @@ export function TableHead({
 export interface TablePersonProps extends Omit<ComponentProps<'span'>, 'children'> {
   /** An `<Avatar size="lg" />`. */
   avatar?: ReactNode;
+  /** Cut off with an ellipsis where it does not fit. */
   name: ReactNode;
+  /** The second line: an email, a handle. */
   description?: ReactNode;
 }
 

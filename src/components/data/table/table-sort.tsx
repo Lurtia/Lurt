@@ -19,8 +19,10 @@ export function SortButton({ column, children }: { column: string; children: Rea
   return (
     <Button
       className={cn(
-        'flex h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[8px] px-4 text-left outline-hidden motion-state',
+        'flex h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[8px] px-4 text-start motion-state',
         'hover:bg-row-hover focus-visible:not-hover:bg-surface focus-visible:shadow-focus-accent',
+        // Only on focus: forced colours would draw a hidden outline around every header.
+        'focus-visible:outline-hidden forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:-2px]',
         direction === 'none' ? 'text-text-muted' : 'text-text',
       )}
       onClick={() => setSort(nextSort(sort, column))}

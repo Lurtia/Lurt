@@ -9,8 +9,11 @@ import { TableRow, type TableRowProps } from './table-row';
 import { RowCheckbox } from './table-selection';
 
 export interface TableStackedRowProps extends Omit<TableRowProps, 'check'> {
+  /** An `<Avatar size="lg" />`. */
   avatar?: ReactNode;
+  /** As text, it also names the row's checkbox; otherwise give `label`. */
   name: ReactNode;
+  /** The line under the name. */
   description?: ReactNode;
   /** Buttons at the end of the first line. */
   actions?: ReactNode;
@@ -52,9 +55,9 @@ export function TableStackedRow({
           {children ? (
             <div
               className={cn(
-                'flex flex-wrap items-center gap-2 text-body-sm text-text-muted',
+                'flex flex-wrap items-center gap-2 text-body-sm wrap-anywhere text-text-muted',
                 // Under the avatar: past the checkbox and its gap.
-                selectable && 'pl-8',
+                selectable && 'ps-8',
               )}
             >
               {children}
