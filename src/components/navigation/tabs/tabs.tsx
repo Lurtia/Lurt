@@ -121,13 +121,16 @@ export function TabsPanel({ className, ...props }: TabsPanelProps) {
     <BaseTabs.Panel
       {...props}
       className={cn(
-        'col-start-1 row-start-2 w-full rounded-sm text-body-md outline-hidden',
+        'col-start-1 col-end-2 row-start-2 w-full rounded-sm text-body-md outline-hidden',
         'motion-state focus-visible:shadow-focus-accent',
         'data-ending-style:opacity-0 data-starting-style:opacity-0',
         // A closing panel is inert and leaves the layout, so the height is already
         // the new one's. Not data-ending-style: a panel reopened mid-fade keeps
-        // that for a frame.
-        'inert:absolute inert:inset-x-0 inert:top-0',
+        // that for a frame. Nor the inert variant, which also matches an open panel
+        // inside an inert ancestor, such as a closing dialog.
+        '[&[inert]]:absolute [&[inert]]:inset-x-0 [&[inert]]:top-0',
+        // It never reaches past the new height, over what follows the tabs.
+        '[&[inert]]:max-h-full [&[inert]]:overflow-clip',
         className,
       )}
     />

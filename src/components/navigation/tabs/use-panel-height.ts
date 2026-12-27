@@ -22,6 +22,12 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
     let panel = openPanel();
     let height = root.offsetHeight;
     let animation: Animation | undefined;
+    // Without a defaultValue the first panel arrives before the first paint:
+    // that is part of mounting, not a change to ease.
+    let painted = panel !== undefined;
+    const frame = requestAnimationFrame(() => {
+      painted = true;
+    });
 
     const resize = new ResizeObserver(() => {
       height = root.offsetHeight;
@@ -33,7 +39,7 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
       const next = openPanel();
       if (next === panel) return;
       panel = next;
-      if (typeof root.animate !== 'function' || prefersReducedMotion()) return;
+      if (!painted || typeof root.animate !== 'function' || prefersReducedMotion()) return;
 
       // Mid-way through the last switch, carry on from what is on screen.
       const from = animation?.playState === 'running' ? root.offsetHeight : height;
@@ -58,6 +64,7 @@ export function usePanelHeight(ref: RefObject<HTMLElement | null>) {
     return () => {
       resize.disconnect();
       mutation.disconnect();
+      cancelAnimationFrame(frame);
       animation?.cancel();
     };
   }, [ref]);
