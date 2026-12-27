@@ -9,6 +9,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 
@@ -44,6 +45,7 @@ export function SegmentedControl({
   className,
   size = 'md',
   fullWidth = false,
+  onKeyDown,
   children,
   ...props
 }: SegmentedControlProps) {
@@ -74,6 +76,19 @@ export function SegmentedControl({
     previous.current = checked;
   }, [ref, position, hidden]);
 
+  // Base UI moves with the arrows only.
+  const handleKeyDown = (event: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || (event.key !== 'Home' && event.key !== 'End')) return;
+    if (hasModifier(event)) return;
+    const radios = event.currentTarget.querySelectorAll<HTMLElement>('[role=radio]:enabled');
+    const next = radios[event.key === 'Home' ? 0 : radios.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    next.click();
+  };
+
   // Changes an attribute when the direction does, which has the pill measured again.
   const direction = useDirection();
 
@@ -83,6 +98,7 @@ export function SegmentedControl({
         data-direction={direction}
         {...props}
         ref={ref}
+        onKeyDown={handleKeyDown}
         className={cn(
           // The indicator sits between the hover fills and the labels.
           'relative isolate flex items-center gap-0.5 rounded-full bg-row p-1',
@@ -110,6 +126,9 @@ export function SegmentedControl({
     </SegmentedContext.Provider>
   );
 }
+
+const hasModifier = (event: KeyboardEvent) =>
+  event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 
 const sizes: Record<SegmentedControlSize, string> = {
   sm: 'h-6 text-label-sm',
