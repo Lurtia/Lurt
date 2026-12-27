@@ -13,12 +13,19 @@ import {
 import { cn } from '../../../lib/cn';
 import { paginationRange } from './pagination-range';
 
+/** What a pager item is: a page number or one of the arrows. */
 export type PaginationItemType = 'number' | 'previous' | 'next';
 
 export interface PaginationItemProps extends Omit<BaseButton.Props, 'className' | 'type'> {
+  /** Extra classes on the button. */
   className?: string;
-  /** @default 'number' */
+  /**
+   * The Figma `Type` property. The arrows have an icon and are named
+   * "Previous page" and "Next page"; pass `aria-label` to translate them.
+   * @default 'number'
+   */
   type?: PaginationItemType;
+  /** Marks the page being shown, with `aria-current="page"`. @default false */
   current?: boolean;
 }
 
@@ -125,19 +132,38 @@ function SlotLabel({
   return labels.sort((a, b) => String(a.key).localeCompare(String(b.key)));
 }
 
+/** A finite whole number, whatever a calculation handed in. */
+const whole = (value: number, fallback: number) =>
+  Number.isFinite(value) ? Math.floor(value) : fallback;
+
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'> {
-  /** How many pages there are. */
+  /** How many pages there are. Below 1 the pager shows a single page. */
   count: number;
-  /** The current page, from 1, when controlled. */
+  /** The current page, from 1, when controlled. Kept within 1 and `count`. */
   page?: number;
-  /** @default 1 */
+  /** The page first shown, when uncontrolled. @default 1 */
   defaultPage?: number;
+  /** Called with the page the user picks. */
   onPageChange?: (page: number) => void;
   /** Pages shown on each side of the current one. @default 1 */
   siblingCount?: number;
+  /** Disables every item. They stay focusable. @default false */
   disabled?: boolean;
+  /** The name of the previous arrow. @default 'Previous page' */
+  previousLabel?: string;
+  /** The name of the next arrow. @default 'Next page' */
+  nextLabel?: string;
+  /**
+   * The name of a page's button. Keep the number in it, so that it can be asked
+   * for by what it shows. @default (page) => `Page ${page}`
+   */
+  getPageLabel?: (page: number) => string;
 }
 
+/**
+ * Page numbers between a previous and a next arrow, in a `nav` landmark named
+ * "Pagination" (rename it with `aria-label`).
+ */
 export function Pagination({
   count,
   page,
@@ -145,13 +171,16 @@ export function Pagination({
   onPageChange,
   siblingCount = 1,
   disabled = false,
+  previousLabel = arrows.previous.label,
+  nextLabel = arrows.next.label,
+  getPageLabel = (number) => `Page ${number}`,
   className,
   ...props
 }: PaginationProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultPage);
-  const total = Math.max(1, Math.floor(count));
-  const current = Math.min(total, Math.max(1, page ?? uncontrolled));
-  const items = paginationRange(current, total, siblingCount);
+  const total = Math.max(1, whole(count, 1));
+  const current = Math.min(total, Math.max(1, whole(page ?? uncontrolled, 1)));
+  const items = paginationRange(current, total, Math.max(0, whole(siblingCount, 1)));
 
   const go = (next: number) => {
     if (next === current) return;
@@ -212,6 +241,7 @@ export function Pagination({
         <li>
           <PaginationItem
             type="previous"
+            aria-label={previousLabel}
             className={layered}
             disabled={disabled || current === 1}
             onClick={() => go(current - 1)}
@@ -224,7 +254,7 @@ export function Pagination({
             <li key={slot}>
               <PaginationItem
                 data-slot=""
-                aria-label={gap ? undefined : `Page ${item}`}
+                aria-label={gap ? undefined : getPageLabel(item)}
                 aria-hidden={gap || undefined}
                 current={item === current}
                 disabled={disabled || gap}
@@ -249,6 +279,7 @@ export function Pagination({
         <li>
           <PaginationItem
             type="next"
+            aria-label={nextLabel}
             className={layered}
             disabled={disabled || current === total}
             onClick={() => go(current + 1)}
