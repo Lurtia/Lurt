@@ -6,6 +6,12 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
+/** The layout size, in fractions of a pixel: a width rounded down cuts the text. */
+function sizeOf(element: HTMLElement) {
+  const { width, height } = getComputedStyle(element);
+  return { width: parseFloat(width) || 0, height: parseFloat(height) || 0 };
+}
+
 export interface CrossFadeProps {
   /** Content with a new id replaces the old one with a cross-fade. */
   id: string;
@@ -51,7 +57,7 @@ export function CrossFade({
       if (typeof element.animate === 'function' && !prefersReducedMotion()) {
         // Measure the new size, not one still on its way from the last change.
         for (const animation of running.current) animation.cancel();
-        const next = { width: element.offsetWidth, height: element.offsetHeight };
+        const next = sizeOf(element);
         // Read before the box starts to move. One pixel of slack: the two widths
         // are rounded differently.
         const layer = element.lastElementChild as HTMLElement | null;
@@ -70,7 +76,7 @@ export function CrossFade({
         if (!inline && layer) {
           const follow = new ResizeObserver(() => {
             const effect = resize.effect as KeyframeEffect | null;
-            effect?.setKeyframes?.(sizes({ ...next, height: layer.offsetHeight }));
+            effect?.setKeyframes?.(sizes({ ...next, height: sizeOf(layer).height }));
           });
           follow.observe(layer);
           const stop = () => follow.disconnect();
@@ -86,7 +92,7 @@ export function CrossFade({
         }
       }
     }
-    size.current = { width: element.offsetWidth, height: element.offsetHeight };
+    size.current = sizeOf(element);
   });
 
   // The content can change size without this component rendering.
@@ -94,7 +100,7 @@ export function CrossFade({
     const element = box.current;
     if (!element) return;
     const observer = new ResizeObserver(() => {
-      size.current = { width: element.offsetWidth, height: element.offsetHeight };
+      size.current = sizeOf(element);
     });
     observer.observe(element);
     return () => observer.disconnect();
