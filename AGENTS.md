@@ -2,10 +2,10 @@
 
 React UI library. Work happens on the `dev` branch.
 
-Before building anything, read `docs/design/README.md` and `docs/design/rules.md`. The export in `docs/design` is the source of truth for sizes, spacing, tokens and states; do not guess them from screenshots. `docs/contributing.md` says how a component is laid out; `pnpm check` must pass.
+Before building anything, read `docs/design/README.md` and `docs/design/rules.md`. The export in `docs/design` is the source of truth for sizes, spacing, tokens and states; do not guess them from screenshots. `docs/contributing.md` says how a component is laid out, `docs/quality.md` when it is done and how to test it; `pnpm check` must pass.
 
 ## Stack
-React 19, TypeScript, Tailwind CSS v4, Base UI (behaviour and accessibility), Storybook, tsdown, Vitest with Testing Library, pnpm.
+React 19, TypeScript, Tailwind CSS v4, Base UI (behaviour and accessibility), Storybook, tsdown, Vitest with Testing Library, Playwright, axe, pnpm.
 
 ## Commits
 Split a pull request into several logical commits. Merge with a merge commit, never squash.

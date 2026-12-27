@@ -12,7 +12,7 @@ Read [design/rules.md](design/rules.md), then the component's page in [design/co
 | `data` | 14 Avatar, 15 Badge, 16 Card, 25 Table, 26 Divider, 27 Keyboard key, 39 Accordion, 48 Stats and charts, 50 List, 51 Filters and bulk actions, 52 Timeline, 54 Chat, 55 Tree view, 56 Kanban, 59 Carousel, 61 Code block, 63 Pricing |
 | `feedback` | 22 Alert, 23 Toast, 33 Progress, 34 Spinner, 35 Skeleton, 36 Empty state, 53 Notification center, 62 Banner |
 
-Stay inside your folder. `src/index.ts`, `package.json`, the theme and the test setup are already wired up. Add a dependency only together with the component that uses it. If you need a component from another folder that does not exist yet, take it as a `ReactNode` prop instead of writing a private copy.
+Stay inside your folder. `src/index.ts`, `package.json`, the theme, the test setup and the [browser harness](quality.md#browser-tests) are already wired up. Add a dependency only together with the component that uses it. If you need a component from another folder that does not exist yet, take it as a `ReactNode` prop instead of writing a private copy.
 
 ## Files
 
@@ -24,6 +24,9 @@ src/components/<group>/
     <component>.tsx
     <component>.stories.tsx
     <component>.test.tsx
+    <component>.e2e.ts     browser tests (Playwright)
+    <component>.ssr.tsx    server-render fixtures, for exports without one
+    <component>-variants.ts  cva functions, without 'use client'
     index.ts          the public exports
 ```
 
@@ -31,7 +34,7 @@ src/components/<group>/
 
 - File names in `kebab-case`, components in `PascalCase`. Prop names follow the Figma properties (`variant`, `size`), values in lower case; defaults are the Figma defaults.
 - Start from the Base UI part when there is one, and pass its props through. `className` is a string, merged last with `cn`.
-- Put `'use client'` on files that use hooks or Base UI. Import with relative paths.
+- Put `'use client'` on files that use hooks or Base UI. Functions a Server Component may call, such as `cva` variants, go in a file without it. Import with relative paths.
 - Control it both ways where it holds state (`value` / `defaultValue` / `onValueChange`), as Base UI does.
 
 ## Styling
@@ -82,8 +85,12 @@ Vitest with Testing Library, next to the component. Test what a user does: roles
 
 ## Before you finish
 
+Go through the [definition of done](quality.md), then:
+
 ```sh
-pnpm check   # typecheck, test, build, build-storybook
+pnpm check   # typecheck, test, build, package, build-storybook
+pnpm e2e src/components/<group>/<component>
+pnpm test:a11y -g 'Group/Component$'
 ```
 
 If another Storybook is running, start yours on a free port: `pnpm exec storybook dev -p 6007`.
