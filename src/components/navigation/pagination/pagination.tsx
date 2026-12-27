@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { TransitionList } from '../transition-list';
 import { paginationRange } from './pagination-range';
 
 /** What a pager item is: a page number or one of the arrows. */
@@ -200,6 +201,18 @@ function SlotLabel({
 const whole = (value: number, fallback: number) =>
   Number.isFinite(value) ? Math.floor(value) : fallback;
 
+// A slot that joins or leaves as `count` changes is narrower than its number
+// for a while, so the number fades after the slot has opened and before it has
+// closed. The lists follow the transition properties of motion-item. The clip
+// path is off because it would cut the gliding numbers and lift the hover fill
+// above the pill.
+const slotItem = cn(
+  'motion-item min-w-0 [--collapse-gap:0.25rem] *:[clip-path:none]',
+  'motion-safe:[transition-delay:0s,0s,var(--lurt-duration-instant),0s]',
+  'motion-safe:data-ending-style:[transition-delay:0s]',
+  'motion-safe:data-ending-style:[transition-duration:var(--lurt-duration-quick),var(--lurt-duration-quick),var(--lurt-duration-instant),var(--lurt-duration-quick)]',
+);
+
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'> {
   /** How many pages there are. Below 1 the pager shows a single page. */
   count: number;
@@ -272,7 +285,8 @@ export function Pagination({
   }
 
   // A slot keeps its button, so after a step the focus would be on another
-  // page. It follows the current one instead.
+  // page. It follows the current one instead. That also rescues it from a slot
+  // that a smaller `count` removes.
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const focused = document.activeElement;
@@ -329,12 +343,14 @@ export function Pagination({
             onClick={() => go(current - 1)}
           />
         </li>
-        {items.map((value, slot) => {
-          const gap = typeof value !== 'number';
-          return (
-            // The slots never move or change in number; their content does.
-            <li key={slot} className="min-w-0">
+        {/* The slots are keyed by their place: their content changes, and they
+            only join or leave when `count` or `siblingCount` does. */}
+        <TransitionList itemClassName={slotItem}>
+          {items.map((value, slot) => {
+            const gap = typeof value !== 'number';
+            return (
               <PaginationItem
+                key={slot}
                 data-slot=""
                 aria-label={gap ? undefined : getPageLabel(value)}
                 aria-hidden={gap || undefined}
@@ -344,6 +360,9 @@ export function Pagination({
                 className={cn(
                   layered,
                   'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
+                  // A slot on its way out keeps its last look, but the pill has
+                  // left it.
+                  'in-[[inert]]:overflow-clip in-[[inert]]:text-text',
                   gap && 'data-disabled:cursor-default',
                   gap &&
                     !disabled &&
@@ -358,9 +377,9 @@ export function Pagination({
                   direction={trail.direction}
                 />
               </PaginationItem>
-            </li>
-          );
-        })}
+            );
+          })}
+        </TransitionList>
         <li className="min-w-0">
           <PaginationItem
             type="next"
