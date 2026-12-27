@@ -37,7 +37,7 @@ export function Checkbox({
                 indeterminate={state.indeterminate}
               />
             )}
-            className="motion-swap"
+            className="checkbox-mark"
           />
         </BaseCheckbox.Root>
       )}

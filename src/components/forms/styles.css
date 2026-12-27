@@ -55,3 +55,49 @@
     }
   }
 }
+
+/* The tick and dash of a checkbox (11). checkbox-mark fades them, and
+   checkbox-stroke draws the path when it appears and takes it back when it
+   goes. */
+@utility checkbox-mark {
+  transition-property: opacity;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  &[data-inactive],
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+}
+
+@utility checkbox-stroke {
+  /* For pathLength 1: a dash as long as the path, then a longer gap. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Starts once the box has some colour to draw on, and moves at the steady
+       pace of a pen: an easing curve would jump through the short leg. */
+    transition: stroke-dashoffset var(--lurt-duration-base) var(--lurt-ease-linear)
+      var(--lurt-duration-instant);
+
+    .checkbox-mark:is([data-inactive], [data-starting-style], [data-ending-style]) & {
+      /* Just past 1, or the round cap leaves a dot. */
+      stroke-dashoffset: 1.01;
+      transition: stroke-dashoffset var(--lurt-duration-fast) var(--lurt-ease-exit);
+    }
+  }
+}
+
+/* The box of an emptying checkbox keeps its colour while the mark is taken
+   back; a white stroke on a white box cannot be seen leaving. */
+@utility checkbox-hold {
+  @media (prefers-reduced-motion: no-preference) {
+    &:has(> [data-inactive], > [data-ending-style]) {
+      transition-delay: var(--lurt-duration-instant);
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Checkbox } from './checkbox';
 
 const box = () => screen.getByRole('checkbox');
-const marks = () => [...box().querySelectorAll('.motion-swap .motion-swap')];
+const marks = () => [...box().querySelectorAll('.checkbox-mark .checkbox-mark')];
 
 describe('Checkbox', () => {
   it('is named by the label and described by the description', () => {
@@ -53,7 +53,20 @@ describe('Checkbox', () => {
     await waitFor(() => expect(box().querySelector('svg')).toBeNull());
   });
 
-  it('shows a dash when indeterminate and cross-fades it to a tick', () => {
+  it('draws the tick from its short end, along a path the animation can measure', () => {
+    render(<Checkbox label="Email" defaultChecked />);
+    const tick = box().querySelector('path');
+    expect(tick).toHaveAttribute('d', 'M4 12l5 5L20 6');
+    expect(tick).toHaveAttribute('pathLength', '1');
+    expect(tick).toHaveClass('checkbox-stroke');
+  });
+
+  it('keeps the mark out of the flow, so checking cannot move the row', () => {
+    render(<Checkbox label="Email" defaultChecked />);
+    expect(box().firstElementChild).toHaveClass('absolute', 'inset-0');
+  });
+
+  it('shows a dash when indeterminate and swaps it for a tick', () => {
     const { rerender } = render(<Checkbox label="All" checked={false} indeterminate />);
     expect(box()).toHaveAttribute('aria-checked', 'mixed');
     const [tick, dash] = marks();

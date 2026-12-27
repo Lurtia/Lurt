@@ -3,7 +3,6 @@
 // The box of a checkbox. Checkbox renders Base UI's parts with these styles;
 // CheckboxBox is the same picture for something else that is selectable, such
 // as an option of a multiple select.
-import { Check, Minus } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -11,7 +10,7 @@ import { cn } from '../../../lib/cn';
 export type CheckboxSize = 'sm' | 'md';
 
 export const checkboxBox = [
-  'grid shrink-0 place-items-center border-[1.5px] outline-hidden motion-state',
+  'relative grid shrink-0 border-[1.5px] outline-hidden motion-state checkbox-hold',
   'focus-visible:shadow-focus-accent',
   'data-unchecked:not-data-disabled:border-line-input data-unchecked:not-data-disabled:bg-surface',
   'data-unchecked:not-data-disabled:group-hover/choice:bg-surface-hover',
@@ -32,8 +31,30 @@ export const checkboxSizes: Record<CheckboxSize, string> = {
 };
 
 /**
- * The tick and the dash, stacked so one cross-fades into the other. While the
- * box empties, the mark that was there stays and leaves.
+ * One stroke of the mark. It draws itself in and takes itself back; Lucide's
+ * shapes, drawn here because the tick has to start at its short end.
+ */
+function Stroke({ path, inactive }: { path: string; inactive: boolean }) {
+  return (
+    <span className="checkbox-mark" data-inactive={inactive || undefined}>
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={path} pathLength={1} className="checkbox-stroke" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * The tick and the dash, stacked so one is taken back while the other is drawn.
+ * While the box empties, the mark that was there stays and leaves.
  */
 export function CheckboxMark({
   checked,
@@ -44,13 +65,17 @@ export function CheckboxMark({
   if ((checked || indeterminate) && dash !== indeterminate) setDash(indeterminate);
 
   return (
-    <span {...props} className={cn('grid *:col-start-1 *:row-start-1', props.className)}>
-      <span className="motion-swap" data-inactive={dash || undefined}>
-        <Check strokeWidth={3} />
-      </span>
-      <span className="motion-swap" data-inactive={!dash || undefined}>
-        <Minus strokeWidth={3} />
-      </span>
+    // Out of the flow: content that comes and goes would move the box's
+    // baseline, and the row around it with it.
+    <span
+      {...props}
+      className={cn(
+        'absolute inset-0 grid place-content-center *:col-start-1 *:row-start-1',
+        props.className,
+      )}
+    >
+      <Stroke path="M4 12l5 5L20 6" inactive={dash} />
+      <Stroke path="M5 12h14" inactive={!dash} />
     </span>
   );
 }
@@ -75,7 +100,7 @@ export function CheckboxBox({
       <CheckboxMark
         checked={checked}
         indeterminate={false}
-        className="motion-swap"
+        className="checkbox-mark"
         data-inactive={!checked || undefined}
       />
     </span>
