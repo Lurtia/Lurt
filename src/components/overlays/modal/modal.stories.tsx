@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
+import { Select } from '../../forms/select';
 import { TextField } from '../../forms/text-field';
 import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalType } from './modal';
 
@@ -120,3 +121,228 @@ export const AllStates: Story = {
     </div>
   ),
 };
+
+const unbroken = 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(2);
+
+/** Long words, more text than fits the screen and labels that wrap. */
+export const LongContent: Story = {
+  render: () => (
+    <Modal type="form">
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Long content</ModalTrigger>
+      <ModalContent
+        title={`Rename the project ${unbroken}`}
+        description={`It is now called ${unbroken}. ${'The new name shows everywhere. '.repeat(12)}`}
+        actions={
+          <>
+            <ModalClose render={<Button variant="ghost" size="md" />}>
+              Keep the name it has today
+            </ModalClose>
+            <ModalClose render={<Button size="md" />}>
+              Rename the project and tell everyone who has access
+            </ModalClose>
+          </>
+        }
+      >
+        {Array.from({ length: 8 }, (_, index) => (
+          <TextField key={index} size="md" label={`Alias ${index + 1}`} />
+        ))}
+      </ModalContent>
+    </Modal>
+  ),
+};
+
+const steps = [
+  { title: 'Invite people', description: 'They get an email with a link.', action: 'Invite' },
+  {
+    title: 'Check who you invite',
+    description: 'Everyone below can read, comment and edit. You can change that for each of them later.',
+    action: 'Send',
+  },
+  { title: 'Sent', description: '', action: 'Done' },
+];
+
+function Steps() {
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState(false);
+  const [note, setNote] = useState(false);
+  const { title, description, action } = steps[step]!;
+  return (
+    <Modal
+      type="form"
+      onOpenChangeComplete={(open) => {
+        if (open) return;
+        setStep(0);
+        setError(false);
+        setNote(false);
+      }}
+    >
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Invite</ModalTrigger>
+      <ModalContent
+        title={title}
+        description={description}
+        actions={
+          <>
+            <Button variant="ghost" size="md" onClick={() => setStep((step + 1) % steps.length)}>
+              Next step
+            </Button>
+            <ModalClose render={<Button size="md" />}>{action}</ModalClose>
+          </>
+        }
+      >
+        {step === 0 ? (
+          <TextField size="md" label="Email" error={error ? 'Enter an email address.' : undefined} />
+        ) : null}
+        {step < 2 ? (
+          <div className="flex gap-2">
+            <Button variant="soft" onClick={() => setError(!error)}>
+              Toggle error
+            </Button>
+            <Button variant="soft" onClick={() => setNote(!note)}>
+              Toggle note
+            </Button>
+          </div>
+        ) : null}
+        {note ? (
+          <p className="text-body-sm text-text-muted">
+            Guests cannot see other guests. They can leave at any time.
+          </p>
+        ) : null}
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** Content that changes while the modal is open: its height eases. */
+export const ContentChanges: Story = { render: () => <Steps /> };
+
+/** A select and a second modal inside a modal. Escape closes the top one only. */
+export const Nested: Story = {
+  render: () => (
+    <Modal type="form">
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit project</ModalTrigger>
+      <ModalContent
+        title="Edit project"
+        actions={<ModalClose render={<Button size="md" />}>Save</ModalClose>}
+      >
+        <Select
+          size="md"
+          label="Visibility"
+          defaultValue="team"
+          options={[
+            { value: 'team', label: 'Team' },
+            { value: 'public', label: 'Public' },
+          ]}
+        />
+        <Modal type="danger">
+          <ModalTrigger render={<Button variant="soft" className="self-start" />}>
+            Delete project
+          </ModalTrigger>
+          <ModalContent
+            title="Delete project?"
+            description="You cannot undo it."
+            actions={
+              <>
+                <ModalClose render={<Button variant="ghost" size="md" />}>Cancel</ModalClose>
+                <ModalClose render={<Button variant="danger" size="md" />}>Delete</ModalClose>
+              </>
+            }
+          />
+        </Modal>
+      </ModalContent>
+    </Modal>
+  ),
+};
+
+function Projects() {
+  const [names, setNames] = useState(['Atlas', 'Borealis']);
+  const [target, setTarget] = useState('');
+  const [open, setOpen] = useState(false);
+  return (
+    <Modal type="danger" open={open} onOpenChange={setOpen}>
+      <ul className="flex flex-col gap-2">
+        {names.map((name) => (
+          <li key={name} className="flex items-center gap-3 text-body-md">
+            {name}
+            <ModalTrigger
+              render={<Button variant="soft" />}
+              onClick={() => setTarget(name)}
+            >
+              Delete {name}
+            </ModalTrigger>
+          </li>
+        ))}
+      </ul>
+      <ModalContent
+        title={`Delete ${target}?`}
+        actions={
+          <>
+            <ModalClose render={<Button variant="ghost" size="md" />}>Cancel</ModalClose>
+            <ModalClose
+              render={<Button variant="danger" size="md" />}
+              onClick={() => setNames((all) => all.filter((other) => other !== target))}
+            >
+              Delete
+            </ModalClose>
+          </>
+        }
+      />
+    </Modal>
+  );
+}
+
+/** Deleting takes the trigger away with it: focus moves to what is left. */
+export const RemovesTrigger: Story = { render: () => <Projects /> };
+
+function Mounted() {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" size="md" onClick={() => setShown(true)}>
+        Show
+      </Button>
+      {shown ? (
+        <Modal defaultOpen onOpenChangeComplete={(open) => !open && setShown(false)}>
+          <Content type="confirm" />
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
+/** Mounted already open: it still fades in. */
+export const MountedOpen: Story = { render: () => <Mounted /> };
+
+function Rename() {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(0);
+  return (
+    <div className="flex items-center gap-3">
+      <Modal type="form" open={open} onOpenChange={setOpen}>
+        <ModalTrigger render={<Button variant="secondary" size="md" />}>Rename</ModalTrigger>
+        <ModalContent
+          title="Rename project"
+          render={
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSaved((count) => count + 1);
+                setOpen(false);
+              }}
+            />
+          }
+          actions={
+            <Button type="submit" size="md">
+              Save
+            </Button>
+          }
+        >
+          <TextField size="md" label="Name" />
+        </ModalContent>
+      </Modal>
+      <output className="text-body-sm text-text-muted">Saved {saved} times</output>
+    </div>
+  );
+}
+
+/** A form as the dialog itself. It cannot be sent again while it closes. */
+export const Form: Story = { render: () => <Rename /> };

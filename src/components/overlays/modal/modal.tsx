@@ -19,6 +19,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { EaseHeight } from './ease-height';
 import { FocusRescue } from './focus-rescue';
 
+/** The Figma "Type" property. */
 export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
 
 const ModalContext = createContext<{
@@ -35,6 +36,10 @@ export interface ModalProps extends BaseDialog.Root.Props {
   type?: ModalType;
 }
 
+/**
+ * A dialog on top of the page. Takes the props of Base UI's `Dialog.Root`, such
+ * as `open`, `defaultOpen` and `onOpenChange`.
+ */
 export function Modal({
   type = 'info',
   disablePointerDismissal,
@@ -71,9 +76,13 @@ export const ModalTrigger = BaseDialog.Trigger;
 /** Closes the modal. Pass the button as `render`. */
 export const ModalClose = BaseDialog.Close;
 
+/** Besides these, takes every prop of Base UI's `Dialog.Popup`, `ref` included. */
 export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'className' | 'title'> {
+  /** Merged with the dialog's classes; a conflicting class wins over the built-in one. */
   className?: string;
+  /** The heading, and the accessible name of the dialog. A change of plain text cross-fades. */
   title: ReactNode;
+  /** The text under the title, and the accessible description of the dialog. */
   description?: ReactNode;
   /** The glyph in the round mark of a `danger` modal; `null` leaves the mark out. @default <Trash2 /> */
   icon?: ReactNode;
@@ -81,7 +90,7 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
-  /** Where the dialog is portalled to. */
+  /** Where the dialog is portalled to. @default document.body */
   container?: BaseDialog.Portal.Props['container'];
 }
 
@@ -106,6 +115,7 @@ const fields = [
   '[role="spinbutton"]',
 ].join();
 
+/** The content of the dialog, its backdrop included. */
 export function ModalContent({
   className,
   title,
