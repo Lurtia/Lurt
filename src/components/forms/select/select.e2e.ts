@@ -510,6 +510,8 @@ test.describe('keyboard and focus', () => {
     const trigger = page.getByRole('combobox');
     await tabTo(page, trigger);
     await page.keyboard.press('Enter');
+    // A key pressed before the menu takes focus is lost.
+    await expect(active(page)).toBeFocused();
     await page.keyboard.press('End');
     await expect(active(page)).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Enter');
