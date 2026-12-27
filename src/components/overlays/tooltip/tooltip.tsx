@@ -74,7 +74,10 @@ export function Tooltip({
   ...props
 }: TooltipProps) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const isOpen = open ?? ownOpen;
+  const empty = label == null || typeof label === 'boolean' || label === '';
+  // Nothing would report the close of a tooltip that lost its text.
+  if (empty && ownOpen) setOwnOpen(false);
+  const isOpen = !empty && (open ?? ownOpen);
   const generatedId = useId();
   const popupId = id ?? generatedId;
 
@@ -116,7 +119,7 @@ export function Tooltip({
   return (
     <BaseTooltip.Root
       open={isOpen}
-      disabled={disabled}
+      disabled={disabled || empty}
       actionsRef={actionsRef}
       onOpenChange={(next, details) => {
         onOpenChange?.(next, details);
@@ -153,6 +156,8 @@ export function Tooltip({
             className={cn(
               'flex min-h-8.5 max-w-64 items-center rounded-[17px] px-3.5 py-2 text-label-sm',
               'shadow-float-label motion-pop',
+              // Forced colours drop the fill and the shadow.
+              'forced-colors:border',
               variants[variant].popup,
               className,
             )}
@@ -160,7 +165,7 @@ export function Tooltip({
             <BaseTooltip.Arrow className={cn(arrowStyles.sm, variants[variant].arrow)}>
               <ArrowShape size="sm" />
             </BaseTooltip.Arrow>
-            {label}
+            <span className="min-w-0 wrap-anywhere">{label}</span>
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>
