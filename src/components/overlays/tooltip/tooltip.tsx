@@ -18,6 +18,7 @@ import { ArrowShape, arrowStyles } from '../popup-arrow';
 import type { OverlayPlacement } from '../types';
 import { useLabelTransition } from './use-label-transition';
 
+/** The Figma "Style" property. */
 export type TooltipVariant = 'inverse' | 'accent';
 
 const variants: Record<TooltipVariant, { popup: string; arrow: string }> = {
@@ -25,36 +26,70 @@ const variants: Record<TooltipVariant, { popup: string; arrow: string }> = {
   accent: { popup: 'bg-accent text-on-accent', arrow: 'text-accent' },
 };
 
-/** Groups tooltips: once one is open, its neighbours open without a delay. */
+/**
+ * Groups tooltips: once one is open, its neighbours open without a delay.
+ * `delay` and `closeDelay` apply to all of them; `timeout` (400 ms by default)
+ * is how long after closing the next one still opens at once.
+ */
 export const TooltipProvider = BaseTooltip.Provider;
 
 export interface TooltipProps extends Omit<BaseTooltip.Popup.Props, 'className' | 'children'> {
+  /** Added to the bubble, as are `ref`, `style` and every other attribute. */
   className?: string;
-  /** The text of the bubble. */
+  /**
+   * The text of the bubble. A tooltip with no text (`null`, `false` or `''`)
+   * does not open.
+   */
   label: ReactNode;
   /**
    * The Figma "Style" property.
    * @default 'inverse'
    */
   variant?: TooltipVariant;
-  /** @default 'top' */
+  /**
+   * The side of the trigger. A side with no room gives way to another one.
+   * @default 'top'
+   */
   placement?: OverlayPlacement;
   /**
    * The element the tooltip describes. It must forward `ref` and props to the
-   * DOM, and has its own accessible name: a tooltip does not name it.
+   * DOM, and has its own accessible name: a tooltip does not name it. Nothing
+   * opens on touch or on a disabled button, so never put anything only in the
+   * label. Wrap other triggers, such as a `ModalTrigger`, with the tooltip
+   * rather than the other way round.
    */
   children: ReactElement;
+  /** Whether the tooltip is open, when you control it. */
   open?: boolean;
+  /**
+   * Whether it is open to begin with, when you do not.
+   * @default false
+   */
   defaultOpen?: boolean;
+  /** Called when hover, focus, Escape or a press asks to open or close it. */
   onOpenChange?: BaseTooltip.Root.Props['onOpenChange'];
   /** Keeps the tooltip from opening; the trigger itself stays usable. */
   disabled?: boolean;
-  /** How long the pointer rests on the trigger before it opens, in ms. */
+  /**
+   * How long the pointer rests on the trigger before it opens, in ms. Keyboard
+   * focus opens it at once.
+   * @default 600
+   */
   delay?: number;
+  /**
+   * How long it stays after the pointer has left, in ms.
+   * @default 0
+   */
   closeDelay?: number;
-  /** Distance from the trigger to the bubble; the arrow takes 6 of it. */
+  /**
+   * Distance from the trigger to the bubble; the arrow takes 6 of it.
+   * @default 12
+   */
   sideOffset?: number;
-  /** Where the popup is portalled to. */
+  /**
+   * Where the popup is portalled to.
+   * @default document.body
+   */
   container?: BaseTooltip.Portal.Props['container'];
 }
 
