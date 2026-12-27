@@ -1,7 +1,7 @@
 'use client';
 
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
@@ -11,6 +11,26 @@ export interface RadioGroupProps<Value = string> extends Omit<
   'className'
 > {
   className?: string;
+}
+
+/** Home and End pick the first and last radio, which Base UI leaves out. */
+function pickEnd(event: KeyboardEvent<HTMLDivElement>) {
+  const { key, currentTarget: group, target } = event;
+  if (event.defaultPrevented || (key !== 'Home' && key !== 'End')) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Not from a text field among the radios, nor from a group nested in this one.
+  const own = (element: Element) =>
+    element.getAttribute('role') === 'radio' && element.closest('[role="radiogroup"]') === group;
+  if (!own(target as Element)) return;
+
+  const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')].filter(
+    (radio) => own(radio) && radio.getAttribute('aria-disabled') !== 'true',
+  );
+  const radio = radios.at(key === 'Home' ? 0 : -1);
+  if (!radio) return;
+  event.preventDefault();
+  radio.focus();
+  radio.click();
 }
 
 /**
@@ -23,6 +43,7 @@ export function RadioGroup<Value = string>({
   value,
   defaultValue,
   onValueChange,
+  onKeyDown,
   ...props
 }: RadioGroupProps<Value>) {
   const root = useRef<HTMLDivElement>(null);
@@ -65,6 +86,10 @@ export function RadioGroup<Value = string>({
       onValueChange={(next, details) => {
         onValueChange?.(next, details);
         if (!details.isCanceled) setOwnValue(() => next);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        pickEnd(event);
       }}
       className={cn('flex flex-col items-start gap-4', className)}
     />
