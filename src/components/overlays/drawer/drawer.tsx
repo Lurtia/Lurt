@@ -14,8 +14,9 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { IconButton } from '../../forms/button';
+import { FocusRescue } from '../modal/focus-rescue';
 import type { OverlayPlacement } from '../types';
-import { useFocusRescue } from './use-focus-rescue';
+import { useFocusKeeper } from './use-focus-keeper';
 import { useScrollTabStop } from './use-scroll-tab-stop';
 import { useSheetHeight } from './use-sheet-height';
 
@@ -146,18 +147,18 @@ export function DrawerContent({
   const sheet = side === 'bottom' || side === 'top';
   const scrollTabStop = useScrollTabStop();
   const sheetHeight = useSheetHeight();
-  const focusRescue = useFocusRescue(opener);
+  const focusKeeper = useFocusKeeper();
   // On the header: it is always there, and the popup is its parent.
   const popupChild = useCallback(
     (node: HTMLDivElement | null) => {
-      const stopRescue = focusRescue(node);
+      const stopKeeping = focusKeeper(node);
       const stopEasing = sheet ? sheetHeight(node) : undefined;
       return () => {
-        stopRescue?.();
+        stopKeeping?.();
         stopEasing?.();
       };
     },
-    [sheet, focusRescue, sheetHeight],
+    [sheet, focusKeeper, sheetHeight],
   );
   const handle = sheet ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
@@ -208,6 +209,8 @@ export function DrawerContent({
             className,
           )}
         >
+          {/* For a drawer that deleted the button it was opened with. */}
+          {props.finalFocus === false ? null : <FocusRescue opener={opener} />}
           {side === 'bottom' ? handle : null}
           <div ref={popupChild} className="flex shrink-0 items-center gap-2">
             <BaseDrawer.Title className="min-w-0 flex-1 text-heading-h4 leading-[normal]">
