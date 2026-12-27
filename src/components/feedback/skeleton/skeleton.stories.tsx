@@ -132,3 +132,72 @@ export const Loading: Story = {
     );
   },
 };
+
+function Toggled({ long = false }: { long?: boolean }) {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="flex w-full max-w-80 flex-col items-start gap-4">
+      <Button variant="secondary" size="md" onClick={() => setLoading((value) => !value)}>
+        {loading ? 'Finish loading' : 'Load again'}
+      </Button>
+      <SkeletonContent
+        data-testid="region"
+        className={`${card} self-stretch p-6`}
+        loading={loading}
+        skeleton={
+          <div className="flex flex-col gap-2">
+            <Skeleton shape="title" />
+            <Skeleton />
+          </div>
+        }
+      >
+        <div className="flex flex-col items-start gap-3 wrap-anywhere">
+          <p className="text-body-sm text-text">
+            {long
+              ? 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft. ' +
+                'The report covers every region, the changes since last quarter and what is planned ' +
+                'for the next one. Figures are provisional until the books close.'
+              : 'Ready.'}
+          </p>
+          {long ? (
+            <Button variant="secondary" size="sm" onClick={() => setLoading(true)}>
+              Refresh
+            </Button>
+          ) : null}
+        </div>
+      </SkeletonContent>
+      <p className="text-body-xs text-text-muted">What follows the card.</p>
+    </div>
+  );
+}
+
+/** The content is taller than its skeleton: the height eases to it and back. */
+export const Resizing: Story = {
+  render: () => <Toggled long />,
+};
+
+/** The content is shorter than its skeleton. */
+export const Shrinking: Story = {
+  render: () => <Toggled />,
+};
+
+/** Lines and titles give way to their neighbours; circles and buttons keep their size. */
+export const InARow: Story = {
+  render: () => (
+    <div className="flex w-full max-w-80 flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Skeleton shape="circle" />
+        <Skeleton />
+      </div>
+      <div className="flex items-center gap-3">
+        <Skeleton shape="title" />
+        <Skeleton shape="title" />
+        <Skeleton shape="button" />
+      </div>
+      <div className="flex gap-3">
+        <Skeleton shape="block" />
+        <Skeleton shape="block" />
+      </div>
+    </div>
+  ),
+};
