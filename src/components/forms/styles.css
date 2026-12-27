@@ -154,3 +154,42 @@
     transition-property: background-color;
   }
 }
+
+/* A row of a select's list folding away or unfolding (10). A grid track, so a
+   wrapped label needs no measuring. Unfolding starts from @starting-style, in
+   the same frame as the rows that fold: a frame apart, the list would dip and
+   come back. Without motion the rows only fade, and the list changes size once,
+   between the fade out and the fade in. */
+@utility select-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &[data-entering] {
+    @starting-style {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
+  &[data-ending-style] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s, var(--lurt-duration-base);
+    transition-delay: var(--lurt-duration-base);
+
+    &[data-ending-style] {
+      transition-delay: var(--lurt-duration-base), 0s;
+    }
+  }
+}
