@@ -31,7 +31,7 @@ describe('Spinner', () => {
     const spinner = screen.getByRole('status');
     expect(spinner).toHaveClass(className);
     expect(spinner.querySelector('[stroke-linecap="round"]')).toHaveAttribute('stroke-width', line);
-    expect(spinner.querySelector('svg')).toHaveClass('animate-spin');
+    expect(spinner.querySelector('svg')).toHaveClass('animate-spinner');
   });
 
   it('is accent by default and can be neutral', () => {
