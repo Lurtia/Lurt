@@ -19,6 +19,11 @@ import {
 } from './sidebar';
 import * as stories from './sidebar.stories';
 
+// Of the definition of done (docs/quality.md), these do not apply: there is no
+// popup, so no Escape, focus trap or return to a trigger; nothing is a form
+// control, loads or has an error; a navigation list is not a composite widget,
+// so Tab moves through it and there are no arrow keys; the design has no swipe;
+// and a badge that changes is not announced, as it is part of its item's name.
 const Example = ({ badge, ...props }: SidebarProps & { badge?: string }) => (
   <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
     <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
