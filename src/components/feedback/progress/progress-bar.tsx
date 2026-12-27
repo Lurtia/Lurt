@@ -7,14 +7,27 @@ import { progressBg, type ProgressTone } from './tones';
 import { filledShare, finiteValue } from './value';
 
 export interface ProgressBarProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
+  /** Added to the root, after the component's own classes. */
   className?: string;
-  /** Between `min` and `max`, 0 to 100 unless set. A Spinner is for work of unknown length. @default 0 */
+  /**
+   * Between `min` and `max`, 0 to 100 unless set; a value outside stops at the
+   * end, and one that is not a number counts as `min`. A Spinner is for work of
+   * unknown length.
+   * @default 0
+   */
   value?: number;
-  /** @default 'accent' */
+  /**
+   * Colour only: say in words what it means, such as "Failed" beside the bar.
+   * @default 'accent'
+   */
   tone?: ProgressTone;
 }
 
-/** Name it with `aria-label`, `aria-labelledby` or a `Progress.Label` child. */
+/**
+ * A `progressbar` that fills from the start of the line. Name it with
+ * `aria-label`, `aria-labelledby` or a `Progress.Label` child. It does not
+ * announce itself: mark what is loading with `aria-busy` and announce the end.
+ */
 export function ProgressBar({
   className,
   value = 0,

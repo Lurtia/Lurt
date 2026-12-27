@@ -8,6 +8,7 @@ import { progressStroke, type ProgressTone } from './tones';
 import { useArcShare } from './use-arc-share';
 import { figureText, filledShare, finiteValue } from './value';
 
+/** 64px (`md`) or 128px (`lg`) across. */
 export type ProgressCircleSize = 'md' | 'lg';
 
 // Diameter and line width in px, as drawn: the 64px ring and the 128px example.
@@ -19,18 +20,32 @@ const sizes = {
 const subscribe = () => () => {};
 
 export interface ProgressCircleProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
+  /** Added to the root, after the component's own classes. */
   className?: string;
-  /** Between `min` and `max`, 0 to 100 unless set. @default 0 */
+  /**
+   * Between `min` and `max`, 0 to 100 unless set; a value outside stops at the
+   * end, and one that is not a number counts as `min`.
+   * @default 0
+   */
   value?: number;
-  /** @default 'accent' */
+  /**
+   * Colour only: say in words what it means.
+   * @default 'accent'
+   */
   tone?: ProgressTone;
   /** 64px or 128px. @default 'md' */
   size?: ProgressCircleSize;
-  /** A word under the percentage, such as "used". */
+  /**
+   * A word under the figure, such as "used". It describes the progressbar, and
+   * wraps inside the ring: keep it short.
+   */
   caption?: ReactNode;
 }
 
-/** A ring with the percentage in it. Name it with `aria-label` or `aria-labelledby`. */
+/**
+ * A `progressbar` drawn as a ring, with the percentage in it, or the value in
+ * `format`. Name it with `aria-label` or `aria-labelledby`.
+ */
 export function ProgressCircle({
   className,
   value = 0,

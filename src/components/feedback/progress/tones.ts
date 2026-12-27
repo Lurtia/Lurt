@@ -1,3 +1,4 @@
+/** The colour of the filled part. */
 export type ProgressTone = 'accent' | 'success' | 'warning' | 'danger';
 
 export const progressBg: Record<ProgressTone, string> = {
