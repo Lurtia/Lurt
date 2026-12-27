@@ -53,15 +53,22 @@ const itemStyles: Record<AccordionVariant, string> = {
   ),
   // The line between two items.
   plain:
-    'not-last:pb-px after:absolute after:inset-x-4 after:bottom-0 after:h-px after:bg-divider last:after:hidden',
+    'group/item not-last:pb-px after:absolute after:inset-x-4 after:bottom-0 after:h-px after:bg-divider last:after:hidden',
 };
 
 const triggerStyles: Record<AccordionVariant, string> = {
-  tiles: 'min-h-14 pr-4 pl-5',
+  tiles: 'min-h-14 pr-4 pl-5 motion-state',
   // Its hover tile keeps 2px from the line, as in the simple table.
   plain: cn(
     'my-0.5 min-h-13 rounded-[6px] px-4 not-data-disabled:hover:bg-surface-hover',
     'focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-focus-ring)]',
+    // The outer tiles are concentric with the card: its 24px radius less the 8px
+    // to its edge, so they drop their margin on that side and keep the item's
+    // height. An open last item ends in its answer, so its title keeps the small
+    // corners there.
+    'group-first/item:mt-0 group-first/item:min-h-13.5 group-last/item:mb-0 group-last/item:min-h-13.5',
+    'group-first/item:rounded-t-[16px] group-last/item:not-data-panel-open:rounded-b-[16px]',
+    'motion-tile',
   ),
 };
 
@@ -85,7 +92,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-left text-label-lg font-semibold text-text outline-hidden motion-state',
+            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-left text-label-lg font-semibold text-text outline-hidden',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
             triggerStyles[variant],
           )}
