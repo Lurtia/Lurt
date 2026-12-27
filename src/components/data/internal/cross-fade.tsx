@@ -34,6 +34,8 @@ export interface CrossFadeProps {
   className?: string;
 }
 
+const current = ':scope > :not([inert])';
+
 /** One of the stacked contents. Says when it has left the page. */
 function Layer({
   as: Box,
@@ -63,6 +65,14 @@ export function CrossFade({
 
   const box = useRef<HTMLElement>(null);
   const size = useRef({ width: 0, height: 0 });
+  // The width of the content on show, which it keeps while it fades out.
+  const contentWidth = useRef(0);
+  const measure = () => {
+    const element = box.current!;
+    const layer = element.querySelector<HTMLElement>(current);
+    size.current = sizeOf(element);
+    if (layer) contentWidth.current = sizeOf(layer).width;
+  };
   const measuredId = useRef(id);
   const running = useRef<Animation[]>([]);
 
@@ -72,13 +82,22 @@ export function CrossFade({
     const { width, height } = size.current;
     if (measuredId.current !== id) {
       measuredId.current = id;
+      const layer = element.querySelector<HTMLElement>(current);
+      // Set if this content is coming back before it was gone.
+      const held = layer?.style.width;
+      if (inline) {
+        // Out of the flow a cut text would spread to its full width.
+        for (const leaving of element.querySelectorAll<HTMLElement>(':scope > [inert]')) {
+          leaving.style.width ||= `${contentWidth.current}px`;
+        }
+        if (layer) layer.style.width = '';
+      }
       if (typeof element.animate === 'function' && !prefersReducedMotion()) {
         // Measure the new size, not one still on its way from the last change.
         for (const animation of running.current) animation.cancel();
         const next = sizeOf(element);
         // Read before the box starts to move. One pixel of slack: the two widths
         // are rounded differently.
-        const layer = element.querySelector<HTMLElement>(':scope > :not([inert])');
         const text = layer?.firstElementChild;
         const cut = text ? text.scrollWidth > text.clientWidth + 1 : false;
         const overflow = clip ? { overflow: 'clip' } : {};
@@ -103,23 +122,23 @@ export function CrossFade({
         // New content that fits is laid out at its final width from the start,
         // so it does not truncate or move while the box is still growing to it.
         // Text that will be cut anyway follows the edge: its final width can
-        // still change, for instance while a dot slides in beside it.
-        if (inline && layer && !cut) {
+        // still change, for instance while a dot slides in beside it. Content
+        // coming back starts from the width it left with.
+        if (inline && layer && (held || !cut)) {
           const final = { minWidth: `${next.width}px` };
-          running.current.push(layer.animate([final, final], timing));
+          const first = held ? { minWidth: held } : final;
+          running.current.push(layer.animate([first, final], timing));
         }
       }
     }
-    size.current = sizeOf(element);
+    measure();
   });
 
   // The content can change size without this component rendering.
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const observer = new ResizeObserver(() => {
-      size.current = sizeOf(element);
-    });
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
