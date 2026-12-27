@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState, type FormEvent } from 'react';
 
-import { Select, type SelectOptions } from './select';
+import { Modal, ModalClose, ModalContent, ModalTrigger } from '../../overlays/modal';
+import { Button } from '../button';
+import { Select, type SelectOptions, type SelectProps } from './select';
 
 const sizes = ['sm', 'md', 'lg'] as const;
 const states = ['default', 'hover', 'open', 'filled', 'error', 'disabled'] as const;
@@ -51,13 +54,16 @@ const meta = {
     label: { control: 'text' },
     helper: { control: 'text' },
     error: { control: 'text' },
+    placeholder: { control: 'text' },
     searchable: { control: 'boolean' },
+    multiple: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    required: { control: 'boolean' },
     options: { control: false },
   },
   decorators: [
     (Story) => (
-      <div className="w-max rounded-xl bg-surface p-6">
+      <div className="w-max max-w-full rounded-xl bg-surface p-6">
         <Story />
       </div>
     ),
@@ -68,9 +74,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
+  // A value is one option or a list of them: start over when that changes.
   render: (args) => (
-    <div className="w-70">
-      <Select {...args} />
+    <div className="w-70 max-w-full">
+      <Select key={String(args.multiple)} {...args} />
     </div>
   ),
 };
@@ -157,5 +164,164 @@ export const Widths: Story = {
         </div>
       ))}
     </div>
+  ),
+};
+
+const long = 'Everything that was changed in the last thirty days, newest first';
+const word = 'Antidisestablishmentarianism'.repeat(3);
+
+const longOptions: SelectOptions = [
+  { value: 'long', label: long },
+  { value: 'word', label: word },
+  { label: `Archive: ${long}`, options: [{ value: 'old', label: 'Older' }] },
+];
+
+/** A long value is cut in the field and whole in the menu, where it wraps. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex h-112 w-70 max-w-full flex-col gap-4">
+      <Select
+        size="md"
+        label={`${long} ${word}`}
+        helper={long}
+        options={longOptions}
+        defaultValue="long"
+      />
+      <Select size="md" label="Search" options={longOptions} searchable multiple />
+    </div>
+  ),
+};
+
+const many: SelectOptions = Array.from({ length: 300 }, (_, index) => ({
+  value: String(index + 1),
+  label: `Option ${index + 1}`,
+}));
+
+/** No options, one, hundreds, and nothing but the field. */
+export const Content: Story = {
+  render: () => (
+    <div className="flex h-112 w-70 max-w-full flex-col gap-4">
+      <Select aria-label="No options" options={[]} />
+      <Select aria-label="No options, searchable" options={[]} searchable />
+      <Select aria-label="One option" options={[{ value: 'one', label: 'Only one' }]} />
+      <Select aria-label="Many options" options={many} defaultValue="150" />
+      <Select aria-label="Many options, searchable" options={many} searchable />
+    </div>
+  ),
+};
+
+/** Where there is no room below, the menu opens above the field. */
+export const AtTheBottom: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div className="flex h-dvh w-70 flex-col justify-end p-4">
+      <Select aria-label="Plain" options={cities} />
+      <Select aria-label="Searchable" options={cities} searchable />
+    </div>
+  ),
+};
+
+const fruit = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'banana', label: 'Banana' },
+];
+const more = [
+  { value: 'cherry', label: 'Cherry' },
+  { value: 'damson', label: 'Damson' },
+];
+const vegetables = { label: 'Vegetables', options: [{ value: 'leek', label: 'Leek' }] };
+
+function MotionDemo(props: Partial<SelectProps<false>>) {
+  const [loaded, setLoaded] = useState(true);
+  const [extra, setExtra] = useState(false);
+  const [value, setValue] = useState<string | null>(null);
+  const options: SelectOptions = loaded
+    ? [...fruit, ...(extra ? [...more, vegetables] : [])]
+    : [];
+
+  // The browser tests press the buttons by script, which leaves the menu open.
+  return (
+    <div className="flex h-112 items-start gap-6">
+      <div className="w-70">
+        <Select
+          {...props}
+          size="md"
+          label="Food"
+          options={options}
+          value={value}
+          onValueChange={setValue}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Button variant="secondary" onClick={() => setExtra((on) => !on)}>
+          Toggle more options
+        </Button>
+        <Button variant="secondary" onClick={() => setLoaded((on) => !on)}>
+          Toggle all options
+        </Button>
+        <Button variant="secondary" onClick={() => setValue((now) => (now ? null : 'banana'))}>
+          Toggle value
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Options and the value change from outside. */
+export const Motion: Story = {
+  render: () => <MotionDemo />,
+};
+
+export const MotionSearch: Story = {
+  render: () => <MotionDemo searchable />,
+};
+
+function FormDemo() {
+  const [sent, setSent] = useState('');
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSent(new URLSearchParams(new FormData(event.currentTarget) as never).toString());
+  };
+  return (
+    <form className="flex h-112 w-70 max-w-full flex-col gap-4" onSubmit={submit}>
+      <input aria-label="Before" className="rounded-full border border-line-input px-3" />
+      <Select label="City" name="city" options={cities} required />
+      <Select
+        label="Teams"
+        name="teams"
+        options={teams}
+        multiple
+        searchable
+        defaultValue={['design']}
+      />
+      <div className="flex gap-2">
+        <Button type="submit">Send</Button>
+        <Button type="reset" variant="secondary">
+          Reset
+        </Button>
+      </div>
+      <output className="text-body-sm text-text">{sent}</output>
+    </form>
+  );
+}
+
+/** Submitted, validated and reset by the browser's own form. */
+export const InForm: Story = {
+  render: () => <FormDemo />,
+};
+
+/** The menu stays above the dialog, and Escape closes only the menu. */
+export const InModal: Story = {
+  render: () => (
+    <Modal>
+      <ModalTrigger render={<Button variant="secondary">Open dialog</Button>} />
+      <ModalContent
+        title="Preferences"
+        actions={<ModalClose render={<Button variant="primary">Done</Button>} />}
+      >
+        <Select size="md" label="City" options={cities} />
+        <Select size="md" label="Team" options={teams} searchable />
+      </ModalContent>
+    </Modal>
   ),
 };

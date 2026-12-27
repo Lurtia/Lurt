@@ -1,15 +1,20 @@
 export interface SelectOption {
+  /** What the form and `onValueChange` get. Unique among the options. */
   value: string;
+  /** The text of the option, which the search and typing look through. */
   label: string;
+  /** Shown, but not to be picked. @default false */
   disabled?: boolean;
 }
 
 export interface SelectOptionGroup {
   /** The heading above these options. */
   label: string;
+  /** A group without any is left out. */
   options: readonly SelectOption[];
 }
 
+/** Single options, groups of them, or both. */
 export type SelectOptions = ReadonlyArray<SelectOption | SelectOptionGroup>;
 
 export interface Section {
