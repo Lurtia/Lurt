@@ -1,10 +1,14 @@
 'use client';
 
+import { useDirection } from '@base-ui/react/direction-provider';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import {
   createContext,
   useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
   type ReactNode,
 } from 'react';
 
@@ -28,6 +32,13 @@ export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'c
   fullWidth?: boolean;
 }
 
+/** Moves the pill to where it now belongs without sliding there; its fade stays. */
+function snap(pill: HTMLElement) {
+  pill.style.transitionProperty = 'opacity';
+  void getComputedStyle(pill).translate;
+  pill.style.transitionProperty = '';
+}
+
 /** One of a few options, always selected: give it `value` or `defaultValue`. */
 export function SegmentedControl({
   className,
@@ -38,11 +49,38 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const { ref, style, hidden } = useIndicator<HTMLDivElement>('[data-checked]');
 
-  const sliding = style !== undefined;
+  // A control inside a hidden panel measures as nothing: no pill until it shows,
+  // or it would grow out of the corner.
+  const sliding =
+    style !== undefined &&
+    parseFloat((style as Record<string, string>)['--indicator-width'] ?? '0') > 0;
+
+  // A first selection made after mounting fades its pill in.
+  const [startedEmpty, setStartedEmpty] = useState(false);
+  useLayoutEffect(() => {
+    setStartedEmpty(!ref.current?.querySelector('[data-checked]'));
+  }, [ref]);
+
+  // The pill slides from one selection to the next. When the segment itself
+  // moved or resized (a new label, a narrower window, one more segment), its
+  // label is already there, so the pill goes with it at once.
+  const pill = useRef<HTMLSpanElement>(null);
+  const previous = useRef<Element | null>(null);
+  const position = style && Object.values(style).join(' ');
+  useLayoutEffect(() => {
+    const checked = ref.current?.querySelector('[data-checked]') ?? null;
+    const appearing = previous.current === null;
+    if (pill.current && checked && (appearing || checked === previous.current)) snap(pill.current);
+    previous.current = checked;
+  }, [ref, position, hidden]);
+
+  // Changes an attribute when the direction does, which has the pill measured again.
+  const direction = useDirection();
 
   return (
     <SegmentedContext.Provider value={{ size, fullWidth, sliding }}>
       <RadioGroup
+        data-direction={direction}
         {...props}
         ref={ref}
         className={cn(
@@ -55,11 +93,13 @@ export function SegmentedControl({
       >
         {sliding ? (
           <span
+            ref={pill}
             aria-hidden
             className={cn(
               'motion-indicator -z-10 rounded-full bg-accent',
               // Under reduced motion and in forced colours the segments show it.
               'motion-reduce:hidden forced-colors:hidden',
+              startedEmpty && 'starting:opacity-0',
             )}
             style={style}
             data-hidden={hidden || undefined}
