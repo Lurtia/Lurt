@@ -52,6 +52,8 @@ src/components/<group>/
 
 Put one `motion-*` utility on the element that changes. They set the transition, the hidden state and reduced motion, from [theme tokens](../src/styles/motion.css). Do not add your own `transition-*`, `duration-*` or `ease-*` on the same element.
 
+Where no `motion-*` utility fits, a component-specific transition may live in the group's `styles.css` as its own utility or keyframes, built on the `--lurt-duration-*` and `--lurt-ease-*` variables and handling reduced motion itself.
+
 | Utility | For |
 |---|---|
 | `motion-state` | anything with hover, press, focus, checked or selected |
