@@ -2,10 +2,15 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, type ComponentProps, type CSSProperties } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
-import { TransitionList } from '../transition-list';
 import { paginationRange } from './pagination-range';
 
 export type PaginationItemType = 'number' | 'previous' | 'next';
@@ -38,19 +43,86 @@ export function PaginationItem({
       focusableWhenDisabled
       {...props}
       className={cn(
-        'relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full select-none',
+        'relative isolate grid size-9 shrink-0 cursor-pointer place-items-center rounded-full select-none',
         'text-label-md text-text outline-hidden',
-        'motion-state focus-visible:shadow-focus-accent',
+        'motion-indicated focus-visible:shadow-focus-accent',
+        'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
         current
           ? 'bg-accent text-on-accent'
-          : 'not-data-disabled:hover:bg-surface-hover not-data-disabled:active:bg-surface-pressed',
+          : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
         className,
       )}
     >
       {children ?? arrow?.icon}
     </BaseButton>
   );
+}
+
+/**
+ * The label of a slot. When the slot's content changes, a number that stays in
+ * the pager glides to its new slot (drawn once in each, so the two cross-fade
+ * on the same spot), and one that leaves or arrives takes a step the way the
+ * numbers are moving, out of sight before it reaches a neighbour.
+ */
+function SlotLabel({
+  slot,
+  items,
+  before,
+  direction,
+}: {
+  slot: number;
+  items: (number | string)[];
+  before: (number | string)[];
+  direction: 1 | -1;
+}) {
+  const item = items[slot]!;
+  const previous = before[slot] ?? item;
+  const changed = item !== previous;
+  const text = (value: number | string) => (typeof value === 'number' ? value : '…');
+  // How many slots away the label comes from, or goes to.
+  const from = before.indexOf(item);
+  const to = items.indexOf(previous);
+  const offset = (slots: number) =>
+    ({ '--step': `calc(${slots} * (100% + 0.25rem))` }) as CSSProperties;
+  const box =
+    'pointer-events-none col-start-1 row-start-1 grid size-full place-items-center motion-step';
+
+  const labels = [
+    <span
+      key={item}
+      style={changed ? offset(from === -1 ? direction : from - slot) : undefined}
+      className={cn(
+        box,
+        changed && 'starting:opacity-0 motion-safe:starting:translate-x-(--step)',
+        changed && from === -1 && '[--step-wait:var(--lurt-duration-instant)]',
+      )}
+    >
+      {text(item)}
+    </span>,
+  ];
+  if (changed) {
+    labels.push(
+      <span
+        key={previous}
+        aria-hidden
+        data-leaving=""
+        style={offset(to === -1 ? -direction : to - slot)}
+        className={cn(
+          box,
+          'opacity-0 motion-safe:translate-x-(--step)',
+          to === -1 && '[--step-fade:var(--lurt-duration-instant)]',
+        )}
+      >
+        {text(previous)}
+      </span>,
+    );
+  }
+
+  // Keyed by what they show, so the span that was current carries on from where
+  // it is, also when the page changes again half way. The order is fixed: a
+  // span that React moves in the DOM starts its transition over.
+  return labels.sort((a, b) => String(a.key).localeCompare(String(b.key)));
 }
 
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'> {
@@ -87,57 +159,97 @@ export function Pagination({
     onPageChange?.(next);
   };
 
-  // The items are a fixed size, so where the pill goes is arithmetic: no
-  // measuring while numbers are still growing in and out.
+  // What the slots showed before the last change, to step from.
+  const [trail, setTrail] = useState({
+    page: current,
+    items,
+    before: items,
+    direction: 1 as 1 | -1,
+  });
+  const shown = items.join();
+  if (trail.page !== current || trail.items.join() !== shown) {
+    const moved = trail.items.join() !== shown;
+    setTrail({
+      page: current,
+      items,
+      before: moved ? trail.items : trail.before,
+      direction: moved ? (current < trail.page ? -1 : 1) : trail.direction,
+    });
+  }
+
+  // A slot keeps its button, so after a step the focus would be on another
+  // page. It follows the current one instead.
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (!list.current?.contains(focused) || !focused?.hasAttribute('data-slot')) return;
+    list.current
+      .querySelector<HTMLElement>('[data-slot][aria-current]')
+      ?.focus({ preventScroll: true });
+  }, [shown]);
+
+  // The items are a fixed size, so where the pill goes is arithmetic.
   const pill = {
     '--indicator-left': `calc(${items.indexOf(current) + 1} * 2.5rem)`,
     '--indicator-width': '2.25rem',
     '--indicator-height': '2.25rem',
   } as CSSProperties;
 
-  const filled = 'aria-[current=page]:bg-transparent';
+  // The pill sits between the hover fills and the numbers.
+  const layered = 'isolation-auto before:-z-20';
 
   return (
     <nav aria-label="Pagination" {...props} className={cn('w-max', className)}>
-      <ul className="relative flex items-center gap-1">
+      <ul ref={list} className="relative isolate flex items-center gap-1">
         <li
           aria-hidden
-          className={cn('motion-indicator rounded-full', disabled ? 'bg-disabled-bg' : 'bg-accent')}
+          className={cn(
+            'motion-indicator -z-10 rounded-full',
+            disabled ? 'bg-disabled-bg' : 'bg-accent',
+          )}
           style={pill}
         />
         <li>
           <PaginationItem
             type="previous"
+            className={layered}
             disabled={disabled || current === 1}
             onClick={() => go(current - 1)}
           />
         </li>
-        <TransitionList itemClassName="[--collapse-gap:0.25rem]">
-          {items.map((item) =>
-            typeof item === 'number' ? (
+        {items.map((item, slot) => {
+          const gap = typeof item !== 'number';
+          return (
+            // The slots never move or change in number; their content does.
+            <li key={slot}>
               <PaginationItem
-                key={item}
-                aria-label={`Page ${item}`}
+                data-slot=""
+                aria-label={gap ? undefined : `Page ${item}`}
+                aria-hidden={gap || undefined}
                 current={item === current}
-                disabled={disabled}
-                className={filled}
-                onClick={() => go(item)}
+                disabled={disabled || gap}
+                focusableWhenDisabled={!gap}
+                className={cn(
+                  layered,
+                  'aria-[current=page]:bg-transparent',
+                  gap && 'data-disabled:cursor-default data-disabled:text-text',
+                )}
+                onClick={gap ? undefined : () => go(item)}
               >
-                {item}
+                <SlotLabel
+                  slot={slot}
+                  items={items}
+                  before={trail.before}
+                  direction={trail.direction}
+                />
               </PaginationItem>
-            ) : (
-              <span
-                key={item}
-                className="grid size-9 place-items-center text-label-md text-text select-none"
-              >
-                …
-              </span>
-            ),
-          )}
-        </TransitionList>
+            </li>
+          );
+        })}
         <li>
           <PaginationItem
             type="next"
+            className={layered}
             disabled={disabled || current === total}
             onClick={() => go(current + 1)}
           />

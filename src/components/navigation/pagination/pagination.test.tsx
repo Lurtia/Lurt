@@ -11,15 +11,34 @@ const next = () => screen.getByRole('button', { name: 'Next page' });
 
 describe('paginationRange', () => {
   it.each([
-    [1, 12, [1, 2, 3, 'end-gap', 12]],
+    [1, 12, [1, 2, 3, 4, 5, 'end-gap', 12]],
     [4, 12, [1, 2, 3, 4, 5, 'end-gap', 12]],
-    [6, 12, [1, 'start-gap', 5, 6, 7, 'end-gap', 12]],
-    [12, 12, [1, 'start-gap', 10, 11, 12]],
+    [5, 12, [1, 'start-gap', 4, 5, 6, 'end-gap', 12]],
+    [8, 12, [1, 'start-gap', 7, 8, 9, 'end-gap', 12]],
+    [9, 12, [1, 'start-gap', 8, 9, 10, 11, 12]],
+    [12, 12, [1, 'start-gap', 8, 9, 10, 11, 12]],
     [1, 1, [1]],
     [2, 3, [1, 2, 3]],
-    [1, 5, [1, 2, 3, 4, 5]],
+    [4, 7, [1, 2, 3, 4, 5, 6, 7]],
+    [5, 8, [1, 'start-gap', 4, 5, 6, 7, 8]],
   ])('page %i of %i', (current, count, expected) => {
     expect(paginationRange(current, count)).toEqual(expected);
+  });
+
+  it.each([0, 1, 2])('keeps its number of slots on every page, siblingCount %i', (siblings) => {
+    for (let count = 1; count <= 20; count += 1) {
+      for (let current = 1; current <= count; current += 1) {
+        const items = paginationRange(current, count, siblings);
+        expect(items).toHaveLength(Math.min(count, 2 * siblings + 5));
+        expect(items).toContain(current);
+        // A gap never stands for a single page.
+        items.forEach((item, index) => {
+          if (typeof item !== 'number') {
+            expect(Number(items[index + 1]) - Number(items[index - 1])).toBeGreaterThan(2);
+          }
+        });
+      }
+    }
   });
 
   it('widens with siblingCount', () => {
@@ -53,6 +72,34 @@ describe('Pagination', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Page 5' })).not.toBeInTheDocument(),
     );
+  });
+
+  it('keeps the same slots while the numbers step through them', async () => {
+    const { container } = render(<Pagination count={12} defaultPage={6} />);
+    const slots = () => Array.from(container.querySelectorAll('[data-slot]'));
+    const before = slots();
+    expect(before).toHaveLength(7);
+    for (const target of [7, 8, 9, 12, 1]) {
+      await userEvent.click(page(target));
+      expect(slots()).toEqual(before);
+    }
+  });
+
+  it('shows the number that steps out to no one', async () => {
+    const { container } = render(<Pagination count={12} defaultPage={6} />);
+    expect(container.querySelector('[data-leaving]')).not.toBeInTheDocument();
+    await userEvent.click(page(7));
+    const leaving = Array.from(container.querySelectorAll('[data-leaving]'));
+    expect(leaving.map((label) => label.textContent)).toEqual(['5', '6', '7']);
+    for (const label of leaving) expect(label).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('moves focus along with the current page', async () => {
+    render(<Pagination count={12} defaultPage={6} />);
+    page(7).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(page(7)).toHaveFocus();
+    expect(page(7)).toHaveAttribute('aria-current', 'page');
   });
 
   it('follows a controlled page', async () => {

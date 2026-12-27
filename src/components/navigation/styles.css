@@ -2,7 +2,7 @@
    selectors Tailwind cannot express here. These cover what the shared motion-*
    utilities cannot: parts that change size. */
 
-/* A crumb, a page number or a part of a row that joins, leaves or folds away
+/* A crumb or a part of a row that joins, leaves or folds away
    (data-collapsed). Takes one child of any width. Set --collapse-gap to the
    row's gap so the gap closes with it, and --collapse-bleed if the child casts a
    shadow further than its focus ring. */
@@ -173,6 +173,15 @@
       transition-duration: var(--lurt-duration-quick);
     }
   }
+}
+
+/* A number that moves into or out of its pagination slot. --step-fade shortens
+   the fade of one that leaves the pager, --step-wait holds back one that joins. */
+@utility motion-step {
+  transition-property: translate, opacity;
+  transition-duration: var(--lurt-duration-base), var(--step-fade, var(--lurt-duration-base));
+  transition-delay: 0s, var(--step-wait, 0s);
+  transition-timing-function: var(--lurt-ease-standard);
 }
 
 /* A label that turns semibold when selected. The variable font animates it. */
