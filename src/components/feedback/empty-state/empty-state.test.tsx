@@ -1,8 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { EmptyState } from './empty-state';
+import { Presence } from '../../../lib/presence';
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { EmptyState, type EmptyStateProps } from './empty-state';
+import * as stories from './empty-state.stories';
 
 const icon = (container: HTMLElement) =>
   container
@@ -123,5 +127,224 @@ describe('EmptyState', () => {
     rerender(<EmptyState type="error" title="Something went wrong" />);
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('No projects yet')).not.toBeInTheDocument());
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('makes its title a heading, of level 3 unless told otherwise', () => {
+    const { rerender } = render(<EmptyState title="Nothing here" />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Nothing here' })).toBeInTheDocument();
+    rerender(<EmptyState title="Nothing here" headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Nothing here' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+  });
+
+  it('hides its icon from assistive technology', () => {
+    const { container } = render(<EmptyState title="Title" />);
+    expect(container.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['nothing', undefined],
+    ['an empty string', ''],
+    ['false', false],
+    ['an empty list', []],
+  ])('leaves no room for a part that is %s', (_, value) => {
+    render(
+      <EmptyState data-testid="empty" icon={null} title={value} description={value} action={value}>
+        {value}
+      </EmptyState>,
+    );
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByTestId('empty').querySelectorAll('.motion-reflow')).toHaveLength(0);
+  });
+
+  it('shows a zero', () => {
+    render(<EmptyState title={0}>{0}</EmptyState>);
+    expect(screen.getByRole('heading', { name: '0' })).toBeInTheDocument();
+    expect(screen.getAllByText('0')).toHaveLength(2);
+  });
+
+  it('takes a list of hundreds as its own content', () => {
+    render(
+      <EmptyState title="Title">
+        <ul>
+          {Array.from({ length: 300 }, (_, index) => (
+            <li key={index}>{index}</li>
+          ))}
+        </ul>
+      </EmptyState>,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(300);
+  });
+
+  it('adds and removes parts', async () => {
+    const view = (props: EmptyStateProps) => <EmptyState title="Title" {...props} />;
+    const { rerender } = render(view({}));
+    rerender(view({ description: 'Description', action: <button>Act</button> }));
+    expect(screen.getByText('Description')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Act' })).toBeInTheDocument();
+    rerender(view({ icon: null }));
+    await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument());
+    expect(screen.queryByText('Description')).not.toBeInTheDocument();
+    expect(document.querySelector('svg')).not.toBeInTheDocument();
+  });
+
+  it('keeps only the newest content when it changes faster than it fades', async () => {
+    const view = (title: string) => <EmptyState swapKey={title} title={title} />;
+    const { rerender } = render(view('One'));
+    for (const title of ['Two', 'Three', 'Two', 'One', 'Four']) rerender(view(title));
+    await waitFor(() => expect(screen.getAllByRole('heading')).toHaveLength(1));
+    expect(screen.getByRole('heading')).toHaveTextContent('Four');
+  });
+
+  it('forwards its ref and the props of a div', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const onClick = vi.fn();
+    const onFocus = vi.fn();
+    render(
+      <EmptyState
+        ref={ref}
+        id="empty"
+        data-testid="empty"
+        data-own="yes"
+        role="status"
+        aria-label="Projects"
+        className="bg-surface"
+        style={{ marginTop: 4 }}
+        tabIndex={0}
+        onClick={onClick}
+        onFocus={onFocus}
+        title="Title"
+      />,
+    );
+    const element = screen.getByRole('status', { name: 'Projects' });
+    expect(ref.current).toBe(element);
+    expect(element).toHaveAttribute('id', 'empty');
+    expect(element).toHaveAttribute('data-own', 'yes');
+    expect(element).toHaveClass('bg-surface', 'p-8');
+    expect(element).toHaveStyle({ marginTop: '4px' });
+    await userEvent.click(element);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onFocus).toHaveBeenCalledOnce();
+  });
+
+  it('takes a callback ref', () => {
+    const ref = vi.fn();
+    const { unmount } = render(<EmptyState ref={ref} title="Title" />);
+    expect(ref).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    unmount();
+    expect(ref).toHaveBeenLastCalledWith(null);
+  });
+
+  it('keeps focus when the focused action is replaced', async () => {
+    function Retry() {
+      const [failed, setFailed] = useState(true);
+      return (
+        <EmptyState
+          data-testid="empty"
+          type={failed ? 'error' : 'no-data'}
+          title={failed ? 'Failed' : 'No projects'}
+          action={<button onClick={() => setFailed(false)}>{failed ? 'Try again' : 'New'}</button>}
+        />
+      );
+    }
+    render(<Retry />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    const root = screen.getByTestId('empty');
+    expect(root).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'New' })).toHaveFocus();
+    expect(root).not.toHaveAttribute('tabindex');
+  });
+
+  it('keeps focus when the focused action is taken away', async () => {
+    function Once() {
+      const [done, setDone] = useState(false);
+      return (
+        <EmptyState
+          data-testid="empty"
+          title="Title"
+          action={done ? null : <button onClick={() => setDone(true)}>Once</button>}
+        />
+      );
+    }
+    render(<Once />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByTestId('empty')).toHaveFocus();
+  });
+
+  it('hands focus on when all of it leaves', async () => {
+    function Leaving() {
+      const [shown, setShown] = useState(true);
+      return (
+        <>
+          <Presence present={shown}>
+            <EmptyState
+              title="Title"
+              action={<button onClick={() => setShown(false)}>Add</button>}
+            />
+          </Presence>
+          <button>Next</button>
+        </>
+      );
+    }
+    render(<Leaving />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole('heading')).not.toBeInTheDocument());
+  });
+
+  it('leaves focus alone where nothing under it is replaced', async () => {
+    const view = (title: string) => (
+      <>
+        <input aria-label="Search" />
+        <EmptyState title={title} action={<button>Act</button>} />
+      </>
+    );
+    const { rerender } = render(view('One'));
+    await userEvent.click(screen.getByRole('textbox'));
+    rerender(view('Two'));
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    await userEvent.tab();
+    rerender(view('Three'));
+    expect(screen.getByRole('button')).toHaveFocus();
+  });
+
+  it('takes the old content out of reach while it fades', () => {
+    const { rerender } = render(<EmptyState role="status" swapKey="a" title="One" />);
+    rerender(<EmptyState role="status" swapKey="b" title="Two" />);
+    const old = screen.queryByText('One');
+    // jsdom has no transitions, so it may be gone already.
+    if (old) expect(old.closest('[inert]')).not.toBeNull();
+    expect(screen.getByText('Two').closest('[inert]')).toBeNull();
+  });
+
+  it('works in Strict Mode and can unmount while it changes', () => {
+    const error = vi.spyOn(console, 'error');
+    const view = (type: 'error' | 'no-data') => (
+      <StrictMode>
+        <EmptyState type={type} title={type} action={<button>Act</button>} />
+      </StrictMode>
+    );
+    const { rerender, unmount } = render(view('no-data'));
+    rerender(view('error'));
+    expect(screen.getByRole('heading', { name: 'error' })).toBeInTheDocument();
+    unmount();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('is accessible with its own content', async () => {
+    render(
+      <EmptyState title="Title" description="Description" action={<button>Act</button>}>
+        <ul aria-label="Steps">
+          <li>One</li>
+        </ul>
+      </EmptyState>,
+    );
+    await expectNoA11yViolations();
   });
 });
