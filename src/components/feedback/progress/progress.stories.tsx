@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Progress } from '@base-ui/react/progress';
 import { File } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
@@ -101,25 +102,86 @@ export const Examples: Story = {
   ),
 };
 
-/** The bar, the arc and the figure move to each new value. */
+/** The bar, the arc and the figure move to each new value and tone. */
 export const Changing: Story = {
   render: function Render() {
     const [value, setValue] = useState(25);
+    const [tone, setTone] = useState<ProgressTone>('accent');
     return (
-      <div className="flex w-80 flex-col items-center gap-6">
-        <ProgressBar value={value} aria-label="Upload" />
-        <div className="flex gap-6">
-          <ProgressCircle value={value} aria-label="Upload" />
-          <ProgressCircle value={value} size="lg" caption="done" aria-label="Upload" />
+      <div className="flex w-full max-w-80 flex-col items-center gap-6">
+        <ProgressBar value={value} tone={tone} aria-label="Upload" />
+        <div className="flex items-center gap-6">
+          <ProgressCircle value={value} tone={tone} aria-label="Upload ring" />
+          <ProgressCircle
+            value={value}
+            tone={tone}
+            size="lg"
+            caption="done"
+            aria-label="Upload large ring"
+          />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {values.map((next) => (
             <Button key={next} variant="secondary" onClick={() => setValue(next)}>
               {next}
             </Button>
           ))}
+          <Button
+            variant="secondary"
+            onClick={() => setTone(tones[(tones.indexOf(tone) + 1) % tones.length]!)}
+          >
+            Next tone
+          </Button>
         </div>
       </div>
     );
   },
+};
+
+/** The ends of the range, a sliver, and values outside it or not a number. */
+export const Edges: Story = {
+  render: () => (
+    <div className="flex w-full max-w-80 flex-col gap-4">
+      {(
+        [
+          ['Nothing', 0],
+          ['A sliver', 1],
+          ['Nearly done', 99],
+          ['Done', 100],
+          ['Below the range', -20],
+          ['Above the range', 140],
+          ['Not a number', Number.NaN],
+        ] as const
+      ).map(([label, value]) => (
+        <div key={label} className="flex items-center gap-4">
+          <ProgressCircle value={value} aria-label={`${label}, ring`} />
+          <ProgressBar value={value} aria-label={label} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** A long label wraps above the bar, a long caption inside the ring. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-full max-w-80 flex-col items-center gap-6">
+      <ProgressBar value={64}>
+        <Progress.Label className="mb-2 block text-body-sm-medium wrap-anywhere">
+          Uploading quarterly-report-final-reviewed-by-everyone-version-27.pdf to the shared drive
+        </Progress.Label>
+      </ProgressBar>
+      <ProgressCircle value={64} caption="downloaded" aria-label="Download" />
+      <ProgressCircle value={64} size="lg" caption="of your monthly allowance" aria-label="Data" />
+      <ProgressCircle
+        value={41}
+        max={50}
+        size="lg"
+        format={{ style: 'unit', unit: 'gigabyte' }}
+        locale="en-US"
+        caption="used"
+        aria-label="Storage used"
+      />
+    </div>
+  ),
 };
