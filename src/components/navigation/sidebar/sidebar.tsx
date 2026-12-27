@@ -140,8 +140,8 @@ export function SidebarHeader({
           collapsed ? 'opacity-0' : action && 'pr-11',
         )}
       >
-        <span className="truncate text-[15px] leading-[18px] font-semibold">{title}</span>
-        <span className="truncate text-body-xs text-text-muted">{subtitle}</span>
+        <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">{title}</span>
+        <span className="overflow-hidden text-body-xs text-text-muted">{subtitle}</span>
       </span>
       {action ? (
         <span
@@ -238,7 +238,7 @@ export function SidebarSearch({
             <span aria-hidden className="grid size-4.5 shrink-0 place-items-center [&_svg]:size-4.5">
               {icon}
             </span>
-            <span className={cn('min-w-0 truncate motion-state', collapsed && 'opacity-0')}>
+            <span className={cn('min-w-0 overflow-hidden motion-state', collapsed && 'opacity-0')}>
               {children}
             </span>
           </>
@@ -388,7 +388,8 @@ export function SidebarItem({
               data-collapsed={collapsed ? '' : undefined}
             >
               <span className="flex items-center">
-                <span className="flex-1 truncate">{children}</span>
+                {/* Clipped, not truncated: an ellipsis would show while the width changes. */}
+                <span className="flex-1 overflow-hidden">{children}</span>
                 <Presence present={hasBadge}>
                   <span className="motion-item shrink-0">
                     <span className="flex pl-3">{badge}</span>
@@ -448,8 +449,8 @@ export function SidebarAccount({
           collapsed && 'opacity-0',
         )}
       >
-        <span className="truncate text-body-sm-semibold">{name}</span>
-        <span className="truncate text-body-xs text-text-muted">{email}</span>
+        <span className="overflow-hidden text-body-sm-semibold">{name}</span>
+        <span className="overflow-hidden text-body-xs text-text-muted">{email}</span>
       </span>
       {action ? (
         <span className="motion-item shrink-0" data-collapsed={collapsed ? '' : undefined}>
