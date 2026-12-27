@@ -18,9 +18,13 @@ interface Layer {
   node: ReactNode;
 }
 
+/** How many old contents may still be fading out under the new one. */
+const fading = 3;
+
 /**
  * Cross-fades its content whenever `swapKey` changes: the old content stays,
- * inert, while it fades out behind the new one.
+ * inert, while it fades out behind the new one. So do the ones before it, when
+ * the content changes again before they are gone.
  */
 export function Crossfade({
   swapKey,
@@ -41,13 +45,17 @@ export function Crossfade({
   children: ReactNode;
 }) {
   const shown = useRef(children);
-  const [state, setState] = useState<{ key: string; previous: Layer | null }>({
+  const [state, setState] = useState<{ key: string; previous: Layer[] }>({
     key: swapKey,
-    previous: null,
+    previous: [],
   });
 
   if (state.key !== swapKey) {
-    setState({ key: swapKey, previous: { key: state.key, node: shown.current } });
+    const older = state.previous.filter((layer) => layer.key !== swapKey);
+    setState({
+      key: swapKey,
+      previous: [{ key: state.key, node: shown.current }, ...older].slice(0, fading),
+    });
   }
   useLayoutEffect(() => {
     shown.current = children;
@@ -63,10 +71,9 @@ export function Crossfade({
   const { previous } = state;
   // Ordered by key, not by age: a node React moves loses its running transition,
   // so swapping straight back would jump to full opacity.
-  const layers =
-    previous && previous.key !== swapKey
-      ? [previous, current].sort((a, b) => a.key.localeCompare(b.key))
-      : [current];
+  const layers = [...previous.filter((layer) => layer.key !== swapKey), current].sort((a, b) =>
+    a.key.localeCompare(b.key),
+  );
 
   return (
     <Tag
@@ -79,7 +86,7 @@ export function Crossfade({
       )}
     >
       {layers.map((layer) => (
-        <Presence key={layer.key} present={layer.key === swapKey} appear={previous !== null}>
+        <Presence key={layer.key} present={layer.key === swapKey} appear={previous.length > 0}>
           <Tag
             className={cn(
               'col-start-1 row-start-1 motion-fade',
