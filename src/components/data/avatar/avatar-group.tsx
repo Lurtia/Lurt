@@ -3,9 +3,9 @@
 import type { ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { useListMotion } from '../internal/list-motion';
 import type { AvatarSize } from './avatar';
 import { AvatarGroupContext } from './avatar-group-context';
+import { useStackMotion } from './use-stack-motion';
 
 export interface AvatarGroupProps extends ComponentProps<'div'> {
   /** The size of every avatar that does not set its own. @default 'md' */
@@ -17,16 +17,21 @@ export interface AvatarGroupProps extends ComponentProps<'div'> {
  * rest of a long list, end with `<Avatar initials="+5" />`.
  */
 export function AvatarGroup({ size = 'md', className, children, ...props }: AvatarGroupProps) {
-  const list = useListMotion<HTMLDivElement>(children, { axis: 'x', gap: -8 });
+  const stack = useStackMotion<HTMLDivElement>(children);
   return (
     <AvatarGroupContext.Provider value={{ size }}>
       <div
         role="group"
         {...props}
-        ref={list.ref}
-        className={cn('flex items-center -space-x-2', className)}
+        ref={stack.ref}
+        // The overlap goes on whoever follows another, not counting those on their
+        // way out: they are already out of the row.
+        className={cn(
+          'relative flex items-center [&>:not([data-exiting])~:not([data-exiting])]:-ms-2',
+          className,
+        )}
       >
-        {list.children}
+        {stack.children}
       </div>
     </AvatarGroupContext.Provider>
   );

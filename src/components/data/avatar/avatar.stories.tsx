@@ -13,6 +13,9 @@ const picture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" fill="#7a9e7e"/><circle cx="36" cy="30" r="14" fill="#f2d3b3"/><path d="M8 72c2-18 14-24 28-24s26 6 28 24z" fill="#2b4a6f"/></svg>',
 )}`;
 
+const hash = (text: string) =>
+  [...text].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % colors.length;
+
 const meta = {
   title: 'Data/Avatar',
   component: Avatar,
@@ -81,11 +84,16 @@ export const Examples: Story = {
   ),
 };
 
-/** The picture fades in and out, the dot too, and members join and leave the group. */
+/**
+ * The picture fades in and out, the dot too. A member who joins fades in as it
+ * slides into place, and the others move over, ahead of the "+5" or at the end.
+ */
 export const Motion: Story = {
   render: function Render() {
     const [shown, setShown] = useState(false);
     const [members, setMembers] = useState(['AK', 'MN', 'JS']);
+    const [joined, setJoined] = useState(0);
+    const [rest, setRest] = useState(false);
     return (
       <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
         <Avatar size="2xl" initials="AK" src={shown ? picture : undefined} status={shown} />
@@ -93,14 +101,19 @@ export const Motion: Story = {
           Toggle picture and status
         </Button>
         <AvatarGroup size="lg">
-          {members.map((initials, index) => (
-            <Avatar key={initials} initials={initials} color={colors[index % colors.length]} />
+          {members.map((initials) => (
+            // The colour follows the person, not their place in the row.
+            <Avatar key={initials} initials={initials} color={colors[hash(initials)]} />
           ))}
+          {rest ? <Avatar key="rest" initials="+5" /> : null}
         </AvatarGroup>
         <div className="flex gap-2">
           <Button
             variant="secondary"
-            onClick={() => setMembers((list) => [...list, `M${list.length}`])}
+            onClick={() => {
+              setMembers((list) => [...list, `M${joined + 1}`]);
+              setJoined(joined + 1);
+            }}
           >
             Add
           </Button>
@@ -109,6 +122,9 @@ export const Motion: Story = {
           </Button>
           <Button variant="secondary" onClick={() => setMembers((list) => list.slice(0, -1))}>
             Remove last
+          </Button>
+          <Button variant="secondary" onClick={() => setRest(!rest)}>
+            Toggle +5
           </Button>
         </div>
       </div>
