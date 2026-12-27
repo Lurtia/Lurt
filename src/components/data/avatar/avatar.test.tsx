@@ -7,6 +7,10 @@ import { Avatar } from './avatar';
 import { AvatarGroup } from './avatar-group';
 import * as stories from './avatar.stories';
 
+// Parts of the definition of done that do not apply: an avatar and its group are
+// not interactive and hold no state, so there is no keyboard, focus, target size,
+// controlled value, form or disabled state to check. Nothing is announced on its
+// own: a change of members is for whoever makes it to say.
 it('has accessible stories', () => expectStoriesAccessible(stories));
 
 /** jsdom loads no images: this one says it has at once. */
