@@ -1,7 +1,14 @@
 'use client';
 
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { useId, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
@@ -69,6 +76,15 @@ export function Tooltip({
   const generatedId = useId();
   const popupId = id ?? generatedId;
 
+  // The trigger's own description stays; the tooltip's is added while it is open.
+  const described =
+    isValidElement<{ 'aria-describedby'?: string }>(children) && children.props['aria-describedby']
+      ? children
+      : undefined;
+  const describedBy =
+    [described?.props['aria-describedby'], isOpen ? popupId : undefined].filter(Boolean).join(' ') ||
+    undefined;
+
   return (
     <BaseTooltip.Root
       open={isOpen}
@@ -79,10 +95,13 @@ export function Tooltip({
       }}
     >
       <BaseTooltip.Trigger
-        render={children}
+        // The element's own props win over the trigger's, so merge there.
+        render={
+          described ? cloneElement(described, { 'aria-describedby': describedBy }) : children
+        }
         delay={delay}
         closeDelay={closeDelay}
-        aria-describedby={isOpen ? popupId : undefined}
+        aria-describedby={describedBy}
       />
       <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner
