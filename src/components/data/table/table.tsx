@@ -1,13 +1,23 @@
 'use client';
 
-import { useContext, type ComponentProps } from 'react';
+import { Collapsible } from '@base-ui/react/collapsible';
+import {
+  Children,
+  useContext,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../internal/cross-fade';
 import { useListMotion } from '../internal/list-motion';
 import {
   TableContext,
   TableSectionContext,
   type TableSort,
+  type TableStatus,
   type TableVariant,
 } from './table-context';
 import { useTableSelection, type TableSelectionProps } from './table-selection';
@@ -49,12 +59,16 @@ export function Table({
     defaultSelectedKeys,
     onSelectedKeysChange,
   });
+  const [status, setStatus] = useState<TableStatus>('rows');
   return (
-    <TableContext.Provider value={{ variant, columns, sort, setSort, selection }}>
+    <TableContext.Provider
+      value={{ variant, columns, sort, setSort, selection, status, setStatus }}
+    >
       <div
         role="table"
         {...props}
         data-slot="table"
+        aria-busy={status === 'loading' || undefined}
         data-variant={variant}
         className={cn('flex w-full flex-col', className)}
       />
@@ -62,32 +76,76 @@ export function Table({
   );
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<'div'>) {
+/** Folds away while the body shows an error. */
+export function TableHeader({ className, children, ...props }: ComponentProps<'div'>) {
+  const { status } = useContext(TableContext);
   return (
     <TableSectionContext.Provider value="header">
-      <div role="rowgroup" {...props} className={cn('pb-0.5', className)} />
+      <Collapsible.Root open={status !== 'error'}>
+        <Collapsible.Panel
+          render={<div role="rowgroup" {...props} />}
+          // Clipped while it folds, with room left for the focus ring.
+          className={cn('motion-collapse [overflow-clip-margin:4px] [overflow:clip]!', className)}
+        >
+          <div className="pb-0.5">{children}</div>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     </TableSectionContext.Provider>
   );
 }
 
-/** Give the rows a `key`: they are animated as they are added, removed and sorted. */
-export function TableBody({ className, children, ...props }: ComponentProps<'div'>) {
+function Rows({ children }: { children: ReactNode }) {
   const { variant } = useContext(TableContext);
   // In the simple table the gap holds the line and 2px either side of it.
-  const gap = variant === 'simple' ? 5 : 2;
-  const list = useListMotion<HTMLDivElement>(children, { gap });
+  const list = useListMotion<HTMLDivElement>(children, { gap: variant === 'simple' ? 5 : 2 });
   return (
     <div
-      role="rowgroup"
-      {...props}
       ref={list.ref}
-      className={cn(
-        'relative flex flex-col',
-        variant === 'simple' ? 'gap-[5px]' : 'gap-0.5',
-        className,
-      )}
+      className={cn('relative flex flex-col', variant === 'simple' ? 'gap-[5px]' : 'gap-0.5')}
     >
       {list.children}
+    </div>
+  );
+}
+
+export interface TableBodyProps extends ComponentProps<'div'> {
+  /** Shows `skeleton` in place of the rows. */
+  loading?: boolean;
+  /** Placeholder rows: `TableRow`s holding your skeletons. */
+  skeleton?: ReactNode;
+  /** Shown when there are no rows, usually a `TableEmpty`. */
+  empty?: ReactNode;
+  /** Shown instead of the rows, usually a `TableEmpty tone="danger"`. */
+  error?: ReactNode;
+}
+
+/** Give the rows a `key`: they are animated as they are added, removed and sorted. */
+export function TableBody({
+  loading = false,
+  skeleton,
+  empty,
+  error,
+  children,
+  ...props
+}: TableBodyProps) {
+  const { setStatus } = useContext(TableContext);
+  const status: TableStatus = loading
+    ? 'loading'
+    : error
+      ? 'error'
+      : Children.toArray(children).length === 0
+        ? 'empty'
+        : 'rows';
+  useLayoutEffect(() => setStatus(status), [status, setStatus]);
+
+  return (
+    <div role="rowgroup" {...props}>
+      <CrossFade id={status}>
+        {status === 'rows' ? <Rows>{children}</Rows> : null}
+        {status === 'loading' ? <Rows>{skeleton}</Rows> : null}
+        {status === 'error' ? error : null}
+        {status === 'empty' ? empty : null}
+      </CrossFade>
     </div>
   );
 }

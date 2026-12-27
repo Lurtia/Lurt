@@ -1,4 +1,5 @@
-export { Table, TableBody, TableHeader, type TableProps } from './table';
+export { Table, TableBody, TableHeader, type TableBodyProps, type TableProps } from './table';
+export { TableEmpty, type TableEmptyProps } from './table-empty';
 export {
   TableCell,
   TableHead,

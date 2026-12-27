@@ -67,7 +67,7 @@ export function useSelectableRow(value: string | undefined, disabled: boolean) {
 }
 
 export function SelectAllCheckbox() {
-  const { selection } = useContext(TableContext);
+  const { selection, status } = useContext(TableContext);
   if (!selection?.renderCheckbox) return null;
   const { selected, setSelected, rows, renderCheckbox } = selection;
   const enabled = [...rows].filter(([, disabled]) => !disabled).map(([key]) => key);
@@ -77,7 +77,7 @@ export function SelectAllCheckbox() {
   return renderCheckbox({
     checked,
     indeterminate: count > 0 && !checked,
-    disabled: enabled.length === 0,
+    disabled: enabled.length === 0 || status !== 'rows',
     // Rows selected elsewhere, on another page, stay selected.
     onCheckedChange: (next) =>
       setSelected(

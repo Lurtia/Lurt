@@ -11,12 +11,17 @@ export interface TableSort {
   direction: 'ascending' | 'descending';
 }
 
+/** What the body shows: its rows, or what stands in for them. */
+export type TableStatus = 'rows' | 'loading' | 'empty' | 'error';
+
 export interface TableContextValue {
   variant: TableVariant;
   columns: string | undefined;
   sort: TableSort | null;
   setSort: (sort: TableSort | null) => void;
   selection: TableSelection | null;
+  status: TableStatus;
+  setStatus: (status: TableStatus) => void;
 }
 
 export const TableContext = createContext<TableContextValue>({
@@ -25,6 +30,8 @@ export const TableContext = createContext<TableContextValue>({
   sort: null,
   setSort: () => {},
   selection: null,
+  status: 'rows',
+  setStatus: () => {},
 });
 
 /** Which part of the table a row or cell is in. */
