@@ -1,8 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { expectStoriesAccessible } from '../../../test/a11y';
 import { Avatar } from './avatar';
 import { AvatarGroup } from './avatar-group';
+import * as stories from './avatar.stories';
+
+it('has accessible stories', () => expectStoriesAccessible(stories));
 
 /** jsdom loads no images: this one says it has at once. */
 class LoadedImage {
@@ -61,6 +66,95 @@ describe('Avatar', () => {
   it('is an image with a name, and says the status', () => {
     render(<Avatar alt="Anna Kowalska" initials="AK" status />);
     expect(screen.getByRole('img', { name: 'Anna Kowalska, Online' })).toBeInTheDocument();
+    expect(screen.getByText('AK').closest('[aria-hidden]')).not.toBeNull();
+  });
+
+  it.each([
+    ['next to a written name', {}],
+    ['marked as decoration', { alt: '' }],
+  ])('does not read the initials when %s', (_, props) => {
+    render(
+      <button type="button">
+        <Avatar initials="AK" {...props} />
+        Anna Kowalska
+      </button>,
+    );
+    expect(screen.getByRole('button')).toHaveAccessibleName('Anna Kowalska');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('reads the initials in a group, where nothing else names the person', () => {
+    render(
+      <AvatarGroup>
+        <Avatar initials="AK" />
+        <Avatar initials="MN" alt="" />
+        <Avatar initials="+5" alt="5 more" />
+      </AvatarGroup>,
+    );
+    expect(screen.getByText('AK').closest('[aria-hidden]')).toBeNull();
+    expect(screen.getByText('MN').closest('[aria-hidden]')).not.toBeNull();
+    expect(screen.getByRole('img', { name: '5 more' })).toBeInTheDocument();
+  });
+
+  it('shows the icon for empty initials', () => {
+    const { container } = render(<Avatar initials="" data-testid="avatar" />);
+    expect(container.querySelector('.lucide-user')).toBeInTheDocument();
+    expect(screen.getByTestId('avatar')).toHaveClass('text-text-muted');
+  });
+
+  it('replaces its content when the initials change', async () => {
+    const { rerender } = render(<Avatar initials="+5" data-testid="avatar" />);
+    rerender(<Avatar initials="+6" data-testid="avatar" />);
+    await waitFor(() => expect(screen.getByTestId('avatar')).toHaveTextContent(/^\+6$/));
+    rerender(<Avatar initials="+5" data-testid="avatar" />);
+    await waitFor(() => expect(screen.getByTestId('avatar')).toHaveTextContent(/^\+5$/));
+  });
+
+  it('passes the ref and attributes on to its element', () => {
+    const ref = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <Avatar
+        ref={ref}
+        id="anna"
+        className="ms-4"
+        style={{ opacity: 0.5 }}
+        data-testid="avatar"
+        aria-describedby="note"
+        onClick={onClick}
+      />,
+    );
+    const avatar = screen.getByTestId('avatar');
+    expect(ref).toHaveBeenCalledWith(avatar);
+    expect(avatar).toHaveAttribute('id', 'anna');
+    expect(avatar).toHaveAttribute('aria-describedby', 'note');
+    expect(avatar).toHaveClass('ms-4', 'size-5');
+    expect(avatar).toHaveStyle({ opacity: '0.5' });
+    fireEvent.click(avatar);
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('tells about the loading of its picture, and only when it has one', async () => {
+    const onLoadingStatusChange = vi.fn();
+    const imageProps = { onLoadingStatusChange };
+    const { rerender } = render(<Avatar imageProps={imageProps} />);
+    expect(onLoadingStatusChange).not.toHaveBeenCalled();
+    rerender(<Avatar imageProps={imageProps} src="/anna.png" />);
+    await waitFor(() => expect(onLoadingStatusChange).toHaveBeenLastCalledWith('loaded'));
+  });
+
+  it('swaps one picture for another', async () => {
+    const { container, rerender } = render(<Avatar initials="AK" src="/anna.png" />);
+    rerender(<Avatar initials="AK" src="/marek.png" />);
+    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1));
+    expect(container.querySelector('img')).toHaveAttribute('src', '/marek.png');
+    expect(screen.getByText('AK').parentElement).toHaveClass('opacity-0');
+
+    rerender(<Avatar initials="AK" src="/anna.png" />);
+    await waitFor(() =>
+      expect(container.querySelector('img')).toHaveAttribute('src', '/anna.png'),
+    );
+    expect(screen.getByText('AK').parentElement).toHaveClass('opacity-0');
   });
 
   it('says the status without a name too', () => {
@@ -96,6 +190,63 @@ describe('AvatarGroup', () => {
     expect(screen.getByRole('group', { name: 'Members' })).toBeInTheDocument();
     expect(screen.getByTestId('a')).toHaveClass('size-8', 'after:border-surface');
     expect(screen.getByTestId('b')).toHaveClass('size-10');
+  });
+
+  it('passes the ref and attributes on to its row', () => {
+    const object = { current: null as HTMLDivElement | null };
+    const cleanup = vi.fn();
+    const callback = vi.fn(() => cleanup);
+    const onClick = vi.fn();
+    const { rerender, unmount } = render(
+      <AvatarGroup
+        ref={object}
+        id="members"
+        className="ms-4"
+        style={{ opacity: 0.5 }}
+        data-testid="group"
+        onClick={onClick}
+      />,
+    );
+    const row = screen.getByTestId('group');
+    expect(object.current).toBe(row);
+    expect(row).toHaveAttribute('id', 'members');
+    expect(row).toHaveClass('ms-4', 'flex');
+    expect(row).toHaveStyle({ opacity: '0.5' });
+    fireEvent.click(row);
+    expect(onClick).toHaveBeenCalled();
+
+    rerender(<AvatarGroup ref={callback} data-testid="group" />);
+    expect(callback).toHaveBeenCalledWith(row);
+    expect(object.current).toBeNull();
+    unmount();
+    expect(cleanup).toHaveBeenCalled();
+  });
+
+  it.each([0, 1, 200])('holds %i members', (count) => {
+    render(
+      <AvatarGroup aria-label="Members">
+        {Array.from({ length: count }, (_, index) => (
+          <Avatar key={index} initials={String(index)} />
+        ))}
+      </AvatarGroup>,
+    );
+    expect(screen.getByRole('group').children).toHaveLength(count);
+  });
+
+  it('keeps its members and their content in Strict Mode', async () => {
+    const group = (members: string[]) => (
+      <StrictMode>
+        <AvatarGroup aria-label="Members">
+          {members.map((initials) => (
+            <Avatar key={initials} initials={initials} />
+          ))}
+        </AvatarGroup>
+      </StrictMode>
+    );
+    const { rerender } = render(group(['AK']));
+    rerender(group(['AK', 'MN']));
+    rerender(group(['MN']));
+    await waitFor(() => expect(screen.getByRole('group')).toHaveTextContent(/^MN$/));
   });
 
   it('adds and removes members', async () => {
@@ -152,6 +303,24 @@ describe('AvatarGroup motion', () => {
     expect(calls.flatMap((call) => call.keyframes).some((frame) => 'marginInlineEnd' in frame)).toBe(
       false,
     );
+  });
+
+  it('fades a member back in from where its leaving had got to', () => {
+    const { rerender } = render(group(['AK', 'MN']));
+    rerender(group(['AK']));
+    const before = calls.length;
+    rerender(group(['AK', 'MN']));
+    const back = calls
+      .slice(before)
+      .find((call) => call.element === screen.getByTestId('MN'))?.keyframes;
+    expect(back?.[0]).toHaveProperty('opacity');
+    expect(back?.[1]).toMatchObject({ transform: 'none' });
+  });
+
+  it('unmounts in the middle of a change', () => {
+    const { rerender, unmount } = render(group(['AK', 'MN']));
+    rerender(group(['AK']));
+    expect(unmount).not.toThrow();
   });
 
   it('takes a leaving member out of the row, and puts it back if it returns', () => {
