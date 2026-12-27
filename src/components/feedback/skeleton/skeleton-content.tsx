@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
+import { cn } from '../../../lib/cn';
 import { Crossfade } from '../shared/crossfade';
 
 export interface SkeletonContentProps extends ComponentProps<'div'> {
@@ -22,7 +30,8 @@ export interface SkeletonContentProps extends ComponentProps<'div'> {
 /**
  * Cross-fades from skeletons to the content in the same spot, and back. Where the
  * two differ in height, the height eases too; the width is the container's to set.
- * The area is `aria-busy` while loading.
+ * The area is `aria-busy` while loading. If focus was in the content when loading
+ * starts again, it stays on this element.
  */
 export function SkeletonContent({
   loading,
@@ -32,14 +41,37 @@ export function SkeletonContent({
   className,
   ...props
 }: SkeletonContentProps) {
+  const body = useRef<HTMLDivElement>(null);
+
   // Set after the live region is in the page, or it has nothing new to announce.
   const [message, setMessage] = useState('');
   useEffect(() => {
     setMessage(loading ? (loadingLabel ?? '') : '');
   }, [loading, loadingLabel]);
 
+  // Content on its way out is inert, which would drop its focus to <body>.
+  useLayoutEffect(() => {
+    const box = body.current;
+    const root = box?.parentElement;
+    const active = box?.ownerDocument.activeElement;
+    if (!loading || !box || !root || !active || !box.contains(active)) return;
+    if (!root.hasAttribute('tabindex')) {
+      root.setAttribute('tabindex', '-1');
+      root.addEventListener('blur', () => root.removeAttribute('tabindex'), { once: true });
+    }
+    // Stays, so that the focus ring fades out as well as in.
+    root.setAttribute('data-focus-held', '');
+    root.focus({ preventScroll: true });
+  }, [loading]);
+
   return (
-    <div {...props} className={className}>
+    <div
+      {...props}
+      className={cn(
+        'focus-visible:shadow-focus-accent focus-visible:outline-hidden data-focus-held:motion-state',
+        className,
+      )}
+    >
       {/* Outside the busy area, which may keep what is in it from being announced. */}
       {loadingLabel === null ? null : (
         <span role="status" className="sr-only">
@@ -47,6 +79,7 @@ export function SkeletonContent({
         </span>
       )}
       <div
+        ref={body}
         aria-busy={loading || undefined}
         data-slot="skeleton-content"
         className="min-w-0"
