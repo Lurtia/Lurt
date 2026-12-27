@@ -88,18 +88,71 @@
   }
 }
 
-/* A sidebar item: motion-state plus the padding that grows with its hover pill. */
+/* A sidebar item: motion-state plus the padding that grows with its hover pill.
+   The label follows the sliding pill: the one selected turns late, as the pill
+   arrives, and the one left turns at once, so neither vanishes on the way. */
 @utility motion-rail-item {
-  transition-property: color, background-color, box-shadow, padding, opacity;
-  transition-duration: var(--lurt-duration-quick);
+  transition-property: color, background-color, box-shadow, padding, max-width;
+  transition-duration:
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
+
+  &[aria-current] {
+    transition-duration:
+      var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
+      var(--lurt-duration-quick), var(--lurt-duration-base);
+    transition-timing-function:
+      var(--lurt-ease-exit), var(--lurt-ease-standard), var(--lurt-ease-standard),
+      var(--lurt-ease-standard), var(--lurt-ease-standard);
+  }
 
   &:active {
     transition-duration: var(--lurt-duration-instant);
   }
 
+  /* The pill jumps, so the colour has nothing to wait for. */
   @media (prefers-reduced-motion: reduce) {
-    transition-property: color, background-color, box-shadow, opacity;
+    transition-property: color, background-color, box-shadow;
+
+    &[aria-current] {
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+}
+
+/* A sidebar item joining or leaving its group. It is clipped only while its
+   height changes (data-moving): at rest the rail's hover pill and its shadow
+   reach out of it. --entry-gap is the gap of the group, which closes with it. */
+@utility motion-sidebar-entry {
+  transition-property: height, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-moving] {
+    clip-path: inset(0 -100vmax);
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+    margin-bottom: calc(-1 * var(--entry-gap, 0.25rem));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: --spacing(11);
+      margin-bottom: 0;
+    }
   }
 }
 

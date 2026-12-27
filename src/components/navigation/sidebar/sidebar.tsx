@@ -5,17 +5,22 @@ import { useRender } from '@base-ui/react/use-render';
 import { ChevronLeft, Search } from 'lucide-react';
 import {
   createContext,
+  useCallback,
   useContext,
-  useEffect,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
+  type Ref,
+  type RefCallback,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import { useIndicator } from '../../../lib/use-indicator';
+import { SidebarEntries, SidebarEntryContext } from './sidebar-entries';
+import { useSidebarIndicator } from './use-sidebar-indicator';
 
 interface SidebarContextValue {
   collapsed: boolean;
@@ -38,14 +43,22 @@ export function useSidebar() {
   return { collapsed, setCollapsed };
 }
 
+/** Besides these, takes every prop of an `<aside>`. Name it with `aria-label`. */
 export interface SidebarProps extends Omit<ComponentProps<'aside'>, 'defaultValue'> {
-  /** The icon rail, when controlled. */
+  /** Whether the sidebar is an icon rail, when controlled. */
   collapsed?: boolean;
+  /**
+   * Starts as an icon rail, when uncontrolled.
+   * @default false
+   */
   defaultCollapsed?: boolean;
+  /** Called when a part of the sidebar asks to collapse or expand it. */
   onCollapsedChange?: (collapsed: boolean) => void;
-  /** The `value` of the active item, when controlled. */
+  /** The `value` of the active item, when controlled. An empty string marks none. */
   value?: string;
+  /** The `value` of the item that starts active, when uncontrolled. */
   defaultValue?: string;
+  /** Called with the `value` of an item that is activated and was not active. */
   onValueChange?: (value: string) => void;
 }
 
@@ -68,6 +81,7 @@ export function Sidebar({
     collapsed,
     value,
     setCollapsed: (next) => {
+      if (next === collapsed) return;
       if (collapsedProp === undefined) setUncontrolledCollapsed(next);
       onCollapsedChange?.(next);
     },
@@ -82,6 +96,7 @@ export function Sidebar({
     <SidebarContext.Provider value={context}>
       <aside
         {...props}
+        data-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
         className={cn(
           'relative flex shrink-0 flex-col gap-5 rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
@@ -94,10 +109,13 @@ export function Sidebar({
   );
 }
 
+/** Besides these, takes every prop of a `<div>`. */
 export interface SidebarHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** A letter or logo for the round brand mark. */
+  /** A letter or logo for the round brand mark. Hidden from screen readers when there is a `title`. */
   mark: ReactNode;
+  /** The name of the app or workspace. */
   title?: ReactNode;
+  /** A second line under the title. */
   subtitle?: ReactNode;
   /** Usually a `SidebarTrigger`. In the rail it shows over the mark on hover. */
   action?: ReactNode;
@@ -136,12 +154,19 @@ export function SidebarHeader({
       </span>
       <span
         className={cn(
-          'flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden whitespace-nowrap motion-state',
-          collapsed ? 'opacity-0' : action && 'pr-11',
+          'min-w-0 flex-1 overflow-hidden whitespace-nowrap motion-state',
+          collapsed && 'opacity-0',
         )}
       >
-        <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">{title}</span>
-        <span className="overflow-hidden text-body-xs text-text-muted">{subtitle}</span>
+        {/* Room for the action, kept in the rail too so the text never jumps. */}
+        <span className={cn('flex flex-col gap-0.5', Boolean(action) && 'mr-11')}>
+          {title ? (
+            <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">{title}</span>
+          ) : null}
+          {subtitle ? (
+            <span className="overflow-hidden text-body-xs text-text-muted">{subtitle}</span>
+          ) : null}
+        </span>
       </span>
       {action ? (
         <span
@@ -154,7 +179,9 @@ export function SidebarHeader({
             className={cn(
               'grid place-items-center motion-state',
               swaps &&
-                'scale-60 opacity-0 group-hover/header:scale-100 group-hover/header:opacity-100 group-has-[:focus-visible]/header:scale-100 group-has-[:focus-visible]/header:opacity-100',
+                // Scaled only where there is hover: on touch the hidden action
+                // keeps its full target over the mark.
+                'opacity-0 [@media(hover:hover)]:scale-60 group-hover/header:scale-100 group-hover/header:opacity-100 group-has-[:focus-visible]/header:scale-100 group-has-[:focus-visible]/header:opacity-100',
             )}
           >
             {action}
@@ -165,11 +192,12 @@ export function SidebarHeader({
   );
 }
 
+/** Every prop of a `<button>`, and `render` to use another element or component. */
 export type SidebarTriggerProps = useRender.ComponentProps<'button'>;
 
 /**
- * Collapses the sidebar to its rail and back. `render` gives it a look, for
- * example `render={<IconButton variant="ghost" aria-label="Toggle sidebar" />}`.
+ * Collapses the sidebar to its rail and back. `render` gives it a look, for example
+ * `render={<IconButton variant="ghost" aria-label="Toggle sidebar" />}`.
  */
 export function SidebarTrigger({ render, ref, className, ...props }: SidebarTriggerProps) {
   const { collapsed, setCollapsed } = useSidebarContext();
@@ -193,7 +221,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
             ),
         children: (
           <span className={cn('grid place-items-center motion-state', collapsed && 'rotate-180')}>
-            <ChevronLeft className="size-4" />
+            <ChevronLeft aria-hidden className="size-4" />
           </span>
         ),
       },
@@ -202,13 +230,18 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
   });
 }
 
+/** Besides these, takes every prop of a `<button>`, and `render`. */
 export interface SidebarSearchProps extends Omit<useRender.ComponentProps<'button'>, 'className'> {
+  /** Merged with the pill's classes. */
   className?: string;
   /** An 18px icon. @default a magnifier */
   icon?: ReactNode;
 }
 
-/** A pill that opens search: a button, or whatever `render` gives it. */
+/**
+ * A pill that opens search: a button, or whatever `render` gives it. Its
+ * children name it, also in the rail; the default is "Search".
+ */
 export function SidebarSearch({
   render,
   ref,
@@ -225,7 +258,7 @@ export function SidebarSearch({
     defaultTagName: 'button',
     props: mergeProps<'button'>(
       {
-        type: 'button',
+        ...(!render && { type: 'button' as const }),
         className: cn(
           'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted outline-hidden',
@@ -249,52 +282,46 @@ export function SidebarSearch({
   });
 }
 
+/** Every prop of a `<nav>`. It is named "Main"; replace `aria-label` to translate it. */
 export type SidebarNavProps = ComponentProps<'nav'>;
 
 /** Holds the groups, and the pill that slides to the active item. */
-export function SidebarNav({ className, children, ...props }: SidebarNavProps) {
-  const { collapsed } = useSidebarContext();
-  const { ref, style, hidden } = useIndicator<HTMLElement>('li[data-active]');
-
-  // While the sidebar changes size the items move every frame, and the pill
-  // must stay on its item rather than ease after it.
-  const [resizing, setResizing] = useState(false);
-  const [previous, setPrevious] = useState(collapsed);
-  if (previous !== collapsed) {
-    setPrevious(collapsed);
-    setResizing(true);
-  }
-  useEffect(() => {
-    if (!resizing) return;
-    const timer = setTimeout(() => setResizing(false), 300);
-    return () => clearTimeout(timer);
-  }, [resizing, collapsed]);
+export function SidebarNav({ className, children, ref, ...props }: SidebarNavProps) {
+  const { nav, pill } = useSidebarIndicator();
+  const setRefs = useCallback<RefCallback<HTMLElement>>(
+    (element) => {
+      nav.current = element;
+      if (typeof ref === 'function') return ref(element);
+      if (ref) ref.current = element;
+    },
+    [nav, ref],
+  );
 
   return (
     <nav
       aria-label="Main"
       {...props}
-      ref={ref}
+      ref={setRefs}
       className={cn('relative flex flex-col gap-5', className)}
     >
-      {style ? (
-        <span
-          aria-hidden
-          className="motion-indicator rounded-full bg-accent"
-          style={resizing ? { ...style, transitionProperty: 'opacity' } : style}
-          data-hidden={hidden || undefined}
-        />
-      ) : null}
+      <span
+        aria-hidden
+        ref={pill}
+        data-hidden=""
+        className="motion-indicator rounded-full bg-accent"
+      />
       {children}
     </nav>
   );
 }
 
+/** Besides these, takes every prop of a `<div>`. */
 export interface SidebarGroupProps extends ComponentProps<'div'> {
-  /** An overline above the items; it folds away in the rail. */
+  /** An overline above the items, which also names their list. It folds away in the rail. */
   label?: ReactNode;
 }
 
+/** A list of SidebarItems. Items added or removed later animate in and out. */
 export function SidebarGroup({ label, className, children, ...props }: SidebarGroupProps) {
   const { collapsed } = useSidebarContext();
   const id = useId();
@@ -314,20 +341,26 @@ export function SidebarGroup({ label, className, children, ...props }: SidebarGr
         </div>
       ) : null}
       <ul aria-labelledby={label ? id : undefined} className="flex flex-col gap-1">
-        {children}
+        <SidebarEntries>{children}</SidebarEntries>
       </ul>
     </div>
   );
 }
 
+/** Besides these, takes every prop of an `<a>`; they reach the link or button, not its `li`. */
 export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'className'> {
+  /** Merged with the classes of the link or button. */
   className?: string;
   /** A 20px icon. */
   icon: ReactNode;
-  /** A badge after the label, hidden in the rail until hover. */
+  /** A badge after the label, shown in the rail while the item is hovered or focused. */
   badge?: ReactNode;
   /** Matches the Sidebar's `value`. @default `href`, else the label */
   value?: string;
+  /**
+   * Renders a disabled button, also when there is an `href` or `render`.
+   * @default false
+   */
   disabled?: boolean;
 }
 
@@ -345,6 +378,7 @@ export function SidebarItem({
   ...props
 }: SidebarItemProps) {
   const { collapsed, value: selected, select } = useSidebarContext();
+  const entry = useContext(SidebarEntryContext);
   const id = useId();
   const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = selected === key;
@@ -364,14 +398,30 @@ export function SidebarItem({
           'absolute top-0 left-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-left',
           'text-label-md whitespace-nowrap outline-hidden select-none',
           'motion-rail-item focus-visible:shadow-focus-accent',
-          collapsed ? 'w-max min-w-full pr-0 pl-3' : 'w-full pr-2.5 pl-4',
+          // One width rule for both states, so that reversing halfway has nothing
+          // to snap to: only the limit changes, and it is transitioned.
+          'w-max min-w-full',
+          collapsed ? 'max-w-60 pr-0 pl-3' : 'max-w-full pr-2.5 pl-4',
+          // Under reduced motion nothing resizes: the rail takes its width at
+          // once, and the fading label must not stay behind over the page.
+          collapsed &&
+            'motion-reduce:not-hover:not-focus-visible:max-w-full motion-reduce:not-hover:not-focus-visible:overflow-hidden',
           collapsed &&
             !disabled &&
             'hover:z-10 hover:pr-4 hover:shadow-float-label focus-visible:z-10 focus-visible:pr-4',
-          disabled
-            ? 'cursor-not-allowed text-disabled-text'
-            : active
-              ? cn('text-on-accent', collapsed && 'hover:bg-accent focus-visible:bg-accent')
+          disabled && 'cursor-not-allowed',
+          active
+            ? [
+                // The pill of the nav is the fill; this one covers until it is
+                // measured (server rendering), and while the item leaves.
+                'text-on-accent not-in-data-sidebar-pill:bg-accent in-data-ending-style:bg-accent',
+                collapsed &&
+                  !disabled && [
+                    'hover:bg-accent focus-visible:bg-accent',
+                  ],
+              ]
+            : disabled
+              ? 'text-disabled-text'
               : cn(
                   'text-text-muted hover:bg-surface-hover hover:text-text active:bg-surface-pressed',
                   collapsed && 'focus-visible:bg-surface-hover focus-visible:text-text',
@@ -380,14 +430,20 @@ export function SidebarItem({
         ),
         children: (
           <>
-            <span aria-hidden className="grid size-5 shrink-0 place-items-center [&_svg]:size-5">
+            <span
+              aria-hidden
+              className="grid size-5 shrink-0 place-items-center [&_svg]:size-5"
+            >
               {icon}
             </span>
             <span
-              className={cn('motion-rail-label', !collapsed && 'flex-1')}
+              // Grows in both states: dropping it for the rail would move the
+              // badge to the label in one frame.
+              className="min-w-0 flex-auto motion-rail-label"
               data-collapsed={collapsed ? '' : undefined}
             >
-              <span className="flex items-center">
+              {/* As tall as a badge, so the box does not shrink when it goes. */}
+              <span className="flex h-6 items-center">
                 {/* Clipped, not truncated: an ellipsis would show while the width changes. */}
                 <span className="flex-1 overflow-hidden">{children}</span>
                 <Presence present={hasBadge}>
@@ -406,16 +462,26 @@ export function SidebarItem({
   });
 
   return (
-    <li data-active={active ? '' : undefined} className="relative h-11 shrink-0">
+    <li
+      ref={entry?.ref as Ref<HTMLLIElement> | undefined}
+      data-active={active ? '' : undefined}
+      data-moving={entry?.moving ? '' : undefined}
+      data-starting-style={entry?.status === 'starting' ? '' : undefined}
+      data-ending-style={entry?.status === 'ending' ? '' : undefined}
+      className="relative h-11 shrink-0 motion-sidebar-entry"
+    >
       {item}
     </li>
   );
 }
 
+/** Besides these, takes every prop of a `<div>`. */
 export interface SidebarAccountProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** A 40px avatar. */
   avatar: ReactNode;
+  /** Who is signed in. */
   name: ReactNode;
+  /** A second line under the name. */
   email?: ReactNode;
   /** A 32px icon button, such as sign out. Hidden in the rail. */
   action?: ReactNode;
@@ -430,6 +496,22 @@ export function SidebarAccount({
   ...props
 }: SidebarAccountProps) {
   const { collapsed } = useSidebarContext();
+  const actionRef = useRef<HTMLSpanElement>(null);
+
+  // The rail hides the action. If it had focus, pass it to the control before it
+  // rather than let it drop to the page.
+  useLayoutEffect(() => {
+    const element = actionRef.current;
+    if (!collapsed || !element?.contains(document.activeElement)) return;
+    const before = [
+      ...(element
+        .closest('[data-sidebar]')
+        ?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? []),
+    ].filter(
+      (control) => element.compareDocumentPosition(control) === Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    before.at(-1)?.focus();
+  }, [collapsed]);
 
   return (
     <div
@@ -450,13 +532,19 @@ export function SidebarAccount({
         )}
       >
         <span className="overflow-hidden text-body-sm-semibold">{name}</span>
-        <span className="overflow-hidden text-body-xs text-text-muted">{email}</span>
+        {email ? (
+          <span className="overflow-hidden text-body-xs text-text-muted">{email}</span>
+        ) : null}
       </span>
-      {action ? (
-        <span className="motion-item shrink-0" data-collapsed={collapsed ? '' : undefined}>
+      <Presence present={Boolean(action)}>
+        <span
+          ref={actionRef}
+          className="motion-item shrink-0"
+          data-collapsed={collapsed ? '' : undefined}
+        >
           <span className="flex">{action}</span>
         </span>
-      ) : null}
+      </Presence>
     </div>
   );
 }
