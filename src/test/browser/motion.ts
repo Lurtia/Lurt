@@ -1,5 +1,10 @@
 // Records chosen elements on every frame while an action runs, then hands the
 // recording to motion-analysis.
+//
+// The recorder is the animations' clock: it pauses each finite CSS animation
+// and transition and moves it on itself, by the real time since the last frame
+// but never by more than one 60Hz frame's worth. A slow or busy machine then
+// runs the animation slower instead of skipping frames.
 import { expect, test, type Page } from '@playwright/test';
 
 import {
@@ -22,13 +27,14 @@ export interface RecordOptions {
    */
   action: () => Promise<unknown>;
   /**
-   * Stretches the motion tokens, for more frames of each transition. JavaScript
-   * timers are not stretched; use 1 to see the real speed. @default 4
+   * Recorded frames per 60Hz frame of animation, so 4 sees four times as much
+   * of each transition. JavaScript timers and tweens run on the real clock; use
+   * 1 where one is involved. @default 4
    */
   slowDown?: number;
   /** Frames without any change that end the recording. @default 30 */
   quietFrames?: number;
-  /** @default 15000 */
+  /** In real milliseconds. @default 45000 */
   timeout?: number;
 }
 
@@ -43,21 +49,6 @@ declare global {
 }
 
 function install({ targets, slowDown }: { targets: Record<string, string>; slowDown: number }) {
-  const root = document.documentElement;
-  // Defined here: this function is serialised into the page.
-  const names = ['instant', 'fast', 'quick', 'base', 'slow', 'slower'].map(
-    (name) => `--lurt-duration-${name}`,
-  );
-  const previous = names.map((name) => root.style.getPropertyValue(name));
-  if (slowDown !== 1) {
-    const style = getComputedStyle(root);
-    const values = names.map((name) => style.getPropertyValue(name).trim());
-    for (const [index, value] of values.entries()) {
-      const ms = parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
-      if (ms) root.style.setProperty(names[index]!, `${ms * slowDown}ms`);
-    }
-  }
-
   const measure = (selector: string): Sample | null => {
     const element = document.querySelector(selector);
     if (!element) return null;
@@ -80,22 +71,87 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
   const sample = () =>
     Object.fromEntries(Object.entries(targets).map(([name, css]) => [name, measure(css)]));
 
-  const animating = () =>
-    document
-      .getAnimations()
-      .some(
-        (animation) =>
-          animation.playState === 'running' &&
-          animation.effect?.getComputedTiming().endTime !== Infinity,
-      );
+  // The animations the recorder drives. `fresh` ones have not been recorded at
+  // their start yet, `ended` ones have been recorded at their end.
+  const driven = new Map<Animation, { fresh: boolean; ended: boolean }>();
 
-  const frames: Frame[] = [{ time: performance.now(), animating: animating(), targets: sample() }];
+  /** Pauses every new finite animation at its start. */
+  const takeOver = () => {
+    // Asking for the animations also creates those of styles changed just now.
+    for (const animation of document.getAnimations()) {
+      if (driven.has(animation) || animation.playState !== 'running') continue;
+      const end = Number(animation.effect?.getComputedTiming().endTime);
+      // Loops and scroll-driven animations keep their own clock.
+      if (!Number.isFinite(end) || !(animation.timeline instanceof DocumentTimeline)) continue;
+      animation.pause();
+      animation.currentTime = 0;
+      driven.set(animation, { fresh: true, ended: false });
+    }
+  };
+
+  // A frame can take longer than a whole transition, which would then start and
+  // end unseen. So take each one as it is created: after a change to the DOM,
+  // after input that changes :hover, :focus or :active, and on element.animate().
+  const mutations = new MutationObserver(takeOver);
+  mutations.observe(document, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    characterData: true,
+  });
+  const inputs = ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout'];
+  const afterInput = () => setTimeout(takeOver);
+  for (const type of inputs) document.addEventListener(type, afterInput, true);
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    const animation = animate.apply(this, args);
+    takeOver();
+    return animation;
+  };
+
+  /** Moves every driven animation on by `step`. True while any has one left. */
+  const advance = (step: number) => {
+    takeOver();
+    let moving = false;
+    for (const [animation, state] of driven) {
+      // Cancelled by a newer style, or finished.
+      if (animation.playState !== 'paused') continue;
+      if (state.fresh) {
+        state.fresh = false;
+        moving = true;
+        continue;
+      }
+      if (state.ended) {
+        // Its last frame has been recorded: let `finished` and the events fire.
+        animation.finish();
+        continue;
+      }
+      // Stop just short of the end first, so the last frame of the animation is
+      // recorded as the animation draws it, before what follows it. (Chromium
+      // rounds anything closer than this up to the end.)
+      const last = Number(animation.effect!.getComputedTiming().endTime) - 0.1;
+      const next = Math.min(Number(animation.currentTime) + step, last);
+      animation.currentTime = next;
+      state.ended = next >= last;
+      moving = true;
+    }
+    return moving;
+  };
+
+  let previous = performance.now();
+  const frames: Frame[] = [{ time: 0, animating: false, targets: sample() }];
   let armed: { quiet: number; need: number; deadline: number; done: (timedOut: boolean) => void };
 
-  const tick = (time: number) => {
-    const frame = { time, animating: animating(), targets: sample() };
+  const tick = (now: number) => {
+    const passed = Math.max(now - previous, 0);
+    previous = now;
+    const step = Math.min(passed, 1000 / 60) / slowDown;
+    const animating = advance(step);
+    // Animation time while something is driven, else the real time that passed.
+    const time = frames.at(-1)!.time + (animating ? step : passed);
+    const frame = { time, animating, targets: sample() };
     const still =
-      !frame.animating && JSON.stringify(frame.targets) === JSON.stringify(frames.at(-1)!.targets);
+      !animating && JSON.stringify(frame.targets) === JSON.stringify(frames.at(-1)!.targets);
     frames.push(frame);
     if (armed) {
       armed.quiet = still ? armed.quiet + 1 : 0;
@@ -114,7 +170,13 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
           need,
           deadline: performance.now() + timeout,
           done: (timedOut) => {
-            names.forEach((name, index) => root.style.setProperty(name, previous[index]!));
+            mutations.disconnect();
+            for (const type of inputs) document.removeEventListener(type, afterInput, true);
+            Element.prototype.animate = animate;
+            // Give what is unfinished back its own clock.
+            for (const animation of driven.keys()) {
+              if (animation.playState === 'paused') animation.play();
+            }
             resolve({
               frames,
               settled: sample(),
@@ -128,7 +190,7 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
 }
 
 export async function recordMotion(page: Page, options: RecordOptions): Promise<Recording> {
-  const { targets, action, slowDown = 4, quietFrames = 30, timeout = 15_000 } = options;
+  const { targets, action, slowDown = 4, quietFrames = 30, timeout = 45_000 } = options;
   await page.evaluate(install, { targets, slowDown });
   await action();
   const recording = await page.evaluate(

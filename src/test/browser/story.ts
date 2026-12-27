@@ -41,6 +41,9 @@ export async function openStory(page: Page, id: string, options: StoryOptions = 
     );
     url += `&args=${encodeURIComponent(list.join(';'))}`;
   }
+  // The pointer keeps its place across pages: left where the next trigger is, it
+  // would hover it at once, and Firefox would see no movement on `hover()`.
+  await page.mouse.move(0, 0);
   await page.goto(url);
   await page.waitForFunction(() => {
     const preview = (

@@ -13,7 +13,7 @@ export interface Sample {
 }
 
 export interface Frame {
-  /** The frame's timestamp in milliseconds. */
+  /** Milliseconds of animation time since the recording began. */
   time: number;
   /** A finite CSS animation or transition was running somewhere in the page. */
   animating: boolean;

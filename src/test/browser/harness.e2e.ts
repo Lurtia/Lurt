@@ -40,14 +40,53 @@ async function problemsOf(page: Page, css: string) {
   return { recording, kinds: analyzeMotion(recording).map((problem) => problem.kind) };
 }
 
+/** Every frame takes 100ms from now on, as on a loaded CI runner. */
+function slowFrames(page: Page) {
+  return page.evaluate(() => {
+    const busy = () => {
+      const until = performance.now() + 100;
+      while (performance.now() < until);
+      requestAnimationFrame(busy);
+    };
+    requestAnimationFrame(busy);
+  });
+}
+
 test.describe('motion recorder', () => {
   test('passes a transition and records its frames', async ({ page }) => {
     const { recording } = await problemsOf(page, slide);
     await expectSmooth(recording);
     const xs = new Set(recording.frames.map((frame) => Math.round(frame.targets.box!.x)));
-    // Slowed down four times, 160ms is some forty frames.
+    // Four frames per 60Hz frame: 160ms is some forty of them.
     expect(xs.size).toBeGreaterThan(10);
     expect(recording.settled.box!.x).toBe(250);
+  });
+
+  test('gets every frame on a machine too slow to draw them', async ({ page }) => {
+    await page.setContent(fixture(slide));
+    await slowFrames(page);
+    const recording = await recordMotion(page, {
+      targets: { box: '#box' },
+      action: () => page.evaluate(() => document.getElementById('box')!.classList.add('go')),
+    });
+    await expectSmooth(recording);
+    const xs = new Set(recording.frames.map((frame) => Math.round(frame.targets.box!.x)));
+    expect(xs.size).toBeGreaterThan(20);
+  });
+
+  test('gets a hover transition on such a machine', async ({ page }) => {
+    await page.setContent(
+      // It grows, so that it stays under the pointer.
+      fixture(`#box { transition: width 80ms linear; } #box:hover { width: 300px; }`),
+    );
+    await slowFrames(page);
+    const recording = await recordMotion(page, {
+      targets: { box: '#box' },
+      action: () => page.locator('#box').hover(),
+    });
+    await expectSmooth(recording);
+    const widths = new Set(recording.frames.map((frame) => Math.round(frame.targets.box!.width)));
+    expect(widths.size).toBeGreaterThan(10);
   });
 
   const broken: [string, ProblemKind, string][] = [
