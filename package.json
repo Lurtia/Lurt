@@ -37,7 +37,9 @@
     "build": "tsdown && node scripts/build-css.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm build-storybook",
+    "check:package": "node scripts/check-package.mjs",
+    "test:consumer": "node scripts/check-consumer.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm check:package && pnpm build-storybook",
     "tokens": "node scripts/generate-tokens.mjs"
   },
   "dependencies": {

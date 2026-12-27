@@ -1,0 +1,179 @@
+// Checks what `pnpm build` put in dist/ the way a consumer meets it.
+// The install into a real app is scripts/check-consumer.mjs.
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { publint } from 'publint';
+import { formatMessage } from 'publint/utils';
+import { build } from 'vite';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = join(root, 'dist');
+const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const failures = [];
+const fail = (message) => failures.push(message);
+
+// --- package.json: publint, and types as TypeScript resolves them ------------
+
+const { messages } = await publint({ pkgDir: root, strict: true });
+for (const message of messages) fail(`publint: ${formatMessage(message, manifest)}`);
+
+for (const [name, target] of Object.entries(manifest.exports)) {
+  for (const file of typeof target === 'string' ? [target] : Object.values(target)) {
+    if (!existsSync(join(root, file))) fail(`exports["${name}"] points to missing ${file}`);
+  }
+}
+
+try {
+  execFileSync(
+    join(root, 'node_modules/.bin/attw'),
+    // ESM only, and TypeScript does not resolve stylesheets.
+    [
+      '--pack',
+      '.',
+      '--profile',
+      'esm-only',
+      '--exclude-entrypoints',
+      'styles.css',
+      'theme.css',
+      'fonts.css',
+      '--no-emoji',
+      '--no-color',
+    ],
+    { cwd: root, encoding: 'utf8', stdio: 'pipe' },
+  );
+} catch (error) {
+  fail(`attw:\n${error.stdout}${error.stderr}`);
+}
+
+// --- 'use client' ------------------------------------------------------------
+
+const files = (folder, extension) =>
+  readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(extension))
+    .map((file) => join(folder, file));
+const isClient = (code) => /^\s*['"]use client['"]/.test(code);
+
+const scripts = files(dist, '.js');
+for (const file of scripts) {
+  const name = relative(dist, file);
+  const code = readFileSync(file, 'utf8');
+  const source = ['.ts', '.tsx']
+    .map((extension) => join(root, 'src', name.replace(/\.js$/, extension)))
+    .find((path) => existsSync(path));
+  if (source && isClient(readFileSync(source, 'utf8')) && !isClient(code)) {
+    fail(`${name} lost its 'use client'`);
+  }
+  // What needs the client has to say so, or a Server Component cannot use it.
+  if (!isClient(code) && /\buse[A-Z]\w*\(|\bcreateContext\(|from "@base-ui\//.test(code)) {
+    fail(`${name} uses hooks, context or Base UI without 'use client'`);
+  }
+  // Functions a Server Component may call must not sit behind 'use client'.
+  if (isClient(code) && /\bconst \w+Variants = cva\(/.test(code)) {
+    fail(`${name} declares a class-variants function in a client module`);
+  }
+}
+for (const file of scripts) {
+  if (/\.(test|stories|e2e|ssr)\./.test(file)) fail(`${relative(dist, file)} should not ship`);
+}
+
+// --- Server: Node resolves every import and renders ---------------------------
+
+try {
+  const lurt = await import(pathToFileURL(join(dist, 'index.js')).href);
+  const { createElement } = await import('react');
+  const { renderToString } = await import('react-dom/server');
+  const html = renderToString(createElement(lurt.Button, null, 'Save'));
+  if (!html.startsWith('<button')) fail(`server render of Button gave ${html}`);
+} catch (error) {
+  fail(`Node cannot import dist/index.js: ${error.message}`);
+}
+
+// --- CSS ---------------------------------------------------------------------
+
+const read = (file) => readFileSync(join(dist, file), 'utf8');
+const styles = read('styles.css');
+for (const expected of ['--lurt-accent:', '.dark', '@keyframes', '@font-face', '.bg-accent']) {
+  if (!styles.includes(expected)) fail(`styles.css has no ${expected}`);
+}
+for (const leftover of ['@apply', '@utility', '@theme', '@source', '@import']) {
+  if (styles.includes(leftover)) fail(`styles.css still has ${leftover}`);
+}
+for (const file of ['styles.css', 'fonts.css']) {
+  for (const [, url] of read(file).matchAll(/url\(["']?(\.\/[^)"']+)/g)) {
+    if (!existsSync(join(dist, url))) fail(`${file} points to missing ${url}`);
+  }
+}
+const seen = new Set();
+const follow = (file) => {
+  if (seen.has(file)) return;
+  seen.add(file);
+  if (!existsSync(file)) return fail(`theme.css imports missing ${relative(dist, file)}`);
+  for (const [, path] of readFileSync(file, 'utf8').matchAll(/@import ['"](\.[^'"]+)['"]/g)) {
+    follow(join(dirname(file), path));
+  }
+};
+follow(join(dist, 'theme.css'));
+
+// --- Tree shaking ------------------------------------------------------------
+
+/** The files of dist/ that end up in an app which imports only `name`. */
+async function bundled(name) {
+  const folder = mkdtempSync(join(tmpdir(), 'lurt-shake-'));
+  const entry = join(folder, 'entry.js');
+  writeFileSync(entry, `export { ${name} } from 'lurt';`);
+  const result = await build({
+    configFile: false,
+    logLevel: 'silent',
+    root: folder,
+    resolve: { alias: { lurt: join(dist, 'index.js') } },
+    build: {
+      write: false,
+      minify: false,
+      lib: { entry, formats: ['es'] },
+      rolldownOptions: {
+        external: [/^react(-dom)?($|\/)/],
+        onLog(level, log, handler) {
+          if (log.code !== 'MODULE_LEVEL_DIRECTIVE') handler(level, log);
+        },
+      },
+    },
+  });
+  rmSync(folder, { recursive: true });
+  return [result]
+    .flat()
+    .flatMap(({ output }) => output)
+    .flatMap((chunk) => Object.entries(chunk.modules ?? {}))
+    .filter(([id, module]) => id.startsWith(dist) && module.renderedLength > 0)
+    .map(([id]) => relative(dist, id));
+}
+
+for (const [name, allowed] of [
+  ['cn', /^lib\//],
+  ['Button', /^(lib|components\/forms\/button)\//],
+  ['Badge', /^(lib|components\/data\/(badge|internal))\//],
+  ['Spinner', /^(lib|components\/feedback\/(spinner|shared))\//],
+]) {
+  const modules = await bundled(name);
+  if (modules.length === 0) fail(`tree shaking: importing ${name} bundled nothing`);
+  const extra = modules.filter((id) => !allowed.test(id));
+  if (extra.length) fail(`tree shaking: importing ${name} also bundles ${extra.join(', ')}`);
+}
+
+// -----------------------------------------------------------------------------
+
+if (failures.length) {
+  console.error(`Package check failed:\n- ${failures.join('\n- ')}`);
+  process.exit(1);
+}
+console.log('Package check passed.');
