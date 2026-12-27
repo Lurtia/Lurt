@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
+import { TextField } from '../../forms/text-field';
 import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalType } from './modal';
 
 const types: ModalType[] = ['info', 'confirm', 'danger', 'form'];
@@ -29,19 +30,6 @@ const examples: Record<ModalType, { title: string; description: string; action: 
   },
 };
 
-// A stand-in: the text field belongs to the forms group.
-function NameField() {
-  return (
-    <label className="flex flex-col gap-1.5 text-label-sm">
-      Name
-      <input
-        placeholder="Placeholder"
-        className="h-10 rounded-full border border-line-input bg-transparent px-4 text-body-md outline-hidden motion-state focus:border-2 focus:border-accent"
-      />
-    </label>
-  );
-}
-
 function Content({ type, container }: { type: ModalType; container?: HTMLElement | null }) {
   const { title, description, action } = examples[type];
   return (
@@ -64,7 +52,7 @@ function Content({ type, container }: { type: ModalType; container?: HTMLElement
         </>
       }
     >
-      {type === 'form' ? <NameField /> : null}
+      {type === 'form' ? <TextField size="md" label="Name" placeholder="Placeholder" /> : null}
     </ModalContent>
   );
 }

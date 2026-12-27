@@ -2,14 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bell, Folder, House, PanelLeft, Settings, Users } from 'lucide-react';
 import { useState } from 'react';
 
+import { Avatar } from '../../data/avatar';
 import { IconButton } from '../../forms/button';
 import { DockedDrawer, DockedDrawerItem, type DockedDrawerMode } from './docked-drawer';
 
-const avatar = (
-  <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-body-md-semibold text-accent">
-    AK
-  </span>
-);
+const avatar = <Avatar size="lg" initials="AK" />;
 
 const pages = [
   ['Home', House],

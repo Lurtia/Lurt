@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { Avatar } from '../../data/avatar';
 import { Button } from '../../forms/button';
 import {
   Menu,
@@ -136,11 +137,7 @@ export const AllStates: Story = {
   ),
 };
 
-const initials = (
-  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-body-md-semibold text-accent">
-    AK
-  </span>
-);
+const avatar = <Avatar size="lg" initials="AK" />;
 
 export const Examples: Story = {
   render: () => (
@@ -161,10 +158,10 @@ export const Examples: Story = {
           aria-label="Account"
           className="cursor-pointer rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
         >
-          {initials}
+          {avatar}
         </MenuTrigger>
         <MenuContent align="end" className="w-66">
-          <MenuHeader avatar={initials} title="Anna Kowalska" description="anna@lurt.dev" />
+          <MenuHeader avatar={avatar} title="Anna Kowalska" description="anna@lurt.dev" />
           <MenuSeparator />
           <MenuItem icon={<User />}>Profile</MenuItem>
           <MenuItem icon={<Settings />} shortcut="⌘,">

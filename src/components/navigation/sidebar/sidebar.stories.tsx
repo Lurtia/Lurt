@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Calendar, FileText, Folder, House, LogOut, Mail, Settings, Users } from 'lucide-react';
 
+import { Avatar } from '../../data/avatar';
+import { Badge } from '../../data/badge';
 import { IconButton } from '../../forms/button';
 import { FigmaMatrix } from '../story-matrix';
 import {
@@ -24,17 +26,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Stand-ins for the Badge and Avatar of the data group.
-const badge = (
-  <span className="flex h-6 min-w-7 items-center justify-center rounded-full bg-neutral-soft px-2.5 text-label-xs text-text">
-    3
-  </span>
-);
-const avatar = (
-  <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-label-md text-accent">
-    AK
-  </span>
-);
+const badge = <Badge>3</Badge>;
+const avatar = <Avatar size="lg" initials="AK" />;
 
 const App = (props: SidebarProps) => (
   <Sidebar aria-label="Workspace" {...props}>

@@ -1,11 +1,13 @@
-import { Checkbox } from '@base-ui/react/checkbox';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Check, ChevronLeft, ChevronRight, Ellipsis, Minus, Plus, Search } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { Ellipsis, Plus, Search } from 'lucide-react';
+import { useState } from 'react';
 
-import { cn } from '../../../lib/cn';
 import { Button } from '../../forms/button/button';
 import { IconButton } from '../../forms/button/icon-button';
+import { Checkbox } from '../../forms/checkbox';
+import { TextField } from '../../forms/text-field';
+import { Skeleton } from '../../feedback/skeleton';
+import { Pagination } from '../../navigation/pagination';
 import { Avatar, type AvatarColor } from '../avatar/avatar';
 import { Badge, type BadgeTone } from '../badge/badge';
 import { Table, TableBody, TableHeader } from './table';
@@ -18,35 +20,8 @@ import type { TableCheckboxProps } from './table-selection';
 import { TableSelectionBar } from './table-selection-bar';
 import { TableStackedRow } from './table-stacked-row';
 
-// Stand-ins for the checkbox, skeleton, search field and pagination, which other
-// groups build.
-
-function renderCheckbox({ checked, indeterminate, ...props }: TableCheckboxProps) {
-  return (
-    <Checkbox.Root
-      {...props}
-      checked={checked}
-      indeterminate={indeterminate}
-      className="group grid size-5 shrink-0 cursor-pointer place-items-center rounded-[6px] border-2 border-line-input text-on-accent outline-hidden motion-state *:col-start-1 *:row-start-1 focus-visible:shadow-focus-accent data-checked:border-accent data-checked:bg-accent data-disabled:cursor-not-allowed data-indeterminate:border-accent data-indeterminate:bg-accent"
-    >
-      <span className="scale-60 opacity-0 motion-swap group-data-checked:scale-100 group-data-checked:opacity-100">
-        <Check className="size-3.5" />
-      </span>
-      <span className="scale-60 opacity-0 motion-swap group-data-indeterminate:scale-100 group-data-indeterminate:opacity-100">
-        <Minus className="size-3.5" />
-      </span>
-    </Checkbox.Root>
-  );
-}
-
-function Bone({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <span
-      aria-hidden
-      style={style}
-      className={cn('block h-3 animate-pulse rounded-full bg-row-hover motion-reduce:animate-none', className)}
-    />
-  );
+function renderCheckbox(props: TableCheckboxProps) {
+  return <Checkbox size="md" {...props} />;
 }
 
 function MoreButton({ name }: { name: string }) {
@@ -67,39 +42,15 @@ function SearchField({
   className?: string;
 }) {
   return (
-    <label
-      className={cn(
-        'flex h-10 items-center gap-2 rounded-full bg-row px-4 text-text-muted motion-state focus-within:shadow-[inset_0_0_0_2px_var(--lurt-accent)]',
-        className,
-      )}
-    >
-      <Search aria-hidden className="size-4" />
-      <input
-        aria-label="Search members"
-        placeholder="Search members"
-        value={value}
-        onChange={(event) => onValueChange(event.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-body-md text-text outline-hidden placeholder:text-text-muted"
-      />
-    </label>
-  );
-}
-
-function Pagination() {
-  const page = 'grid size-9 place-items-center rounded-full text-label-sm';
-  return (
-    <nav aria-label="Pages" className="flex items-center gap-1">
-      <span className={cn(page, 'text-disabled-text')}>
-        <ChevronLeft aria-hidden className="size-4" />
-      </span>
-      <span className={cn(page, 'bg-accent text-on-accent')}>1</span>
-      <span className={page}>2</span>
-      <span className={cn(page, 'text-disabled-text')}>…</span>
-      <span className={page}>6</span>
-      <span className={page}>
-        <ChevronRight aria-hidden className="size-4" />
-      </span>
-    </nav>
+    <TextField
+      size="md"
+      aria-label="Search members"
+      placeholder="Search members"
+      leadingIcon={<Search />}
+      value={value}
+      onValueChange={onValueChange}
+      {...(className ? { className } : {})}
+    />
   );
 }
 
@@ -158,7 +109,7 @@ function memberRow(member: Member, props: { disabled?: boolean } = {}) {
 
 const header = (sortable: boolean, loading = false) => (
   <TableHeader>
-    <TableRow {...(loading ? { check: <Bone className="size-5 rounded-[6px]" /> } : {})}>
+    <TableRow {...(loading ? { check: <Skeleton className="size-5 rounded-[6px]" /> } : {})}>
       <TableHead {...(sortable ? { column: 'name' } : {})}>Member</TableHead>
       <TableHead {...(sortable ? { column: 'role' } : {})}>Role</TableHead>
       <TableHead {...(sortable ? { column: 'ago' } : {})}>Last active</TableHead>
@@ -169,25 +120,25 @@ const header = (sortable: boolean, loading = false) => (
 );
 
 const skeleton = [140, 128, 116, 104].map((width, index) => (
-  <TableRow key={index} check={<Bone className="size-5 rounded-[6px]" />}>
+  <TableRow key={index} check={<Skeleton className="size-5 rounded-[6px]" />}>
     <TableCell>
-      <Bone className="size-10" />
+      <Skeleton shape="circle" className="size-10" />
       <span className="flex flex-col gap-2">
-        <Bone style={{ width }} />
-        <Bone style={{ width: 232 - width }} />
+        <Skeleton style={{ width }} />
+        <Skeleton style={{ width: 232 - width }} />
       </span>
     </TableCell>
     <TableCell>
-      <Bone className="w-18" />
+      <Skeleton className="w-18" />
     </TableCell>
     <TableCell>
-      <Bone className="w-22" />
+      <Skeleton className="w-22" />
     </TableCell>
     <TableCell>
-      <Bone className="w-16" />
+      <Skeleton className="w-16" />
     </TableCell>
     <TableCell align="end">
-      <Bone className="w-6" />
+      <Skeleton className="w-6" />
     </TableCell>
   </TableRow>
 ));
@@ -300,7 +251,7 @@ function MembersTable({ initialState = 'rows' }: { initialState?: State }) {
           </TableBody>
         </Table>
         <TableFooter summary={`Showing ${rows.length} of 24 members`}>
-          <Pagination />
+          <Pagination count={6} />
         </TableFooter>
       </TableContainer>
     </div>
@@ -513,7 +464,7 @@ export const Narrow: Story = {
           </TableBody>
         </Table>
         <TableFooter>
-          <Pagination />
+          <Pagination count={6} />
         </TableFooter>
       </TableContainer>
     );

@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, ListFilter } from 'lucide-react';
 import { useState } from 'react';
 
+import { Avatar } from '../../data/avatar';
 import { Button } from '../../forms/button';
+import { Switch } from '../../forms/switch';
+import { TextField } from '../../forms/text-field';
 import type { OverlayPlacement } from '../types';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
@@ -87,21 +90,16 @@ const anchor: Record<OverlayPlacement, string> = {
   right: 'mr-57 h-px w-px',
 };
 
-// A stand-in: the switch belongs to the forms group.
-function Toggle({ label, defaultChecked }: { label: string; defaultChecked?: boolean }) {
+function Setting({ label, defaultChecked }: { label: string; defaultChecked?: boolean }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-body-md">
+    <label className="flex cursor-pointer items-center justify-between gap-2 text-body-md">
       {label}
-      <input type="checkbox" className="size-4 accent-accent" defaultChecked={defaultChecked} />
+      <Switch size="md" defaultChecked={defaultChecked ?? false} />
     </label>
   );
 }
 
-const initials = (
-  <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-body-md-semibold text-accent">
-    MK
-  </span>
-);
+const avatar = <Avatar size="lg" initials="MK" />;
 
 export const Examples: Story = {
   render: () => (
@@ -113,9 +111,9 @@ export const Examples: Story = {
           Filter
         </PopoverTrigger>
         <PopoverContent placement="bottom" align="start" arrow={false} title="Filter">
-          <Toggle label="Show completed" defaultChecked />
-          <Toggle label="Only mine" />
-          <Toggle label="Include archived" />
+          <Setting label="Show completed" defaultChecked />
+          <Setting label="Only mine" />
+          <Setting label="Include archived" />
           <div className="flex justify-end gap-2">
             <PopoverClose render={<Button variant="ghost" />}>Reset</PopoverClose>
             <PopoverClose render={<Button />}>Apply</PopoverClose>
@@ -128,11 +126,11 @@ export const Examples: Story = {
           aria-label="Marek Kowal"
           className="cursor-pointer rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
         >
-          {initials}
+          {avatar}
         </PopoverTrigger>
         <PopoverContent placement="bottom" arrow={false} aria-label="Marek Kowal">
           <div className="flex items-center gap-3">
-            {initials}
+            {avatar}
             <div className="flex flex-col gap-0.5">
               <span className="text-label-lg font-semibold">Marek Kowal</span>
               <span className="text-body-xs text-text-muted">Product designer</span>
@@ -157,12 +155,7 @@ export const Examples: Story = {
           title="Share this project"
           className="w-80"
         >
-          <input
-            aria-label="Project link"
-            readOnly
-            value="lurt.dev/p/8f2k"
-            className="h-10 rounded-full border border-line-input bg-transparent px-4 text-body-md outline-hidden motion-state focus:border-2 focus:border-accent"
-          />
+          <TextField size="md" aria-label="Project link" readOnly value="lurt.dev/p/8f2k" />
           <Button variant="secondary" size="md" leftIcon={<Copy />} className="self-start">
             Copy link
           </Button>
