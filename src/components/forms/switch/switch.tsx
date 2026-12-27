@@ -15,6 +15,21 @@ const track = [
   'data-checked:not-data-disabled:bg-accent',
   'data-checked:not-data-disabled:group-hover/choice:bg-accent-hover',
   'data-disabled:bg-disabled-bg',
+  // Forced colours drop backgrounds: draw the track's edge (the border takes
+  // half the padding, so the thumb stays put) and fill it when checked. They
+  // must beat the state colours above.
+  'forced-colors:border forced-colors:border-[CanvasText] forced-colors:p-px',
+  'forced-colors:data-checked:border-[Highlight]! forced-colors:data-checked:bg-[Highlight]!',
+  'forced-colors:data-disabled:border-[GrayText]!',
+  'forced-colors:data-disabled:data-checked:border-[GrayText]!',
+  'forced-colors:data-disabled:data-checked:bg-[GrayText]!',
+];
+
+const thumb = [
+  'block shrink-0 rounded-full bg-knob switch-thumb data-disabled:bg-disabled-text',
+  'forced-colors:bg-[CanvasText]! forced-colors:data-checked:bg-[HighlightText]!',
+  'forced-colors:data-disabled:bg-[GrayText]!',
+  'forced-colors:data-disabled:data-checked:bg-[Canvas]!',
 ];
 
 // The thumb's size, how far it travels and how much it stretches while pressed.
@@ -46,12 +61,7 @@ export function Switch({ className, size = 'sm', label, description, ...props }:
     <Choice className={className} label={label} description={description}>
       {(aria) => (
         <BaseSwitch.Root {...aria} {...props} className={cn(track, sizes[size].track)}>
-          <BaseSwitch.Thumb
-            className={cn(
-              'block shrink-0 rounded-full bg-knob switch-thumb data-disabled:bg-disabled-text',
-              sizes[size].thumb,
-            )}
-          />
+          <BaseSwitch.Thumb className={cn(thumb, sizes[size].thumb)} />
         </BaseSwitch.Root>
       )}
     </Choice>
