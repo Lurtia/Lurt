@@ -1,2 +1,2 @@
-// Export the navigation components from here; src/index.ts already re-exports this file.
-export {};
+// src/index.ts already re-exports this file.
+export * from './tabs';
