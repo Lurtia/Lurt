@@ -1,2 +1,47 @@
 /* CSS owned by the navigation group. Utilities first; put only keyframes and
-   selectors Tailwind cannot express here. */
+   selectors Tailwind cannot express here. These cover what the shared motion-*
+   utilities cannot: parts that change size. */
+
+/* A crumb, a page number or a part of a row that joins, leaves or folds away
+   (data-collapsed). Takes one child of any width. Set --collapse-gap to the
+   row's gap so the gap closes with it, and --collapse-bleed if the child casts a
+   shadow further than its focus ring. */
+@utility motion-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition-property: grid-template-columns, margin, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-width: 0;
+    clip-path: inset(var(--collapse-bleed, -6px));
+  }
+
+  &[data-starting-style],
+  &[data-ending-style],
+  &[data-collapsed] {
+    grid-template-columns: minmax(0, 0fr);
+    margin-inline-end: calc(-1 * var(--collapse-gap, 0px));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-collapsed] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-columns: minmax(0, 1fr);
+      margin-inline-end: 0;
+    }
+  }
+}
