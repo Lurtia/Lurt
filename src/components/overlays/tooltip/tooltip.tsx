@@ -4,6 +4,7 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import {
   cloneElement,
   isValidElement,
+  memo,
   useEffect,
   useId,
   useRef,
@@ -15,6 +16,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
 import type { OverlayPlacement } from '../types';
+import { useLabelTransition } from './use-label-transition';
 
 export type TooltipVariant = 'inverse' | 'accent';
 
@@ -56,6 +58,12 @@ export interface TooltipProps extends Omit<BaseTooltip.Popup.Props, 'className' 
   container?: BaseTooltip.Portal.Props['container'];
 }
 
+/** A closing bubble keeps the text it had: it does not change while it leaves. */
+const Frozen = memo(
+  ({ children }: { children: ReactNode; frozen: boolean }) => children,
+  (_, next) => next.frozen,
+);
+
 export function Tooltip({
   className,
   label,
@@ -80,6 +88,7 @@ export function Tooltip({
   const isOpen = !empty && (open ?? ownOpen);
   const generatedId = useId();
   const popupId = id ?? generatedId;
+  const labelRef = useLabelTransition();
 
   const actionsRef = useRef<BaseTooltip.Root.Actions>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -165,7 +174,11 @@ export function Tooltip({
             <BaseTooltip.Arrow className={cn(arrowStyles.sm, variants[variant].arrow)}>
               <ArrowShape size="sm" />
             </BaseTooltip.Arrow>
-            <span className="min-w-0 wrap-anywhere">{label}</span>
+            <span ref={labelRef} className="relative block min-w-0 overflow-clip">
+              <span className="block wrap-anywhere">
+                <Frozen frozen={!isOpen}>{label}</Frozen>
+              </span>
+            </span>
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>
