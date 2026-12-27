@@ -21,6 +21,7 @@ import { flushSync } from 'react-dom';
 import { cn } from '../../../lib/cn';
 import { useIndicator } from '../../../lib/use-indicator';
 
+/** Segments are 24, 32 or 40px high. */
 export type SegmentedControlSize = 'sm' | 'md' | 'lg';
 
 const SegmentedContext = createContext<{
@@ -33,10 +34,14 @@ const SegmentedContext = createContext<{
 export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'className' | 'ref'> {
   /** The element of the track. */
   ref?: Ref<HTMLDivElement>;
+  /** Added to the track's classes. */
   className?: string;
   /** @default 'md' */
   size?: SegmentedControlSize;
-  /** Fills its container and shares the width between the segments. */
+  /**
+   * Fills its container and shares the width between the segments.
+   * @default false
+   */
   fullWidth?: boolean;
 }
 
@@ -47,7 +52,12 @@ function snap(pill: HTMLElement) {
   pill.style.transitionProperty = '';
 }
 
-/** One of a few options, always selected: give it `value` or `defaultValue`. */
+/**
+ * One of a few options, always selected: give it `value` or `defaultValue`, and
+ * name it with `aria-label` or `aria-labelledby`. Arrows, Home and End select.
+ * Right to left, wrap the app in Base UI's `DirectionProvider` so that the
+ * arrows follow.
+ */
 export function SegmentedControl({
   ref: forwardedRef,
   className,
@@ -190,11 +200,13 @@ const sizes: Record<SegmentedControlSize, string> = {
 export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className' | 'ref'> {
   /** The element of the segment, a button. */
   ref?: Ref<HTMLButtonElement>;
+  /** Added to the segment's classes. */
   className?: string;
   /** A 16px icon before the label. A segment with no label needs `aria-label`. */
   icon?: ReactNode;
 }
 
+/** An option of a `SegmentedControl`; `value` is what selecting it sets. */
 export function Segment({ ref: forwardedRef, className, icon, children, ...props }: SegmentProps) {
   const { size, fullWidth, sliding } = useContext(SegmentedContext);
 
