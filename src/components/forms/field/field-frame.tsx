@@ -5,8 +5,10 @@ import type { ReactNode, Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
 import { useErrorAnnouncement } from './use-error-announcement';
+import { withoutCounts } from './without-counts';
 
 export interface FieldProps {
   /** Text above the control. */
@@ -24,6 +26,13 @@ const present = (node: ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== '';
 
 const message = 'col-start-1 row-start-1 pt-1.5 motion-fade';
+
+/** An error whose text changes cross-fades from the old text to the new. */
+const changing = (text: ReactNode) => (
+  <Crossfade swapKey={typeof text === 'string' ? `text:${withoutCounts(text)}` : 'node'}>
+    {text}
+  </Crossfade>
+);
 
 /**
  * Label, control and message of a field. The helper text and the error message
@@ -65,6 +74,9 @@ export function FieldFrame({
               data-field-error=""
               data-leaving={invalid ? '' : undefined}
               className={cn(message, 'peer/error text-danger', native.status && 'opacity-0')}
+              render={({ children: reported, ...props }) => (
+                <div {...props}>{changing(reported)}</div>
+              )}
             />
           ) : null}
           <Presence present={present(helper) && !hasMessage}>
@@ -95,7 +107,7 @@ export function FieldFrame({
           </Presence>
           <Presence present={hasMessage}>
             <Field.Description data-field-error="" className={cn(message, 'text-danger')}>
-              {error}
+              {changing(error)}
             </Field.Description>
           </Presence>
         </div>

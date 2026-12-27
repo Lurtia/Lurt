@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { withoutCounts } from './without-counts';
+
 // A region of its own, outside the field: one that arrives with the message
 // would not be read, and it goes in the closest dialog, because a modal hides
 // the rest of the page.
@@ -29,10 +31,15 @@ export function useErrorAnnouncement() {
     const field = messages?.closest('[data-field]');
     if (!messages || !field) return;
 
-    // A message on its way out has been replaced or taken back.
-    const read = () =>
-      messages.querySelector('[data-field-error]:not([data-ending-style], [data-leaving])')
-        ?.textContent ?? '';
+    // A message on its way out has been replaced or taken back, and so has the
+    // inert text still fading behind a changed one.
+    const read = () => {
+      const message = messages
+        .querySelector('[data-field-error]:not([data-ending-style], [data-leaving])')
+        ?.cloneNode(true) as Element | undefined;
+      message?.querySelectorAll('[inert]').forEach((old) => old.remove());
+      return message?.textContent ?? '';
+    };
     let shown = read();
 
     let focused = 0;
@@ -42,7 +49,8 @@ export function useErrorAnnouncement() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new MutationObserver(() => {
       const next = read();
-      if (next === shown) return;
+      // Only a count changed: it is the same message.
+      if (withoutCounts(next) === withoutCounts(shown)) return;
       shown = next;
       clearTimeout(timer);
       if (!next) return;
