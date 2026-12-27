@@ -1,8 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { House, Mail } from 'lucide-react';
+import { createRef, StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import {
   Sidebar,
   SidebarAccount,
@@ -12,8 +14,10 @@ import {
   SidebarNav,
   SidebarSearch,
   SidebarTrigger,
+  useSidebar,
   type SidebarProps,
 } from './sidebar';
+import * as stories from './sidebar.stories';
 
 const Example = ({ badge, ...props }: SidebarProps & { badge?: string }) => (
   <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
@@ -43,6 +47,7 @@ const item = (name: string) =>
     { name },
   );
 const sidebar = () => screen.getByRole('complementary', { name: 'Workspace' });
+const trigger = () => screen.getByRole('button', { name: 'Toggle sidebar' });
 
 describe('Sidebar', () => {
   it('names its groups and marks the active item', () => {
@@ -91,12 +96,12 @@ describe('Sidebar', () => {
   it('collapses to the rail and back, keeping every name', async () => {
     const onCollapsedChange = vi.fn();
     render(<Example onCollapsedChange={onCollapsedChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
+    await userEvent.click(trigger());
     expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
     expect(sidebar()).toHaveAttribute('data-collapsed');
     expect(item('Inbox')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
+    await userEvent.click(trigger());
     expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
     expect(sidebar()).not.toHaveAttribute('data-collapsed');
   });
@@ -104,7 +109,7 @@ describe('Sidebar', () => {
   it('follows a controlled collapsed state', async () => {
     const onCollapsedChange = vi.fn();
     render(<Example collapsed={false} onCollapsedChange={onCollapsedChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
+    await userEvent.click(trigger());
     expect(onCollapsedChange).toHaveBeenCalledWith(true);
     expect(sidebar()).not.toHaveAttribute('data-collapsed');
   });
@@ -128,6 +133,232 @@ describe('Sidebar', () => {
     expect(screen.queryByText('3')).not.toBeInTheDocument();
     rerender(<Example badge="3" />);
     expect(screen.getByText('3')).toBeInTheDocument();
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible as a rail with a badge and a disabled current item', async () => {
+    render(<Example defaultCollapsed defaultValue="Team" badge="3" />);
+    await expectNoA11yViolations();
+  });
+
+  it('says whether the sidebar is expanded, and what the trigger controls', async () => {
+    render(<Example id="side" />);
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger()).toHaveAttribute('aria-controls', 'side');
+    expect(sidebar()).toHaveAttribute('id', 'side');
+    await userEvent.click(trigger());
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('takes translated names', () => {
+    render(
+      <Sidebar aria-label="Obszar">
+        <SidebarHeader mark="L" action={<SidebarTrigger aria-label="Zwiń panel" />} />
+        <SidebarSearch>Szukaj</SidebarSearch>
+        <SidebarNav aria-label="Główne">{null}</SidebarNav>
+      </Sidebar>,
+    );
+    expect(screen.getByRole('button', { name: 'Zwiń panel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Szukaj' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Główne' })).toBeInTheDocument();
+  });
+
+  it('works from the keyboard, in reading order, skipping disabled items', async () => {
+    const onValueChange = vi.fn();
+    render(<Example onValueChange={onValueChange} />);
+    const order = [
+      trigger(),
+      screen.getByRole('button', { name: 'Search' }),
+      item('Home'),
+      item('Inbox'),
+      item('Files'),
+      screen.getByRole('button', { name: 'Sign out' }),
+    ];
+    for (const control of order) {
+      await userEvent.tab();
+      expect(control).toHaveFocus();
+    }
+    item('Inbox').focus();
+    await userEvent.keyboard('{Enter}');
+    item('Files').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange.mock.calls).toEqual([['Inbox'], ['#files']]);
+    trigger().focus();
+    await userEvent.keyboard(' ');
+    expect(sidebar()).toHaveAttribute('data-collapsed');
+  });
+
+  it('asks for a change only when there is one', async () => {
+    const onValueChange = vi.fn();
+    const onCollapsedChange = vi.fn();
+    const Same = () => {
+      const { setCollapsed } = useSidebar();
+      return <button onClick={() => setCollapsed(false)}>Expand</button>;
+    };
+    render(
+      <Sidebar
+        defaultValue="Home"
+        onValueChange={onValueChange}
+        onCollapsedChange={onCollapsedChange}
+      >
+        <Same />
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem icon={<House />}>Home</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>,
+    );
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Home' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onCollapsedChange).not.toHaveBeenCalled();
+  });
+
+  it('forwards refs, attributes and handlers to the elements', async () => {
+    const refs = {
+      aside: createRef<HTMLElement>(),
+      header: createRef<HTMLDivElement>(),
+      trigger: createRef<HTMLButtonElement>(),
+      search: createRef<HTMLButtonElement>(),
+      nav: createRef<HTMLElement>(),
+      group: createRef<HTMLDivElement>(),
+      item: createRef<HTMLAnchorElement>(),
+      account: createRef<HTMLDivElement>(),
+    };
+    const clicks = vi.fn();
+    const extra = (name: string) => ({ 'data-testid': name, className: name, onClick: clicks });
+    render(
+      <Sidebar ref={refs.aside} {...extra('aside')} style={{ order: 1 }}>
+        <SidebarHeader
+          ref={refs.header}
+          {...extra('header')}
+          mark="L"
+          action={<SidebarTrigger ref={refs.trigger} {...extra('trigger')} />}
+        />
+        <SidebarSearch ref={refs.search} {...extra('search')} />
+        <SidebarNav ref={refs.nav} {...extra('nav')}>
+          <SidebarGroup ref={refs.group} {...extra('group')}>
+            <SidebarItem ref={refs.item} {...extra('item')} icon={<House />} href="#a">
+              Home
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+        <SidebarAccount ref={refs.account} {...extra('account')} avatar="AK" name="Anna" />
+      </Sidebar>,
+    );
+    for (const [name, ref] of Object.entries(refs)) {
+      expect(ref.current, name).toBe(screen.getByTestId(name));
+      expect(ref.current, name).toHaveClass(name);
+    }
+    expect(refs.aside.current).toHaveStyle({ order: '1' });
+
+    // The component's own handlers still run.
+    await userEvent.click(screen.getByTestId('item'));
+    expect(screen.getByTestId('item')).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(screen.getByTestId('trigger'));
+    expect(screen.getByTestId('aside')).toHaveAttribute('data-collapsed');
+    expect(clicks).toHaveBeenCalled();
+  });
+
+  it('leaves no type on a search that is a link', () => {
+    render(
+      <Sidebar>
+        <SidebarSearch render={<a href="#search" />} />
+      </Sidebar>,
+    );
+    expect(screen.getByRole('link', { name: 'Search' })).not.toHaveAttribute('type');
+  });
+
+  it('renders no empty lines for the parts that are left out', () => {
+    render(
+      <Sidebar aria-label="Workspace">
+        <SidebarHeader mark="L" />
+        <SidebarNav>
+          <SidebarGroup label="">{[]}</SidebarGroup>
+        </SidebarNav>
+        <SidebarAccount avatar="AK" name="Anna" />
+      </Sidebar>,
+    );
+    expect(sidebar().querySelector('.text-body-xs')).not.toBeInTheDocument();
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    expect(screen.getByRole('list')).not.toHaveAttribute('aria-labelledby');
+  });
+
+  it('keeps a pill under the active item once it is measured', () => {
+    render(<Example />);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveAttribute('data-sidebar-pill');
+    expect(nav.querySelector('.motion-indicator')).not.toHaveAttribute('data-hidden');
+  });
+
+  it('hides the pill when nothing is active', () => {
+    render(<Example value="" />);
+    expect(
+      screen.getByRole('navigation', { name: 'Main' }).querySelector('.motion-indicator'),
+    ).toHaveAttribute('data-hidden');
+  });
+
+  describe('items that come and go', () => {
+    const List = ({ names }: { names: string[] }) => (
+      <StrictMode>
+        <Sidebar aria-label="Workspace">
+          <SidebarNav>
+            <SidebarGroup>
+              {names.map((name) => (
+                <SidebarItem key={name} icon={<House />}>
+                  {name}
+                </SidebarItem>
+              ))}
+            </SidebarGroup>
+          </SidebarNav>
+        </Sidebar>
+      </StrictMode>
+    );
+    const names = () => screen.queryAllByRole('listitem').map((li) => li.textContent);
+
+    it('adds and removes them', async () => {
+      const { rerender } = render(<List names={['One', 'Two', 'Three']} />);
+      rerender(<List names={['One', 'Three', 'Four']} />);
+      await waitFor(() => expect(names()).toEqual(['One', 'Three', 'Four']));
+      rerender(<List names={[]} />);
+      await waitFor(() => expect(names()).toEqual([]));
+      rerender(<List names={['One']} />);
+      expect(names()).toEqual(['One']);
+    });
+
+    it('passes focus on from a removed item, never to the page', async () => {
+      const { rerender } = render(<List names={['One', 'Two', 'Three']} />);
+      const button = (name: string) => screen.getByRole('button', { name });
+      button('Two').focus();
+      rerender(<List names={['One', 'Three']} />);
+      expect(button('Three')).toHaveFocus();
+      rerender(<List names={['One']} />);
+      expect(button('One')).toHaveFocus();
+    });
+  });
+
+  it('passes focus on from the account action that the rail hides', () => {
+    const { rerender } = render(<Example collapsed={false} />);
+    screen.getByRole('button', { name: 'Sign out' }).focus();
+    rerender(<Example collapsed />);
+    expect(item('Files')).toHaveFocus();
+  });
+
+  it('holds hundreds of items', () => {
+    render(
+      <Sidebar>
+        <SidebarNav>
+          <SidebarGroup>
+            {Array.from({ length: 300 }, (_, index) => (
+              <SidebarItem key={index} icon={<House />}>{`Item ${index}`}</SidebarItem>
+            ))}
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(300);
   });
 
   it('needs a Sidebar around its parts', () => {
