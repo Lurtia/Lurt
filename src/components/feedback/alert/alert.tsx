@@ -2,12 +2,20 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { X } from 'lucide-react';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FocusEvent,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { dismissStyles } from '../shared/dismiss-styles';
 import { ToneIcon } from '../shared/tone-icon';
+import { focusElsewhere } from './focus-elsewhere';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
 export type AlertVariant = 'tinted' | 'card';
@@ -56,6 +64,9 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'child
  * A message that stays on the page. `warning` and `danger` are announced at once
  * (`role="alert"`), the others politely (`role="status"`).
  *
+ * It never takes focus. When it closes while focus is inside it, focus goes back
+ * to where it came from, or to the next control.
+ *
  * In a gapped column, set `--collapse-gap` to the gap (`[--collapse-gap:12px]`)
  * on the alert or a parent, so the gap closes with a dismissed alert.
  */
@@ -77,6 +88,20 @@ export function Alert({
   ...props
 }: AlertProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const shown = open ?? uncontrolledOpen;
+
+  const root = useRef<HTMLDivElement>(null);
+  const cameFrom = useRef<HTMLElement | null>(null);
+
+  // Whatever is on its way out must not keep focus.
+  useLayoutEffect(() => {
+    if (!shown && root.current) focusElsewhere(root.current, cameFrom.current);
+  }, [shown]);
+
+  const rememberOrigin = (event: FocusEvent<HTMLDivElement>) => {
+    const from = event.relatedTarget as HTMLElement | null;
+    if (!event.currentTarget.contains(from)) cameFrom.current = from;
+  };
 
   const close = () => {
     if (open === undefined) setUncontrolledOpen(false);
@@ -84,8 +109,8 @@ export function Alert({
   };
 
   return (
-    <Presence present={open ?? uncontrolledOpen} appear={appear}>
-      <div className="motion-reflow">
+    <Presence present={shown} appear={appear}>
+      <div ref={root} className="motion-reflow" onFocus={rememberOrigin}>
         <div>
           <div
             {...props}
