@@ -7,6 +7,7 @@ import { createContext, useContext, type CSSProperties, type ReactNode } from 'r
 import { cn } from '../../../lib/cn';
 import { IconButton } from '../../forms/button';
 import type { OverlayPlacement } from '../types';
+import { useScrollTabStop } from './use-scroll-tab-stop';
 
 export type DrawerSide = OverlayPlacement;
 export type DrawerVariant = 'edge' | 'floating';
@@ -105,6 +106,7 @@ export function DrawerContent({
   const { side, variant } = useContext(DrawerContext);
   const floating = variant === 'floating';
   const sheet = side === 'bottom' || side === 'top';
+  const scrollTabStop = useScrollTabStop();
   const handle = sheet ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
       <span className="h-1 w-10 rounded-full bg-neutral-soft" />
@@ -127,8 +129,9 @@ export function DrawerContent({
             } as CSSProperties
           }
           className={cn(
-            'flex min-h-0 flex-col gap-3 bg-surface-raised p-5 text-text shadow-soft-6',
-            'outline-hidden',
+            // It scrolls as a whole only if title and footer alone do not fit.
+            'flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain',
+            'bg-surface-raised p-5 text-text shadow-soft-6 outline-hidden wrap-break-word',
             floating ? 'rounded-2xl' : sides[side].edge,
             sides[side].popup,
             // On a narrow screen a strip of the page stays in sight.
@@ -138,7 +141,7 @@ export function DrawerContent({
         >
           {side === 'bottom' ? handle : null}
           <div className="flex shrink-0 items-center gap-2">
-            <BaseDrawer.Title className="min-w-0 flex-1 truncate text-heading-h4 leading-[normal]">
+            <BaseDrawer.Title className="min-w-0 flex-1 text-heading-h4 leading-[normal]">
               {title}
             </BaseDrawer.Title>
             <BaseDrawer.Close
@@ -149,16 +152,26 @@ export function DrawerContent({
               }
             />
           </div>
-          {description ? (
-            <BaseDrawer.Description className="shrink-0 text-body-md leading-[normal] text-text-muted">
-              {description}
-            </BaseDrawer.Description>
-          ) : null}
           {/* The negative margin keeps focus rings from being clipped. */}
-          <BaseDrawer.Content className="-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
+          <BaseDrawer.Content
+            ref={scrollTabStop}
+            className={cn(
+              '-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-sm p-1',
+              // No outline-hidden at rest: forced colours would draw a box around it.
+              'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+              'forced-colors:focus-visible:outline-4 forced-colors:focus-visible:outline-solid',
+              'forced-colors:focus-visible:outline-[Highlight]',
+            )}
+          >
+            {description ? (
+              // With the gap, 12px above the content.
+              <BaseDrawer.Description className="shrink-0 text-body-md leading-[normal] text-text-muted not-last:mb-2">
+                {description}
+              </BaseDrawer.Description>
+            ) : null}
             {children}
           </BaseDrawer.Content>
-          {footer ? <div className="flex shrink-0 justify-end gap-2">{footer}</div> : null}
+          {footer ? <div className="flex shrink-0 flex-wrap justify-end gap-2">{footer}</div> : null}
           {side === 'top' ? handle : null}
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>
