@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 
@@ -273,7 +274,13 @@ export function BottomNavigationItem({
       {
         ...(tag === 'a' ? { href } : { type: 'button' }),
         'aria-current': active ? 'page' : undefined,
-        onClick: () => select(key),
+        onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+          const { currentTarget: element, metaKey, ctrlKey, shiftKey, altKey } = event;
+          // A link opened in another tab or window leaves this page where it is.
+          const elsewhere = metaKey || ctrlKey || shiftKey || altKey || element.target === '_blank';
+          if (element.tagName === 'A' && elsewhere) return;
+          select(key);
+        },
         className: cn(
           'relative flex min-w-0 cursor-pointer flex-col items-center gap-1 select-none',
           'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
