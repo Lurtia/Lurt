@@ -59,7 +59,8 @@ export function useErrorAnnouncement() {
         // with the field.
         const active = field.ownerDocument.activeElement;
         if (field.contains(active) && Date.now() - focused < 500) return;
-        const name = field.querySelector('label')?.textContent;
+        // A select's label is not a <label>.
+        const name = field.querySelector('label, [data-field-label]')?.textContent;
         announce(name ? `${name}: ${next}` : next, field);
       }, 100);
     });
