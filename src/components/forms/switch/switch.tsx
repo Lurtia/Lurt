@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { Choice, type ChoiceTextProps } from '../choice/choice';
 import { useFormReset } from './use-form-reset';
 
+/** The Figma sizes: a 16, 20 or 24px high track. */
 export type SwitchSize = 'sm' | 'md' | 'lg';
 
 const track = [
@@ -58,8 +59,27 @@ export interface SwitchProps
   className?: string;
   /** @default 'sm' */
   size?: SwitchSize;
+  /**
+   * Whether the switch is on, when you hold the state. A form reset does not
+   * change it: restore it in the form's `onReset`.
+   */
+  checked?: boolean;
+  /**
+   * Whether it starts on, when the switch holds the state. A form reset goes
+   * back to it.
+   * @default false
+   */
+  defaultChecked?: boolean;
+  /** Runs on every flip by the user. `details.cancel()` keeps the old state. */
+  onCheckedChange?: BaseSwitch.Root.Props['onCheckedChange'];
+  /**
+   * Goes on the hidden checkbox, not on the control, so that a
+   * `<label htmlFor>` names and flips the switch.
+   */
+  id?: string;
 }
 
+/** Turns a setting on or off at once. */
 export function Switch({
   className,
   size = 'sm',
