@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type FocusEvent,
   type ReactNode,
@@ -56,9 +57,14 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'child
   /** @default true */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Animate in when first mounted. @default true */
+  /**
+   * Animate in when first mounted. An alert that was rendered on the server is
+   * already on screen, so it does not. @default true
+   */
   appear?: boolean;
 }
+
+const subscribe = () => () => {};
 
 /**
  * A message that stays on the page. `warning` and `danger` are announced at once
@@ -89,6 +95,13 @@ export function Alert({
 }: AlertProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const shown = open ?? uncontrolledOpen;
+  // True only while the server's markup is being hydrated: what is already
+  // painted must not hide itself to animate in.
+  const hydrating = useSyncExternalStore(
+    subscribe,
+    () => false,
+    () => true,
+  );
 
   const root = useRef<HTMLDivElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
@@ -109,7 +122,7 @@ export function Alert({
   };
 
   return (
-    <Presence present={shown} appear={appear}>
+    <Presence present={shown} appear={appear && !hydrating}>
       <div ref={root} className="motion-reflow" onFocus={rememberOrigin}>
         <div>
           <div
