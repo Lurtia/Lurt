@@ -1,9 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, StrictMode, useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Alert } from './alert';
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Alert, type AlertProps } from './alert';
+import * as stories from './alert.stories';
 
 const activeTone = (alert: HTMLElement) =>
   alert.querySelector('[data-tone]:not([data-inactive])')?.getAttribute('data-tone');
@@ -87,5 +91,218 @@ describe('Alert', () => {
     expect(alert).toHaveAttribute('id', 'trial');
     expect(alert).toHaveClass('rounded-md');
     expect(alert).not.toHaveClass('rounded-[28px]');
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('is accessible with custom content and a translated close button', async () => {
+    render(
+      <Alert
+        tone="danger"
+        variant="card"
+        title="Błąd"
+        message={<a href="#help">Pomoc</a>}
+        icon={<svg />}
+        dismissLabel="Zamknij"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Zamknij' })).toBeInTheDocument();
+    await expectNoA11yViolations();
+  });
+
+  it('forwards ref, style, data and aria attributes and keeps the caller handlers', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const onClick = vi.fn();
+    const onFocus = vi.fn();
+    render(
+      <Alert
+        title="Title"
+        ref={ref}
+        style={{ marginTop: 4 }}
+        data-testid="card"
+        aria-describedby="help"
+        onClick={onClick}
+        onFocus={onFocus}
+      />,
+    );
+    const card = screen.getByTestId('card');
+    expect(ref.current).toBe(card);
+    expect(card).toHaveStyle({ marginTop: '4px' });
+    expect(card).toHaveAttribute('aria-describedby', 'help');
+
+    await userEvent.tab();
+    expect(onFocus).toHaveBeenCalled();
+    await userEvent.click(card);
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('takes another role from its owner', () => {
+    render(<Alert title="Title" role="note" />);
+    expect(screen.getByRole('note')).toBeInTheDocument();
+  });
+
+  it('draws 0 as content and leaves empty strings out', () => {
+    const { rerender } = render(<Alert title="Errors" message={0} action="" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Errors0');
+    rerender(<Alert title="Errors" message="" action={false} />);
+    expect(screen.getByRole('status')).not.toHaveTextContent('0');
+  });
+
+  it('keeps one copy of the text when it changes', async () => {
+    const { rerender } = render(<Alert title="Uploading" message="Three left." />);
+    rerender(<Alert title="Done" tone="success" message="All there." />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^DoneAll there\.$/));
+    rerender(<Alert title="Done" tone="success" />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Done$/));
+  });
+
+  it('keeps focus on the action when the text around it changes', async () => {
+    const action = <button type="button">Retry</button>;
+    const { rerender } = render(<Alert title="Failed" message="Once." action={action} />);
+    await userEvent.tab();
+    rerender(<Alert title="Failed again" message="Twice." action={action} />);
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus();
+  });
+
+  it('returns focus to where it came from when dismissed', async () => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <Alert title="Title" />
+        <button type="button">After</button>
+      </>,
+    );
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+  });
+
+  it.each([
+    ['the next control', ['Before', 'After'], 'After'],
+    ['the previous control', ['Before'], 'Before'],
+  ])('moves focus to %s when it did not come from anywhere', async (_, names, expected) => {
+    render(
+      <>
+        <button type="button">{names[0]}</button>
+        <Alert title="Title" />
+        {names[1] ? <button type="button">{names[1]}</button> : null}
+      </>,
+    );
+    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    await userEvent.keyboard(' ');
+    expect(screen.getByRole('button', { name: expected })).toHaveFocus();
+  });
+
+  it('leaves focus on its container when the page has nothing else', async () => {
+    render(
+      <section data-testid="page">
+        <Alert title="Title" />
+      </section>,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    const page = screen.getByTestId('page');
+    expect(page).toHaveFocus();
+    act(() => page.blur());
+    expect(page).not.toHaveAttribute('tabindex');
+  });
+
+  it('keeps focus inside the dialog that holds it', async () => {
+    render(
+      <>
+        <div role="dialog" aria-label="Settings">
+          <button type="button">Save</button>
+          <Alert title="Title" />
+        </div>
+        <button type="button">Outside</button>
+      </>,
+    );
+    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+  });
+
+  it('moves focus out when the owner closes it from its action', async () => {
+    function Owner() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <Alert
+            open={open}
+            title="Title"
+            action={
+              <button type="button" onClick={() => setOpen(false)}>
+                Undo
+              </button>
+            }
+          />
+          <button type="button">After</button>
+        </>
+      );
+    }
+    render(<Owner />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+  });
+
+  it('moves focus on when the focused action is taken away', async () => {
+    const { rerender } = render(<Alert title="Title" action={<button>Undo</button>} />);
+    await userEvent.tab();
+    rerender(<Alert title="Title" />);
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toHaveFocus();
+  });
+
+  it('leaves focus alone when it is elsewhere', () => {
+    const { rerender } = render(
+      <>
+        <input aria-label="Name" />
+        <Alert open title="Title" />
+      </>,
+    );
+    act(() => screen.getByRole('textbox').focus());
+    rerender(
+      <>
+        <input aria-label="Name" />
+        <Alert open={false} title="Title" />
+      </>,
+    );
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('works in Strict Mode, toggled faster than it can animate', async () => {
+    const view = (props: Partial<AlertProps>) => (
+      <StrictMode>
+        <Alert title="Title" {...props} />
+      </StrictMode>
+    );
+    const { rerender } = render(view({ open: true }));
+    for (let index = 0; index < 3; index++) {
+      rerender(view({ open: false }));
+      rerender(view({ open: true }));
+    }
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    rerender(view({ open: false }));
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+  });
+
+  it('animates in when it mounts in the browser', () => {
+    const { container } = render(<Alert title="Title" />);
+    expect(container.firstElementChild).toHaveAttribute('data-starting-style');
+  });
+
+  it('stays visible when it was rendered on the server', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const element = <Alert title="Title" />;
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(element);
+    expect(container.innerHTML).not.toContain('data-starting-style');
+
+    const root = await act(async () => hydrateRoot(container, element));
+    expect(container.firstElementChild).not.toHaveAttribute('data-starting-style');
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
   });
 });
