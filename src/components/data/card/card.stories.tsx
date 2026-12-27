@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
 import { Card, CardActions, CardDescription, CardTitle, type CardVariant } from './card';
@@ -110,11 +111,91 @@ export const Examples: Story = {
 
 export const AsLink: Story = {
   render: () => (
-    <div className="w-max rounded-xl bg-surface p-6">
-      <Card interactive render={<a href="#card" />} variant="soft" className="w-70">
+    <div className="rounded-xl bg-surface p-6">
+      <Card interactive render={<a href="#card" />} variant="soft" className="max-w-70">
         <CardTitle>Documentation</CardTitle>
         <CardDescription>The whole card is a link. Tab to it to see the focus ring.</CardDescription>
       </Card>
     </div>
   ),
 };
+
+const word = 'Internationalisationandlocalisationofeverything';
+const sentence =
+  'A description far longer than the design shows, which has to wrap over many lines. ';
+
+/** Long words break and long texts wrap; the card never grows past its place. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex max-w-80 flex-col gap-5 rounded-xl bg-surface p-4">
+      <Card>
+        <CardTitle>{word}</CardTitle>
+        <CardDescription>{sentence.repeat(4) + word}</CardDescription>
+        <CardActions>
+          <Button>Open the quarterly infrastructure report</Button>
+          <Button variant="ghost">Dismiss</Button>
+        </CardActions>
+      </Card>
+      <Card interactive variant="outlined">
+        <CardTitle>{word}</CardTitle>
+        <CardDescription>{sentence.repeat(2)}</CardDescription>
+      </Card>
+      {/* Side by side, as in a toolbar: each gives way to the other. */}
+      <div className="flex items-start gap-3">
+        {['First', 'Second'].map((name) => (
+          <Card key={name} interactive variant="flat" render={<a href={`#${name}`} />}>
+            <CardTitle>{name}</CardTitle>
+            <CardDescription>{word}</CardDescription>
+          </Card>
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+/** A part that is missing or empty leaves no space behind. */
+export const MissingParts: Story = {
+  render: () => (
+    <div className="flex max-w-80 flex-col gap-5 rounded-xl bg-surface p-4">
+      <Card data-testid="title-only">
+        <CardTitle>Title only</CardTitle>
+        <CardDescription>{''}</CardDescription>
+        <CardActions>{false}</CardActions>
+      </Card>
+      <Card data-testid="description-only">
+        <CardTitle />
+        <CardDescription>Description only.</CardDescription>
+      </Card>
+      <Card data-testid="actions-only">
+        <CardActions>
+          <Button>Open</Button>
+        </CardActions>
+      </Card>
+      <Card data-testid="own-content">Text put straight into the card.</Card>
+    </div>
+  ),
+};
+
+function MotionDemo() {
+  const [disabled, setDisabled] = useState(false);
+  return (
+    <div className="flex max-w-80 flex-col items-start gap-6 rounded-xl bg-surface p-6">
+      <Button variant="secondary" onClick={() => setDisabled((value) => !value)}>
+        Toggle disabled
+      </Button>
+      {variants.map((variant) => (
+        <Card key={variant} variant={variant} interactive disabled={disabled} data-testid={variant}>
+          <CardTitle className="capitalize">{variant}</CardTitle>
+          <CardDescription>Hover, press and tab to this card.</CardDescription>
+        </Card>
+      ))}
+      <Card interactive render={<a href="#card" />} data-testid="link">
+        <CardTitle>Link</CardTitle>
+        <CardDescription>The same card as a link.</CardDescription>
+      </Card>
+    </div>
+  );
+}
+
+/** Hover, press, focus and disabling are all transitioned. */
+export const Motion: Story = { render: () => <MotionDemo /> };
