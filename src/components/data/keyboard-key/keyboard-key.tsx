@@ -13,6 +13,11 @@ export interface KeyboardKeyProps extends ComponentProps<'kbd'> {
    * @default false
    */
   pressed?: boolean;
+  /**
+   * What screen readers say instead of the cap, for a key that shows a symbol
+   * or an icon: `⌘` as "Command". Translate it like any other text.
+   */
+  accessibleLabel?: string;
 }
 
 function isText(node: ReactNode): boolean {
@@ -28,15 +33,19 @@ export function KeyboardKey({
   className,
   size = 'sm',
   pressed = false,
+  accessibleLabel,
   children,
   ...props
 }: KeyboardKeyProps) {
+  // Its own direction: right to left, a `[` key would be drawn as `]`.
+  const cap = isText(children) ? <bdi className="min-w-0">{children}</bdi> : children;
+
   return (
     <kbd
       {...props}
       data-pressed={pressed ? '' : undefined}
       className={cn(
-        'inline-flex max-w-full shrink-0 items-center justify-center rounded-[6px] border border-divider py-0.5 text-center font-sans wrap-break-word motion-key',
+        'relative inline-flex max-w-full shrink-0 items-center justify-center rounded-[6px] border border-divider py-0.5 text-center font-sans wrap-break-word motion-key',
         size === 'sm' ? 'min-h-5 px-1.5 text-label-2xs' : 'min-h-7 px-[9px] text-label-sm',
         pressed
           ? // Forced colours drop the fill and the shadow that tell it apart.
@@ -45,8 +54,17 @@ export function KeyboardKey({
         className,
       )}
     >
-      {/* Its own direction: right to left, a `[` key would be drawn as `]`. */}
-      {isText(children) ? <bdi className="min-w-0">{children}</bdi> : children}
+      {accessibleLabel ? (
+        // `aria-label` is not allowed on a kbd, so the name is text.
+        <>
+          <span aria-hidden="true" className="flex min-w-0 items-center">
+            {cap}
+          </span>
+          <span className="sr-only select-none">{accessibleLabel}</span>
+        </>
+      ) : (
+        cap
+      )}
     </kbd>
   );
 }
