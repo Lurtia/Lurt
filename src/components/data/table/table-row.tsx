@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../internal/cross-fade';
 import { useListKey } from '../internal/list-motion';
 import { StackedRowContext, TableContext, TableSectionContext } from './table-context';
 import { RowCheckbox, SelectAllCheckbox, useSelectableRow } from './table-selection';
@@ -94,10 +95,13 @@ export function TableRow({
     >
       {checkColumn ? (
         <div role={section === 'header' ? 'columnheader' : 'cell'} className="flex items-center px-4">
-          {check !== undefined ? (
+          {section === 'header' ? (
+            // A skeleton given as `check` while loading fades in and out.
+            <CrossFade inline id={check === undefined ? 'checkbox' : 'check'}>
+              {check === undefined ? <SelectAllCheckbox /> : check}
+            </CrossFade>
+          ) : check !== undefined ? (
             check
-          ) : section === 'header' ? (
-            <SelectAllCheckbox />
           ) : value !== undefined ? (
             <RowCheckbox value={value} label={label ?? value} disabled={disabled} />
           ) : null}
