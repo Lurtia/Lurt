@@ -90,12 +90,12 @@ describe('Accordion', () => {
 
   it('rounds the outer tiles of a plain card to match it', () => {
     render(<Faq variant="plain" />);
+    // Its own item's title only, so a nested accordion keeps small corners.
     expect(trigger('Billing')).toHaveClass(
-      'group-first/item:rounded-t-[16px]',
-      'group-last/item:not-data-panel-open:rounded-b-[16px]',
+      '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:rounded-t-[16px]',
+      '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:not-data-panel-open:rounded-b-[16px]',
       'motion-tile',
     );
-    expect(trigger('Billing').closest('[data-list-key]')).toHaveClass('group/item');
   });
 
   it('removes an item', async () => {
