@@ -76,7 +76,10 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
         {children}
       </span>
       {shortcut ? (
-        <span className={cn('shrink-0 text-body-xs text-text-muted', trailingIcon)}>{shortcut}</span>
+        // A key hint keeps its own direction: `⌘N` must not read `N⌘` right to left.
+        <span dir="auto" className={cn('shrink-0 text-body-xs text-text-muted', trailingIcon)}>
+          {shortcut}
+        </span>
       ) : null}
     </>
   );
