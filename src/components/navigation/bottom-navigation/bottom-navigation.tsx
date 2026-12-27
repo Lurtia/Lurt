@@ -50,7 +50,7 @@ export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defa
 const bar: Record<BottomNavigationVariant, string> = {
   tiles: 'shadow-soft-5',
   dock: 'rounded-full bg-surface-raised p-1.5 shadow-soft-5',
-  line: 'flex h-20 w-full items-center bg-surface-raised px-2 pb-2 shadow-soft-5',
+  line: 'flex min-h-20 w-full items-center bg-surface-raised px-2 pb-2 shadow-soft-5',
 };
 
 const list: Record<BottomNavigationVariant, string> = {
@@ -125,13 +125,17 @@ export function BottomNavigation({
         {...props}
         className={cn(
           'flex items-center gap-2',
-          variant === 'line' ? 'w-full' : 'w-max',
+          variant === 'line' ? 'w-full' : 'w-max max-w-full',
           className,
         )}
       >
         <div
           ref={barRef}
-          className={cn('relative isolate', bar[variant], variant === 'tiles' && outer[shape])}
+          className={cn(
+            'relative isolate min-w-0',
+            bar[variant],
+            variant === 'tiles' && outer[shape],
+          )}
         >
           {variant === 'tiles' ? (
             // Clips the sliding tile to the outer corners, so it takes the
@@ -162,7 +166,7 @@ export function BottomNavigation({
 
 const item: Record<BottomNavigationVariant, string> = {
   tiles: cn(
-    'h-15 w-20 justify-center rounded-[6px] text-label-2xs',
+    'min-h-15 w-20 justify-center rounded-[6px] py-1 text-label-2xs',
     // The tile fill sits below the sliding accent tile, the content above it.
     'before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:bg-surface-raised before:motion-state',
   ),
@@ -232,7 +236,7 @@ export function BottomNavigationItem({
         'aria-current': active ? 'page' : undefined,
         onClick: () => select(key),
         className: cn(
-          'relative flex shrink-0 cursor-pointer flex-col items-center gap-1 whitespace-nowrap select-none',
+          'relative flex min-w-0 cursor-pointer flex-col items-center gap-1 select-none',
           'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
           '[--indicator-duration:var(--lurt-duration-slow)]',
           item[variant],
@@ -261,7 +265,10 @@ export function BottomNavigationItem({
               className={
                 variant === 'dock'
                   ? 'sr-only'
-                  : cn('leading-[13px] motion-weight', active && 'font-semibold')
+                  : cn(
+                      'max-w-full px-0.5 text-center leading-[13px] wrap-anywhere motion-weight',
+                      active && 'font-semibold',
+                    )
               }
             >
               {children}
@@ -273,7 +280,7 @@ export function BottomNavigationItem({
     ),
   });
 
-  return <li className="flex">{element}</li>;
+  return <li className="flex min-w-0">{element}</li>;
 }
 
 export type BottomNavigationActionProps = Omit<BaseButton.Props, 'className'> & {
