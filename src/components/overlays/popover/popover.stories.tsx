@@ -6,6 +6,7 @@ import { Avatar } from '../../data/avatar';
 import { Button } from '../../forms/button';
 import { Switch } from '../../forms/switch';
 import { TextField } from '../../forms/text-field';
+import { Modal, ModalContent, ModalTrigger } from '../modal';
 import type { OverlayPlacement } from '../types';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
@@ -59,7 +60,10 @@ export const AllStates: Story = {
               <div className="flex h-44 items-center justify-center">
                 {container ? (
                   <Popover open>
+                    {/* Only something to hang the panel on. */}
                     <PopoverTrigger
+                      aria-label={`Anchor of the ${placement} panel`}
+                      tabIndex={-1}
                       nativeButton={false}
                       render={<span className={anchor[placement]} />}
                     />
@@ -110,7 +114,7 @@ export const Examples: Story = {
         >
           Filter
         </PopoverTrigger>
-        <PopoverContent placement="bottom" align="start" arrow={false} title="Filter">
+        <PopoverContent placement="bottom" align="start" arrow={false} title="Filter" className="gap-3.5">
           <Setting label="Show completed" defaultChecked />
           <Setting label="Only mine" />
           <Setting label="Include archived" />
@@ -123,7 +127,8 @@ export const Examples: Story = {
 
       <Popover>
         <PopoverTrigger
-          aria-label="Marek Kowal"
+          // It holds what the avatar shows.
+          aria-label="Marek Kowal, MK"
           className="cursor-pointer rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
         >
           {avatar}
@@ -162,5 +167,144 @@ export const Examples: Story = {
         </PopoverContent>
       </Popover>
     </div>
+  ),
+};
+
+const button = <Button variant="secondary" size="md" />;
+
+/**
+ * Content that changes while the panel is open eases to its new height, and a
+ * second trigger of the same popover takes the panel over.
+ */
+export const Motion: Story = {
+  args: { title: 'Details', description: 'Updated a minute ago.' },
+  render: function Render(args) {
+    const [more, setMore] = useState(false);
+    return (
+      <div className="flex justify-center gap-40 px-40 py-70">
+        <Popover onOpenChange={(open) => !open && setMore(false)}>
+          <PopoverTrigger render={button}>Open</PopoverTrigger>
+          <PopoverTrigger render={button}>Open here</PopoverTrigger>
+          <PopoverContent {...args}>
+            <Button variant="secondary" className="self-start" onClick={() => setMore(!more)}>
+              {more ? 'Show less' : 'Show more'}
+            </Button>
+            {more ? (
+              <p className="text-body-sm text-text-muted">
+                Three people can edit this project and twelve more can view it. Changes are saved as
+                you make them, and the history is kept for ninety days.
+              </p>
+            ) : null}
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  },
+};
+
+/** Focus stays in the panel when the control that has it goes. */
+export const Removing: Story = {
+  render: function Render() {
+    const [names, setNames] = useState(['Anna Nowak', 'Jan Lis', 'Marek Kowal']);
+    return (
+      <div className="flex justify-center px-40 pt-10 pb-60">
+        <Popover>
+          <PopoverTrigger render={button}>Invited</PopoverTrigger>
+          <PopoverContent placement="bottom" arrow={false} title="Invited">
+            {names.map((name) => (
+              <div key={name} className="flex items-center justify-between gap-2 text-body-md">
+                {name}
+                <Button
+                  variant="ghost"
+                  aria-label={`Remove ${name}`}
+                  onClick={() => setNames(names.filter((other) => other !== name))}
+                >
+                  Remove
+                </Button>
+              </div>
+            ))}
+            {names.length === 0 ? (
+              <p className="text-body-sm text-text-muted">Nobody is invited yet.</p>
+            ) : null}
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  },
+};
+
+/** Long words wrap, and what does not fit the screen scrolls inside the panel. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex flex-wrap justify-center gap-4 p-10">
+      <Popover>
+        <PopoverTrigger render={button}>Long text</PopoverTrigger>
+        <PopoverContent
+          placement="bottom"
+          title="Donaudampfschifffahrtsgesellschaftskapitänsmütze and a title that goes on"
+          description={'A sentence that says the same thing once more. '.repeat(20)}
+        >
+          <span className="text-body-sm">
+            https://lurt.dev/projects/8f2k/shares/anyone-with-this-very-long-link-can-view
+          </span>
+          <PopoverClose render={<Button className="self-start" />}>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>
+      <Popover>
+        <PopoverTrigger render={button}>Long list</PopoverTrigger>
+        <PopoverContent placement="bottom" title="Members">
+          <ul className="text-body-md">
+            {Array.from({ length: 200 }, (_, index) => (
+              <li key={index}>Member {index + 1}</li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </div>
+  ),
+};
+
+/** Every part is optional. A panel without a title is named after its trigger. */
+export const Empty: Story = {
+  render: () => (
+    <div className="flex justify-center gap-4 p-40">
+      <Popover>
+        <PopoverTrigger render={button}>Title only</PopoverTrigger>
+        <PopoverContent placement="left" title="Saved" description="" />
+      </Popover>
+      <Popover>
+        <PopoverTrigger render={button}>Text only</PopoverTrigger>
+        <PopoverContent description="Short help." />
+      </Popover>
+      <Popover>
+        <PopoverTrigger render={button}>Controls only</PopoverTrigger>
+        <PopoverContent arrow={false}>
+          <PopoverClose render={<Button />}>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>
+      <Popover>
+        <PopoverTrigger render={button}>Nothing</PopoverTrigger>
+        <PopoverContent title="" />
+      </Popover>
+    </div>
+  ),
+};
+
+/** Escape closes the popover first, then the dialog it is in. */
+export const InModal: Story = {
+  render: () => (
+    <Modal>
+      <ModalTrigger render={button}>Open dialog</ModalTrigger>
+      <ModalContent title="Project settings">
+        <Popover>
+          <PopoverTrigger render={<Button variant="secondary" size="md" className="self-start" />}>
+            Open
+          </PopoverTrigger>
+          <PopoverContent placement="bottom" title="Popover title">
+            <PopoverClose render={<Button className="self-start" />}>Apply</PopoverClose>
+          </PopoverContent>
+        </Popover>
+      </ModalContent>
+    </Modal>
   ),
 };
