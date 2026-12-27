@@ -2,20 +2,31 @@
 
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { IconButton } from '../../forms/button';
 import type { OverlayPlacement } from '../types';
+import { useFocusRescue } from './use-focus-rescue';
 import { useScrollTabStop } from './use-scroll-tab-stop';
 
 export type DrawerSide = OverlayPlacement;
 export type DrawerVariant = 'edge' | 'floating';
 
-const DrawerContext = createContext<{ side: DrawerSide; variant: DrawerVariant }>({
-  side: 'right',
-  variant: 'edge',
-});
+const DrawerContext = createContext<{
+  side: DrawerSide;
+  variant: DrawerVariant;
+  /** The button it was last opened with. */
+  opener: RefObject<Element | null>;
+}>({ side: 'right', variant: 'edge', opener: { current: null } });
 
 const swipeDirections = { right: 'right', left: 'left', bottom: 'down', top: 'up' } as const;
 
@@ -63,6 +74,7 @@ export interface DrawerProps extends Omit<BaseDrawer.Root.Props, 'swipeDirection
 }
 
 export function Drawer({ side = 'right', variant = 'edge', onOpenChange, ...props }: DrawerProps) {
+  const opener = useRef<Element | null>(null);
   const change: DrawerProps['onOpenChange'] = (open, details) => {
     // The second click of a double-click on the trigger lands outside the drawer
     // the first one opened.
@@ -70,11 +82,12 @@ export function Drawer({ side = 'right', variant = 'edge', onOpenChange, ...prop
       details.cancel();
       return;
     }
+    if (open) opener.current = details.trigger ?? null;
     onOpenChange?.(open, details);
   };
 
   return (
-    <DrawerContext value={{ side, variant }}>
+    <DrawerContext value={{ side, variant, opener }}>
       <BaseDrawer.Root {...props} onOpenChange={change} swipeDirection={swipeDirections[side]} />
     </DrawerContext>
   );
@@ -115,10 +128,19 @@ export function DrawerContent({
   onSubmitCapture,
   ...props
 }: DrawerContentProps) {
-  const { side, variant } = useContext(DrawerContext);
+  const { side, variant, opener } = useContext(DrawerContext);
   const floating = variant === 'floating';
   const sheet = side === 'bottom' || side === 'top';
   const scrollTabStop = useScrollTabStop();
+  const focusRescue = useFocusRescue(opener);
+  // On the header: it is always there, and the popup is its parent.
+  const popupChild = useCallback(
+    (node: HTMLDivElement | null) => {
+      const stopRescue = focusRescue(node);
+      return stopRescue;
+    },
+    [focusRescue],
+  );
   const handle = sheet ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
       <span className="h-1 w-10 rounded-full bg-neutral-soft forced-colors:bg-[CanvasText]" />
@@ -169,7 +191,7 @@ export function DrawerContent({
           )}
         >
           {side === 'bottom' ? handle : null}
-          <div className="flex shrink-0 items-center gap-2">
+          <div ref={popupChild} className="flex shrink-0 items-center gap-2">
             <BaseDrawer.Title className="min-w-0 flex-1 text-heading-h4 leading-[normal]">
               {title}
             </BaseDrawer.Title>
