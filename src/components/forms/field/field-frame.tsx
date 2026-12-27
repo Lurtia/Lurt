@@ -1,10 +1,10 @@
 'use client';
 
 import { Field } from '@base-ui/react/field';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { Presence } from '../../../lib/presence';
+import { Presence, usePresence } from '../../../lib/presence';
 import { AutoHeight } from './auto-height';
 
 export interface FieldProps {
@@ -42,26 +42,48 @@ export function FieldFrame({
 }) {
   const invalid = present(error) && error !== undefined;
   const hasMessage = invalid && error !== true;
+  // An `error` takes over from the browser's message and hands back to it with a
+  // fade both ways: that message alone would come and go at once.
+  const native = usePresence(!invalid);
 
   return (
     <Field.Root
-      className={cn('group/field flex w-full flex-col', className)}
+      // Anywhere, or a word too long for the line widens the page.
+      className={cn('group/field flex w-full flex-col wrap-anywhere', className)}
       disabled={disabled ?? false}
       invalid={invalid || undefined}
     >
       {children}
       <AutoHeight>
         <div className="grid text-body-xs">
-          {invalid ? null : <Field.Error className={cn(message, 'peer/error text-danger')} />}
+          {native.mounted ? (
+            <Field.Error
+              ref={native.ref as Ref<HTMLDivElement>}
+              className={cn(message, 'peer/error text-danger', native.status && 'opacity-0')}
+            />
+          ) : null}
           <Presence present={present(helper) && !hasMessage}>
             <Field.Description
+              // Disabled text may be faint only if it says that it is disabled.
+              aria-disabled={disabled || undefined}
               className={cn(
                 message,
                 'text-text-muted',
                 'peer-[:not([data-ending-style]):not(:empty)]/error:opacity-0',
               )}
             >
-              <span className="motion-state group-data-disabled/field:text-disabled-text group-data-invalid/field:text-danger">
+              <span
+                className={cn(
+                  'motion-state',
+                  // Not by data-invalid: a helper on its way out would turn red.
+                  error === true && 'text-danger',
+                  'group-data-disabled/field:text-disabled-text',
+                  // A disabled <fieldset> around the field.
+                  'group-has-[input:disabled,textarea:disabled]/field:text-disabled-text',
+                  'forced-colors:group-data-disabled/field:text-[GrayText]',
+                  'forced-colors:group-has-[input:disabled,textarea:disabled]/field:text-[GrayText]',
+                )}
+              >
                 {helper}
               </span>
             </Field.Description>
