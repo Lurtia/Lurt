@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { usePanelChange } from './use-panel-change';
 import { useTabList } from './use-tab-list';
 
+/** The Figma `Style` of the tabs. */
 export type TabsVariant = 'underline' | 'pill';
 
 const VariantContext = createContext<TabsVariant>('underline');
@@ -19,12 +20,19 @@ const focus = cn(
   'forced-colors:focus-visible:outline-[Highlight]',
 );
 
-export interface TabsProps extends Omit<BaseTabs.Root.Props, 'className'> {
+/** Props of the root. The tabs are horizontal: the design has no vertical ones. */
+export interface TabsProps extends Omit<BaseTabs.Root.Props, 'className' | 'orientation'> {
+  /** Classes for the root element. */
   className?: string;
   /** The Figma `Style` property. @default 'underline' */
   variant?: TabsVariant;
 }
 
+/**
+ * Tabs with their panels. Controlled with `value` and `onValueChange`, or
+ * uncontrolled with `defaultValue`; without either the first tab is selected.
+ * Set `defaultValue` when rendering on a server, or no panel is in the HTML.
+ */
 export function Tabs({ className, variant = 'underline', ref, ...props }: TabsProps) {
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
@@ -71,7 +79,12 @@ const indicator: Record<TabsVariant, string> = {
   ),
 };
 
+/**
+ * Props of the list. Give it an `aria-label` or `aria-labelledby`. With
+ * `activateOnFocus` the arrow keys select, without it Enter or Space does.
+ */
 export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className'> {
+  /** Classes for the list element. */
   className?: string;
 }
 
@@ -122,10 +135,13 @@ const tab: Record<TabsVariant, string> = {
   underline: 'h-[37px] items-start rounded-sm px-2 pt-2.5 data-active:text-accent',
 };
 
+/** Props of one tab. `value` pairs it with its panel. */
 export interface TabProps extends Omit<BaseTabs.Tab.Props, 'className'> {
+  /** Classes for the button. */
   className?: string;
 }
 
+/** A button that shows the panel with the same `value`. */
 export function Tab({ className, children, ...props }: TabProps) {
   const variant = useContext(VariantContext);
   return (
@@ -158,10 +174,13 @@ export function Tab({ className, children, ...props }: TabProps) {
   );
 }
 
+/** Props of one panel. `value` pairs it with its tab. */
 export interface TabsPanelProps extends Omit<BaseTabs.Panel.Props, 'className'> {
+  /** Classes for the panel element. */
   className?: string;
 }
 
+/** What a tab shows. Unmounted while closed, unless `keepMounted`. */
 export function TabsPanel({ className, ...props }: TabsPanelProps) {
   return (
     <BaseTabs.Panel
