@@ -2,7 +2,16 @@
 import { cva } from 'class-variance-authority';
 
 export const cardVariants = cva(
-  'flex flex-col gap-2 rounded-xl p-5 text-start wrap-break-word text-text outline-hidden motion-state',
+  [
+    'flex flex-col gap-2 rounded-xl p-5 text-start wrap-break-word text-text',
+    'outline-hidden motion-state',
+    // Forced colours drop shadows and backgrounds. The outline that
+    // outline-hidden leaves there is drawn inside as the edge of the card, and
+    // focus moves it outside in the highlight colour.
+    'forced-colors:outline-solid forced-colors:outline-1 forced-colors:-outline-offset-1',
+    'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2',
+    'forced-colors:focus-visible:outline-[Highlight]',
+  ],
   {
     variants: {
       // The Figma "Type" property.
@@ -18,6 +27,10 @@ export const cardVariants = cva(
           'cursor-pointer disabled:cursor-not-allowed disabled:opacity-45',
           'not-disabled:active:scale-[0.99] motion-reduce:active:scale-100!',
           'focus-visible:shadow-focus-accent!',
+          // Grey text says it there, at full strength.
+          'forced-colors:disabled:opacity-100 forced-colors:disabled:text-[GrayText]',
+          'forced-colors:disabled:**:text-[GrayText]',
+          'forced-colors:disabled:border-[GrayText] forced-colors:disabled:outline-[GrayText]',
         ],
         false: 'focus-visible:shadow-focus-accent',
       },
