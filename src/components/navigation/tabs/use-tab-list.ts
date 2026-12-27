@@ -1,0 +1,91 @@
+'use client';
+
+import { useLayoutEffect, type RefObject } from 'react';
+
+import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+
+/** How much of the next tab stays in view beside the selected one, in px. */
+const peek = 32;
+
+const selectedTab = (list: HTMLElement) =>
+  list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+
+/**
+ * Scrolls the list, never the page, until the selected tab is in view. Smoothly,
+ * it goes on the indicator's duration and curve: the indicator scrolls with the
+ * list, and any other pace would throw it off course. Returns how to stop.
+ */
+function reveal(list: HTMLElement, smooth: boolean) {
+  const tab = selectedTab(list);
+  const max = list.scrollWidth - list.clientWidth;
+  if (!tab || max <= 0) return;
+  const box = list.getBoundingClientRect();
+  const target = tab.getBoundingClientRect();
+  const room = Math.max(0, Math.min(peek, (box.width - target.width) / 2));
+  const before = target.left - room - box.left;
+  const after = target.right + room - box.right;
+  const by = before < 0 ? before : after > 0 ? after : 0;
+
+  const from = list.scrollLeft;
+  // scrollLeft runs from 0 down to -max from right to left.
+  const [min, limit] = getComputedStyle(list).direction === 'rtl' ? [-max, 0] : [0, max];
+  const to = Math.min(limit, Math.max(min, from + by));
+  if (to === from) return;
+  const scroll = (left: number) => list.scrollTo?.({ left, behavior: 'instant' });
+  if (!smooth || typeof list.animate !== 'function') {
+    scroll(to);
+    return;
+  }
+
+  // No keyframes: only a clock.
+  const clock = list.animate(null, motionTiming(list, 'base', 'standard'));
+  let frame = requestAnimationFrame(function step() {
+    scroll(from + (to - from) * (clock.effect?.getComputedTiming().progress ?? 1));
+    if (clock.playState !== 'finished') frame = requestAnimationFrame(step);
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    clock.cancel();
+  };
+}
+
+/** Keeps the selected tab in view when the list scrolls, which Base UI leaves to us. */
+export function useTabList(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+
+    let selected = selectedTab(list);
+    let stop: (() => void) | undefined;
+    const mutation = new MutationObserver(() => {
+      const next = selectedTab(list);
+      if (next === selected) return;
+      selected = next;
+      stop?.();
+      stop = reveal(list, !prefersReducedMotion());
+    });
+    mutation.observe(list, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['aria-selected'],
+    });
+
+    // Fires once on observing, which brings the default tab into view, and then
+    // when the list gets narrower or wider.
+    let width = -1;
+    const resize = new ResizeObserver(() => {
+      if (width === list.clientWidth) return;
+      width = list.clientWidth;
+      stop?.();
+      reveal(list, false);
+    });
+    resize.observe(list);
+
+    return () => {
+      mutation.disconnect();
+      resize.disconnect();
+      stop?.();
+    };
+  }, [ref]);
+}

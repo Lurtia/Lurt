@@ -5,6 +5,7 @@ import { createContext, useContext, useImperativeHandle, useRef } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { usePanelHeight } from './use-panel-height';
+import { useTabList } from './use-tab-list';
 
 export type TabsVariant = 'underline' | 'pill';
 
@@ -29,7 +30,11 @@ export function Tabs({ className, variant = 'underline', ref, ...props }: TabsPr
         // The panels share one cell, so the old one fades out under the new one.
         // The clip margin leaves room for a focus ring while the height changes.
         className={cn(
-          'relative grid grid-cols-[minmax(0,1fr)] content-start justify-items-start gap-y-4',
+          'relative grid max-w-full min-w-0 grid-cols-[minmax(0,1fr)]',
+          // The list scrolls, so it has no minimum height of its own: its row
+          // must not be squeezed while the height eases.
+          'grid-rows-[max-content]',
+          'content-start justify-items-start gap-y-4',
           '[overflow-clip-margin:4px]',
           className,
         )}
@@ -37,6 +42,12 @@ export function Tabs({ className, variant = 'underline', ref, ...props }: TabsPr
     </VariantContext.Provider>
   );
 }
+
+const list: Record<TabsVariant, string> = {
+  pill: 'max-w-full gap-1 scroll-px-8 rounded-full bg-surface-hover p-1',
+  // The padding is room for a focus ring inside the scrolling box.
+  underline: '-m-1 max-w-[calc(100%+0.5rem)] items-end gap-2 scroll-px-8 p-1',
+};
 
 const indicator: Record<TabsVariant, string> = {
   pill: 'rounded-full bg-accent',
@@ -53,15 +64,22 @@ export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className'> {
   className?: string;
 }
 
-export function TabsList({ className, children, ...props }: TabsListProps) {
+/** The row of tabs. It scrolls sideways when they do not fit. */
+export function TabsList({ className, children, ref, ...props }: TabsListProps) {
   const variant = useContext(VariantContext);
+  const element = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
+  useTabList(element);
   return (
     <BaseTabs.List
       {...props}
+      ref={element}
       className={cn(
         // The indicator sits between the hover hints and the labels.
         'relative isolate col-start-1 row-start-1 flex w-max',
-        variant === 'pill' ? 'gap-1 rounded-full bg-surface-hover p-1' : 'items-end gap-2',
+        'overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]',
+        'motion-safe:scroll-smooth',
+        list[variant],
         className,
       )}
     >
@@ -121,7 +139,7 @@ export function TabsPanel({ className, ...props }: TabsPanelProps) {
     <BaseTabs.Panel
       {...props}
       className={cn(
-        'col-start-1 col-end-2 row-start-2 w-full rounded-sm text-body-md outline-hidden',
+        'col-start-1 col-end-2 row-start-2 w-full rounded-sm text-body-md wrap-break-word outline-hidden',
         'motion-state focus-visible:shadow-focus-accent',
         'data-ending-style:opacity-0 data-starting-style:opacity-0',
         // A closing panel is inert and leaves the layout, so the height is already
