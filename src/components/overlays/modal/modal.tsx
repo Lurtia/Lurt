@@ -71,7 +71,8 @@ export function ModalContent({
 
   return (
     <BaseDialog.Portal container={container}>
-      <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop" />
+      {/* The `starting:` classes fade it in when it is open from its first render. */}
+      <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
       <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4">
         <BaseDialog.Popup
           // An explicit `role={undefined}` would erase Base UI's own.
@@ -80,7 +81,9 @@ export function ModalContent({
           {...props}
           className={cn(
             'relative flex w-105 max-w-full flex-col gap-4 rounded-xl bg-surface-raised p-6',
-            'text-text shadow-elevation-6 outline-hidden motion-dialog',
+            'text-text shadow-elevation-6 outline-hidden wrap-break-word motion-dialog',
+            'starting:opacity-0 starting:[transform:translateY(8px)_scale(0.96)]',
+            'motion-reduce:starting:[transform:none]',
             className,
           )}
         >
