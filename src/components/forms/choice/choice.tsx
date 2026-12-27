@@ -1,0 +1,76 @@
+'use client';
+
+import { useId, type ReactNode } from 'react';
+
+import { cn } from '../../../lib/cn';
+
+export interface ChoiceTextProps {
+  /** Text beside the control. Without it, name the control with `aria-label`. */
+  label?: ReactNode;
+  /** A second line under the label. */
+  description?: ReactNode;
+}
+
+/** What names and describes the control. Props of the control's own win. */
+export interface ChoiceAria {
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+}
+
+const present = (node: ReactNode) =>
+  node !== undefined && node !== null && node !== false && node !== '';
+
+/**
+ * A checkbox, radio or switch with its text. The whole row is a `<label>`, so it
+ * all toggles the control and hovers it (`group-hover/choice`).
+ */
+export function Choice({
+  label,
+  description,
+  className,
+  children,
+}: ChoiceTextProps & {
+  className?: string | undefined;
+  children: (aria: ChoiceAria) => ReactNode;
+}) {
+  const id = useId();
+  const hasLabel = present(label);
+  const hasDescription = present(description);
+  const aria: ChoiceAria = {
+    ...(hasLabel && { 'aria-labelledby': `${id}label` }),
+    ...(hasDescription && { 'aria-describedby': `${id}description` }),
+  };
+  const Root = hasLabel || hasDescription ? 'label' : 'span';
+
+  return (
+    <Root
+      className={cn(
+        'group/choice inline-flex cursor-pointer select-none items-center gap-2.5',
+        'has-data-disabled:cursor-not-allowed',
+        className,
+      )}
+    >
+      {children(aria)}
+      {hasLabel || hasDescription ? (
+        <span className="flex flex-col gap-0.5">
+          {hasLabel ? (
+            <span
+              id={`${id}label`}
+              className="text-label-md text-text motion-state group-has-data-disabled/choice:text-disabled-text"
+            >
+              {label}
+            </span>
+          ) : null}
+          {hasDescription ? (
+            <span
+              id={`${id}description`}
+              className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text"
+            >
+              {description}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </Root>
+  );
+}
