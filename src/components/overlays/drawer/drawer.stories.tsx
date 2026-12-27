@@ -205,3 +205,123 @@ export const Examples: Story = {
     </div>
   ),
 };
+
+const paragraph =
+  'Invoices are sent on the first working day of the month to the address on the account.';
+const longWord = 'Pneumonoultramicroscopicsilicovolcanoconiosis_20261231.pdf';
+
+/** What does not fit scrolls between the title and the footer; long words break. */
+export const LongContent: Story = {
+  args: { side: 'right' },
+  render: ({ side = 'right', variant = 'edge' }) => (
+    <Drawer side={side} variant={variant}>
+      <DrawerTrigger render={<Button variant="secondary" />}>Open</DrawerTrigger>
+      <DrawerContent
+        title={`A title long enough to need a second line, about ${longWord}`}
+        description={`${paragraph} ${longWord}`}
+        footer={
+          <>
+            <DrawerClose render={<Button variant="ghost" />}>Keep the current settings</DrawerClose>
+            <DrawerClose render={<Button />}>Save and notify everyone</DrawerClose>
+          </>
+        }
+      >
+        {Array.from({ length: 30 }, (_, index) => (
+          <p key={index} className="text-body-md">
+            {index + 1}. {paragraph}
+          </p>
+        ))}
+      </DrawerContent>
+    </Drawer>
+  ),
+};
+
+/** A title alone: no description, content or footer. */
+export const TitleOnly: Story = {
+  args: { side: 'bottom' },
+  render: ({ side = 'bottom', variant = 'edge' }) => (
+    <Drawer side={side} variant={variant}>
+      <DrawerTrigger render={<Button variant="secondary" />}>Open</DrawerTrigger>
+      <DrawerContent title="Nothing here yet" />
+    </Drawer>
+  ),
+};
+
+function Files() {
+  const [count, setCount] = useState(2);
+  return (
+    <>
+      <div className="flex shrink-0 gap-2">
+        <Button variant="secondary" onClick={() => setCount(count + 3)}>
+          Add files
+        </Button>
+        <Button variant="ghost" onClick={() => setCount(Math.max(count - 3, 0))}>
+          Remove files
+        </Button>
+      </div>
+      {Array.from({ length: count }, (_, index) => (
+        <p key={index} className="shrink-0 text-body-md">
+          File {index + 1}
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** A sheet is as tall as its content, and eases when that changes. */
+export const ChangingContent: Story = {
+  args: { side: 'bottom' },
+  render: ({ side = 'bottom', variant = 'edge' }) => (
+    <Drawer side={side} variant={variant}>
+      <DrawerTrigger render={<Button variant="secondary" />}>Open</DrawerTrigger>
+      <DrawerContent title="Upload">
+        <Files />
+      </DrawerContent>
+    </Drawer>
+  ),
+};
+
+/** Escape closes the drawer on top only, and focus goes back where it was. */
+export const Nested: Story = {
+  render: () => (
+    <Drawer>
+      <DrawerTrigger render={<Button variant="secondary" />}>Open</DrawerTrigger>
+      <DrawerContent title="Settings">
+        <Drawer side="bottom">
+          <DrawerTrigger render={<Button variant="secondary" className="self-start" />}>
+            Advanced
+          </DrawerTrigger>
+          <DrawerContent title="Advanced" footer={<Footer />}>
+            {placeholder}
+          </DrawerContent>
+        </Drawer>
+      </DrawerContent>
+    </Drawer>
+  ),
+};
+
+function Unsaved() {
+  const [open, setOpen] = useState(false);
+  const [saves, setSaves] = useState(0);
+  return (
+    <div className="flex items-center gap-3">
+      <Drawer
+        open={open}
+        onOpenChange={(next, { reason }) => (next || reason === 'close-press') && setOpen(next)}
+      >
+        <DrawerTrigger render={<Button variant="secondary" />}>Edit</DrawerTrigger>
+        <DrawerContent
+          title="Unsaved changes"
+          description="Only the buttons close this drawer."
+          footer={
+            <DrawerClose render={<Button onClick={() => setSaves(saves + 1)} />}>Save</DrawerClose>
+          }
+        />
+      </Drawer>
+      <output className="text-body-md">Saved {saves} times</output>
+    </div>
+  );
+}
+
+/** Controlled: a parent that refuses to close keeps the drawer where it is. */
+export const Controlled: Story = { render: () => <Unsaved /> };

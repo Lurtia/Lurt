@@ -101,3 +101,26 @@ export const Toggle: Story = {
     );
   },
 };
+
+/** Links, a disabled one, a label longer than the drawer and no account. */
+export const Links: Story = {
+  args: { mode: 'rail' },
+  render: ({ mode }) => (
+    <div className="h-130">
+      <DockedDrawer aria-label="Documentation" mode={mode} brand={{ mark: 'L', name: 'Lurt' }}>
+        <DockedDrawerItem icon={<House />} active render={<a href="#home" />}>
+          Home
+        </DockedDrawerItem>
+        <DockedDrawerItem icon={<Folder />} render={<a href="#projects" />}>
+          Projects and everything that was ever filed under them
+        </DockedDrawerItem>
+        <DockedDrawerItem icon={<Users />} disabled render={<a href="#team" />}>
+          Team
+        </DockedDrawerItem>
+        <DockedDrawerItem icon={<Bell />} disabled>
+          Alerts
+        </DockedDrawerItem>
+      </DockedDrawer>
+    </div>
+  ),
+};
