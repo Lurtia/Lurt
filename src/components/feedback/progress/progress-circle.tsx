@@ -94,6 +94,7 @@ export function ProgressCircle({
           {...circle}
           ref={arc}
           data-arc=""
+          data-empty={fraction === 0 ? '' : undefined}
           className={cn(
             'motion-progress-arc forced-colors:stroke-[Highlight]',
             progressStroke[tone],
