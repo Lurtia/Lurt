@@ -12,11 +12,23 @@ export interface CrossFadeProps {
   children: ReactNode;
   /** Sits in a line of text or in a flex row, as wide as its content. */
   inline?: boolean;
+  /**
+   * Clips at its own edge while it changes size. Turn it off where a parent with
+   * padding clips instead, so the content runs up to the parent's edge.
+   * @default true
+   */
+  clip?: boolean;
   className?: string;
 }
 
 /** Fades new content in over the old and eases the box from one size to the other. */
-export function CrossFade({ id, children, inline = false, className }: CrossFadeProps) {
+export function CrossFade({
+  id,
+  children,
+  inline = false,
+  clip = true,
+  className,
+}: CrossFadeProps) {
   const [ids, setIds] = useState([id]);
   let shown = ids;
   const current = ids[ids.length - 1] as string;
@@ -28,6 +40,7 @@ export function CrossFade({ id, children, inline = false, className }: CrossFade
   const box = useRef<HTMLElement>(null);
   const size = useRef({ width: 0, height: 0 });
   const measuredId = useRef(id);
+  const running = useRef<Animation[]>([]);
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -36,17 +49,33 @@ export function CrossFade({ id, children, inline = false, className }: CrossFade
     if (measuredId.current !== id) {
       measuredId.current = id;
       if (typeof element.animate === 'function' && !prefersReducedMotion()) {
-        element.animate(
-          [
-            { width: `${width}px`, height: `${height}px`, overflow: 'clip' },
-            {
-              width: `${element.offsetWidth}px`,
-              height: `${element.offsetHeight}px`,
-              overflow: 'clip',
-            },
-          ],
-          motionTiming(element, 'base', 'standard'),
-        );
+        // Measure the new size, not one still on its way from the last change.
+        for (const animation of running.current) animation.cancel();
+        const next = { width: element.offsetWidth, height: element.offsetHeight };
+        // Read before the box starts to move. One pixel of slack: the two widths
+        // are rounded differently.
+        const layer = element.lastElementChild as HTMLElement | null;
+        const text = layer?.firstElementChild;
+        const cut = text ? text.scrollWidth > text.clientWidth + 1 : false;
+        const overflow = clip ? { overflow: 'clip' } : {};
+        const timing = motionTiming(element, 'base', 'standard');
+        running.current = [
+          element.animate(
+            [
+              { width: `${width}px`, height: `${height}px`, ...overflow },
+              { width: `${next.width}px`, height: `${next.height}px`, ...overflow },
+            ],
+            timing,
+          ),
+        ];
+        // New content that fits is laid out at its final width from the start,
+        // so it does not truncate or move while the box is still growing to it.
+        // Text that will be cut anyway follows the edge: its final width can
+        // still change, for instance while a dot slides in beside it.
+        if (inline && layer && !cut) {
+          const final = { minWidth: `${next.width}px` };
+          running.current.push(layer.animate([final, final], timing));
+        }
       }
     }
     size.current = { width: element.offsetWidth, height: element.offsetHeight };
@@ -67,14 +96,14 @@ export function CrossFade({ id, children, inline = false, className }: CrossFade
   return (
     <Box
       ref={box as React.Ref<HTMLDivElement>}
-      className={cn('relative', inline && 'inline-flex justify-center', className)}
+      className={cn('relative', inline && 'inline-flex min-w-0', className)}
     >
       {shown.map((layer) => (
         <Presence key={layer} present={layer === id} appear={shown.length > 1}>
           <Box
             className={cn(
               'motion-fade data-ending-style:absolute data-ending-style:top-0',
-              inline ? 'inline-flex whitespace-nowrap' : 'data-ending-style:inset-x-0',
+              inline ? 'inline-flex min-w-0 whitespace-nowrap' : 'data-ending-style:inset-x-0',
             )}
           >
             {children}

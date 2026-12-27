@@ -19,10 +19,10 @@ describe('Avatar', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows initials in an accent tint, XS by default', () => {
+  it('shows initials in grey, XS by default', () => {
     render(<Avatar initials="AK" data-testid="avatar" />);
     expect(screen.getByTestId('avatar')).toHaveTextContent('AK');
-    expect(screen.getByTestId('avatar')).toHaveClass('size-5', 'bg-accent-soft', 'text-accent');
+    expect(screen.getByTestId('avatar')).toHaveClass('size-5', 'bg-neutral-soft', 'text-text');
   });
 
   it.each([
@@ -36,13 +36,21 @@ describe('Avatar', () => {
     expect(screen.getByTestId('avatar')).toHaveClass(expected);
   });
 
+  it.each([
+    ['an icon', {}],
+    ['a picture still to come', { src: '/anna.png' }],
+  ])('is grey with %s too', (_, props) => {
+    render(<Avatar {...props} data-testid="avatar" />);
+    expect(screen.getByTestId('avatar')).toHaveClass('bg-neutral-soft');
+  });
+
   it('takes a colour', () => {
     render(<Avatar initials="MN" color="violet" data-testid="avatar" />);
     expect(screen.getByTestId('avatar')).toHaveClass(
       'bg-avatar-violet-bg',
       'text-avatar-violet-fg',
     );
-    expect(screen.getByTestId('avatar')).not.toHaveClass('bg-accent-soft');
+    expect(screen.getByTestId('avatar')).not.toHaveClass('bg-neutral-soft');
   });
 
   it('falls back to a user icon', () => {
@@ -102,5 +110,61 @@ describe('AvatarGroup', () => {
     rerender(group(['MN', 'JS']));
     await waitFor(() => expect(screen.queryByText('AK')).not.toBeInTheDocument());
     expect(screen.getByRole('group')).toHaveTextContent('MNJS');
+  });
+});
+
+describe('AvatarGroup motion', () => {
+  const calls: { element: Element; keyframes: Keyframe[] }[] = [];
+  const animate = Element.prototype.animate;
+
+  beforeEach(() => {
+    calls.length = 0;
+    // jsdom animates nothing: record what would run, and never finish it.
+    Element.prototype.animate = function (this: Element, keyframes: Keyframe[]) {
+      calls.push({ element: this, keyframes });
+      return {
+        playState: 'running',
+        finished: new Promise(() => {}),
+        cancel: () => {},
+      } as unknown as Animation;
+    } as typeof animate;
+  });
+  afterEach(() => {
+    Element.prototype.animate = animate;
+  });
+
+  const group = (members: string[]) => (
+    <AvatarGroup aria-label="Members">
+      {members.map((initials) => (
+        <Avatar key={initials} initials={initials} data-testid={initials} />
+      ))}
+    </AvatarGroup>
+  );
+
+  it('fades a new member in as it slides and grows, without changing its width', () => {
+    const { rerender } = render(group(['AK']));
+    expect(calls).toHaveLength(0);
+    rerender(group(['AK', 'MN']));
+    const enter = calls.find((call) => call.element === screen.getByTestId('MN'));
+    expect(enter?.keyframes[0]).toMatchObject({ opacity: 0 });
+    expect(enter?.keyframes[0]?.transform).toContain('scale(0.8)');
+    expect(enter?.keyframes[1]).toMatchObject({ transform: 'none' });
+    expect(calls.flatMap((call) => call.keyframes).some((frame) => 'marginInlineEnd' in frame)).toBe(
+      false,
+    );
+  });
+
+  it('takes a leaving member out of the row, and puts it back if it returns', () => {
+    const { rerender } = render(group(['AK', 'MN']));
+    rerender(group(['AK']));
+    const leaving = screen.getByTestId('MN');
+    expect(leaving).toHaveAttribute('data-exiting');
+    expect(leaving).toHaveAttribute('aria-hidden', 'true');
+    expect(leaving).toHaveStyle({ position: 'absolute' });
+
+    rerender(group(['AK', 'MN']));
+    expect(leaving).not.toHaveAttribute('data-exiting');
+    expect(leaving).not.toHaveAttribute('aria-hidden');
+    expect(leaving.style.position).toBe('');
   });
 });

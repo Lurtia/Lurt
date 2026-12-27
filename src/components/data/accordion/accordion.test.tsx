@@ -88,6 +88,16 @@ describe('Accordion', () => {
     expect(container.querySelector('.lucide-plus')).toBeInTheDocument();
   });
 
+  it('rounds the outer tiles of a plain card to match it', () => {
+    render(<Faq variant="plain" />);
+    expect(trigger('Billing')).toHaveClass(
+      'group-first/item:rounded-t-[16px]',
+      'group-last/item:not-data-panel-open:rounded-b-[16px]',
+      'motion-tile',
+    );
+    expect(trigger('Billing').closest('[data-list-key]')).toHaveClass('group/item');
+  });
+
   it('removes an item', async () => {
     const list = (values: string[]) => (
       <Accordion>

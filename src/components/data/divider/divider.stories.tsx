@@ -41,7 +41,7 @@ export const Variants: Story = {
 export const Examples: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-8 rounded-xl bg-surface p-6">
-      <Card variant="soft" className="w-90 gap-3.5 shadow-soft-4 hover:shadow-soft-4">
+      <Card variant="soft" className="w-90 gap-3.5 shadow-soft-4">
         {[
           ['Plan', 'Team'],
           ['Seats', '12 of 20'],
@@ -56,7 +56,7 @@ export const Examples: Story = {
           </div>
         ))}
       </Card>
-      <Card variant="soft" className="w-90 gap-4 shadow-soft-4 hover:shadow-soft-4">
+      <Card variant="soft" className="w-90 gap-4 shadow-soft-4">
         <Button size="md">Sign in with email</Button>
         <Divider>or continue with</Divider>
         <Button size="md" variant="outline">

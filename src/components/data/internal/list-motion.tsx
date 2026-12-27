@@ -56,40 +56,44 @@ interface Item {
   exit?: Animation | undefined;
 }
 
+/**
+ * The children by key, keeping each one that was removed until `remove` is
+ * called for it, so that it can animate out.
+ */
+export function useListEntries(children: ReactNode) {
+  const [state, setState] = useState(() => ({ source: children, entries: toEntries(children) }));
+  let entries = state.entries;
+  if (state.source !== children) {
+    entries = merge(state.entries, toEntries(children));
+    setState({ source: children, entries });
+  }
+
+  const remove = (key: string) =>
+    setState((current) => ({
+      ...current,
+      entries: current.entries.filter((entry) => entry.key !== key || !entry.exiting),
+    }));
+
+  return {
+    entries,
+    remove,
+    /** What to render in place of `children`. */
+    children: entries.map((entry) => (
+      <ListKeyContext.Provider key={entry.key} value={entry.key}>
+        {entry.element}
+      </ListKeyContext.Provider>
+    )),
+  };
+}
+
 export interface ListMotionOptions {
-  /** 'y' opens and closes height, 'x' width. @default 'y' */
-  axis?: 'x' | 'y';
-  /** The flex gap between items (negative for overlapping ones), which closes with them. */
+  /** The flex gap between items, which closes with them. */
   gap?: number;
 }
 
-function collapsed(
-  element: HTMLElement,
-  { axis = 'y', gap = 0 }: ListMotionOptions,
-): [Keyframe, Keyframe] {
+function collapsed(element: HTMLElement, { gap = 0 }: ListMotionOptions): [Keyframe, Keyframe] {
   if (prefersReducedMotion()) return [{ opacity: 0 }, { opacity: getComputedStyle(element).opacity }];
   const open = getComputedStyle(element).opacity || '1';
-  if (axis === 'x') {
-    const first = !element.previousElementSibling;
-    return [
-      {
-        width: '0px',
-        minWidth: '0px',
-        paddingInline: '0px',
-        marginInlineStart: '0px',
-        // An overlapping first item has to give the next one its overlap back.
-        marginInlineEnd: `${first ? -gap : 0}px`,
-        opacity: 0,
-        overflow: 'clip',
-      },
-      {
-        width: `${element.offsetWidth}px`,
-        minWidth: '0px',
-        opacity: open,
-        overflow: 'clip',
-      },
-    ];
-  }
   return [
     {
       height: '0px',
@@ -107,12 +111,8 @@ export function useListMotion<T extends HTMLElement>(
   children: ReactNode,
   options: ListMotionOptions = {},
 ) {
-  const [state, setState] = useState(() => ({ source: children, entries: toEntries(children) }));
-  let entries = state.entries;
-  if (state.source !== children) {
-    entries = merge(state.entries, toEntries(children));
-    setState({ source: children, entries });
-  }
+  const list = useListEntries(children);
+  const { entries, remove } = list;
 
   const ref = useRef<T>(null);
   const items = useRef<Map<string, Item> | null>(null);
@@ -127,12 +127,6 @@ export function useListMotion<T extends HTMLElement>(
       const key = element.dataset.listKey as string;
       next.set(key, { element, top: element.offsetTop, exit: previous?.get(key)?.exit });
     }
-
-    const remove = (key: string) =>
-      setState((current) => ({
-        ...current,
-        entries: current.entries.filter((entry) => entry.key !== key || !entry.exiting),
-      }));
 
     const alive = entries.filter((entry) => !entry.exiting).map((entry) => entry.key);
     const kept = alive.filter((key) => order.current.includes(key));
@@ -196,12 +190,5 @@ export function useListMotion<T extends HTMLElement>(
     order.current = alive;
   });
 
-  return {
-    ref,
-    children: entries.map((entry) => (
-      <ListKeyContext.Provider key={entry.key} value={entry.key}>
-        {entry.element}
-      </ListKeyContext.Provider>
-    )),
-  };
+  return { ref, children: list.children };
 }

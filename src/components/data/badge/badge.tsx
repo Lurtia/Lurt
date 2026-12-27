@@ -1,7 +1,7 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
-import type { ComponentProps, CSSProperties } from 'react';
+import { Children, type ComponentProps, type CSSProperties } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -11,7 +11,9 @@ export type BadgeVariant = 'soft' | 'solid' | 'outline';
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
 export const badgeVariants = cva(
-  'inline-flex h-6 w-max shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-label-xs motion-state',
+  // As wide as its label, but never wider than its container. It clips at its
+  // own edge, so a label that is changing size is never cut off short of it.
+  'inline-flex h-6 w-max max-w-full shrink-0 items-center gap-1.5 overflow-clip whitespace-nowrap rounded-full px-2.5 text-label-xs motion-state',
   {
     variants: {
       // The Figma "Style" property; `style` is taken in React.
@@ -59,8 +61,11 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  // A label that is plain text cross-fades when it changes.
-  const label = typeof children === 'string' || typeof children === 'number' ? `${children}` : '';
+  // A label that is plain text cross-fades when it changes, and ends in an
+  // ellipsis when it does not fit.
+  const parts = Children.toArray(children);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  const label = isText ? parts.join('') : '';
   return (
     <span {...props} className={cn(badgeVariants({ variant, tone }), className)}>
       <Presence present={dot}>
@@ -70,8 +75,8 @@ export function Badge({
           style={{ '--collapse-gap': '6px' } as CSSProperties}
         />
       </Presence>
-      <CrossFade inline id={label}>
-        {children}
+      <CrossFade inline clip={false} id={label}>
+        {label ? <span className="truncate">{label}</span> : children}
       </CrossFade>
     </span>
   );
