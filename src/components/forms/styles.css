@@ -41,17 +41,31 @@
     background-color: var(--lurt-disabled-bg);
   }
 
-  /* A transparent outline shows in forced colours: hide it until it says something. */
+  /* Forced colours paint every outline, even a transparent one, over the border
+     that is the edge at rest: draw it only when it says something. An error is
+     a heavier edge, and focus takes the highlight colour. */
   @media (forced-colors: active) {
-    outline-color: Canvas;
+    outline-style: none;
 
     &[data-invalid],
-    &:has(input[data-invalid]),
+    &:has(input[data-invalid]) {
+      outline-style: solid;
+      outline-color: CanvasText;
+    }
+
     &:has(input:focus),
     &:is(textarea):focus,
     &:is(button):focus-visible,
     &[data-popup-open] {
+      outline-style: solid;
       outline-color: Highlight;
+    }
+
+    &[data-disabled],
+    &:disabled,
+    &:has(input:disabled) {
+      border-color: GrayText;
+      outline-style: none;
     }
   }
 }
