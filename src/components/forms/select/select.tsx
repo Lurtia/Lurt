@@ -23,12 +23,19 @@ import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/fie
 import { FoldRow } from './fold-row';
 import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
 import { keepLeaving, toRows, toRuns, type Row } from './rows';
+import { useFormReset } from './use-form-reset';
 import { ValueText } from './value-text';
 
 type RootProps<Multiple extends boolean | undefined> = BaseSelect.Root.Props<string, Multiple>;
 
+/** What the trigger button takes besides the props of the select itself. */
+type TriggerProps = Omit<
+  ComponentProps<'button'>,
+  keyof RootProps<false> | 'children' | 'className' | 'onChange' | 'ref' | 'type'
+>;
+
 export interface SelectProps<Multiple extends boolean | undefined = false>
-  extends Omit<RootProps<Multiple>, 'children' | 'items'>, FieldProps {
+  extends Omit<RootProps<Multiple>, 'children' | 'items'>, TriggerProps, FieldProps {
   /** Options, or groups of options with a heading. */
   options: SelectOptions;
   /** Shown while nothing is picked. @default 'Choose an option' */
@@ -46,14 +53,12 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
    * @default (count) => `${count} results`, or '1 result'
    */
   resultsMessage?: (count: number) => string;
-  /** Goes on the outermost element. */
+  /** Goes on the outermost element. The other attributes go on the trigger. */
   className?: string;
   /** Goes on the menu. */
   popupClassName?: string;
   /** The trigger button. */
   ref?: Ref<HTMLButtonElement>;
-  'aria-label'?: ComponentProps<'button'>['aria-label'];
-  'aria-labelledby'?: ComponentProps<'button'>['aria-labelledby'];
 }
 
 const countResults = (count: number) => (count === 1 ? '1 result' : `${count} results`);
@@ -278,6 +283,7 @@ const toValues = (value: unknown) =>
  * with `label`, `aria-label` or `aria-labelledby`.
  */
 export function Select<Multiple extends boolean | undefined = false>({
+  // The field and the menu.
   options,
   label,
   helper,
@@ -291,11 +297,34 @@ export function Select<Multiple extends boolean | undefined = false>({
   className,
   popupClassName,
   ref,
-  multiple,
+  // Base UI's Select.Root.
+  actionsRef,
+  autoComplete,
+  defaultOpen,
+  defaultValue,
   disabled,
+  form,
+  highlightItemOnHover,
+  id,
+  inputRef,
+  isItemEqualToValue,
+  itemToStringLabel,
+  itemToStringValue,
+  modal,
+  multiple,
+  name,
+  onItemHighlighted,
+  onOpenChange,
+  onOpenChangeComplete,
+  onValueChange,
+  open,
+  readOnly,
+  required,
+  value: valueProp,
+  // The trigger.
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
-  ...props
+  ...triggerProps
 }: SelectProps<Multiple>) {
   const [query, setQuery] = useState('');
   const sections = toSections(options);
@@ -304,9 +333,12 @@ export function Select<Multiple extends boolean | undefined = false>({
   const labelId = useId();
   const emptyId = useId();
 
-  // A copy of the value, for the pictures of options that are leaving.
-  const [picked, setPicked] = useState<unknown>(props.defaultValue);
-  const selected = toValues(props.value !== undefined ? props.value : picked);
+  // Held here and handed to Base UI, so that a form reset can bring the default back.
+  const initial = () => (defaultValue ?? (isMultiple ? [] : null)) as RootProps<Multiple>['value'];
+  const [ownValue, setOwnValue] = useState(initial);
+  const value = valueProp !== undefined ? valueProp : ownValue;
+  const selected = toValues(value);
+  const setInput = useFormReset(inputRef, () => setOwnValue(initial()));
   // For the picture of an option that leaves while highlighted.
   const highlighted = useRef<string | undefined>(undefined);
 
@@ -338,18 +370,35 @@ export function Select<Multiple extends boolean | undefined = false>({
 
   const select = (
     <BaseSelect.Root<string, Multiple>
-      {...props}
-      items={flat}
-      multiple={multiple}
+      actionsRef={actionsRef}
+      autoComplete={autoComplete}
+      defaultOpen={defaultOpen}
       disabled={disabled}
+      form={form}
+      highlightItemOnHover={highlightItemOnHover}
+      id={id}
+      inputRef={setInput}
+      isItemEqualToValue={isItemEqualToValue}
+      itemToStringLabel={itemToStringLabel}
+      itemToStringValue={itemToStringValue}
+      items={flat}
+      modal={modal}
+      multiple={multiple}
+      name={name}
       onItemHighlighted={(item, details) => {
         highlighted.current = item;
-        props.onItemHighlighted?.(item, details);
+        onItemHighlighted?.(item, details);
       }}
-      onValueChange={(value, details) => {
-        props.onValueChange?.(value, details);
-        if (!details.isCanceled) setPicked(value);
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+      onValueChange={(next, details) => {
+        onValueChange?.(next, details);
+        if (!details.isCanceled) setOwnValue(next as RootProps<Multiple>['value']);
       }}
+      open={open}
+      readOnly={readOnly}
+      required={required}
+      value={value}
     >
       {label ? (
         <BaseSelect.Label className={cn(fieldLabel, 'max-w-full wrap-anywhere')}>
@@ -357,6 +406,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         </BaseSelect.Label>
       ) : null}
       <BaseSelect.Trigger
+        {...triggerProps}
         ref={ref}
         data-field-control=""
         // Spread only when given: an explicit undefined would unhook Select.Label.
