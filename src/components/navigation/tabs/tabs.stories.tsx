@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
 import { FigmaMatrix } from '../story-matrix';
 import { Tab, Tabs, TabsList, TabsPanel, type TabsVariant } from './tabs';
@@ -44,7 +45,7 @@ export const AllStates: Story = {
       render={(variant, state) => (
         <Tabs variant={variant} value={state === 'Active' ? 'tab' : 'none'}>
           {/* The Figma matrix shows the tab alone, without the list's track. */}
-          <TabsList aria-label={`${variant} ${state}`} className="bg-transparent p-0">
+          <TabsList aria-label={`${variant} ${state}`} className="m-0 bg-transparent p-0">
             <Tab value="tab" disabled={state === 'Disabled'}>
               Tab
             </Tab>
@@ -57,7 +58,7 @@ export const AllStates: Story = {
 
 export const Examples: Story = {
   render: () => (
-    <div className="flex w-max flex-col gap-5 rounded-xl bg-surface p-6">
+    <div className="flex w-fit max-w-full flex-col gap-5 rounded-xl bg-surface p-6">
       {(['underline', 'pill'] as const).map((variant) => (
         <Tabs key={variant} variant={variant} defaultValue="Overview">
           <TabsList aria-label={variant}>
@@ -76,7 +77,7 @@ export const Examples: Story = {
 /** The height follows the panel, so what comes after the tabs slides instead of jumping. */
 export const PanelHeights: Story = {
   render: () => (
-    <div className="flex w-96 flex-col gap-4 rounded-xl bg-surface p-6">
+    <div className="flex w-96 max-w-full flex-col gap-4 rounded-xl bg-surface p-6">
       <Tabs defaultValue="Short">
         <TabsList aria-label="Panel length">
           <Tab value="Short">Short</Tab>
@@ -95,5 +96,110 @@ export const PanelHeights: Story = {
       </Tabs>
       <p className="text-label-md">Below the tabs</p>
     </div>
+  ),
+};
+
+/** A list that does not fit scrolls inside itself, and the selected tab comes into view. */
+export const LongList: Story = {
+  args: { defaultValue: 'Integrations' },
+  render: (args) => (
+    <Tabs {...args} className="max-w-72 rounded-xl bg-surface p-4">
+      <TabsList aria-label="Settings">
+        {[...names, 'Notifications', 'Integrations', 'Security'].map((name) => (
+          <Tab key={name} value={name}>
+            {name}
+          </Tab>
+        ))}
+      </TabsList>
+      {[...names, 'Notifications', 'Integrations', 'Security'].map((name) => (
+        <TabsPanel key={name} value={name} className="text-text-muted">
+          The {name.toLowerCase()} panel.
+        </TabsPanel>
+      ))}
+    </Tabs>
+  ),
+};
+
+/** A long label, a word with no break, an empty panel and a single tab. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-72 max-w-full flex-col gap-6">
+      <Tabs defaultValue="long">
+        <TabsList aria-label="Long content">
+          <Tab value="long">A label far too long to fit in the space there is for it</Tab>
+          <Tab value="empty">Empty</Tab>
+        </TabsList>
+        <TabsPanel value="long">
+          Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung
+        </TabsPanel>
+        <TabsPanel value="empty" />
+      </Tabs>
+      <Tabs variant="pill" defaultValue="only">
+        <TabsList aria-label="One tab">
+          <Tab value="only">Only</Tab>
+        </TabsList>
+        <TabsPanel value="only">The only panel.</TabsPanel>
+      </Tabs>
+    </div>
+  ),
+};
+
+function ClosableTabs() {
+  const [open, setOpen] = useState(['One', 'Two', 'Three']);
+  const [value, setValue] = useState('Two');
+  const close = (name: string) => {
+    const rest = open.filter((other) => other !== name);
+    setOpen(rest);
+    if (value === name) setValue(rest[Math.min(open.indexOf(name), rest.length - 1)] ?? '');
+  };
+  return (
+    <Tabs variant="pill" value={value} onValueChange={(next) => setValue(String(next))}>
+      <TabsList aria-label="Files">
+        {open.map((name) => (
+          <Tab
+            key={name}
+            value={name}
+            onKeyDown={(event) => {
+              if (event.key === 'Delete') close(name);
+            }}
+          >
+            {name}
+          </Tab>
+        ))}
+      </TabsList>
+      {open.map((name) => (
+        <TabsPanel key={name} value={name}>
+          <button type="button" className="underline" onClick={() => close(name)}>
+            Close {name.toLowerCase()}
+          </button>
+        </TabsPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+/** Delete on a tab, or the button in its panel, closes it. */
+export const Closable: Story = { render: () => <ClosableTabs /> };
+
+/** Tabs inside a panel keep their own selection and height. */
+export const Nested: Story = {
+  render: () => (
+    <Tabs defaultValue="Outer" className="w-96">
+      <TabsList aria-label="Outer">
+        <Tab value="Outer">Outer</Tab>
+        <Tab value="Other">Other</Tab>
+      </TabsList>
+      <TabsPanel value="Outer">
+        <Tabs variant="pill" defaultValue="First">
+          <TabsList aria-label="Inner">
+            <Tab value="First">First</Tab>
+            <Tab value="Second">Second</Tab>
+          </TabsList>
+          <TabsPanel value="First">The first inner panel.</TabsPanel>
+          <TabsPanel value="Second">The second inner panel.</TabsPanel>
+        </Tabs>
+      </TabsPanel>
+      <TabsPanel value="Other">The other panel.</TabsPanel>
+    </Tabs>
   ),
 };
