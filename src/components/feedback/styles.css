@@ -19,3 +19,14 @@
     transition-property: background-color;
   }
 }
+
+/* The arc of a progress circle. */
+@utility motion-progress-arc {
+  transition-property: stroke-dashoffset, stroke, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: stroke, opacity;
+  }
+}
