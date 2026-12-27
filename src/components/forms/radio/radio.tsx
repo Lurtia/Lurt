@@ -5,6 +5,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { cn } from '../../../lib/cn';
 import { Choice, type ChoiceTextProps } from '../choice/choice';
 
+/** 16px or 20px across. */
 export type RadioSize = 'sm' | 'md';
 
 const circle = [
@@ -32,6 +33,10 @@ const sizes: Record<RadioSize, { control: string; dot: string }> = {
   md: { control: 'size-5', dot: 'size-2' },
 };
 
+/**
+ * `ref`, `style`, `data-*`, `aria-*` and handlers go on the control. `id` goes on
+ * the native input behind it, so that `<label htmlFor>` works.
+ */
 export interface RadioProps<Value = string>
   extends Omit<BaseRadio.Root.Props<Value>, 'className' | 'children'>, ChoiceTextProps {
   /** Goes on the outermost element; other props go on the control. */

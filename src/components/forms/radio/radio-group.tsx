@@ -10,6 +10,7 @@ export interface RadioGroupProps<Value = string> extends Omit<
   BaseRadioGroup.Props<Value>,
   'className'
 > {
+  /** Goes on the group, merged with its own classes. */
   className?: string;
 }
 
