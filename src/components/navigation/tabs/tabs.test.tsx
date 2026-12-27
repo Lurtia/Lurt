@@ -65,6 +65,32 @@ describe('Tabs', () => {
     expect(tab('Activity')).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('eases its height from one panel to the next', async () => {
+    // jsdom has no layout: the activity panel is the taller one.
+    const offsetHeight = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        const open = this.querySelector('[role="tabpanel"]:not([inert])');
+        return open?.textContent === 'Activity panel' ? 200 : 100;
+      });
+    const animate = vi.fn(() => ({ playState: 'finished', cancel() {} }));
+    HTMLElement.prototype.animate = animate as unknown as HTMLElement['animate'];
+
+    render(<Example />);
+    await userEvent.click(tab('Activity'));
+    await waitFor(() => expect(animate).toHaveBeenCalled());
+    expect(animate).toHaveBeenCalledWith(
+      [
+        { height: '100px', overflow: 'clip' },
+        { height: '200px', overflow: 'clip' },
+      ],
+      expect.anything(),
+    );
+
+    offsetHeight.mockRestore();
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  });
+
   it('has one sliding indicator, in the variant’s shape', () => {
     const { container, rerender } = render(<Example />);
     const indicators = () => container.querySelectorAll('.motion-indicator');

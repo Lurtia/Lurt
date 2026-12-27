@@ -72,3 +72,28 @@ export const Examples: Story = {
     </div>
   ),
 };
+
+/** The height follows the panel, so what comes after the tabs slides instead of jumping. */
+export const PanelHeights: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-4 rounded-xl bg-surface p-6">
+      <Tabs defaultValue="Short">
+        <TabsList aria-label="Panel length">
+          <Tab value="Short">Short</Tab>
+          <Tab value="Long">Long</Tab>
+        </TabsList>
+        <TabsPanel value="Short" className="text-text-muted">
+          One line.
+        </TabsPanel>
+        <TabsPanel value="Long" className="text-text-muted">
+          {[1, 2, 3, 4, 5, 6].map((line) => (
+            <p key={line} className="py-1">
+              Line {line} of a longer panel.
+            </p>
+          ))}
+        </TabsPanel>
+      </Tabs>
+      <p className="text-label-md">Below the tabs</p>
+    </div>
+  ),
+};
