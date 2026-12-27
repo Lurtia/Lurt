@@ -2,4 +2,5 @@
 export * from './breadcrumbs';
 export * from './pagination';
 export * from './segmented-control';
+export * from './sidebar';
 export * from './tabs';

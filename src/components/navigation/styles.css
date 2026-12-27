@@ -45,3 +45,109 @@
     }
   }
 }
+
+/* A block that folds to no height (data-collapsed). Takes one child; padding
+   goes inside that child. */
+@utility motion-fold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &[data-collapsed] {
+    grid-template-rows: minmax(0, 0fr);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+  }
+}
+
+/* The parts of the sidebar that change size when it collapses; they may also
+   have a hover colour, which is quicker than the resize. */
+@utility motion-resize {
+  transition-property:
+    width, height, padding, gap, right, border-radius, color, background-color, box-shadow;
+  transition-duration:
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow;
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* A sidebar item: motion-state plus the padding that grows with its hover pill. */
+@utility motion-rail-item {
+  transition-property: color, background-color, box-shadow, padding, opacity;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow, opacity;
+  }
+}
+
+/* The label of a sidebar item. In the icon rail (data-collapsed) it has no
+   width, and grows and fades in while its own item is hovered or focused. */
+@utility motion-rail-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition-property: grid-template-columns, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &[data-collapsed] {
+    grid-template-columns: minmax(0, 0fr);
+    opacity: 0;
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  [data-rail-item]:focus-visible > &[data-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+    opacity: 1;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-enter);
+  }
+
+  @media (hover: hover) {
+    [data-rail-item]:hover > &[data-collapsed] {
+      grid-template-columns: minmax(0, 1fr);
+      opacity: 1;
+      transition-duration: var(--lurt-duration-quick);
+      transition-timing-function: var(--lurt-ease-enter);
+    }
+  }
+
+  /* No growing: the width snaps, after the fade when leaving. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, grid-template-columns;
+    transition-duration: var(--lurt-duration-quick), 0s;
+
+    &[data-collapsed] {
+      transition-duration: var(--lurt-duration-fast), 0s;
+      transition-delay: 0s, var(--lurt-duration-fast);
+    }
+  }
+}
