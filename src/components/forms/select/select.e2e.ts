@@ -375,7 +375,8 @@ test.describe('motion', () => {
             await page.waitForTimeout(60);
           }
         },
-        reversed,
+        // Each press turns the rows round, so they pass where they end up.
+        { ignore: [...reversed.ignore!, 'overshoot'] },
       );
     });
   }
@@ -665,6 +666,7 @@ test.describe('forms', () => {
     await openStory(page, 'forms-select--in-form');
     await openMenu(page, city);
     await page.getByRole('option', { name: 'Lisbon' }).click();
+    await expect(listbox(page)).toBeHidden();
     await openMenu(page, teams);
     await page.getByRole('option', { name: 'Mobile' }).click();
     await page.keyboard.press('Escape');
@@ -684,9 +686,7 @@ test.describe('forms', () => {
 
 test.describe('accessibility', () => {
   test('stories, closed', async ({ page }) => {
-    // Disabled text is exempt from contrast, and axe cannot tell a disabled
-    // field's helper text is part of it.
-    await checkStoriesA11y(page, 'Forms/Select', { exclude: ['[data-disabled]'] });
+    await checkStoriesA11y(page, 'Forms/Select');
   });
 
   const states = [
