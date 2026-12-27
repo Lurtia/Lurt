@@ -19,3 +19,4 @@ export type { TableSort, TableVariant } from './table-context';
 export { TableRow, type TableRowProps } from './table-row';
 export type { TableCheckboxProps, TableSelectionProps } from './table-selection';
 export { TableSelectionBar, type TableSelectionBarProps } from './table-selection-bar';
+export { TableStackedRow, type TableStackedRowProps } from './table-stacked-row';

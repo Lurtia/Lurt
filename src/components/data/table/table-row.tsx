@@ -10,7 +10,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { useListKey } from '../internal/list-motion';
-import { TableContext, TableSectionContext } from './table-context';
+import { StackedRowContext, TableContext, TableSectionContext } from './table-context';
 import { RowCheckbox, SelectAllCheckbox, useSelectableRow } from './table-selection';
 
 // Clicks on these are theirs, not the row's.
@@ -49,7 +49,8 @@ export function TableRow({
   useSelectableRow(section === 'body' ? value : undefined, disabled);
   const selected =
     selectedProp ?? (value !== undefined && Boolean(selection?.selected.has(value)));
-  const checkColumn = Boolean(selection?.renderCheckbox);
+  const stacked = useContext(StackedRowContext);
+  const checkColumn = !stacked && Boolean(selection?.renderCheckbox);
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (disabled) return;

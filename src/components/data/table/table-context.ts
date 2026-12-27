@@ -34,5 +34,8 @@ export const TableContext = createContext<TableContextValue>({
   setStatus: () => {},
 });
 
+/** A stacked row places its own checkbox. */
+export const StackedRowContext = createContext(false);
+
 /** Which part of the table a row or cell is in. */
 export const TableSectionContext = createContext<'header' | 'body'>('body');
