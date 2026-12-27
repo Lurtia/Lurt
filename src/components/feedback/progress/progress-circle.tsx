@@ -127,7 +127,10 @@ export function ProgressCircle({
         aria-hidden
         className="col-start-1 row-start-1 flex max-w-3/4 min-w-0 flex-col items-center gap-0.5 text-center"
       >
-        <span className={cn('text-text tabular-nums', figure)}>{text}</span>
+        {/* Its own direction, or a right-to-left page shows "41 GB" as "GB 41". */}
+        <span dir="auto" className={cn('text-text tabular-nums', figure)}>
+          {text}
+        </span>
         {captioned ? (
           <span
             id={captionId}
