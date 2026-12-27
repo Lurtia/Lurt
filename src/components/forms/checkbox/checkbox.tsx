@@ -1,10 +1,12 @@
 'use client';
 
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+import { useState } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Choice, type ChoiceTextProps } from '../choice/choice';
 import { checkboxBox, CheckboxMark, checkboxSizes, type CheckboxSize } from './checkbox-box';
+import { useFormReset } from './use-form-reset';
 
 export interface CheckboxProps
   extends Omit<BaseCheckbox.Root.Props, 'className' | 'children'>, ChoiceTextProps {
@@ -19,14 +21,28 @@ export function Checkbox({
   size = 'sm',
   label,
   description,
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  inputRef,
   ...props
 }: CheckboxProps) {
+  // Held here rather than by Base UI, which does not hear a form reset.
+  const [uncontrolled, setUncontrolled] = useState(defaultChecked);
+  const input = useFormReset(inputRef, () => setUncontrolled(defaultChecked));
+
   return (
     <Choice className={className} label={label} description={description}>
       {(aria) => (
         <BaseCheckbox.Root
           {...aria}
           {...props}
+          checked={checked ?? uncontrolled}
+          onCheckedChange={(next, details) => {
+            onCheckedChange?.(next, details);
+            if (!details.isCanceled) setUncontrolled(next);
+          }}
+          inputRef={input}
           className={cn(checkboxBox, checkboxSizes[size])}
         >
           <BaseCheckbox.Indicator
