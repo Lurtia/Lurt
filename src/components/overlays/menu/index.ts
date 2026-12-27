@@ -1,4 +1,4 @@
-export { ContextMenu, ContextMenuTrigger } from './context-menu';
+export { ContextMenu, ContextMenuTrigger, type ContextMenuTriggerProps } from './context-menu';
 export {
   Menu,
   MenuCheckboxItem,

@@ -6,7 +6,7 @@ import { useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import type { OverlayPlacement } from '../types';
-import { MenuKindContext } from './menu-context';
+import { ContextKeyboardContext, MenuKindContext } from './menu-context';
 
 export type MenuItemVariant = 'default' | 'danger';
 
@@ -129,9 +129,12 @@ export function MenuContent({
   sideOffset,
   alignOffset,
   container,
+  onContextMenu,
+  onFocus,
   ...props
 }: MenuContentProps) {
   const kind = useContext(MenuKindContext);
+  const openedByKeyboard = useContext(ContextKeyboardContext);
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
@@ -144,6 +147,20 @@ export function MenuContent({
       >
         <BaseMenu.Popup
           {...props}
+          onContextMenu={(event) => {
+            onContextMenu?.(event);
+            // No browser menu over a context menu.
+            if (kind === 'context') event.preventDefault();
+          }}
+          onFocus={(event) => {
+            onFocus?.(event);
+            // Opened from the keyboard, a context menu starts on its first item.
+            if (kind !== 'context' || event.target !== event.currentTarget) return;
+            if (!openedByKeyboard?.current) return;
+            openedByKeyboard.current = false;
+            event.preventBaseUIHandler();
+            event.currentTarget.querySelector<HTMLElement>(items)?.focus();
+          }}
           className={cn(
             'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-2',
             'rounded-[28px] bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
