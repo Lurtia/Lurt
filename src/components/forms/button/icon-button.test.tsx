@@ -40,6 +40,7 @@ describe('IconButton', () => {
     const [icon, spinner] = [...button.querySelectorAll('.motion-swap')];
     expect(icon).toHaveAttribute('data-inactive');
     expect(spinner).not.toHaveAttribute('data-inactive');
+    expect(spinner?.querySelector('svg')).toHaveClass('animate-spinner');
     expect(onClick).not.toHaveBeenCalled();
   });
 });

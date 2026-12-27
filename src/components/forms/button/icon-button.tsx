@@ -60,7 +60,7 @@ export function IconButton({
           {children}
         </span>
         <span className="motion-swap" data-inactive={!loading || undefined}>
-          <LoaderCircle className="animate-spin" />
+          <LoaderCircle className="animate-spinner" />
         </span>
       </span>
     </BaseButton>

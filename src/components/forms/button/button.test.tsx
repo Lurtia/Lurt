@@ -142,6 +142,7 @@ describe('Button', () => {
     const [icon, spinner] = [...screen.getByRole('button').querySelectorAll('.motion-swap')];
     expect(icon).toHaveAttribute('data-inactive');
     expect(spinner).not.toHaveAttribute('data-inactive');
+    expect(spinner?.querySelector('svg')).toHaveClass('animate-spinner');
   });
 
   it('lets className override its classes', () => {

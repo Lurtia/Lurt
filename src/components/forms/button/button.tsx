@@ -72,7 +72,7 @@ export function Button({
             {leftIcon}
           </span>
           <span className="motion-swap" data-inactive={!loading || undefined}>
-            <LoaderCircle className="animate-spin" />
+            <LoaderCircle className="animate-spinner" />
           </span>
         </span>
       </Presence>
