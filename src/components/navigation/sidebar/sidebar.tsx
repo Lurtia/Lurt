@@ -23,6 +23,8 @@ import { SidebarEntries, SidebarEntryContext } from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
 
 interface SidebarContextValue {
+  /** The id of the Sidebar, for what controls it. */
+  id: string;
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
   value: string | undefined;
@@ -70,14 +72,17 @@ export function Sidebar({
   defaultValue,
   onValueChange,
   className,
+  id,
   ...props
 }: SidebarProps) {
+  const generatedId = useId();
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed);
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const collapsed = collapsedProp ?? uncontrolledCollapsed;
   const value = valueProp ?? uncontrolledValue;
 
   const context: SidebarContextValue = {
+    id: id ?? generatedId,
     collapsed,
     value,
     setCollapsed: (next) => {
@@ -96,6 +101,7 @@ export function Sidebar({
     <SidebarContext.Provider value={context}>
       <aside
         {...props}
+        id={context.id}
         data-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
         className={cn(
@@ -194,15 +200,19 @@ export function SidebarHeader({
   );
 }
 
-/** Every prop of a `<button>`, and `render` to use another element or component. */
+/**
+ * Every prop of a `<button>`, and `render` to use another element or component.
+ * `aria-label` defaults to "Toggle sidebar"; replace it to translate it.
+ */
 export type SidebarTriggerProps = useRender.ComponentProps<'button'>;
 
 /**
- * Collapses the sidebar to its rail and back. `render` gives it a look, for example
+ * Collapses the sidebar to its rail and back; `aria-expanded` says which it is.
+ * `render` gives it a look, for example
  * `render={<IconButton variant="ghost" aria-label="Toggle sidebar" />}`.
  */
 export function SidebarTrigger({ render, ref, className, ...props }: SidebarTriggerProps) {
-  const { collapsed, setCollapsed } = useSidebarContext();
+  const { id, collapsed, setCollapsed } = useSidebarContext();
 
   return useRender({
     render,
@@ -211,8 +221,9 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
     props: mergeProps<'button'>(
       {
         type: 'button',
-        'aria-label': collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+        'aria-label': 'Toggle sidebar',
         'aria-expanded': !collapsed,
+        'aria-controls': id,
         onClick: () => setCollapsed(!collapsed),
         className: render
           ? className

@@ -91,12 +91,12 @@ describe('Sidebar', () => {
   it('collapses to the rail and back, keeping every name', async () => {
     const onCollapsedChange = vi.fn();
     render(<Example onCollapsedChange={onCollapsedChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
     expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
     expect(sidebar()).toHaveAttribute('data-collapsed');
     expect(item('Inbox')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
     expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
     expect(sidebar()).not.toHaveAttribute('data-collapsed');
   });
@@ -104,7 +104,7 @@ describe('Sidebar', () => {
   it('follows a controlled collapsed state', async () => {
     const onCollapsedChange = vi.fn();
     render(<Example collapsed={false} onCollapsedChange={onCollapsedChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
     expect(onCollapsedChange).toHaveBeenCalledWith(true);
     expect(sidebar()).not.toHaveAttribute('data-collapsed');
   });
