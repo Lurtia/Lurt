@@ -45,9 +45,12 @@ const rows = [
 ];
 const targets = { popup, ...Object.fromEntries(rows.map((name) => [name, row(name)])) };
 
-// A change of mind halfway goes back the way it came, on purpose. Jumps, a
-// wrong last frame and anything appearing or vanishing at once still fail.
-const reversed: AnalyzeOptions = { ignore: ['jitter', 'backward', 'flicker', 'missing'] };
+// A change of mind halfway goes back the way it came, on purpose, and may pass
+// where it ends up. Jumps, a wrong last frame and anything appearing or
+// vanishing at once still fail.
+const reversed: AnalyzeOptions = {
+  ignore: ['jitter', 'backward', 'overshoot', 'flicker', 'missing'],
+};
 
 const combobox = (page: Page, name: string | RegExp = 'Food') =>
   page.getByRole('combobox', { name });
@@ -375,8 +378,7 @@ test.describe('motion', () => {
             await page.waitForTimeout(60);
           }
         },
-        // Each press turns the rows round, so they pass where they end up.
-        { ignore: [...reversed.ignore!, 'overshoot'] },
+        reversed,
       );
     });
   }
