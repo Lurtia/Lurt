@@ -46,8 +46,14 @@ export interface AvatarProps extends Omit<
   color?: AvatarColor | undefined;
   /** The picture. It fades in over the initials or the icon once it has loaded. */
   src?: string | undefined;
-  /** Names the whole avatar. Leave it out where the name is written next to it. */
+  /**
+   * Names the whole avatar, which is then read as an image. Leave it out where
+   * the name is written next to it: the initials are then not read. In an
+   * `AvatarGroup` without it they are, as nothing else says who is there. `''`
+   * hides them there too.
+   */
   alt?: string;
+  /** Up to three letters, or a count such as `+5`. */
   initials?: string | undefined;
   /** Shown when there are no initials. @default <User /> */
   icon?: ReactNode;
@@ -80,6 +86,8 @@ export function Avatar({
   const picture = src || imageProps?.srcSet;
   const isLoaded = picture !== undefined && loaded.includes(picture);
   const unload = (gone: string) => setLoaded((list) => list.filter((entry) => entry !== gone));
+  // Read once: a name already says who this is, here or written next to it.
+  const unread = alt !== undefined || !group || !initials || isLoaded;
   const content = initials || (icon ? ':icon' : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
@@ -105,7 +113,7 @@ export function Avatar({
           iconSize[size],
           isLoaded && 'opacity-0',
         )}
-        aria-hidden={isLoaded || !initials || undefined}
+        aria-hidden={unread || undefined}
       >
         <Layers id={content} marked className="motion-fade [grid-area:1/1]">
           {initials || icon || (picture ? <ImageIcon /> : <User />)}
