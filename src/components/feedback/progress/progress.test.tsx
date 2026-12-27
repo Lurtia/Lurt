@@ -264,6 +264,18 @@ describe('ProgressCircle figure', () => {
       await waitFor(() => expect(root()).toHaveTextContent('75%'));
     });
 
+    it('never writes a negative zero', async () => {
+      moving = false;
+      fakeArc();
+      const { rerender } = render(<ProgressCircle value={25} aria-label="Upload" />);
+      moving = true;
+      // Engines round the computed offset a hair past the length of the ring.
+      offset = length() + 0.001;
+      rerender(<ProgressCircle value={0} aria-label="Upload" />);
+      await waitFor(() => expect(root()).toHaveTextContent('0%'));
+      expect(root().textContent).not.toContain('-');
+    });
+
     it('keeps the decimals of the value on the way', async () => {
       moving = false;
       fakeArc();

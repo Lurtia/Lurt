@@ -19,7 +19,9 @@ export function useArcShare(arc: RefObject<SVGCircleElement | null>, share: numb
         ?.getAnimations?.()
         .some((a) => (a as CSSTransition).transitionProperty === 'stroke-dashoffset');
       if (!element || !moving) return share;
-      return 1 - parseFloat(getComputedStyle(element).strokeDashoffset) / length;
+      const drawn = 1 - parseFloat(getComputedStyle(element).strokeDashoffset) / length;
+      // Engines round: a hair past empty would be written "-0%".
+      return Math.min(Math.max(drawn, 0), 1);
     };
     const follow = () => {
       const now = read();
