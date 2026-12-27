@@ -35,9 +35,11 @@ describe('SkeletonContent', () => {
     </SkeletonContent>
   );
 
+  const busy = () => screen.getByTestId('region').querySelector('[aria-busy="true"]');
+
   it('shows only the skeleton while loading', () => {
     render(view(true));
-    expect(screen.getByTestId('region')).toHaveAttribute('aria-busy', 'true');
+    expect(busy()).toBeInTheDocument();
     expect(screen.getByTestId('region').querySelector('[data-shape]')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
@@ -46,7 +48,7 @@ describe('SkeletonContent', () => {
     const { rerender } = render(view(true));
     rerender(view(false));
     expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
-    expect(screen.getByTestId('region')).not.toHaveAttribute('aria-busy');
+    expect(busy()).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByTestId('region').querySelector('[data-shape]')).not.toBeInTheDocument(),
     );
