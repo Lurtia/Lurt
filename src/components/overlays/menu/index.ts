@@ -18,7 +18,9 @@ export {
   type MenuItemProps,
   type MenuItemVariant,
   type MenuLinkItemProps,
+  type MenuRadioGroupProps,
   type MenuRadioItemProps,
+  type MenuSeparatorProps,
   type MenuSubmenuTriggerProps,
 } from './menu';
 export type { OverlayPlacement } from '../types';

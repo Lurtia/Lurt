@@ -2,7 +2,7 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Check, ChevronRight } from 'lucide-react';
-import { useContext, type ReactNode } from 'react';
+import { useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import type { OverlayPlacement } from '../types';
@@ -196,10 +196,21 @@ export function MenuCheckboxItem({
   );
 }
 
-/** Holds which MenuRadioItem is selected. */
-export const MenuRadioGroup = ({ className, ...props }: BaseMenu.RadioGroup.Props) => (
-  <BaseMenu.RadioGroup {...props} className={cn('flex flex-col gap-1', className as string)} />
-);
+export interface MenuRadioGroupProps extends Omit<BaseMenu.RadioGroup.Props, 'className'> {
+  /** Added to the group's classes. */
+  className?: string;
+}
+
+/**
+ * Holds which MenuRadioItem is selected (`value`, `defaultValue`,
+ * `onValueChange`). Name it with `aria-label` when its items do not say what
+ * they choose.
+ */
+export function MenuRadioGroup({ className, ...props }: MenuRadioGroupProps) {
+  return (
+    <BaseMenu.RadioGroup {...props} className={cn('flex shrink-0 flex-col gap-1', className)} />
+  );
+}
 
 export interface MenuRadioItemProps
   extends Omit<BaseMenu.RadioItem.Props, 'className'>, ItemContentProps {
@@ -264,23 +275,42 @@ export function MenuSubmenuTrigger({
   );
 }
 
-export function MenuSeparator({ className }: { className?: string }) {
-  // 9px in Figma: the line and 4px on each side.
-  return <BaseMenu.Separator className={cn('mx-3.5 my-1 h-px shrink-0 bg-divider', className)} />;
+export interface MenuSeparatorProps extends Omit<BaseMenu.Separator.Props, 'className'> {
+  /** Added to the line's classes. */
+  className?: string;
 }
 
-export interface MenuHeaderProps {
-  className?: string;
+/** A line between groups of items. */
+export function MenuSeparator({ className, ...props }: MenuSeparatorProps) {
+  // 9px in Figma: the line and 4px on each side.
+  return (
+    <BaseMenu.Separator
+      {...props}
+      className={cn(
+        'mx-3.5 my-1 h-px shrink-0 bg-divider forced-colors:bg-[CanvasText]',
+        className,
+      )}
+    />
+  );
+}
+
+export interface MenuHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 'title' | 'children'> {
   /** An avatar. */
   avatar?: ReactNode;
+  /** Who it is. */
   title: ReactNode;
+  /** A second line, such as an email address. */
   description?: ReactNode;
 }
 
 /** Who the menu belongs to, above its items. */
-export function MenuHeader({ className, avatar, title, description }: MenuHeaderProps) {
+export function MenuHeader({ className, avatar, title, description, ...props }: MenuHeaderProps) {
   return (
-    <div role="presentation" className={cn('flex shrink-0 items-center gap-2.5 p-2.5', className)}>
+    <div
+      role="presentation"
+      {...props}
+      className={cn('flex shrink-0 items-center gap-2.5 p-2.5', className)}
+    >
       {avatar}
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-body-md-semibold leading-[normal]">{title}</span>
