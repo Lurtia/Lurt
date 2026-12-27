@@ -247,6 +247,37 @@
   transition-timing-function: var(--lurt-ease-standard);
 }
 
+/* The pill under the current page, in a size container as large as the row.
+   --pagination-at is how many items lie before it, --pagination-ratio the width
+   of an item over its height. The number is what slides, not the position: items
+   change size while others join or leave, and a transition of the position would
+   start over on every frame. The size is in cqh, as WebKit rounds a shrunk box
+   to whole pixels before it takes a percentage of it. */
+@property --pagination-at {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@utility motion-page-pill {
+  --pagination-width: calc(100cqh * var(--pagination-ratio, 1));
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: var(--pagination-width);
+  height: 100cqh;
+  translate: calc(
+    var(--pagination-direction, 1) * var(--pagination-at) * (var(--pagination-width) + 0.25rem)
+  );
+  transition-property: --pagination-at;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
 /* A label that turns semibold when selected. The variable font animates it. */
 @utility motion-weight {
   transition-property: font-weight;
