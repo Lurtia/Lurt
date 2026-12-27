@@ -1,6 +1,13 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -27,6 +34,16 @@ export interface CrossFadeProps {
   className?: string;
 }
 
+/** One of the stacked contents. Says when it has left the page. */
+function Layer({
+  as: Box,
+  onGone,
+  ...props
+}: ComponentProps<'div'> & { as: 'span' | 'div'; onGone: () => void }) {
+  useEffect(() => onGone, []);
+  return <Box {...(props as ComponentProps<'div'>)} />;
+}
+
 /** Fades new content in over the old and eases the box from one size to the other. */
 export function CrossFade({
   id,
@@ -35,11 +52,12 @@ export function CrossFade({
   clip = true,
   className,
 }: CrossFadeProps) {
+  // Every content that has not finished fading out, the newest last. None
+  // changes place: moving a node in the DOM cancels its transition.
   const [ids, setIds] = useState([id]);
   let shown = ids;
-  const current = ids[ids.length - 1] as string;
-  if (current !== id) {
-    shown = [current, id];
+  if (!ids.includes(id)) {
+    shown = [...ids, id];
     setIds(shown);
   }
 
@@ -60,7 +78,7 @@ export function CrossFade({
         const next = sizeOf(element);
         // Read before the box starts to move. One pixel of slack: the two widths
         // are rounded differently.
-        const layer = element.lastElementChild as HTMLElement | null;
+        const layer = element.querySelector<HTMLElement>(':scope > :not([inert])');
         const text = layer?.firstElementChild;
         const cut = text ? text.scrollWidth > text.clientWidth + 1 : false;
         const overflow = clip ? { overflow: 'clip' } : {};
@@ -106,6 +124,10 @@ export function CrossFade({
     return () => observer.disconnect();
   }, []);
 
+  const forget = (gone: string) => {
+    if (gone !== measuredId.current) setIds((all) => all.filter((other) => other !== gone));
+  };
+
   const Box = inline ? 'span' : 'div';
   return (
     <Box
@@ -114,14 +136,16 @@ export function CrossFade({
     >
       {shown.map((layer) => (
         <Presence key={layer} present={layer === id} appear={shown.length > 1}>
-          <Box
+          <Layer
+            as={Box}
+            onGone={() => forget(layer)}
             className={cn(
               'motion-fade data-ending-style:absolute data-ending-style:top-0',
               inline ? 'inline-flex min-w-0 whitespace-nowrap' : 'data-ending-style:inset-x-0',
             )}
           >
             {children}
-          </Box>
+          </Layer>
         </Presence>
       ))}
     </Box>
