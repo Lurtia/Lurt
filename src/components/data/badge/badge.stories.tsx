@@ -1,0 +1,97 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+
+import { Button } from '../../forms/button/button';
+import { Badge, type BadgeTone, type BadgeVariant } from './badge';
+
+const variants: BadgeVariant[] = ['soft', 'solid', 'outline'];
+const tones: BadgeTone[] = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'];
+
+const meta = {
+  title: 'Data/Badge',
+  component: Badge,
+  args: { children: 'Badge', variant: 'soft', tone: 'neutral', dot: false },
+  argTypes: {
+    variant: { control: 'inline-radio', options: variants },
+    tone: { control: 'inline-radio', options: tones },
+  },
+} satisfies Meta<typeof Badge>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Variants: Story = {
+  render: () => (
+    <section className="w-max rounded-xl bg-surface p-6">
+      <div className="grid grid-cols-[100px_repeat(6,86px)] items-center gap-y-7">
+        <span />
+        {tones.map((tone) => (
+          <span key={tone} className="text-body-xs-semibold text-text-muted capitalize">
+            {tone}
+          </span>
+        ))}
+        {variants.map((variant) => (
+          <div key={variant} className="contents">
+            <span className="text-body-2xs text-text-muted capitalize">{variant}</span>
+            {tones.map((tone) => (
+              <div key={tone}>
+                <Badge variant={variant} tone={tone}>
+                  Badge
+                </Badge>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  ),
+};
+
+export const Examples: Story = {
+  render: () => (
+    <div className="flex w-max gap-3 rounded-xl bg-surface p-6">
+      <Badge dot tone="success">
+        Deployed
+      </Badge>
+      <Badge dot tone="warning">
+        Pending
+      </Badge>
+      <Badge dot tone="danger">
+        Failed
+      </Badge>
+      <Badge dot tone="info">
+        Building
+      </Badge>
+      <Badge dot>Draft</Badge>
+      <Badge dot tone="accent">
+        New
+      </Badge>
+    </div>
+  ),
+};
+
+const statuses = [
+  { label: 'Pending', tone: 'warning', dot: true },
+  { label: 'Building', tone: 'info', dot: true },
+  { label: 'Deployed to production', tone: 'success', dot: false },
+] as const;
+
+/** The label cross-fades, the width and colours ease, the dot slides in and out. */
+export const Motion: Story = {
+  render: function Render() {
+    const [index, setIndex] = useState(0);
+    const status = statuses[index % statuses.length]!;
+    return (
+      <div className="flex items-center gap-4 rounded-xl bg-surface p-6">
+        <Button variant="secondary" onClick={() => setIndex(index + 1)}>
+          Next status
+        </Button>
+        <Badge tone={status.tone} dot={status.dot}>
+          {status.label}
+        </Badge>
+      </div>
+    );
+  },
+};
