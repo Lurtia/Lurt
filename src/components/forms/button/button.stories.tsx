@@ -15,7 +15,7 @@ const rows = variants.flatMap((variant) => sizes.map((size) => `${variant} · ${
 const meta = {
   title: 'Forms/Button',
   component: Button,
-  args: { children: 'Button', variant: 'primary', size: 'sm' },
+  args: { children: 'Button', variant: 'primary', size: 'sm', loading: false, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
     size: { control: 'inline-radio', options: sizes },
@@ -63,7 +63,7 @@ export const Examples: Story = {
       <Button size="md" leftIcon={<Plus />}>
         New project
       </Button>
-      <Button size="md" variant="outline" rightIcon={<ArrowRight />}>
+      <Button size="md" variant="outline" rightIcon={<ArrowRight className="rtl:rotate-180" />}>
         Continue
       </Button>
       <Button size="md" variant="danger">
@@ -110,4 +110,74 @@ export const Loading: Story = {
       </div>
     );
   },
+};
+
+/** Toggle the states from outside, also halfway through a transition. */
+export const Motion: Story = {
+  render: function Render() {
+    const [loading, setLoading] = useState(false);
+    const [icons, setIcons] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-6 rounded-xl bg-surface p-6">
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setLoading((value) => !value)}>
+            Toggle loading
+          </Button>
+          <Button variant="outline" onClick={() => setIcons((value) => !value)}>
+            Toggle icons
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button data-testid="plain" size="md" loading={loading}>
+            Save changes
+          </Button>
+          <Button
+            data-testid="with-icon"
+            size="md"
+            variant="secondary"
+            leftIcon={<Plus />}
+            loading={loading}
+          >
+            New project
+          </Button>
+          <Button
+            data-testid="optional-icons"
+            size="md"
+            variant="outline"
+            leftIcon={icons ? <Plus /> : null}
+            rightIcon={icons ? <ArrowRight className="rtl:rotate-180" /> : null}
+          >
+            Continue
+          </Button>
+          <IconButton
+            data-testid="icon-only"
+            size="md"
+            aria-label="Add"
+            variant="soft"
+            loading={loading}
+          >
+            <Plus />
+          </IconButton>
+        </div>
+      </div>
+    );
+  },
+};
+
+/** A label longer than its container wraps inside the button. */
+export const LongContent: Story = {
+  render: () => (
+    <div className="flex w-full max-w-72 flex-col items-start gap-2 rounded-xl bg-surface p-4">
+      <Button size="sm">Save the changes and notify everyone who follows this project</Button>
+      <Button size="md" variant="secondary" leftIcon={<Plus />}>
+        Create a new project from the current template
+      </Button>
+      <Button size="lg" variant="outline" rightIcon={<ArrowRight className="rtl:rotate-180" />}>
+        Benachrichtigungseinstellungenverwaltungsübersicht
+      </Button>
+      <Button size="md" variant="soft" loading>
+        Publishing the release notes to every subscriber
+      </Button>
+    </div>
+  ),
 };

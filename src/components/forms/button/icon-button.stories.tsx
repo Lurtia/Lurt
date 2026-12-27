@@ -13,7 +13,14 @@ const rows = variants.flatMap((variant) => sizes.map((size) => `${variant} · ${
 const meta = {
   title: 'Forms/IconButton',
   component: IconButton,
-  args: { 'aria-label': 'Add', children: <Plus />, variant: 'primary', size: 'sm' },
+  args: {
+    'aria-label': 'Add',
+    children: <Plus />,
+    variant: 'primary',
+    size: 'sm',
+    loading: false,
+    disabled: false,
+  },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
     size: { control: 'inline-radio', options: sizes },
