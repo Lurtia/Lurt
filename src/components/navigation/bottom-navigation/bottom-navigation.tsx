@@ -160,8 +160,8 @@ const item: Record<BottomNavigationVariant, string> = {
 };
 
 const corners: Record<BottomNavigationShape, string> = {
-  rounded: 'in-[li:first-child]:rounded-l-[20px] in-[li:last-child]:rounded-r-[20px]',
-  full: 'in-[li:first-child]:rounded-l-[30px] in-[li:last-child]:rounded-r-[30px]',
+  rounded: 'in-[li:first-child]:rounded-s-[20px] in-[li:last-child]:rounded-e-[20px]',
+  full: 'in-[li:first-child]:rounded-s-[30px] in-[li:last-child]:rounded-e-[30px]',
 };
 
 const idle: Record<BottomNavigationVariant, string> = {
