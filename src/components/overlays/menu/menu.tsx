@@ -12,8 +12,12 @@ export type MenuItemVariant = 'default' | 'danger';
 
 const itemBase = [
   'group/item flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-[20px]',
-  'px-3.5 text-body-md outline-hidden motion-state',
+  'px-3.5 text-body-md outline-none motion-state',
   'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+  // Forced colours drop the background that marks the highlighted item.
+  'forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2',
+  'forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:outline-[Highlight]',
+  'forced-colors:data-disabled:text-[GrayText]',
   // A disabled item takes no hover, but the keyboard must see where it is.
   'data-disabled:focus-visible:bg-surface-hover',
 ];
@@ -27,7 +31,8 @@ const itemClass = (variant: MenuItemVariant, className?: string) =>
   cn(itemBase, itemVariants[variant], className);
 
 const slot = 'grid size-4 shrink-0 place-items-center [&_svg]:size-4';
-const trailingIcon = 'group-data-disabled/item:text-disabled-text';
+const trailingIcon =
+  'group-data-disabled/item:text-disabled-text forced-colors:group-data-disabled/item:text-[GrayText]';
 
 interface ItemContentProps {
   /** A 16px icon before the label. */
@@ -102,7 +107,7 @@ export function MenuContent({
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
-        className="z-modal outline-hidden"
+        className="z-modal outline-none"
         side={placement}
         align={align}
         sideOffset={sideOffset ?? offsets[kind].sideOffset}
