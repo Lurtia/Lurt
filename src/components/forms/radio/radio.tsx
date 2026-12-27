@@ -17,7 +17,15 @@ const circle = [
   'data-checked:not-data-disabled:group-hover/choice:bg-accent-hover',
   'text-on-accent data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
   'data-disabled:data-unchecked:border-line data-disabled:data-checked:border-disabled-bg',
+  // Forced colours keep the border but no fill, so it carries the state. Over the
+  // hover and disabled borders above, whose selectors are the more specific.
+  'forced-colors:data-checked:not-data-disabled:border-[Highlight]!',
+  'forced-colors:data-disabled:border-[GrayText]!',
 ];
+
+// The dot is only a background, which forced colours paint over.
+const dot =
+  'rounded-full bg-current motion-swap forced-colors:bg-[Highlight] forced-colors:data-disabled:bg-[GrayText]';
 
 const sizes: Record<RadioSize, { control: string; dot: string }> = {
   sm: { control: 'size-4', dot: 'size-[6.4px]' },
@@ -44,9 +52,7 @@ export function Radio<Value = string>({
     <Choice className={className} label={label} description={description}>
       {(aria) => (
         <BaseRadio.Root {...aria} {...props} className={cn(circle, sizes[size].control)}>
-          <BaseRadio.Indicator
-            className={cn('rounded-full bg-current motion-swap', sizes[size].dot)}
-          />
+          <BaseRadio.Indicator className={cn(dot, sizes[size].dot)} />
         </BaseRadio.Root>
       )}
     </Choice>
