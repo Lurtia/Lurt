@@ -19,7 +19,9 @@ import { useFocusRescue } from './use-focus-rescue';
 import { useScrollTabStop } from './use-scroll-tab-stop';
 import { useSheetHeight } from './use-sheet-height';
 
+/** The Figma "Side" property: the edge, physical, so it does not flip in RTL. */
 export type DrawerSide = OverlayPlacement;
+/** The Figma "Style" property. */
 export type DrawerVariant = 'edge' | 'floating';
 
 const DrawerContext = createContext<{
@@ -74,6 +76,10 @@ export interface DrawerProps extends Omit<BaseDrawer.Root.Props, 'swipeDirection
   variant?: DrawerVariant;
 }
 
+/**
+ * A panel that slides in from an edge, over the page. Takes the props of Base
+ * UI's `Drawer.Root`, such as `open`, `defaultOpen` and `onOpenChange`.
+ */
 export function Drawer({ side = 'right', variant = 'edge', onOpenChange, ...props }: DrawerProps) {
   const opener = useRef<Element | null>(null);
   const change: DrawerProps['onOpenChange'] = (open, details) => {
@@ -100,22 +106,28 @@ export const DrawerTrigger = BaseDrawer.Trigger;
 /** Closes the drawer. Pass the button as `render`. */
 export const DrawerClose = BaseDrawer.Close;
 
+/** Besides these, takes every prop of Base UI's `Drawer.Popup`, `ref` included. */
 export interface DrawerContentProps extends Omit<
   BaseDrawer.Popup.Props,
   'className' | 'title' | 'style'
 > {
+  /** Merged with the drawer's classes; a conflicting class wins over the built-in one. */
   className?: string;
+  /** Styles of the panel. */
   style?: CSSProperties;
+  /** The heading, and the accessible name of the drawer. */
   title: ReactNode;
+  /** The text under the title, and the accessible description of the drawer. */
   description?: ReactNode;
   /** The buttons, aligned to the end. */
   footer?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
-  /** Where the drawer is portalled to. */
+  /** Where the drawer is portalled to. @default document.body */
   container?: BaseDrawer.Portal.Props['container'];
 }
 
+/** The panel, its backdrop included. What does not fit scrolls between title and footer. */
 export function DrawerContent({
   className,
   style,
