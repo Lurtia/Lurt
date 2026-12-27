@@ -6,6 +6,7 @@ import { useRender } from '@base-ui/react/use-render';
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
   useState,
   type ComponentProps,
@@ -14,7 +15,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import { useIndicator } from '../../../lib/use-indicator';
+import { usePill } from './use-pill';
 
 export type BottomNavigationVariant = 'tiles' | 'dock' | 'line';
 export type BottomNavigationShape = 'rounded' | 'full';
@@ -77,9 +78,17 @@ export function BottomNavigation({
 }: BottomNavigationProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const value = valueProp ?? uncontrolled;
-  const { ref, style, hidden } = useIndicator<HTMLDivElement>(
+  const { barRef, pillRef, shown } = usePill<HTMLDivElement>(
     variant === 'line' ? '[aria-current] [data-marker]' : '[aria-current]',
   );
+
+  // True from the second frame on. A server renders no pill, and one that first
+  // shows later than that fades in.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const context: BottomNavigationContextValue = {
     variant,
@@ -92,17 +101,22 @@ export function BottomNavigation({
     },
   };
 
-  const indicator = style ? (
-    <span
-      aria-hidden
-      className={cn(
-        'motion-glide -z-10 bg-accent',
-        variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
-      )}
-      style={style}
-      data-hidden={hidden || undefined}
-    />
-  ) : null;
+  // Without a current destination the pill fades out, and on the next one it
+  // fades in where that is, not sliding from where it was.
+  const indicator =
+    shown === undefined ? null : (
+      <Presence present={shown} appear={ready}>
+        <span
+          ref={pillRef}
+          aria-hidden
+          data-indicator
+          className={cn(
+            'motion-glide -z-10 bg-accent data-ending-style:opacity-0 data-starting-style:opacity-0',
+            variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
+          )}
+        />
+      </Presence>
+    );
 
   return (
     <BottomNavigationContext.Provider value={context}>
@@ -116,7 +130,7 @@ export function BottomNavigation({
         )}
       >
         <div
-          ref={ref}
+          ref={barRef}
           className={cn('relative isolate', bar[variant], variant === 'tiles' && outer[shape])}
         >
           {variant === 'tiles' ? (
@@ -137,7 +151,7 @@ export function BottomNavigation({
           <ul className={list[variant]}>{children}</ul>
         </div>
         <Presence present={Boolean(action)}>
-          <div className="motion-item [--collapse-bleed:-4rem] [--collapse-gap:0.5rem]">
+          <div className="motion-item shrink-0 [--collapse-bleed:-4rem] [--collapse-gap:0.5rem]">
             <div className="flex">{action}</div>
           </div>
         </Presence>
