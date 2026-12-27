@@ -1,0 +1,179 @@
+# 54 Chat
+
+## Component API
+
+### Message
+```json
+{"name":"Message","type":"COMPONENT_SET","properties":{"From":{"type":"VARIANT","defaultValue":"Them","variantOptions":["Them","Me"]},"Type":{"type":"VARIANT","defaultValue":"Text","variantOptions":["Text","File"]}}}
+```
+
+### Composer
+```json
+{"name":"Composer","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Typing","Attaching"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Chat / Light" | 1416x1575 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Chat" | 74x39 | w=hug h=hug | color=text | "Chat" | font=Inter Semi Bold 32
+  - TEXT "Messages, typing, attachments and the composer." | 335x17 | w=hug h=hug | color=text-muted | "Messages, typing, attachments and the composer." | font=Inter Regular 14
+  - FRAME "Message" | 1320x325 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Message" | 75x21 | w=hug h=hug | color=text | "Message" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 746x236 | w=fixed h=fixed
+      - COMPONENT_SET "Message" | 576x208 | at 170,28 | radius=5 | clip
+        - COMPONENT "From=Them, Type=Text" | 227x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | at 16,28 | radius(tl tr br bl)=20 20 20 6 | fill=row
+          - TEXT "text" | 199x17 | w=hug h=hug | color=text | "Can you check the new build?" | font=Inter Regular 14
+        - COMPONENT "From=Them, Type=File" | 240x60 | row gap=12 pad=10 16 10 10 justify=MIN align=CENTER | at 288,16 | radius(tl tr br bl)=20 20 20 6 | fill=row
+          - FRAME "icon" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/file-text 18px color=accent
+          - FRAME "info" | 65x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "report.pdf" | 65x16 | w=hug h=hug | color=text | "report.pdf" | font=Inter Semi Bold 13
+            - TEXT "2.4 MB" | 41x15 | w=hug h=hug | color=text-muted | "2.4 MB" | font=Inter Regular 12
+        - COMPONENT "From=Me, Type=Text" | 227x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | at 16,116 | radius(tl tr br bl)=20 20 6 20 | fill=accent
+          - TEXT "text" | 199x17 | w=hug h=hug | color=on-accent | "Can you check the new build?" | font=Inter Regular 14
+        - COMPONENT "From=Me, Type=File" | 240x60 | row gap=12 pad=10 16 10 10 justify=MIN align=CENTER | at 288,104 | radius(tl tr br bl)=20 20 6 20 | fill=accent
+          - FRAME "icon" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/file-text 18px color=accent
+          - FRAME "info" | 65x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "report.pdf" | 65x16 | w=hug h=hug | color=on-accent | "report.pdf" | font=Inter Semi Bold 13
+            - TEXT "2.4 MB" | 41x15 | w=hug h=hug | color=on-accent | "2.4 MB" | font=Inter Regular 12
+  - FRAME "Composer" | 1320x273 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Composer" | 86x21 | w=hug h=hug | color=text | "Composer" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1258x184 | w=fixed h=fixed
+      - COMPONENT_SET "Composer" | 1088x156 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Empty" | 320x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 16,42 | radius=28 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 308x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "Message" | 232x17 | w=fill h=hug | color=text-muted | "Message" | font=Inter Regular 14
+            - <Icon button {"Variant": "Secondary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+        - COMPONENT "State=Typing" | 320x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 368,42 | radius=28 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 308x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "I'll look at it now" | 232x17 | w=fill h=hug | color=text | "I'll look at it now" | font=Inter Regular 14
+            - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+        - COMPONENT "State=Attaching" | 320x96 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 720,16 | radius=28 | fill=surface-raised | shadow=soft/4
+          - FRAME "attachment" | 152x44 | row gap=8 pad=0 8 0 14 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+            - icon/file-text 18px color=accent
+            - TEXT "report.pdf" | 64x16 | w=hug h=hug | color=text | "report.pdf" | font=Inter Medium 13
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "row" | 308x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "Here is the report" | 232x17 | w=fill h=hug | color=text | "Here is the report" | font=Inter Regular 14
+            - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+  - FRAME "Examples" | 1320x729 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 1272x640 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "window" | 880x640 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "conversations" | 279x640 | column gap=4 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=fixed
+          - TEXT "Messages" | 89x22 | w=hug h=hug | color=text | "Messages" | font=Inter Semi Bold 18
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - FRAME "conversation" | 256x64 | row gap=10 pad=0 12 0 10 justify=MIN align=CENTER | w=fixed h=fixed | radius=20 | fill=accent-soft
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "text" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "Ola Nowak" | 73x17 | w=hug h=hug | color=text | "Ola Nowak" | font=Inter Semi Bold 14
+              - TEXT "typing…" | 46x15 | w=hug h=hug | color=accent | "typing…" | font=Inter Regular 12
+          - FRAME "conversation" | 256x64 | row gap=10 pad=0 12 0 10 justify=MIN align=CENTER | w=fixed h=fixed | radius=20
+            - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+            - FRAME "text" | 154x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "Piotr Wiśniewski" | 113x17 | w=hug h=hug | color=text | "Piotr Wiśniewski" | font=Inter Semi Bold 14
+              - TEXT "See you on Monday" | 113x15 | w=hug h=hug | color=text-muted | "See you on Monday" | font=Inter Regular 12
+            - FRAME "unread" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "2" | 7x13 | w=hug h=hug | color=on-accent | "2" | font=Inter Semi Bold 11
+          - FRAME "conversation" | 256x64 | row gap=10 pad=0 12 0 10 justify=MIN align=CENTER | w=fixed h=fixed | radius=20
+            - <Avatar color {"Initials": "KZ", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+            - FRAME "text" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "Kasia Zielińska" | 101x17 | w=hug h=hug | color=text | "Kasia Zielińska" | font=Inter Semi Bold 14
+              - TEXT "Sent a file" | 57x15 | w=hug h=hug | color=text-muted | "Sent a file" | font=Inter Regular 12
+          - FRAME "conversation" | 256x64 | row gap=10 pad=0 12 0 10 justify=MIN align=CENTER | w=fixed h=fixed | radius=20
+            - <Avatar color {"Initials": "DT", "Color": "Amber"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-amber-bg
+            - FRAME "text" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "Design team" | 85x17 | w=hug h=hug | color=text | "Design team" | font=Inter Semi Bold 14
+              - TEXT "Anna: new icons" | 93x15 | w=hug h=hug | color=text-muted | "Anna: new icons" | font=Inter Regular 12
+        - FRAME "divider" | 1x640 | w=fixed h=fixed | fill=table-line
+        - FRAME "chat" | 600x640 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=fixed
+          - FRAME "head" | 560x40 | row gap=12 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "text" | 420x35 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "Ola Nowak" | 78x18 | w=hug h=hug | color=text | "Ola Nowak" | font=Inter Semi Bold 15
+              - TEXT "Online" | 36x15 | w=hug h=hug | color=success | "Online" | font=Inter Regular 12
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "space" | 10x186 | w=fixed h=fill
+          - FRAME "thread" | 560x294 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "day" | 560x15 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "Today" | 36x15 | w=hug h=hug | color=text-subtle | "Today" | font=Inter Medium 12
+            - FRAME "line" | 560x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+              - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+              - FRAME "message" | 212x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 20 6 | fill=row
+                - TEXT "text" | 184x17 | w=hug h=hug | color=text | "Morning! Is the build ready?" | font=Inter Regular 14
+            - FRAME "line" | 560x37 | row gap=8 justify=MAX align=MAX | w=fixed h=hug
+              - FRAME "message" | 236x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 6 20 | fill=accent
+                - TEXT "text" | 208x17 | w=hug h=hug | color=on-accent | "Yes, pushed it ten minutes ago." | font=Inter Regular 14
+            - FRAME "line" | 560x60 | row gap=8 justify=MAX align=MAX | w=fixed h=hug
+              - FRAME "message" | 240x60 | row gap=12 pad=10 16 10 10 justify=MIN align=CENTER | w=fixed h=hug | radius(tl tr br bl)=20 20 6 20 | fill=accent
+                - FRAME "icon" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+                  - icon/file-text 18px color=accent
+                - FRAME "info" | 65x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "report.pdf" | 65x16 | w=hug h=hug | color=on-accent | "report.pdf" | font=Inter Semi Bold 13
+                  - TEXT "2.4 MB" | 41x15 | w=hug h=hug | color=on-accent | "2.4 MB" | font=Inter Regular 12
+            - FRAME "line" | 560x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+              - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+              - FRAME "message" | 167x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 20 6 | fill=row
+                - TEXT "text" | 139x17 | w=hug h=hug | color=text | "Great, checking now." | font=Inter Regular 14
+            - FRAME "react" | 560x26 | row gap=0 pad=0 0 0 40 justify=MIN align=CENTER | w=fixed h=hug
+              - FRAME "reaction" | 43x26 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+                - icon/thumbs-up 13px color=accent
+                - TEXT "2" | 8x15 | w=hug h=hug | color=accent | "2" | font=Inter Semi Bold 12
+            - FRAME "line" | 560x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+              - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+              - FRAME "typing" | 66x40 | row gap=5 pad=0 16 0 16 justify=MIN align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 20 20 6 | fill=row
+                - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-subtle
+                - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-muted
+                - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-subtle
+          - FRAME "composer" | 560x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/4
+            - FRAME "row" | 548x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - TEXT "Message" | 472x17 | w=fill h=hug | color=text-muted | "Message" | font=Inter Regular 14
+              - <Icon button {"Variant": "Secondary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+      - FRAME "phone" | 360x640 | w=fixed h=fixed | radius=40 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 336x40 | row gap=10 justify=MIN align=CENTER | at 12,16
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - TEXT "Ola Nowak" | 202x18 | w=fill h=hug | color=text | "Ola Nowak" | font=Inter Semi Bold 15
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "thread" | 336x294 | column gap=6 justify=MIN align=MIN | at 12,262
+          - FRAME "day" | 336x15 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+            - TEXT "Today" | 36x15 | w=hug h=hug | color=text-subtle | "Today" | font=Inter Medium 12
+          - FRAME "line" | 336x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "message" | 212x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 20 6 | fill=row
+              - TEXT "text" | 184x17 | w=hug h=hug | color=text | "Morning! Is the build ready?" | font=Inter Regular 14
+          - FRAME "line" | 336x37 | row gap=8 justify=MAX align=MAX | w=fixed h=hug
+            - FRAME "message" | 236x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 6 20 | fill=accent
+              - TEXT "text" | 208x17 | w=hug h=hug | color=on-accent | "Yes, pushed it ten minutes ago." | font=Inter Regular 14
+          - FRAME "line" | 336x60 | row gap=8 justify=MAX align=MAX | w=fixed h=hug
+            - FRAME "message" | 240x60 | row gap=12 pad=10 16 10 10 justify=MIN align=CENTER | w=fixed h=hug | radius(tl tr br bl)=20 20 6 20 | fill=accent
+              - FRAME "icon" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+                - icon/file-text 18px color=accent
+              - FRAME "info" | 65x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "report.pdf" | 65x16 | w=hug h=hug | color=on-accent | "report.pdf" | font=Inter Semi Bold 13
+                - TEXT "2.4 MB" | 41x15 | w=hug h=hug | color=on-accent | "2.4 MB" | font=Inter Regular 12
+          - FRAME "line" | 336x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "message" | 167x37 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 20 6 | fill=row
+              - TEXT "text" | 139x17 | w=hug h=hug | color=text | "Great, checking now." | font=Inter Regular 14
+          - FRAME "react" | 336x26 | row gap=0 pad=0 0 0 40 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "reaction" | 43x26 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - icon/thumbs-up 13px color=accent
+              - TEXT "2" | 8x15 | w=hug h=hug | color=accent | "2" | font=Inter Semi Bold 12
+          - FRAME "line" | 336x40 | row gap=8 justify=MIN align=MAX | w=fixed h=hug
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "typing" | 66x40 | row gap=5 pad=0 16 0 16 justify=MIN align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 20 20 6 | fill=row
+              - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-subtle
+              - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-muted
+              - FRAME "dot" | 8x8 | w=fixed h=fixed | radius=999 | fill=text-subtle
+        - FRAME "composer" | 344x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 8,576 | radius=28 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 332x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "I'll look at it now" | 256x17 | w=fill h=hug | color=text | "I'll look at it now" | font=Inter Regular 14
+            - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent

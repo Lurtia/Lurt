@@ -1,0 +1,267 @@
+# 06 States
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "States / Light" | 1200x1585 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "States" | 100x39 | w=hug h=hug | color=text | "States" | font=Inter Semi Bold 32
+  - TEXT "How every interactive element reacts. Same six states everywhere." | 1104x17 | w=fixed h=hug | color=text-muted | "How every interactive element reacts. Same six states everywhere." | font=Inter Regular 14
+  - FRAME "Buttons" | 1104x783 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Buttons" | 65x21 | w=hug h=hug | color=text | "Buttons" | font=Inter Semi Bold 17
+    - TEXT "Primary" | 49x16 | w=hug h=hug | color=text | "Primary" | font=Inter Semi Bold 13
+    - FRAME "Primary" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Primary/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-accent | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Primary/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-accent | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Primary/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-pressed
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-accent | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Primary/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-accent | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Primary/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Primary/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=on-accent | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+    - TEXT "Secondary" | 68x16 | w=hug h=hug | color=text | "Secondary" | font=Inter Semi Bold 13
+    - FRAME "Secondary" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Secondary/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Secondary/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Secondary/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-pressed
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Secondary/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Secondary/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Secondary/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=text-muted | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+    - TEXT "Outline" | 46x16 | w=hug h=hug | color=text | "Outline" | font=Inter Semi Bold 13
+    - FRAME "Outline" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Outline/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Outline/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Outline/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Outline/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=text | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Outline/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=disabled-bg 1 inside
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Outline/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=text-muted | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+    - TEXT "Ghost" | 38x16 | w=hug h=hug | color=text | "Ghost" | font=Inter Semi Bold 13
+    - FRAME "Ghost" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Ghost/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Ghost/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Ghost/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-pressed
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Ghost/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Ghost/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Ghost/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=accent | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+    - TEXT "Soft" | 27x16 | w=hug h=hug | color=text | "Soft" | font=Inter Semi Bold 13
+    - FRAME "Soft" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Soft/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Soft/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Soft/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-pressed
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Soft/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=accent | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Soft/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Soft/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=accent | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+    - TEXT "Danger" | 46x16 | w=hug h=hug | color=text | "Danger" | font=Inter Semi Bold 13
+    - FRAME "Danger" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Danger/Default" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-danger | "Button" | font=Inter Medium 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "Danger/Hover" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-hover
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-danger | "Button" | font=Inter Medium 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "Danger/Pressed" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-pressed
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-danger | "Button" | font=Inter Medium 14
+        - TEXT "Pressed" | 47x15 | w=hug h=hug | color=text | "Pressed" | font=Inter Medium 12
+      - FRAME "Danger/Focus" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger | shadow=focus/accent | clip
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=on-danger | "Button" | font=Inter Medium 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "Danger/Disabled" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - TEXT "Button" | 45x17 | w=hug h=hug | color=disabled-text | "Button" | font=Inter Medium 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+      - FRAME "Danger/Loading" | 148x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "button" | 148x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger
+          - TEXT "◌ Saving" | 61x17 | w=hug h=hug | color=on-danger | "◌  Saving" | font=Inter Medium 14
+        - TEXT "Loading" | 46x15 | w=hug h=hug | color=text | "Loading" | font=Inter Medium 12
+  - FRAME "Fields" | 1104x152 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Fields" | 49x21 | w=hug h=hug | color=text | "Fields" | font=Inter Semi Bold 17
+    - FRAME "Fields" | 1056x63 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "field/Default" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+          - TEXT "Placeholder" | 79x17 | w=hug h=hug | color=text-muted | "Placeholder" | font=Inter Regular 14
+        - TEXT "Default" | 42x15 | w=hug h=hug | color=text | "Default" | font=Inter Medium 12
+      - FRAME "field/Hover" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+          - TEXT "Placeholder" | 79x17 | w=hug h=hug | color=text-muted | "Placeholder" | font=Inter Regular 14
+        - TEXT "Hover" | 35x15 | w=hug h=hug | color=text | "Hover" | font=Inter Medium 12
+      - FRAME "field/Focus" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+          - TEXT "Typing|" | 50x17 | w=hug h=hug | color=text | "Typing|" | font=Inter Regular 14
+        - TEXT "Focus" | 35x15 | w=hug h=hug | color=text | "Focus" | font=Inter Medium 12
+      - FRAME "field/Filled" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+          - TEXT "Lurt" | 27x17 | w=hug h=hug | color=text | "Lurt" | font=Inter Regular 14
+        - TEXT "Filled" | 31x15 | w=hug h=hug | color=text | "Filled" | font=Inter Medium 12
+      - FRAME "field/Error" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+          - TEXT "Wrong value" | 82x17 | w=hug h=hug | color=danger | "Wrong value" | font=Inter Regular 14
+        - TEXT "Error" | 29x15 | w=hug h=hug | color=text | "Error" | font=Inter Medium 12
+      - FRAME "field/Disabled" | 156x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "input" | 156x40 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+          - TEXT "Unavailable" | 77x17 | w=hug h=hug | color=disabled-text | "Unavailable" | font=Inter Regular 14
+        - TEXT "Disabled" | 50x15 | w=hug h=hug | color=text | "Disabled" | font=Inter Medium 12
+  - FRAME "Selection" | 1104x402 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Selection" | 78x21 | w=hug h=hug | color=text | "Selection" | font=Inter Semi Bold 17
+    - TEXT "Checkbox, radio and switch." | 1056x16 | w=fixed h=hug | color=text-muted | "Checkbox, radio and switch." | font=Inter Regular 13
+    - TEXT "Checkbox" | 64x16 | w=hug h=hug | color=text | "Checkbox" | font=Inter Semi Bold 13
+    - FRAME "Checkbox" | 1056x43 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Checkbox/Off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=surface | stroke=line-input 1.5 inside
+        - TEXT "Off" | 19x15 | w=hug h=hug | color=text | "Off" | font=Inter Medium 12
+      - FRAME "Checkbox/Off hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=surface-hover | stroke=line-input 1.5 inside
+        - TEXT "Off hover" | 54x15 | w=hug h=hug | color=text | "Off hover" | font=Inter Medium 12
+      - FRAME "Checkbox/On" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent
+          - TEXT "✓" | 12x16 | w=hug h=hug | color=on-accent | "✓" | font=Inter Semi Bold 13
+        - TEXT "On" | 17x15 | w=hug h=hug | color=text | "On" | font=Inter Medium 12
+      - FRAME "Checkbox/On hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent-hover
+          - TEXT "✓" | 12x16 | w=hug h=hug | color=on-accent | "✓" | font=Inter Semi Bold 13
+        - TEXT "On hover" | 53x15 | w=hug h=hug | color=text | "On hover" | font=Inter Medium 12
+      - FRAME "Checkbox/Disabled off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=disabled-bg
+        - TEXT "Disabled off" | 70x15 | w=hug h=hug | color=text | "Disabled off" | font=Inter Medium 12
+      - FRAME "Checkbox/Disabled on" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "checkbox" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=disabled-bg
+          - TEXT "✓" | 12x16 | w=hug h=hug | color=disabled-text | "✓" | font=Inter Semi Bold 13
+        - TEXT "Disabled on" | 68x15 | w=hug h=hug | color=text | "Disabled on" | font=Inter Medium 12
+    - TEXT "Radio" | 36x16 | w=hug h=hug | color=text | "Radio" | font=Inter Semi Bold 13
+    - FRAME "Radio" | 1056x43 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Radio/Off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1.5 inside
+        - TEXT "Off" | 19x15 | w=hug h=hug | color=text | "Off" | font=Inter Medium 12
+      - FRAME "Radio/Off hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | stroke=line-input 1.5 inside
+        - TEXT "Off hover" | 54x15 | w=hug h=hug | color=text | "Off hover" | font=Inter Medium 12
+      - FRAME "Radio/On" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=on-accent
+        - TEXT "On" | 17x15 | w=hug h=hug | color=text | "On" | font=Inter Medium 12
+      - FRAME "Radio/On hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+          - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=on-accent
+        - TEXT "On hover" | 53x15 | w=hug h=hug | color=text | "On hover" | font=Inter Medium 12
+      - FRAME "Radio/Disabled off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+        - TEXT "Disabled off" | 70x15 | w=hug h=hug | color=text | "Disabled off" | font=Inter Medium 12
+      - FRAME "Radio/Disabled on" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "radio" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=disabled-text
+        - TEXT "Disabled on" | 68x15 | w=hug h=hug | color=text | "Disabled on" | font=Inter Medium 12
+    - TEXT "Switch" | 44x16 | w=hug h=hug | color=text | "Switch" | font=Inter Semi Bold 13
+    - FRAME "Switch" | 1056x43 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "Switch/Off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+        - TEXT "Off" | 19x15 | w=hug h=hug | color=text | "Off" | font=Inter Medium 12
+      - FRAME "Switch/Off hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+        - TEXT "Off hover" | 54x15 | w=hug h=hug | color=text | "Off hover" | font=Inter Medium 12
+      - FRAME "Switch/On" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+        - TEXT "On" | 17x15 | w=hug h=hug | color=text | "On" | font=Inter Medium 12
+      - FRAME "Switch/On hover" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+        - TEXT "On hover" | 53x15 | w=hug h=hug | color=text | "On hover" | font=Inter Medium 12
+      - FRAME "Switch/Disabled off" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=disabled-text
+        - TEXT "Disabled off" | 70x15 | w=hug h=hug | color=text | "Disabled off" | font=Inter Medium 12
+      - FRAME "Switch/Disabled on" | 148x43 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "switch" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+          - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=disabled-text
+        - TEXT "Disabled on" | 68x15 | w=hug h=hug | color=text | "Disabled on" | font=Inter Medium 12

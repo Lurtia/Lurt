@@ -1,0 +1,158 @@
+# 52 Timeline
+
+## Component API
+
+### Timeline item
+```json
+{"name":"Timeline item","type":"COMPONENT_SET","properties":{"Title#11:2155":{"type":"TEXT","defaultValue":"Build passed"},"Time#11:2162":{"type":"TEXT","defaultValue":"Today, 14:02"},"Marker":{"type":"VARIANT","defaultValue":"Icon","variantOptions":["Icon","Avatar","Dot"]},"Last":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Timeline / Light" | 1276x1126 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Timeline" | 133x39 | w=hug h=hug | color=text | "Timeline" | font=Inter Semi Bold 32
+  - TEXT "What happened and when, joined by a soft line." | 314x17 | w=hug h=hug | color=text-muted | "What happened and when, joined by a soft line." | font=Inter Regular 14
+  - FRAME "Timeline item" | 1180x449 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Timeline item" | 111x21 | w=hug h=hug | color=text | "Timeline item" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 826x360 | w=fixed h=fixed
+      - COMPONENT_SET "Timeline item" | 656x332 | at 170,28 | radius=5 | clip
+        - COMPONENT "Marker=Icon, Last=No" | 280x72 | row gap=14 justify=MIN align=MIN | at 16,16
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - icon/check 18px color=accent
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 226x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+        - COMPONENT "Marker=Icon, Last=Yes" | 280x53 | row gap=14 justify=MIN align=MIN | at 328,26
+          - FRAME "rail" | 40x40 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - icon/check 18px color=accent
+          - FRAME "text" | 226x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+        - COMPONENT "Marker=Avatar, Last=No" | 280x72 | row gap=14 justify=MIN align=MIN | at 16,116
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 226x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+        - COMPONENT "Marker=Avatar, Last=Yes" | 280x53 | row gap=14 justify=MIN align=MIN | at 328,126
+          - FRAME "rail" | 40x40 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "text" | 226x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+        - COMPONENT "Marker=Dot, Last=No" | 280x60 | row gap=14 justify=MIN align=MIN | at 16,216
+          - FRAME "rail" | 40x60 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "connector" | 4x32 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 226x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+        - COMPONENT "Marker=Dot, Last=Yes" | 280x52 | row gap=14 justify=MIN align=MIN | at 328,220
+          - FRAME "rail" | 40x24 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=accent
+          - FRAME "text" | 226x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 73x15 | w=hug h=hug | color=text-muted | "Today, 14:02" | font=Inter Regular 12
+  - FRAME "Examples" | 1180x453 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 1132x364 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "activity" | 408x328 | column gap=4 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Activity" | 60x19 | w=hug h=hug | color=text | "Activity" | font=Inter Semi Bold 16
+        - FRAME "space" | 10x8 | w=fixed h=fixed
+        - FRAME "event" | 360x72 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 306x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 199x17 | w=hug h=hug | color=text | "Anna moved the task to Done" | font=Inter Semi Bold 14
+            - TEXT "time" | 81x15 | w=hug h=hug | color=text-muted | "5 minutes ago" | font=Inter Regular 12
+        - FRAME "event" | 360x112 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x112 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "connector" | 4x68 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 306x99 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 107x17 | w=hug h=hug | color=text | "Ola commented" | font=Inter Semi Bold 14
+            - TEXT "time" | 60x15 | w=hug h=hug | color=text-muted | "1 hour ago" | font=Inter Regular 12
+            - FRAME "space" | 10x6 | w=fixed h=fixed
+            - FRAME "quote" | 306x36 | row gap=0 pad=10 14 10 14 justify=MIN align=CENTER | w=fixed h=hug | radius=16 | fill=row
+              - TEXT "Looks good. Ship it on Tuesday." | 196x16 | w=hug h=hug | color=text | "Looks good. Ship it on Tuesday." | font=Inter Regular 13
+        - FRAME "event" | 360x53 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x40 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+          - FRAME "text" | 306x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 141x17 | w=hug h=hug | color=text | "Piotr attached 2 files" | font=Inter Semi Bold 14
+            - TEXT "time" | 57x15 | w=hug h=hug | color=text-muted | "Yesterday" | font=Inter Regular 12
+      - FRAME "deploy" | 360x364 | column gap=4 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Deployment" | 94x19 | w=hug h=hug | color=text | "Deployment" | font=Inter Semi Bold 16
+        - FRAME "space" | 10x8 | w=fixed h=fixed
+        - FRAME "event" | 312x72 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - icon/upload 18px color=accent
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 258x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 108x17 | w=hug h=hug | color=text | "Commit pushed" | font=Inter Semi Bold 14
+            - TEXT "time" | 32x15 | w=hug h=hug | color=text-muted | "14:00" | font=Inter Regular 12
+        - FRAME "event" | 312x72 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=success-soft
+              - icon/check 18px color=success
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 258x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Semi Bold 14
+            - TEXT "time" | 32x15 | w=hug h=hug | color=text-muted | "14:02" | font=Inter Regular 12
+        - FRAME "event" | 312x72 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x72 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=warning-soft
+              - icon/triangle-alert 18px color=warning
+            - FRAME "connector" | 4x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 258x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 72x17 | w=hug h=hug | color=text | "Tests slow" | font=Inter Semi Bold 14
+            - TEXT "time" | 32x15 | w=hug h=hug | color=text-muted | "14:04" | font=Inter Regular 12
+        - FRAME "event" | 312x53 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x40 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+              - icon/x 18px color=danger
+          - FRAME "text" | 258x53 | column gap=2 pad=3 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 89x17 | w=hug h=hug | color=text | "Deploy failed" | font=Inter Semi Bold 14
+            - TEXT "time" | 32x15 | w=hug h=hug | color=text-muted | "14:06" | font=Inter Regular 12
+      - FRAME "history" | 300x327 | column gap=4 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Changelog" | 85x19 | w=hug h=hug | color=text | "Changelog" | font=Inter Semi Bold 16
+        - FRAME "space" | 10x8 | w=fixed h=fixed
+        - FRAME "event" | 252x60 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x60 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "connector" | 4x32 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 198x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 75x17 | w=hug h=hug | color=text | "Version 1.3" | font=Inter Semi Bold 14
+            - TEXT "time" | 77x15 | w=hug h=hug | color=text-muted | "27 December" | font=Inter Regular 12
+        - FRAME "event" | 252x60 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x60 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+            - FRAME "connector" | 4x32 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 198x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 74x17 | w=hug h=hug | color=text | "Version 1.2" | font=Inter Semi Bold 14
+            - TEXT "time" | 75x15 | w=hug h=hug | color=text-muted | "12 December" | font=Inter Regular 12
+        - FRAME "event" | 252x60 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x60 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+            - FRAME "connector" | 4x32 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 198x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 71x17 | w=hug h=hug | color=text | "Version 1.1" | font=Inter Semi Bold 14
+            - TEXT "time" | 78x15 | w=hug h=hug | color=text-muted | "30 November" | font=Inter Regular 12
+        - FRAME "event" | 252x52 | row gap=14 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "rail" | 40x24 | column gap=4 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "marker" | 40x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+              - FRAME "dot" | 12x12 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "text" | 198x52 | column gap=2 pad=2 0 16 0 justify=MIN align=MIN | w=fixed h=hug
+            - TEXT "title" | 75x17 | w=hug h=hug | color=text | "Version 1.0" | font=Inter Semi Bold 14
+            - TEXT "time" | 70x15 | w=hug h=hug | color=text-muted | "2 November" | font=Inter Regular 12

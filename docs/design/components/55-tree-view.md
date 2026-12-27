@@ -1,0 +1,176 @@
+# 55 Tree view
+
+## Component API
+
+### Tree item
+```json
+{"name":"Tree item","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Folder closed","variantOptions":["Folder closed","Folder open","File"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Selected"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Tree view / Light" | 1162x1057 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Tree view" | 150x39 | w=hug h=hug | color=text | "Tree view" | font=Inter Semi Bold 32
+  - TEXT "Nested folders, files and options with soft indent guides." | 374x17 | w=hug h=hug | color=text-muted | "Nested folders, files and options with soft indent guides." | font=Inter Regular 14
+  - FRAME "Tree item" | 1066x341 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Tree item" | 78x21 | w=hug h=hug | color=text | "Tree item" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1018x252 | w=fixed h=fixed
+      - COMPONENT_SET "Tree item" | 848x224 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=Folder closed, State=Default" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 16,16 | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=Folder closed, State=Hover" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 288,16 | radius=999 | fill=surface-hover
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=Folder closed, State=Selected" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 560,16 | radius=999 | fill=accent
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=on-accent
+          - icon/folder 16px color=on-accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=on-accent | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=Folder open, State=Default" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 16,80 | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=Folder open, State=Hover" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 288,80 | radius=999 | fill=surface-hover
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=Folder open, State=Selected" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 560,80 | radius=999 | fill=accent
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=on-accent
+          - icon/folder 16px color=on-accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=on-accent | "Components" | font=Inter Medium 14
+        - COMPONENT "Type=File, State=Default" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 16,144 | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Notes.md" | font=Inter Regular 14
+        - COMPONENT "Type=File, State=Hover" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 288,144 | radius=999 | fill=surface-hover
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Notes.md" | font=Inter Regular 14
+        - COMPONENT "Type=File, State=Selected" | 240x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | at 560,144 | radius=999 | fill=accent
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=on-accent
+          - TEXT "label" | 178x17 | w=fill h=hug | color=on-accent | "Notes.md" | font=Inter Regular 14
+  - FRAME "Examples" | 1066x492 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 656x403 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Explorer" | 312x403 | column gap=2 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Explorer" | 65x19 | w=hug h=hug | color=text | "Explorer" | font=Inter Semi Bold 16
+        - FRAME "space" | 10x8 | w=fixed h=fixed
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 218x17 | w=fill h=hug | color=text | "lurt" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 194x17 | w=fill h=hug | color=text | "components" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 170x17 | w=fill h=hug | color=text | "button.tsx" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=on-accent
+          - TEXT "label" | 170x17 | w=fill h=hug | color=on-accent | "drawer.tsx" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 170x17 | w=fill h=hug | color=text | "tooltip.tsx" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 194x17 | w=fill h=hug | color=text | "hooks" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=text-muted
+          - icon/folder 16px color=accent
+          - TEXT "label" | 194x17 | w=fill h=hug | color=text | "tokens" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 194x17 | w=fill h=hug | color=text | "package.json" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - icon/file-text 16px color=text-muted
+          - TEXT "label" | 194x17 | w=fill h=hug | color=text | "readme.md" | font=Inter Regular 14
+      - FRAME "Permissions" | 312x365 | column gap=2 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Permissions" | 95x19 | w=hug h=hug | color=text | "Permissions" | font=Inter Semi Bold 16
+        - FRAME "space" | 10x8 | w=fixed h=fixed
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 214x17 | w=fill h=hug | color=text | "Projects" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 190x17 | w=fill h=hug | color=text | "View" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 190x17 | w=fill h=hug | color=text | "Edit" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 190x17 | w=fill h=hug | color=text | "Delete" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-down 14px color=text-muted
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 214x17 | w=fill h=hug | color=text | "Billing" | font=Inter Medium 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 190x17 | w=fill h=hug | color=text | "View invoices" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "guide" | 20x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "line" | 2x28 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 190x17 | w=fill h=hug | color=text | "Change plan" | font=Inter Regular 14
+        - FRAME "tree item" | 280x36 | row gap=4 pad=0 12 0 8 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "toggle" | 18x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - icon/chevron-right 14px color=text-muted
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - TEXT "label" | 214x17 | w=fill h=hug | color=text | "Members" | font=Inter Medium 14

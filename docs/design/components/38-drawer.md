@@ -1,0 +1,410 @@
+# 38 Drawer
+
+## Component API
+
+### Drawer
+```json
+{"name":"Drawer","type":"COMPONENT_SET","properties":{"Style":{"type":"VARIANT","defaultValue":"Edge","variantOptions":["Edge","Floating"]},"Side":{"type":"VARIANT","defaultValue":"Right","variantOptions":["Right","Left","Bottom","Top"]}}}
+```
+
+### Docked drawer
+```json
+{"name":"Docked drawer","type":"COMPONENT_SET","properties":{"Mode":{"type":"VARIANT","defaultValue":"Expanded","variantOptions":["Expanded","Rail","Rail hover"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Drawer / Light" | 1834x3351 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Drawer" | 112x39 | w=hug h=hug | color=text | "Drawer" | font=Inter Semi Bold 32
+  - TEXT "A panel that slides in from an edge, or stays docked: expanded on desktop, an icon rail on tablet." | 641x17 | w=hug h=hug | color=text-muted | "A panel that slides in from an edge, or stays docked: expanded on desktop, an icon rail on tablet." | font=Inter Regular 14
+  - FRAME "Drawer" | 1738x965 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Drawer" | 60x21 | w=hug h=hug | color=text | "Drawer" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1690x876 | w=fixed h=fixed
+      - COMPONENT_SET "Drawer" | 1520x848 | at 170,28 | radius=5 | clip
+        - COMPONENT "Style=Edge, Side=Right" | 280x380 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 16,16 | radius(tl tr br bl)=32 0 0 32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 240x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 200x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 240x252 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 192x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 216x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 240x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Edge, Side=Left" | 280x380 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 388,16 | radius(tl tr br bl)=0 32 32 0 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 240x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 200x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 240x252 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 192x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 216x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 240x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Edge, Side=Bottom" | 340x260 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 760,76 | radius(tl tr br bl)=32 32 0 0 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "handle" | 300x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+            - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "header" | 300x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 260x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 300x116 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 300x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 270x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 300x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Edge, Side=Top" | 340x260 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 1132,76 | radius(tl tr br bl)=0 0 32 32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 300x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 260x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 300x160 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 300x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 270x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "handle" | 300x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+            - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+        - COMPONENT "Style=Floating, Side=Right" | 280x380 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 16,424 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 240x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 200x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 240x252 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 192x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 216x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 240x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Floating, Side=Left" | 280x380 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 388,424 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 240x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 200x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 240x252 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 192x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 216x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 240x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Floating, Side=Bottom" | 340x260 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 760,484 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "handle" | 300x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+            - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+          - FRAME "header" | 300x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 260x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 300x116 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 300x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 270x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "footer" | 300x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - COMPONENT "Style=Floating, Side=Top" | 340x260 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 1132,484 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "header" | 300x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "title" | 260x22 | w=fill h=hug | color=text | "Drawer title" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "content" | 300x160 | column gap=10 justify=MIN align=MIN | w=fill h=fill
+            - FRAME "placeholder" | 300x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 240x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "placeholder" | 270x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "handle" | 300x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+            - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+  - FRAME "Docked drawer" | 1738x697 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Docked drawer" | 125x21 | w=hug h=hug | color=text | "Docked drawer" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1018x608 | w=fixed h=fixed
+      - COMPONENT_SET "Docked drawer" | 848x580 | at 170,28 | radius=5 | clip
+        - COMPONENT "Mode=Expanded" | 240x520 | column gap=16 pad=12 12 12 12 justify=MIN align=MIN | at 16,16 | radius=32 | fill=surface-raised | shadow=soft/4
+          - FRAME "brand" | 84x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+            - TEXT "Lurt" | 34x21 | w=hug h=hug | color=text | "Lurt" | font=Inter Semi Bold 17
+          - FRAME "items" | 216x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - <Nav item {"Badge": false, "Label": "Home", "Collapsed": "No", "State": "Active"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - <Nav item {"Badge": false, "Label": "Projects", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Team", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Alerts", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Settings", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "space" | 10x132 | w=fixed h=fill
+          - FRAME "account" | 146x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "who" | 96x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Anna Kowalska" | 96x16 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 13
+              - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+        - COMPONENT "Mode=Rail" | 68x520 | column gap=16 pad=12 12 12 12 justify=MIN align=CENTER | at 288,16 | radius=32 | fill=surface-raised | shadow=soft/4
+          - FRAME "brand" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+          - FRAME "items" | 44x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - <Nav item {"Label": "Item", "Badge": false, "Collapsed": "Yes", "State": "Active"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "space" | 10x132 | w=fixed h=fill
+          - FRAME "account" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - COMPONENT "Mode=Rail hover" | 160x520 | at 560,16
+          - FRAME "docked nav" | 68x520 | column gap=16 pad=12 12 12 12 justify=MIN align=CENTER | at 0,0 | radius=32 | fill=surface-raised | shadow=soft/4
+            - FRAME "brand" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+            - FRAME "items" | 44x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Label": "Item", "Badge": false, "Collapsed": "Yes", "State": "Active"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "space" | 10x132 | w=fixed h=fill
+            - FRAME "account" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "hover label" | 115x44 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 12,116 | radius=999 | fill=surface-hover | shadow=float/label
+            - icon/folder 20px color=text
+            - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+  - FRAME "Examples" | 1738x1441 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "sides" | 1376x666 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Right" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 280x640 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 40,0 | radius(tl tr br bl)=32 0 0 32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "header" | 240x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 200x22 | w=fill h=hug | color=text | "Details" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 240x512 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 240x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/calendar 18px color=text-muted
+                - TEXT "31 December" | 89x17 | w=hug h=hug | color=text | "31 December" | font=Inter Medium 14
+              - FRAME "row" | 240x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/user 18px color=text-muted
+                - TEXT "Anna Kowalska" | 102x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Medium 14
+              - FRAME "row" | 240x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/tag 18px color=text-muted
+                - TEXT "Design" | 47x17 | w=hug h=hug | color=text | "Design" | font=Inter Medium 14
+              - FRAME "row" | 240x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/paperclip 18px color=text-muted
+                - TEXT "3 files" | 41x17 | w=hug h=hug | color=text | "3 files" | font=Inter Medium 14
+            - FRAME "footer" | 240x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - TEXT "Right" | 33x16 | w=hug h=hug | color=text-muted | "Right" | font=Inter Medium 13
+      - FRAME "Left · navigation" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 264x640 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 0,0 | radius(tl tr br bl)=0 32 32 0 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "header" | 224x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 184x22 | w=fill h=hug | color=text | "Lurt" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 224x556 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+                - icon/house 18px color=on-accent
+                - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/folder 18px color=text-muted
+                - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/users 18px color=text-muted
+                - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/bell 18px color=text-muted
+                - TEXT "Notifications" | 86x17 | w=hug h=hug | color=text | "Notifications" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/settings 18px color=text-muted
+                - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+        - TEXT "Left · navigation" | 100x16 | w=hug h=hug | color=text-muted | "Left · navigation" | font=Inter Medium 13
+      - FRAME "Bottom · half" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 320x360 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 0,280 | radius(tl tr br bl)=32 32 0 0 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "handle" | 280x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+              - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+            - FRAME "header" | 280x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 240x22 | w=fill h=hug | color=text | "Actions" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 280x260 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/share-2 18px color=text-muted
+                - TEXT "Share" | 39x17 | w=hug h=hug | color=text | "Share" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/link 18px color=text-muted
+                - TEXT "Copy link" | 62x17 | w=hug h=hug | color=text | "Copy link" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/pencil 18px color=text-muted
+                - TEXT "Rename" | 55x17 | w=hug h=hug | color=text | "Rename" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/download 18px color=text-muted
+                - TEXT "Download" | 67x17 | w=hug h=hug | color=text | "Download" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/trash-2 18px color=text-muted
+                - TEXT "Delete" | 44x17 | w=hug h=hug | color=text | "Delete" | font=Inter Medium 14
+        - TEXT "Bottom · half" | 80x16 | w=hug h=hug | color=text-muted | "Bottom · half" | font=Inter Medium 13
+      - FRAME "Bottom · full" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 320x592 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 0,48 | radius(tl tr br bl)=32 32 0 0 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "handle" | 280x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+              - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+            - FRAME "header" | 280x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 240x22 | w=fill h=hug | color=text | "New task" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 280x448 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/pencil 18px color=text-muted
+                - TEXT "Task name" | 72x17 | w=hug h=hug | color=text | "Task name" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/calendar 18px color=text-muted
+                - TEXT "Due date" | 61x17 | w=hug h=hug | color=text | "Due date" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/user 18px color=text-muted
+                - TEXT "Assignee" | 62x17 | w=hug h=hug | color=text | "Assignee" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/tag 18px color=text-muted
+                - TEXT "Label" | 37x17 | w=hug h=hug | color=text | "Label" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/paperclip 18px color=text-muted
+                - TEXT "Attachment" | 79x17 | w=hug h=hug | color=text | "Attachment" | font=Inter Medium 14
+            - FRAME "footer" | 280x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - TEXT "Bottom · full" | 75x16 | w=hug h=hug | color=text-muted | "Bottom · full" | font=Inter Medium 13
+    - FRAME "more" | 1376x666 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Top · notifications" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 320x300 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 0,0 | radius(tl tr br bl)=0 0 32 32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "header" | 280x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 240x22 | w=fill h=hug | color=text | "Notifications" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 280x200 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/message-circle 18px color=text-muted
+                - TEXT "Ola commented" | 106x17 | w=hug h=hug | color=text | "Ola commented" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/user-plus 18px color=text-muted
+                - TEXT "New member" | 90x17 | w=hug h=hug | color=text | "New member" | font=Inter Medium 14
+              - FRAME "row" | 280x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/circle-check 18px color=text-muted
+                - TEXT "Build passed" | 86x17 | w=hug h=hug | color=text | "Build passed" | font=Inter Medium 14
+            - FRAME "handle" | 280x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+              - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+        - TEXT "Top · notifications" | 111x16 | w=hug h=hug | color=text-muted | "Top · notifications" | font=Inter Medium 13
+      - FRAME "Floating · bottom" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 296x360 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 12,268 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "handle" | 256x4 | row gap=0 justify=CENTER align=CENTER | w=fill h=hug
+              - FRAME "grip" | 40x4 | w=fixed h=fixed | radius=999 | fill=neutral-soft
+            - FRAME "header" | 256x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 216x22 | w=fill h=hug | color=text | "Actions" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 256x260 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 256x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/share-2 18px color=text-muted
+                - TEXT "Share" | 39x17 | w=hug h=hug | color=text | "Share" | font=Inter Medium 14
+              - FRAME "row" | 256x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/link 18px color=text-muted
+                - TEXT "Copy link" | 62x17 | w=hug h=hug | color=text | "Copy link" | font=Inter Medium 14
+              - FRAME "row" | 256x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/pencil 18px color=text-muted
+                - TEXT "Rename" | 55x17 | w=hug h=hug | color=text | "Rename" | font=Inter Medium 14
+              - FRAME "row" | 256x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/download 18px color=text-muted
+                - TEXT "Download" | 67x17 | w=hug h=hug | color=text | "Download" | font=Inter Medium 14
+              - FRAME "row" | 256x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/trash-2 18px color=text-muted
+                - TEXT "Delete" | 44x17 | w=hug h=hug | color=text | "Delete" | font=Inter Medium 14
+        - TEXT "Floating · bottom" | 106x16 | w=hug h=hug | color=text-muted | "Floating · bottom" | font=Inter Medium 13
+      - FRAME "Floating · right" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 272x616 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 36,12 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "header" | 232x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 192x22 | w=fill h=hug | color=text | "Filters" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 232x488 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 232x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/circle-check 18px color=text-muted
+                - TEXT "Done" | 36x17 | w=hug h=hug | color=text | "Done" | font=Inter Medium 14
+              - FRAME "row" | 232x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/clock 18px color=text-muted
+                - TEXT "In progress" | 75x17 | w=hug h=hug | color=text | "In progress" | font=Inter Medium 14
+              - FRAME "row" | 232x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/star 18px color=text-muted
+                - TEXT "Favourites" | 71x17 | w=hug h=hug | color=text | "Favourites" | font=Inter Medium 14
+            - FRAME "footer" | 232x32 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - TEXT "Floating · right" | 90x16 | w=hug h=hug | color=text-muted | "Floating · right" | font=Inter Medium 13
+      - FRAME "Floating · left" | 320x666 | column gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "screen" | 320x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+          - FRAME "title" | 120x20 | at 20,28 | radius=999 | fill=row-hover
+          - FRAME "menu" | 32x32 | at 268,22 | radius=999 | fill=row-hover
+          - FRAME "card" | 280x140 | at 20,76 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,232 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x96 | at 20,344 | radius=24 | fill=surface-raised
+          - FRAME "card" | 280x140 | at 20,456 | radius=24 | fill=surface-raised
+          - FRAME "overlay" | 320x640 | at 0,0 | fill=overlay
+          - FRAME "panel" | 264x616 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | at 12,12 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "header" | 224x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+              - TEXT "title" | 184x22 | w=fill h=hug | color=text | "Lurt" | font=Inter Semi Bold 18
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "content" | 224x532 | column gap=4 justify=MIN align=MIN | w=fill h=fill
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+                - icon/house 18px color=on-accent
+                - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/folder 18px color=text-muted
+                - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/users 18px color=text-muted
+                - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/bell 18px color=text-muted
+                - TEXT "Notifications" | 86x17 | w=hug h=hug | color=text | "Notifications" | font=Inter Medium 14
+              - FRAME "row" | 224x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+                - icon/settings 18px color=text-muted
+                - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+        - TEXT "Floating · left" | 82x16 | w=hug h=hug | color=text-muted | "Floating · left" | font=Inter Medium 13

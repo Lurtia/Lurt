@@ -1,0 +1,710 @@
+# 02 Colors
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Colors / Light" | 1200x3882 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Colors" | 102x39 | w=hug h=hug | color=text | "Colors" | font=Inter Semi Bold 32
+  - TEXT "Palette ramps (8 hues, 12 steps) and the semantic tokens that components use. Components only ever reference semantic tokens." | 1104x17 | w=fixed h=hug | color=text-muted | "Palette ramps (8 hues, 12 steps) and the semantic tokens that components use. Components only ever reference semantic tokens." | font=Inter Regular 14
+  - FRAME "Palette" | 1104x1353 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Palette" | 58x21 | w=hug h=hug | color=text | "Palette" | font=Inter Semi Bold 17
+    - TEXT "Fixed values. The same in light and dark." | 1056x16 | w=fixed h=hug | color=text-muted | "Fixed values. The same in light and dark." | font=Inter Regular 13
+    - TEXT "Neutral" | 47x16 | w=hug h=hug | color=text | "Neutral" | font=Inter Semi Bold 13
+    - FRAME "neutral" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "neutral/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#FBFBFC" | 49x13 | w=hug h=hug | color=text-muted | "#FBFBFC" | font=Inter Regular 11
+      - FRAME "neutral/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#F5F6F8" | 47x13 | w=hug h=hug | color=text-muted | "#F5F6F8" | font=Inter Regular 11
+      - FRAME "neutral/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#EEF0F4" | 47x13 | w=hug h=hug | color=text-muted | "#EEF0F4" | font=Inter Regular 11
+      - FRAME "neutral/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#E2E5EB" | 48x13 | w=hug h=hug | color=text-muted | "#E2E5EB" | font=Inter Regular 11
+      - FRAME "neutral/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#C9CDD7" | 52x13 | w=hug h=hug | color=text-muted | "#C9CDD7" | font=Inter Regular 11
+      - FRAME "neutral/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#A3A9B6" | 50x13 | w=hug h=hug | color=text-muted | "#A3A9B6" | font=Inter Regular 11
+      - FRAME "neutral/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#868D9B" | 50x13 | w=hug h=hug | color=text-muted | "#868D9B" | font=Inter Regular 11
+      - FRAME "neutral/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#646B79" | 48x13 | w=hug h=hug | color=text-muted | "#646B79" | font=Inter Regular 11
+      - FRAME "neutral/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#4A505C" | 50x13 | w=hug h=hug | color=text-muted | "#4A505C" | font=Inter Regular 11
+      - FRAME "neutral/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#31353F" | 47x13 | w=hug h=hug | color=text-muted | "#31353F" | font=Inter Regular 11
+      - FRAME "neutral/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#1C1F26" | 46x13 | w=hug h=hug | color=text-muted | "#1C1F26" | font=Inter Regular 11
+      - FRAME "neutral/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=neutral/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#0B0C0F" | 50x13 | w=hug h=hug | color=text-muted | "#0B0C0F" | font=Inter Regular 11
+    - TEXT "Accent" | 45x16 | w=hug h=hug | color=text | "Accent" | font=Inter Semi Bold 13
+    - FRAME "accent" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "accent/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#F7F9FF" | 46x13 | w=hug h=hug | color=text-muted | "#F7F9FF" | font=Inter Regular 11
+      - FRAME "accent/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#EFF3FF" | 47x13 | w=hug h=hug | color=text-muted | "#EFF3FF" | font=Inter Regular 11
+      - FRAME "accent/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#E0E7FE" | 47x13 | w=hug h=hug | color=text-muted | "#E0E7FE" | font=Inter Regular 11
+      - FRAME "accent/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#BDCDFD" | 53x13 | w=hug h=hug | color=text-muted | "#BDCDFD" | font=Inter Regular 11
+      - FRAME "accent/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#95AEFC" | 49x13 | w=hug h=hug | color=text-muted | "#95AEFC" | font=Inter Regular 11
+      - FRAME "accent/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#6388FB" | 48x13 | w=hug h=hug | color=text-muted | "#6388FB" | font=Inter Regular 11
+      - FRAME "accent/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#496DE8" | 49x13 | w=hug h=hug | color=text-muted | "#496DE8" | font=Inter Regular 11
+      - FRAME "accent/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#2F52D6" | 49x13 | w=hug h=hug | color=text-muted | "#2F52D6" | font=Inter Regular 11
+      - FRAME "accent/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#2743AE" | 48x13 | w=hug h=hug | color=text-muted | "#2743AE" | font=Inter Regular 11
+      - FRAME "accent/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#1E3486" | 47x13 | w=hug h=hug | color=text-muted | "#1E3486" | font=Inter Regular 11
+      - FRAME "accent/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#172867" | 45x13 | w=hug h=hug | color=text-muted | "#172867" | font=Inter Regular 11
+      - FRAME "accent/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=accent/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#111C47" | 44x13 | w=hug h=hug | color=text-muted | "#111C47" | font=Inter Regular 11
+    - TEXT "Success" | 54x16 | w=hug h=hug | color=text | "Success" | font=Inter Semi Bold 13
+    - FRAME "success" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "success/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#F7FCF8" | 48x13 | w=hug h=hug | color=text-muted | "#F7FCF8" | font=Inter Regular 11
+      - FRAME "success/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#EFFAF2" | 46x13 | w=hug h=hug | color=text-muted | "#EFFAF2" | font=Inter Regular 11
+      - FRAME "success/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#DEF5E4" | 49x13 | w=hug h=hug | color=text-muted | "#DEF5E4" | font=Inter Regular 11
+      - FRAME "success/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#BBE9C7" | 49x13 | w=hug h=hug | color=text-muted | "#BBE9C7" | font=Inter Regular 11
+      - FRAME "success/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#90DCA5" | 51x13 | w=hug h=hug | color=text-muted | "#90DCA5" | font=Inter Regular 11
+      - FRAME "success/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#5CCB7A" | 50x13 | w=hug h=hug | color=text-muted | "#5CCB7A" | font=Inter Regular 11
+      - FRAME "success/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#3EA260" | 49x13 | w=hug h=hug | color=text-muted | "#3EA260" | font=Inter Regular 11
+      - FRAME "success/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#1F7A45" | 45x13 | w=hug h=hug | color=text-muted | "#1F7A45" | font=Inter Regular 11
+      - FRAME "success/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#1A633A" | 48x13 | w=hug h=hug | color=text-muted | "#1A633A" | font=Inter Regular 11
+      - FRAME "success/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#154C2F" | 47x13 | w=hug h=hug | color=text-muted | "#154C2F" | font=Inter Regular 11
+      - FRAME "success/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#103A27" | 47x13 | w=hug h=hug | color=text-muted | "#103A27" | font=Inter Regular 11
+      - FRAME "success/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=success/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#0C271E" | 47x13 | w=hug h=hug | color=text-muted | "#0C271E" | font=Inter Regular 11
+    - TEXT "Warning" | 53x16 | w=hug h=hug | color=text | "Warning" | font=Inter Semi Bold 13
+    - FRAME "warning" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "warning/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#FEFBF6" | 47x13 | w=hug h=hug | color=text-muted | "#FEFBF6" | font=Inter Regular 11
+      - FRAME "warning/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#FEF8EC" | 48x13 | w=hug h=hug | color=text-muted | "#FEF8EC" | font=Inter Regular 11
+      - FRAME "warning/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#FCF0DA" | 50x13 | w=hug h=hug | color=text-muted | "#FCF0DA" | font=Inter Regular 11
+      - FRAME "warning/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#F9E0B0" | 48x13 | w=hug h=hug | color=text-muted | "#F9E0B0" | font=Inter Regular 11
+      - FRAME "warning/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#F5CD80" | 50x13 | w=hug h=hug | color=text-muted | "#F5CD80" | font=Inter Regular 11
+      - FRAME "warning/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#F0B544" | 49x13 | w=hug h=hug | color=text-muted | "#F0B544" | font=Inter Regular 11
+      - FRAME "warning/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#C08B22" | 50x13 | w=hug h=hug | color=text-muted | "#C08B22" | font=Inter Regular 11
+      - FRAME "warning/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#8F6000" | 48x13 | w=hug h=hug | color=text-muted | "#8F6000" | font=Inter Regular 11
+      - FRAME "warning/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#734E03" | 48x13 | w=hug h=hug | color=text-muted | "#734E03" | font=Inter Regular 11
+      - FRAME "warning/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#583C06" | 50x13 | w=hug h=hug | color=text-muted | "#583C06" | font=Inter Regular 11
+      - FRAME "warning/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#422E08" | 48x13 | w=hug h=hug | color=text-muted | "#422E08" | font=Inter Regular 11
+      - FRAME "warning/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=warning/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#2C200B" | 50x13 | w=hug h=hug | color=text-muted | "#2C200B" | font=Inter Regular 11
+    - TEXT "Danger" | 46x16 | w=hug h=hug | color=text | "Danger" | font=Inter Semi Bold 13
+    - FRAME "danger" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "danger/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#FEF8F7" | 46x13 | w=hug h=hug | color=text-muted | "#FEF8F7" | font=Inter Regular 11
+      - FRAME "danger/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#FEF0EF" | 47x13 | w=hug h=hug | color=text-muted | "#FEF0EF" | font=Inter Regular 11
+      - FRAME "danger/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#FCE2DE" | 50x13 | w=hug h=hug | color=text-muted | "#FCE2DE" | font=Inter Regular 11
+      - FRAME "danger/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#FAC2BA" | 49x13 | w=hug h=hug | color=text-muted | "#FAC2BA" | font=Inter Regular 11
+      - FRAME "danger/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#F69C8F" | 49x13 | w=hug h=hug | color=text-muted | "#F69C8F" | font=Inter Regular 11
+      - FRAME "danger/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#F26D5B" | 49x13 | w=hug h=hug | color=text-muted | "#F26D5B" | font=Inter Regular 11
+      - FRAME "danger/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#DA503D" | 51x13 | w=hug h=hug | color=text-muted | "#DA503D" | font=Inter Regular 11
+      - FRAME "danger/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#C2331F" | 48x13 | w=hug h=hug | color=text-muted | "#C2331F" | font=Inter Regular 11
+      - FRAME "danger/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#9C2A1C" | 49x13 | w=hug h=hug | color=text-muted | "#9C2A1C" | font=Inter Regular 11
+      - FRAME "danger/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#762119" | 44x13 | w=hug h=hug | color=text-muted | "#762119" | font=Inter Regular 11
+      - FRAME "danger/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#581A16" | 45x13 | w=hug h=hug | color=text-muted | "#581A16" | font=Inter Regular 11
+      - FRAME "danger/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=danger/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#3A1313" | 46x13 | w=hug h=hug | color=text-muted | "#3A1313" | font=Inter Regular 11
+    - TEXT "Info" | 25x16 | w=hug h=hug | color=text | "Info" | font=Inter Semi Bold 13
+    - FRAME "info" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "info/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#F6FCFD" | 50x13 | w=hug h=hug | color=text-muted | "#F6FCFD" | font=Inter Regular 11
+      - FRAME "info/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#EEF9FC" | 48x13 | w=hug h=hug | color=text-muted | "#EEF9FC" | font=Inter Regular 11
+      - FRAME "info/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#DDF3F9" | 50x13 | w=hug h=hug | color=text-muted | "#DDF3F9" | font=Inter Regular 11
+      - FRAME "info/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#B8E6F2" | 48x13 | w=hug h=hug | color=text-muted | "#B8E6F2" | font=Inter Regular 11
+      - FRAME "info/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#8BD7EA" | 50x13 | w=hug h=hug | color=text-muted | "#8BD7EA" | font=Inter Regular 11
+      - FRAME "info/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#55C4E0" | 49x13 | w=hug h=hug | color=text-muted | "#55C4E0" | font=Inter Regular 11
+      - FRAME "info/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#3099B5" | 49x13 | w=hug h=hug | color=text-muted | "#3099B5" | font=Inter Regular 11
+      - FRAME "info/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#0B6E8A" | 49x13 | w=hug h=hug | color=text-muted | "#0B6E8A" | font=Inter Regular 11
+      - FRAME "info/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#0A5971" | 46x13 | w=hug h=hug | color=text-muted | "#0A5971" | font=Inter Regular 11
+      - FRAME "info/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#094559" | 48x13 | w=hug h=hug | color=text-muted | "#094559" | font=Inter Regular 11
+      - FRAME "info/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#083445" | 49x13 | w=hug h=hug | color=text-muted | "#083445" | font=Inter Regular 11
+      - FRAME "info/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=info/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#072431" | 46x13 | w=hug h=hug | color=text-muted | "#072431" | font=Inter Regular 11
+    - TEXT "Violet" | 37x16 | w=hug h=hug | color=text | "Violet" | font=Inter Semi Bold 13
+    - FRAME "violet" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "violet/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#FBF9FF" | 47x13 | w=hug h=hug | color=text-muted | "#FBF9FF" | font=Inter Regular 11
+      - FRAME "violet/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#F6F3FE" | 47x13 | w=hug h=hug | color=text-muted | "#F6F3FE" | font=Inter Regular 11
+      - FRAME "violet/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#EDE8FE" | 48x13 | w=hug h=hug | color=text-muted | "#EDE8FE" | font=Inter Regular 11
+      - FRAME "violet/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#DACEFD" | 51x13 | w=hug h=hug | color=text-muted | "#DACEFD" | font=Inter Regular 11
+      - FRAME "violet/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#C3B0FC" | 51x13 | w=hug h=hug | color=text-muted | "#C3B0FC" | font=Inter Regular 11
+      - FRAME "violet/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#A78BFA" | 48x13 | w=hug h=hug | color=text-muted | "#A78BFA" | font=Inter Regular 11
+      - FRAME "violet/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#8A65E5" | 48x13 | w=hug h=hug | color=text-muted | "#8A65E5" | font=Inter Regular 11
+      - FRAME "violet/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#6D3FD1" | 49x13 | w=hug h=hug | color=text-muted | "#6D3FD1" | font=Inter Regular 11
+      - FRAME "violet/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#5834AA" | 50x13 | w=hug h=hug | color=text-muted | "#5834AA" | font=Inter Regular 11
+      - FRAME "violet/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#432983" | 49x13 | w=hug h=hug | color=text-muted | "#432983" | font=Inter Regular 11
+      - FRAME "violet/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#332064" | 49x13 | w=hug h=hug | color=text-muted | "#332064" | font=Inter Regular 11
+      - FRAME "violet/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=violet/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#221745" | 45x13 | w=hug h=hug | color=text-muted | "#221745" | font=Inter Regular 11
+    - TEXT "Pink" | 28x16 | w=hug h=hug | color=text | "Pink" | font=Inter Semi Bold 13
+    - FRAME "pink" | 1056x100 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "pink/25" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/25
+        - TEXT "25" | 15x15 | w=hug h=hug | color=text | "25" | font=Inter Medium 12
+        - TEXT "#FEF8FB" | 47x13 | w=hug h=hug | color=text-muted | "#FEF8FB" | font=Inter Regular 11
+      - FRAME "pink/50" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/50
+        - TEXT "50" | 16x15 | w=hug h=hug | color=text | "50" | font=Inter Medium 12
+        - TEXT "#FEF1F8" | 45x13 | w=hug h=hug | color=text-muted | "#FEF1F8" | font=Inter Regular 11
+      - FRAME "pink/100" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/100
+        - TEXT "100" | 22x15 | w=hug h=hug | color=text | "100" | font=Inter Medium 12
+        - TEXT "#FDE3F0" | 49x13 | w=hug h=hug | color=text-muted | "#FDE3F0" | font=Inter Regular 11
+      - FRAME "pink/200" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/200
+        - TEXT "200" | 23x15 | w=hug h=hug | color=text | "200" | font=Inter Medium 12
+        - TEXT "#FAC4E0" | 48x13 | w=hug h=hug | color=text-muted | "#FAC4E0" | font=Inter Regular 11
+      - FRAME "pink/300" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/300
+        - TEXT "300" | 24x15 | w=hug h=hug | color=text | "300" | font=Inter Medium 12
+        - TEXT "#F89FCD" | 50x13 | w=hug h=hug | color=text-muted | "#F89FCD" | font=Inter Regular 11
+      - FRAME "pink/400" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/400
+        - TEXT "400" | 24x15 | w=hug h=hug | color=text | "400" | font=Inter Medium 12
+        - TEXT "#F472B6" | 48x13 | w=hug h=hug | color=text-muted | "#F472B6" | font=Inter Regular 11
+      - FRAME "pink/500" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/500
+        - TEXT "500" | 23x15 | w=hug h=hug | color=text | "500" | font=Inter Medium 12
+        - TEXT "#D94E94" | 50x13 | w=hug h=hug | color=text-muted | "#D94E94" | font=Inter Regular 11
+      - FRAME "pink/600" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/600
+        - TEXT "600" | 24x15 | w=hug h=hug | color=text | "600" | font=Inter Medium 12
+        - TEXT "#BE2A73" | 48x13 | w=hug h=hug | color=text-muted | "#BE2A73" | font=Inter Regular 11
+      - FRAME "pink/700" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/700
+        - TEXT "700" | 23x15 | w=hug h=hug | color=text | "700" | font=Inter Medium 12
+        - TEXT "#99235F" | 48x13 | w=hug h=hug | color=text-muted | "#99235F" | font=Inter Regular 11
+      - FRAME "pink/800" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/800
+        - TEXT "800" | 24x15 | w=hug h=hug | color=text | "800" | font=Inter Medium 12
+        - TEXT "#741C4B" | 47x13 | w=hug h=hug | color=text-muted | "#741C4B" | font=Inter Regular 11
+      - FRAME "pink/900" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/900
+        - TEXT "900" | 24x15 | w=hug h=hug | color=text | "900" | font=Inter Medium 12
+        - TEXT "#56163B" | 47x13 | w=hug h=hug | color=text-muted | "#56163B" | font=Inter Regular 11
+      - FRAME "pink/950" | 80x100 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 80x56 | w=fixed h=fixed | radius=8 | fill=pink/950
+        - TEXT "950" | 23x15 | w=hug h=hug | color=text | "950" | font=Inter Medium 12
+        - TEXT "#39112B" | 45x13 | w=hug h=hug | color=text-muted | "#39112B" | font=Inter Regular 11
+  - FRAME "Semantic tokens" | 1104x820 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Semantic tokens" | 138x21 | w=hug h=hug | color=text | "Semantic tokens" | font=Inter Semi Bold 17
+    - TEXT "Change value with the theme." | 1056x16 | w=fixed h=hug | color=text-muted | "Change value with the theme." | font=Inter Regular 13
+    - TEXT "Surfaces" | 57x16 | w=hug h=hug | color=text | "Surfaces" | font=Inter Semi Bold 13
+    - FRAME "Surfaces" | 1056x87 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "bg" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=bg | stroke=line 1 inside
+        - TEXT "bg" | 15x15 | w=hug h=hug | color=text | "bg" | font=Inter Medium 12
+      - FRAME "surface" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface | stroke=line 1 inside
+        - TEXT "surface" | 44x15 | w=hug h=hug | color=text | "surface" | font=Inter Medium 12
+      - FRAME "surface-raised" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface-raised | stroke=line 1 inside
+        - TEXT "surface-raised" | 85x15 | w=hug h=hug | color=text | "surface-raised" | font=Inter Medium 12
+      - FRAME "surface-hover" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=line 1 inside
+        - TEXT "surface-hover" | 82x15 | w=hug h=hug | color=text | "surface-hover" | font=Inter Medium 12
+      - FRAME "surface-pressed" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface-pressed | stroke=line 1 inside
+        - TEXT "surface-pressed" | 96x15 | w=hug h=hug | color=text | "surface-pressed" | font=Inter Medium 12
+      - FRAME "surface-inset" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface-inset | stroke=line 1 inside
+        - TEXT "surface-inset" | 78x15 | w=hug h=hug | color=text | "surface-inset" | font=Inter Medium 12
+    - TEXT "Text" | 28x16 | w=hug h=hug | color=text | "Text" | font=Inter Semi Bold 13
+    - FRAME "Text" | 1056x87 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "text" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=text | stroke=line 1 inside
+        - TEXT "text" | 23x15 | w=hug h=hug | color=text | "text" | font=Inter Medium 12
+      - FRAME "text-muted" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=text-muted | stroke=line 1 inside
+        - TEXT "text-muted" | 65x15 | w=hug h=hug | color=text | "text-muted" | font=Inter Medium 12
+      - FRAME "text-subtle" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=text-subtle | stroke=line 1 inside
+        - TEXT "text-subtle" | 64x15 | w=hug h=hug | color=text | "text-subtle" | font=Inter Medium 12
+      - FRAME "disabled-text" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=disabled-text | stroke=line 1 inside
+        - TEXT "disabled-text" | 77x15 | w=hug h=hug | color=text | "disabled-text" | font=Inter Medium 12
+      - FRAME "on-accent" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=on-accent | stroke=line 1 inside
+        - TEXT "on-accent" | 60x15 | w=hug h=hug | color=text | "on-accent" | font=Inter Medium 12
+      - FRAME "on-danger" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=on-danger | stroke=line 1 inside
+        - TEXT "on-danger" | 61x15 | w=hug h=hug | color=text | "on-danger" | font=Inter Medium 12
+    - TEXT "Lines and states" | 103x16 | w=hug h=hug | color=text | "Lines and states" | font=Inter Semi Bold 13
+    - FRAME "Lines and states" | 1056x87 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "line" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=line | stroke=line 1 inside
+        - TEXT "line" | 21x15 | w=hug h=hug | color=text | "line" | font=Inter Medium 12
+      - FRAME "line-input" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=line-input | stroke=line 1 inside
+        - TEXT "line-input" | 55x15 | w=hug h=hug | color=text | "line-input" | font=Inter Medium 12
+      - FRAME "focus-ring" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=focus-ring | stroke=line 1 inside
+        - TEXT "focus-ring" | 60x15 | w=hug h=hug | color=text | "focus-ring" | font=Inter Medium 12
+      - FRAME "disabled-bg" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=disabled-bg | stroke=line 1 inside
+        - TEXT "disabled-bg" | 70x15 | w=hug h=hug | color=text | "disabled-bg" | font=Inter Medium 12
+      - FRAME "overlay" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=overlay | stroke=line 1 inside
+        - TEXT "overlay" | 42x15 | w=hug h=hug | color=text | "overlay" | font=Inter Medium 12
+      - FRAME "on-success" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=on-success | stroke=line 1 inside
+        - TEXT "on-success" | 68x15 | w=hug h=hug | color=text | "on-success" | font=Inter Medium 12
+    - TEXT "Accent" | 45x16 | w=hug h=hug | color=text | "Accent" | font=Inter Semi Bold 13
+    - FRAME "Accent" | 1056x87 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "accent" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent | stroke=line 1 inside
+        - TEXT "accent" | 40x15 | w=hug h=hug | color=text | "accent" | font=Inter Medium 12
+      - FRAME "accent-hover" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent-hover | stroke=line 1 inside
+        - TEXT "accent-hover" | 77x15 | w=hug h=hug | color=text | "accent-hover" | font=Inter Medium 12
+      - FRAME "accent-pressed" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent-pressed | stroke=line 1 inside
+        - TEXT "accent-pressed" | 91x15 | w=hug h=hug | color=text | "accent-pressed" | font=Inter Medium 12
+      - FRAME "accent-soft" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent-soft | stroke=line 1 inside
+        - TEXT "accent-soft" | 68x15 | w=hug h=hug | color=text | "accent-soft" | font=Inter Medium 12
+    - TEXT "Status" | 41x16 | w=hug h=hug | color=text | "Status" | font=Inter Semi Bold 13
+    - FRAME "Status" | 1056x87 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "success" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=success | stroke=line 1 inside
+        - TEXT "success" | 48x15 | w=hug h=hug | color=text | "success" | font=Inter Medium 12
+      - FRAME "warning" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=warning | stroke=line 1 inside
+        - TEXT "warning" | 47x15 | w=hug h=hug | color=text | "warning" | font=Inter Medium 12
+      - FRAME "danger" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=danger | stroke=line 1 inside
+        - TEXT "danger" | 41x15 | w=hug h=hug | color=text | "danger" | font=Inter Medium 12
+      - FRAME "info" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=info | stroke=line 1 inside
+        - TEXT "info" | 22x15 | w=hug h=hug | color=text | "info" | font=Inter Medium 12
+      - FRAME "success-soft" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=success-soft | stroke=line 1 inside
+        - TEXT "success-soft" | 76x15 | w=hug h=hug | color=text | "success-soft" | font=Inter Medium 12
+      - FRAME "warning-soft" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=warning-soft | stroke=line 1 inside
+        - TEXT "warning-soft" | 75x15 | w=hug h=hug | color=text | "warning-soft" | font=Inter Medium 12
+      - FRAME "danger-soft" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=danger-soft | stroke=line 1 inside
+        - TEXT "danger-soft" | 69x15 | w=hug h=hug | color=text | "danger-soft" | font=Inter Medium 12
+      - FRAME "info-soft" | 120x87 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - RECTANGLE "swatch" | 120x64 | w=fixed h=fixed | radius=8 | fill=info-soft | stroke=line 1 inside
+        - TEXT "info-soft" | 50x15 | w=hug h=hug | color=text | "info-soft" | font=Inter Medium 12
+  - FRAME "More tokens" | 1104x1461 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Component tokens" | 157x21 | w=hug h=hug | color=text | "Component tokens" | font=Inter Semi Bold 17
+    - TEXT "Elevation" | 58x16 | w=hug h=hug | color=text | "Elevation" | font=Inter Semi Bold 13
+    - FRAME "Elevation" | 852x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "surface-elevation/1" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/1 | stroke=line 1 inside
+        - TEXT "surface-elevation/1" | 101x13 | w=hug h=hug | color=text | "surface-elevation/1" | font=Inter Regular 11
+      - FRAME "surface-elevation/2" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/2 | stroke=line 1 inside
+        - TEXT "surface-elevation/2" | 102x13 | w=hug h=hug | color=text | "surface-elevation/2" | font=Inter Regular 11
+      - FRAME "surface-elevation/3" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/3 | stroke=line 1 inside
+        - TEXT "surface-elevation/3" | 103x13 | w=hug h=hug | color=text | "surface-elevation/3" | font=Inter Regular 11
+      - FRAME "surface-elevation/4" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/4 | stroke=line 1 inside
+        - TEXT "surface-elevation/4" | 103x13 | w=hug h=hug | color=text | "surface-elevation/4" | font=Inter Regular 11
+      - FRAME "surface-elevation/5" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/5 | stroke=line 1 inside
+        - TEXT "surface-elevation/5" | 102x13 | w=hug h=hug | color=text | "surface-elevation/5" | font=Inter Regular 11
+      - FRAME "surface-elevation/6" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=surface-elevation/6 | stroke=line 1 inside
+        - TEXT "surface-elevation/6" | 102x13 | w=hug h=hug | color=text | "surface-elevation/6" | font=Inter Regular 11
+    - TEXT "Inset shadow" | 84x16 | w=hug h=hug | color=text | "Inset shadow" | font=Inter Semi Bold 13
+    - FRAME "Inset shadow" | 852x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "shadow-inset/1" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/1 | stroke=line 1 inside
+        - TEXT "shadow-inset/1" | 80x13 | w=hug h=hug | color=text | "shadow-inset/1" | font=Inter Regular 11
+      - FRAME "shadow-inset/2" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/2 | stroke=line 1 inside
+        - TEXT "shadow-inset/2" | 82x13 | w=hug h=hug | color=text | "shadow-inset/2" | font=Inter Regular 11
+      - FRAME "shadow-inset/3" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/3 | stroke=line 1 inside
+        - TEXT "shadow-inset/3" | 82x13 | w=hug h=hug | color=text | "shadow-inset/3" | font=Inter Regular 11
+      - FRAME "shadow-inset/4" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/4 | stroke=line 1 inside
+        - TEXT "shadow-inset/4" | 82x13 | w=hug h=hug | color=text | "shadow-inset/4" | font=Inter Regular 11
+      - FRAME "shadow-inset/5" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/5 | stroke=line 1 inside
+        - TEXT "shadow-inset/5" | 82x13 | w=hug h=hug | color=text | "shadow-inset/5" | font=Inter Regular 11
+      - FRAME "shadow-inset/6" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=shadow-inset/6 | stroke=line 1 inside
+        - TEXT "shadow-inset/6" | 82x13 | w=hug h=hug | color=text | "shadow-inset/6" | font=Inter Regular 11
+    - TEXT "Rows and tables" | 103x16 | w=hug h=hug | color=text | "Rows and tables" | font=Inter Semi Bold 13
+    - FRAME "Rows and tables" | 852x166 | row gap=12 justify=MIN align=MIN wrap | w=fixed h=hug
+      - FRAME "row" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=row | stroke=line 1 inside
+        - TEXT "row" | 20x13 | w=hug h=hug | color=text | "row" | font=Inter Regular 11
+      - FRAME "row-hover" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=row-hover | stroke=line 1 inside
+        - TEXT "row-hover" | 54x13 | w=hug h=hug | color=text | "row-hover" | font=Inter Regular 11
+      - FRAME "row-selected" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=row-selected | stroke=line 1 inside
+        - TEXT "row-selected" | 69x13 | w=hug h=hug | color=text | "row-selected" | font=Inter Regular 11
+      - FRAME "row-selected-hover" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=row-selected-hover | stroke=line 1 inside
+        - TEXT "row-selected-hover" | 104x13 | w=hug h=hug | color=text | "row-selected-hover" | font=Inter Regular 11
+      - FRAME "table-header" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=table-header | stroke=line 1 inside
+        - TEXT "table-header" | 68x13 | w=hug h=hug | color=text | "table-header" | font=Inter Regular 11
+      - FRAME "table-line" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=table-line | stroke=line 1 inside
+        - TEXT "table-line" | 50x13 | w=hug h=hug | color=text | "table-line" | font=Inter Regular 11
+      - FRAME "neutral-soft" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=neutral-soft | stroke=line 1 inside
+        - TEXT "neutral-soft" | 62x13 | w=hug h=hug | color=text | "neutral-soft" | font=Inter Regular 11
+      - FRAME "divider" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=divider | stroke=line 1 inside
+        - TEXT "divider" | 36x13 | w=hug h=hug | color=text | "divider" | font=Inter Regular 11
+    - TEXT "Secondary button and keys" | 173x16 | w=hug h=hug | color=text | "Secondary button and keys" | font=Inter Semi Bold 13
+    - FRAME "Secondary button and keys" | 708x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "button-secondary" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=button-secondary | stroke=line 1 inside
+        - TEXT "button-secondary" | 94x13 | w=hug h=hug | color=text | "button-secondary" | font=Inter Regular 11
+      - FRAME "button-secondary-hover" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=button-secondary-hover | stroke=line 1 inside
+        - TEXT "button-secondary-hover" | 129x13 | w=hug h=hug | color=text | "button-secondary-hover" | font=Inter Regular 11
+      - FRAME "button-secondary-pressed" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=button-secondary-pressed | stroke=line 1 inside
+        - TEXT "button-secondary-pressed" | 141x13 | w=hug h=hug | color=text | "button-secondary-pressed" | font=Inter Regular 11
+      - FRAME "key" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=key | stroke=line 1 inside
+        - TEXT "key" | 19x13 | w=hug h=hug | color=text | "key" | font=Inter Regular 11
+      - FRAME "key-pressed" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=key-pressed | stroke=line 1 inside
+        - TEXT "key-pressed" | 65x13 | w=hug h=hug | color=text | "key-pressed" | font=Inter Regular 11
+    - TEXT "Danger and alerts" | 112x16 | w=hug h=hug | color=text | "Danger and alerts" | font=Inter Semi Bold 13
+    - FRAME "Danger and alerts" | 852x166 | row gap=12 justify=MIN align=MIN wrap | w=fixed h=hug
+      - FRAME "danger-field" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=danger-field | stroke=line 1 inside
+        - TEXT "danger-field" | 64x13 | w=hug h=hug | color=text | "danger-field" | font=Inter Regular 11
+      - FRAME "danger-hover" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=danger-hover | stroke=line 1 inside
+        - TEXT "danger-hover" | 71x13 | w=hug h=hug | color=text | "danger-hover" | font=Inter Regular 11
+      - FRAME "danger-pressed" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=danger-pressed | stroke=line 1 inside
+        - TEXT "danger-pressed" | 84x13 | w=hug h=hug | color=text | "danger-pressed" | font=Inter Regular 11
+      - FRAME "alert-success" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=alert-success | stroke=line 1 inside
+        - TEXT "alert-success" | 71x13 | w=hug h=hug | color=text | "alert-success" | font=Inter Regular 11
+      - FRAME "alert-warning" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=alert-warning | stroke=line 1 inside
+        - TEXT "alert-warning" | 70x13 | w=hug h=hug | color=text | "alert-warning" | font=Inter Regular 11
+      - FRAME "alert-danger" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=alert-danger | stroke=line 1 inside
+        - TEXT "alert-danger" | 66x13 | w=hug h=hug | color=text | "alert-danger" | font=Inter Regular 11
+      - FRAME "alert-info" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=alert-info | stroke=line 1 inside
+        - TEXT "alert-info" | 48x13 | w=hug h=hug | color=text | "alert-info" | font=Inter Regular 11
+    - TEXT "Avatar backgrounds" | 127x16 | w=hug h=hug | color=text | "Avatar backgrounds" | font=Inter Semi Bold 13
+    - FRAME "Avatar backgrounds" | 852x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "avatar-blue-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-blue-bg | stroke=line 1 inside
+        - TEXT "avatar-blue-bg" | 78x13 | w=hug h=hug | color=text | "avatar-blue-bg" | font=Inter Regular 11
+      - FRAME "avatar-violet-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-violet-bg | stroke=line 1 inside
+        - TEXT "avatar-violet-bg" | 84x13 | w=hug h=hug | color=text | "avatar-violet-bg" | font=Inter Regular 11
+      - FRAME "avatar-pink-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-pink-bg | stroke=line 1 inside
+        - TEXT "avatar-pink-bg" | 77x13 | w=hug h=hug | color=text | "avatar-pink-bg" | font=Inter Regular 11
+      - FRAME "avatar-green-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-green-bg | stroke=line 1 inside
+        - TEXT "avatar-green-bg" | 86x13 | w=hug h=hug | color=text | "avatar-green-bg" | font=Inter Regular 11
+      - FRAME "avatar-amber-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-amber-bg | stroke=line 1 inside
+        - TEXT "avatar-amber-bg" | 89x13 | w=hug h=hug | color=text | "avatar-amber-bg" | font=Inter Regular 11
+      - FRAME "avatar-cyan-bg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-cyan-bg | stroke=line 1 inside
+        - TEXT "avatar-cyan-bg" | 81x13 | w=hug h=hug | color=text | "avatar-cyan-bg" | font=Inter Regular 11
+    - TEXT "Avatar initials" | 86x16 | w=hug h=hug | color=text | "Avatar initials" | font=Inter Semi Bold 13
+    - FRAME "Avatar initials" | 852x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "avatar-blue-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-blue-fg | stroke=line 1 inside
+        - TEXT "avatar-blue-fg" | 75x13 | w=hug h=hug | color=text | "avatar-blue-fg" | font=Inter Regular 11
+      - FRAME "avatar-violet-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-violet-fg | stroke=line 1 inside
+        - TEXT "avatar-violet-fg" | 81x13 | w=hug h=hug | color=text | "avatar-violet-fg" | font=Inter Regular 11
+      - FRAME "avatar-pink-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-pink-fg | stroke=line 1 inside
+        - TEXT "avatar-pink-fg" | 74x13 | w=hug h=hug | color=text | "avatar-pink-fg" | font=Inter Regular 11
+      - FRAME "avatar-green-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-green-fg | stroke=line 1 inside
+        - TEXT "avatar-green-fg" | 83x13 | w=hug h=hug | color=text | "avatar-green-fg" | font=Inter Regular 11
+      - FRAME "avatar-amber-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-amber-fg | stroke=line 1 inside
+        - TEXT "avatar-amber-fg" | 86x13 | w=hug h=hug | color=text | "avatar-amber-fg" | font=Inter Regular 11
+      - FRAME "avatar-cyan-fg" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=avatar-cyan-fg | stroke=line 1 inside
+        - TEXT "avatar-cyan-fg" | 78x13 | w=hug h=hug | color=text | "avatar-cyan-fg" | font=Inter Regular 11
+    - TEXT "Charts, rating, knob" | 125x16 | w=hug h=hug | color=text | "Charts, rating, knob" | font=Inter Semi Bold 13
+    - FRAME "Charts, rating, knob" | 708x77 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "chart-1" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=chart-1 | stroke=line 1 inside
+        - TEXT "chart-1" | 38x13 | w=hug h=hug | color=text | "chart-1" | font=Inter Regular 11
+      - FRAME "chart-2" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=chart-2 | stroke=line 1 inside
+        - TEXT "chart-2" | 39x13 | w=hug h=hug | color=text | "chart-2" | font=Inter Regular 11
+      - FRAME "chart-3" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=chart-3 | stroke=line 1 inside
+        - TEXT "chart-3" | 40x13 | w=hug h=hug | color=text | "chart-3" | font=Inter Regular 11
+      - FRAME "rating" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=rating | stroke=line 1 inside
+        - TEXT "rating" | 31x13 | w=hug h=hug | color=text | "rating" | font=Inter Regular 11
+      - FRAME "knob" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=knob | stroke=line 1 inside
+        - TEXT "knob" | 26x13 | w=hug h=hug | color=text | "knob" | font=Inter Regular 11
+    - TEXT "Label swatches" | 98x16 | w=hug h=hug | color=text | "Label swatches" | font=Inter Semi Bold 13
+    - FRAME "Label swatches" | 852x166 | row gap=12 justify=MIN align=MIN wrap | w=fixed h=hug
+      - FRAME "swatch/blue" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/blue | stroke=line 1 inside
+        - TEXT "swatch/blue" | 64x13 | w=hug h=hug | color=text | "swatch/blue" | font=Inter Regular 11
+      - FRAME "swatch/violet" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/violet | stroke=line 1 inside
+        - TEXT "swatch/violet" | 70x13 | w=hug h=hug | color=text | "swatch/violet" | font=Inter Regular 11
+      - FRAME "swatch/pink" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/pink | stroke=line 1 inside
+        - TEXT "swatch/pink" | 64x13 | w=hug h=hug | color=text | "swatch/pink" | font=Inter Regular 11
+      - FRAME "swatch/red" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/red | stroke=line 1 inside
+        - TEXT "swatch/red" | 59x13 | w=hug h=hug | color=text | "swatch/red" | font=Inter Regular 11
+      - FRAME "swatch/orange" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/orange | stroke=line 1 inside
+        - TEXT "swatch/orange" | 78x13 | w=hug h=hug | color=text | "swatch/orange" | font=Inter Regular 11
+      - FRAME "swatch/yellow" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/yellow | stroke=line 1 inside
+        - TEXT "swatch/yellow" | 75x13 | w=hug h=hug | color=text | "swatch/yellow" | font=Inter Regular 11
+      - FRAME "swatch/green" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/green | stroke=line 1 inside
+        - TEXT "swatch/green" | 72x13 | w=hug h=hug | color=text | "swatch/green" | font=Inter Regular 11
+      - FRAME "swatch/teal" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/teal | stroke=line 1 inside
+        - TEXT "swatch/teal" | 61x13 | w=hug h=hug | color=text | "swatch/teal" | font=Inter Regular 11
+      - FRAME "swatch/sky" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/sky | stroke=line 1 inside
+        - TEXT "swatch/sky" | 60x13 | w=hug h=hug | color=text | "swatch/sky" | font=Inter Regular 11
+      - FRAME "swatch/slate" | 132x77 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "swatch" | 132x56 | w=fixed h=fixed | radius=8 | fill=swatch/slate | stroke=line 1 inside
+        - TEXT "swatch/slate" | 67x13 | w=hug h=hug | color=text | "swatch/slate" | font=Inter Regular 11

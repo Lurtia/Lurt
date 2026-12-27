@@ -1,0 +1,169 @@
+# 13 Switch
+
+## Component API
+
+### Switch
+```json
+{"name":"Switch","type":"COMPONENT_SET","properties":{"Label#7:268":{"type":"TEXT","defaultValue":"Switch label"},"Description#7:293":{"type":"TEXT","defaultValue":"Short description of what this changes."},"Show label#7:318":{"type":"BOOLEAN","defaultValue":true},"Show description#7:343":{"type":"BOOLEAN","defaultValue":false},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"Checked":{"type":"VARIANT","defaultValue":"Off","variantOptions":["Off","On"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Switch / Light" | 1106x933 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Switch" | 106x39 | w=hug h=hug | color=text | "Switch" | font=Inter Semi Bold 32
+  - TEXT "Instant on and off. Four states, three sizes." | 282x17 | w=hug h=hug | color=text-muted | "Instant on and off. Four states, three sizes." | font=Inter Regular 14
+  - FRAME "Component" | 1010x413 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Component" | 97x21 | w=hug h=hug | color=text | "Component" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 962x324 | w=fixed h=fixed
+      - COMPONENT_SET "Switch" | 792x296 | at 170,28 | radius=5 | clip
+        - COMPONENT "Size=SM, Checked=Off, State=Default" | 120x17 | row gap=10 justify=MIN align=CENTER | at 16,16
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Hover" | 120x17 | row gap=10 justify=MIN align=CENTER | at 206,16
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=text-muted
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Focus" | 120x17 | row gap=10 justify=MIN align=CENTER | at 396,16
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Disabled" | 120x17 | row gap=10 justify=MIN align=CENTER | at 586,16
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Default" | 120x17 | row gap=10 justify=MIN align=CENTER | at 16,60
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Hover" | 120x17 | row gap=10 justify=MIN align=CENTER | at 206,60
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Focus" | 120x17 | row gap=10 justify=MIN align=CENTER | at 396,60
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Disabled" | 120x17 | row gap=10 justify=MIN align=CENTER | at 586,60
+          - FRAME "control" | 28x16 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 12x12 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Default" | 128x20 | row gap=10 justify=MIN align=CENTER | at 16,104
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Hover" | 128x20 | row gap=10 justify=MIN align=CENTER | at 206,104
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=text-muted
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Focus" | 128x20 | row gap=10 justify=MIN align=CENTER | at 396,104
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Disabled" | 128x20 | row gap=10 justify=MIN align=CENTER | at 586,104
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Default" | 128x20 | row gap=10 justify=MIN align=CENTER | at 16,148
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Hover" | 128x20 | row gap=10 justify=MIN align=CENTER | at 206,148
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Focus" | 128x20 | row gap=10 justify=MIN align=CENTER | at 396,148
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Disabled" | 128x20 | row gap=10 justify=MIN align=CENTER | at 586,148
+          - FRAME "control" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 16x16 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=Off, State=Default" | 136x24 | row gap=10 justify=MIN align=CENTER | at 16,192
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=Off, State=Hover" | 136x24 | row gap=10 justify=MIN align=CENTER | at 206,192
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=text-muted
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=Off, State=Focus" | 136x24 | row gap=10 justify=MIN align=CENTER | at 396,192
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=line-input | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=Off, State=Disabled" | 136x24 | row gap=10 justify=MIN align=CENTER | at 586,192
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=On, State=Default" | 136x24 | row gap=10 justify=MIN align=CENTER | at 16,236
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=On, State=Hover" | 136x24 | row gap=10 justify=MIN align=CENTER | at 206,236
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=On, State=Focus" | 136x24 | row gap=10 justify=MIN align=CENTER | at 396,236
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=knob
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=LG, Checked=On, State=Disabled" | 136x24 | row gap=10 justify=MIN align=CENTER | at 586,236
+          - FRAME "control" | 44x24 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 82x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 82x17 | w=hug h=hug | color=disabled-text | "Switch label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+  - FRAME "Examples" | 1010x296 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "group" | 278x207 | column gap=16 pad=20 20 20 20 justify=MIN align=MIN | w=hug h=hug | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+      - TEXT "Settings" | 57x17 | w=hug h=hug | color=text | "Settings" | font=Inter Semi Bold 14
+      - <Switch {"Show description": true, "Show label": true, "Description": "Follow the system theme.", "Label": "Dark mode", "Size": "MD", "Checked": "On", "State": "Default"}> 192x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Switch {"Show description": true, "Show label": true, "Description": "Play a sound on new messages.", "Label": "Sounds", "Size": "MD", "Checked": "Off", "State": "Default"}> 227x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Switch {"Show description": true, "Show label": true, "Description": "Install updates in the background.", "Label": "Auto update", "Size": "MD", "Checked": "On", "State": "Default"}> 238x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug

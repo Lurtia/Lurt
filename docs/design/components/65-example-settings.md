@@ -1,0 +1,117 @@
+# 65 Example settings
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Example: settings / Light" | 1846x1215 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Example: settings" | 276x39 | w=hug h=hug | color=text | "Example: settings" | font=Inter Semi Bold 32
+  - TEXT "Forms, toggles and a destructive action, with the drawer collapsed to a rail." | 498x17 | w=hug h=hug | color=text-muted | "Forms, toggles and a destructive action, with the drawer collapsed to a rail." | font=Inter Regular 14
+  - FRAME "Examples" | 1750x1015 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=12 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "screens" | 1702x926 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Desktop" | 1280x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Desktop" | 52x16 | w=hug h=hug | color=text-muted | "Desktop" | font=Inter Medium 13
+        - FRAME "Desktop screen" | 1280x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "docked nav" | 68x868 | column gap=16 pad=12 12 12 12 justify=MIN align=CENTER | at 16,16 | radius=32 | fill=surface-raised | shadow=soft/4
+            - FRAME "brand" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+            - FRAME "items" | 44x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Label": "Item", "Badge": false, "Collapsed": "Yes", "State": "Active"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "space" | 10x480 | w=fixed h=fill
+            - FRAME "account" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "content" | 1100x622 | column gap=16 justify=MIN align=MIN | at 148,32
+            - TEXT "Settings" | 98x29 | w=hug h=hug | color=text | "Settings" | font=Inter Semi Bold 24
+            - FRAME "segmented" | 325x44 | row gap=4 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - <Segment {"Label": "Profile", "State": "Active"}> 75x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+              - <Segment {"Label": "Team", "State": "Default"}> 69x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Segment {"Label": "Billing", "State": "Default"}> 73x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Segment {"Label": "Security", "State": "Default"}> 88x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - FRAME "columns" | 1100x517 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+              - FRAME "profile" | 600x351 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - TEXT "Profile" | 50x19 | w=hug h=hug | color=text | "Profile" | font=Inter Semi Bold 16
+                - FRAME "photo" | 552x56 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                  - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "XL"}> 56x56 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Change photo", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 112x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+                  - <Button {"Right icon": false, "Left icon": false, "Label": "Remove", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 74x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+                - <Text field {"Show label": true, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Full name", "Size": "MD", "State": "Filled"}> 552x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+                - <Text field {"Show label": true, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Email", "Size": "MD", "State": "Filled"}> 552x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "actions" | 552x40 | row gap=8 justify=MAX align=CENTER | w=fill h=hug
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Save changes", "Variant": "Primary", "Size": "MD", "State": "Default"}> 126x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+              - FRAME "side" | 484x517 | column gap=16 justify=MIN align=MIN | w=fixed h=hug
+                - FRAME "notifications" | 484x243 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                  - TEXT "Notifications" | 99x19 | w=hug h=hug | color=text | "Notifications" | font=Inter Semi Bold 16
+                  - FRAME "list" | 444x172 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - FRAME "setting" | 444x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                      - FRAME "text" | 368x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                        - TEXT "Email digest" | 82x17 | w=hug h=hug | color=text | "Email digest" | font=Inter Medium 14
+                        - TEXT "A summary every Monday" | 148x15 | w=hug h=hug | color=text-muted | "A summary every Monday" | font=Inter Regular 12
+                      - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                    - FRAME "setting" | 444x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                      - FRAME "text" | 368x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                        - TEXT "Mentions" | 63x17 | w=hug h=hug | color=text | "Mentions" | font=Inter Medium 14
+                        - TEXT "When someone tags you" | 140x15 | w=hug h=hug | color=text-muted | "When someone tags you" | font=Inter Regular 12
+                      - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                    - FRAME "setting" | 444x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                      - FRAME "text" | 368x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                        - TEXT "Product news" | 93x17 | w=hug h=hug | color=text | "Product news" | font=Inter Medium 14
+                        - TEXT "New features and tips" | 125x15 | w=hug h=hug | color=text-muted | "New features and tips" | font=Inter Regular 12
+                      - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "Off", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - FRAME "appearance" | 484x115 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                  - TEXT "Appearance" | 95x19 | w=hug h=hug | color=text | "Appearance" | font=Inter Semi Bold 16
+                  - FRAME "segmented" | 229x44 | row gap=4 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+                    - <Segment {"Label": "System", "State": "Active"}> 83x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                    - <Segment {"Label": "Light", "State": "Default"}> 66x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+                    - <Segment {"Label": "Dark", "State": "Default"}> 64x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+                - FRAME "danger zone" | 484x127 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                  - TEXT "Delete account" | 118x19 | w=hug h=hug | color=text | "Delete account" | font=Inter Semi Bold 16
+                  - TEXT "Removes your data for good." | 178x16 | w=hug h=hug | color=text-muted | "Removes your data for good." | font=Inter Regular 13
+                  - <Button {"Right icon": false, "Left icon": false, "Label": "Delete account", "Variant": "Danger", "Size": "SM", "State": "Default"}> 119x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+      - FRAME "Phone" | 390x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Phone" | 40x16 | w=hug h=hug | color=text-muted | "Phone" | font=Inter Medium 13
+        - FRAME "Phone screen" | 390x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "content" | 358x645 | column gap=12 justify=MIN align=MIN | at 16,20
+            - FRAME "header" | 358x40 | row gap=8 justify=MIN align=CENTER | w=fill h=fixed
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - TEXT "Settings" | 81x24 | w=hug h=hug | color=text | "Settings" | font=Inter Semi Bold 20
+            - FRAME "account" | 358x72 | column gap=0 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - FRAME "who" | 326x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "text" | 213x35 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                  - TEXT "Anna Kowalska" | 111x18 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 15
+                  - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+                - <Button {"Left icon": false, "Right icon": false, "Label": "Edit", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 49x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+            - FRAME "notifications" | 358x243 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - TEXT "Notifications" | 99x19 | w=hug h=hug | color=text | "Notifications" | font=Inter Semi Bold 16
+              - FRAME "list" | 318x172 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "setting" | 318x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                  - FRAME "text" | 242x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Email digest" | 82x17 | w=hug h=hug | color=text | "Email digest" | font=Inter Medium 14
+                    - TEXT "A summary every Monday" | 148x15 | w=hug h=hug | color=text-muted | "A summary every Monday" | font=Inter Regular 12
+                  - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - FRAME "setting" | 318x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                  - FRAME "text" | 242x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Mentions" | 63x17 | w=hug h=hug | color=text | "Mentions" | font=Inter Medium 14
+                    - TEXT "When someone tags you" | 140x15 | w=hug h=hug | color=text-muted | "When someone tags you" | font=Inter Regular 12
+                  - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - FRAME "setting" | 318x56 | row gap=12 pad=0 12 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                  - FRAME "text" | 242x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Product news" | 93x17 | w=hug h=hug | color=text | "Product news" | font=Inter Medium 14
+                    - TEXT "New features and tips" | 125x15 | w=hug h=hug | color=text-muted | "New features and tips" | font=Inter Regular 12
+                  - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "Off", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "appearance" | 358x115 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - TEXT "Appearance" | 95x19 | w=hug h=hug | color=text | "Appearance" | font=Inter Semi Bold 16
+              - FRAME "segmented" | 229x44 | row gap=4 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+                - <Segment {"Label": "System", "State": "Active"}> 83x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                - <Segment {"Label": "Light", "State": "Default"}> 66x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+                - <Segment {"Label": "Dark", "State": "Default"}> 64x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - FRAME "danger zone" | 358x127 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - TEXT "Delete account" | 118x19 | w=hug h=hug | color=text | "Delete account" | font=Inter Semi Bold 16
+              - TEXT "Removes your data for good." | 178x16 | w=hug h=hug | color=text-muted | "Removes your data for good." | font=Inter Regular 13
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Delete account", "Variant": "Danger", "Size": "SM", "State": "Default"}> 119x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+          - <Tile bar {"Shape": "Full"}> 358x60 | row gap=2 justify=MIN align=CENTER | at 16,824 | shadow=soft/5

@@ -1,0 +1,187 @@
+# 31 Date picker
+
+## Component API
+
+### Day
+```json
+{"name":"Day","type":"COMPONENT_SET","properties":{"Day#11:2005":{"type":"TEXT","defaultValue":"14"},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Today","Selected","Outside","Disabled","Range start","Range middle","Range end"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Date picker and calendar / Light" | 1336x968 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Date picker and calendar" | 386x39 | w=hug h=hug | color=text | "Date picker and calendar" | font=Inter Semi Bold 32
+  - TEXT "Pick a day or a range. Weeks start on Monday." | 307x17 | w=hug h=hug | color=text-muted | "Pick a day or a range. Weeks start on Monday." | font=Inter Regular 14
+  - FRAME "Day" | 1240x217 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Day" | 32x21 | w=hug h=hug | color=text | "Day" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1192x128 | w=fixed h=fixed
+      - COMPONENT_SET "Day" | 1022x100 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 16,16 | radius=999
+          - TEXT "day" | 16x17 | w=hug h=hug | color=text | "14" | font=Inter Medium 14
+        - COMPONENT "State=Hover" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 126,16 | radius=999 | fill=surface-hover
+          - TEXT "day" | 16x17 | w=hug h=hug | color=text | "14" | font=Inter Medium 14
+        - COMPONENT "State=Today" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 236,16 | radius=999 | stroke=accent 2 inside
+          - TEXT "day" | 17x17 | w=hug h=hug | color=accent | "14" | font=Inter Semi Bold 14
+        - COMPONENT "State=Selected" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 346,16 | radius=999 | fill=accent
+          - TEXT "day" | 17x17 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 14
+        - COMPONENT "State=Outside" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 456,16 | radius=999
+          - TEXT "day" | 16x17 | w=hug h=hug | color=text-subtle | "14" | font=Inter Medium 14
+        - COMPONENT "State=Disabled" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 566,16 | radius=999
+          - TEXT "day" | 16x17 | w=hug h=hug | color=disabled-text | "14" | font=Inter Medium 14
+        - COMPONENT "State=Range start" | 40x40 | at 676,16
+          - FRAME "band" | 20x40 | at 20,0 | fill=accent-soft
+          - FRAME "dot" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 0,0 | radius=999 | fill=accent
+            - TEXT "day" | 17x17 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 14
+        - COMPONENT "State=Range middle" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 786,16 | fill=accent-soft
+          - TEXT "day" | 16x17 | w=hug h=hug | color=accent | "14" | font=Inter Medium 14
+        - COMPONENT "State=Range end" | 40x40 | at 896,16
+          - FRAME "band" | 20x40 | at 0,0 | fill=accent-soft
+          - FRAME "dot" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 0,0 | radius=999 | fill=accent
+            - TEXT "day" | 17x17 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 14
+  - FRAME "Examples" | 1240x527 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "pickers" | 904x438 | row gap=40 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "single" | 312x394 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - <Text field {"Show helper": false, "Trailing icon": false, "Leading icon": true, "Show label": true, "Label": "Due date", "Size": "MD", "State": "Focus"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "calendar" | 312x324 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/5 | clip
+          - FRAME "month" | 280x32 | row gap=8 justify=SPACE_BETWEEN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "December 2026" | 118x18 | w=hug h=hug | color=text | "December 2026" | font=Inter Semi Bold 15
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "grid" | 280x248 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "weekdays" | 280x28 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "Mo" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Mo" | 18x15 | w=hug h=hug | color=text-muted | "Mo" | font=Inter Medium 12
+              - FRAME "Tu" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Tu" | 15x15 | w=hug h=hug | color=text-muted | "Tu" | font=Inter Medium 12
+              - FRAME "We" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "We" | 19x15 | w=hug h=hug | color=text-muted | "We" | font=Inter Medium 12
+              - FRAME "Th" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Th" | 16x15 | w=hug h=hug | color=text-muted | "Th" | font=Inter Medium 12
+              - FRAME "Fr" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Fr" | 12x15 | w=hug h=hug | color=text-muted | "Fr" | font=Inter Medium 12
+              - FRAME "Sa" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Sa" | 15x15 | w=hug h=hug | color=text-muted | "Sa" | font=Inter Medium 12
+              - FRAME "Su" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Su" | 15x15 | w=hug h=hug | color=text-muted | "Su" | font=Inter Medium 12
+            - FRAME "week 1" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "30", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "1", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "2", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "3", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "4", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "5", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "6", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 2" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "7", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "8", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "9", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "10", "State": "Disabled"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "11", "State": "Disabled"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "12", "State": "Hover"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+              - <Day {"Day": "13", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 3" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "14", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "15", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "16", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "17", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "18", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "19", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "20", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 4" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "21", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "22", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "23", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "24", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "25", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "26", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "27", "State": "Today"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=accent 2 inside
+            - FRAME "week 5" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "28", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "29", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "30", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "31", "State": "Selected"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Day {"Day": "1", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "2", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "3", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+      - FRAME "range" | 312x438 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - <Text field {"Trailing icon": false, "Show helper": false, "Show label": true, "Leading icon": true, "Label": "Holiday", "Size": "MD", "State": "Default"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+        - FRAME "calendar" | 312x368 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/5 | clip
+          - FRAME "month" | 280x32 | row gap=8 justify=SPACE_BETWEEN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "December 2026" | 118x18 | w=hug h=hug | color=text | "December 2026" | font=Inter Semi Bold 15
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "grid" | 280x248 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "weekdays" | 280x28 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "Mo" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Mo" | 18x15 | w=hug h=hug | color=text-muted | "Mo" | font=Inter Medium 12
+              - FRAME "Tu" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Tu" | 15x15 | w=hug h=hug | color=text-muted | "Tu" | font=Inter Medium 12
+              - FRAME "We" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "We" | 19x15 | w=hug h=hug | color=text-muted | "We" | font=Inter Medium 12
+              - FRAME "Th" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Th" | 16x15 | w=hug h=hug | color=text-muted | "Th" | font=Inter Medium 12
+              - FRAME "Fr" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Fr" | 12x15 | w=hug h=hug | color=text-muted | "Fr" | font=Inter Medium 12
+              - FRAME "Sa" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Sa" | 15x15 | w=hug h=hug | color=text-muted | "Sa" | font=Inter Medium 12
+              - FRAME "Su" | 40x28 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - TEXT "Su" | 15x15 | w=hug h=hug | color=text-muted | "Su" | font=Inter Medium 12
+            - FRAME "week 1" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "30", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "1", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "2", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "3", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "4", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "5", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "6", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 2" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "7", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "8", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "9", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "10", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "11", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "12", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "13", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 3" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "14", "State": "Range start"}> 40x40 | w=fixed h=fixed
+              - <Day {"Day": "15", "State": "Range middle"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | fill=accent-soft
+              - <Day {"Day": "16", "State": "Range middle"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | fill=accent-soft
+              - <Day {"Day": "17", "State": "Range middle"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | fill=accent-soft
+              - <Day {"Day": "18", "State": "Range end"}> 40x40 | w=fixed h=fixed
+              - <Day {"Day": "19", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "20", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "week 4" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "21", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "22", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "23", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "24", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "25", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "26", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "27", "State": "Today"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=accent 2 inside
+            - FRAME "week 5" | 280x40 | row gap=0 justify=MIN align=CENTER | w=hug h=hug
+              - <Day {"Day": "28", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "29", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "30", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "31", "State": "Default"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "1", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "2", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Day {"Day": "3", "State": "Outside"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "footer" | 280x32 | row gap=8 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "5 days" | 41x16 | w=hug h=hug | color=text-muted | "5 days" | font=Inter Regular 13
+            - FRAME "actions" | 135x32 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Apply", "Variant": "Primary", "Size": "SM", "State": "Default"}> 60x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - FRAME "presets" | 200x276 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5 | clip
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - TEXT "Today" | 41x17 | w=hug h=hug | color=text | "Today" | font=Inter Regular 14
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - TEXT "Yesterday" | 66x17 | w=hug h=hug | color=text | "Yesterday" | font=Inter Regular 14
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=accent
+          - TEXT "Last 7 days" | 77x17 | w=hug h=hug | color=on-accent | "Last 7 days" | font=Inter Medium 14
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - TEXT "Last 30 days" | 86x17 | w=hug h=hug | color=text | "Last 30 days" | font=Inter Regular 14
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - TEXT "This month" | 75x17 | w=hug h=hug | color=text | "This month" | font=Inter Regular 14
+        - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - TEXT "Custom range" | 94x17 | w=hug h=hug | color=text | "Custom range" | font=Inter Regular 14

@@ -1,0 +1,164 @@
+# 56 Kanban
+
+## Component API
+
+### Task card
+```json
+{"name":"Task card","type":"COMPONENT_SET","properties":{"Title#14:2173":{"type":"TEXT","defaultValue":"Design the login screen"},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Dragging"]}}}
+```
+
+### Column header
+```json
+{"name":"Column header","type":"COMPONENT_SET","properties":{"Title#14:2177":{"type":"TEXT","defaultValue":"In progress"},"Count#14:2182":{"type":"TEXT","defaultValue":"3"},"Color":{"type":"VARIANT","defaultValue":"Grey","variantOptions":["Grey","Blue","Amber","Green"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Kanban / Light" | 1450x1182 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Kanban" | 118x39 | w=hug h=hug | color=text | "Kanban" | font=Inter Semi Bold 32
+  - TEXT "Columns of cards that move as work moves." | 293x17 | w=hug h=hug | color=text-muted | "Columns of cards that move as work moves." | font=Inter Regular 14
+  - FRAME "Task card" | 1354x306 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Task card" | 80x21 | w=hug h=hug | color=text | "Task card" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1030x217 | w=fixed h=fixed
+      - COMPONENT_SET "Task card" | 860x189 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | at 16,16 | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Accent"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Design the login screen" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "3" | 8x15 | w=hug h=hug | color=text-muted | "3" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+        - COMPONENT "State=Hover" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | at 292,16 | radius=16 | fill=surface-raised | shadow=soft/4
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Accent"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Design the login screen" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "3" | 8x15 | w=hug h=hug | color=text-muted | "3" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+        - COMPONENT "State=Dragging" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | at 568,16 | radius=16 | fill=surface-raised | stroke=accent 2 outside | shadow=float/label
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Accent"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Design the login screen" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "3" | 8x15 | w=hug h=hug | color=text-muted | "3" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+  - FRAME "Column header" | 1354x213 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Column header" | 126x21 | w=hug h=hug | color=text | "Column header" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1306x124 | w=fixed h=fixed
+      - COMPONENT_SET "Column header" | 1136x96 | at 170,28 | radius=5 | clip
+        - COMPONENT "Color=Grey" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | at 16,16
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=text-subtle
+          - TEXT "title" | 77x17 | w=hug h=hug | color=text | "In progress" | font=Inter Semi Bold 14
+          - TEXT "count" | 9x16 | w=hug h=hug | color=text-muted | "3" | font=Inter Medium 13
+          - FRAME "space" | 76x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - COMPONENT "Color=Blue" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | at 292,16
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+          - TEXT "title" | 77x17 | w=hug h=hug | color=text | "In progress" | font=Inter Semi Bold 14
+          - TEXT "count" | 9x16 | w=hug h=hug | color=text-muted | "3" | font=Inter Medium 13
+          - FRAME "space" | 76x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - COMPONENT "Color=Amber" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | at 568,16
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=warning
+          - TEXT "title" | 77x17 | w=hug h=hug | color=text | "In progress" | font=Inter Semi Bold 14
+          - TEXT "count" | 9x16 | w=hug h=hug | color=text-muted | "3" | font=Inter Medium 13
+          - FRAME "space" | 76x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - COMPONENT "Color=Green" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | at 844,16
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=success
+          - TEXT "title" | 77x17 | w=hug h=hug | color=text | "In progress" | font=Inter Semi Bold 14
+          - TEXT "count" | 9x16 | w=hug h=hug | color=text-muted | "3" | font=Inter Medium 13
+          - FRAME "space" | 76x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+  - FRAME "Examples" | 1354x415 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "board" | 1076x326 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Backlog" | 260x326 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+        - FRAME "column head" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=text-subtle
+          - TEXT "title" | 55x17 | w=hug h=hug | color=text | "Backlog" | font=Inter Semi Bold 14
+          - TEXT "count" | 8x16 | w=hug h=hug | color=text-muted | "2" | font=Inter Medium 13
+          - FRAME "space" | 99x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Research", "Style": "Soft", "Tone": "Neutral"}> 74x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=neutral-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Collect feedback" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "1" | 6x15 | w=hug h=hug | color=text-muted | "1" | font=Inter Regular 12
+            - FRAME "space" | 138x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "KZ", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Accent"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Pick the chart colours" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "4" | 8x15 | w=hug h=hug | color=text-muted | "4" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+      - FRAME "In progress" | 260x326 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+        - FRAME "column head" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+          - TEXT "title" | 77x17 | w=hug h=hug | color=text | "In progress" | font=Inter Semi Bold 14
+          - TEXT "count" | 8x16 | w=hug h=hug | color=text-muted | "2" | font=Inter Medium 13
+          - FRAME "space" | 77x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Accent"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Design the login screen" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "3" | 8x15 | w=hug h=hug | color=text-muted | "3" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Bug", "Style": "Soft", "Tone": "Danger"}> 43x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=danger-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Fix upload progress" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "7" | 7x15 | w=hug h=hug | color=text-muted | "7" | font=Inter Regular 12
+            - FRAME "space" | 137x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+      - FRAME "In review" | 260x309 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+        - FRAME "column head" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=warning
+          - TEXT "title" | 61x17 | w=hug h=hug | color=text | "In review" | font=Inter Semi Bold 14
+          - TEXT "count" | 7x16 | w=hug h=hug | color=text-muted | "1" | font=Inter Medium 13
+          - FRAME "space" | 94x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Docs", "Style": "Soft", "Tone": "Info"}> 50x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=info-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Write release notes" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "2" | 8x15 | w=hug h=hug | color=text-muted | "2" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+        - FRAME "drop here" | 244x112 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=16 | fill=accent-soft | stroke=accent 2 inside
+          - TEXT "Drop here" | 62x16 | w=hug h=hug | color=accent | "Drop here" | font=Inter Semi Bold 13
+      - FRAME "Done" | 260x326 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+        - FRAME "column head" | 244x36 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=success
+          - TEXT "title" | 36x17 | w=hug h=hug | color=text | "Done" | font=Inter Semi Bold 14
+          - TEXT "count" | 8x16 | w=hug h=hug | color=text-muted | "2" | font=Inter Medium 13
+          - FRAME "space" | 118x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Design", "Style": "Soft", "Tone": "Success"}> 60x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Set up the tokens" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "5" | 8x15 | w=hug h=hug | color=text-muted | "5" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+        - FRAME "task" | 244x129 | column gap=10 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=surface-raised | shadow=soft/2
+          - <Badge {"Dot": false, "Label": "Setup", "Style": "Soft", "Tone": "Neutral"}> 54x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=neutral-soft
+          - TEXT "title" | 216x17 | w=fill h=hug | color=text | "Create the repository" | font=Inter Medium 14
+          - FRAME "meta" | 216x40 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/message-circle 14px color=text-muted
+            - TEXT "0" | 8x15 | w=hug h=hug | color=text-muted | "0" | font=Inter Regular 12
+            - FRAME "space" | 136x10 | w=fill h=fixed
+            - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg

@@ -1,0 +1,119 @@
+# 61 Code block
+
+## Component API
+
+### Code block
+```json
+{"name":"Code block","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"File","variantOptions":["File","Tabs","Command"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Code block / Light" | 1642x900 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Code block" | 175x39 | w=hug h=hug | color=text | "Code block" | font=Inter Semi Bold 32
+  - TEXT "Code and commands with one-tap copy." | 269x17 | w=hug h=hug | color=text-muted | "Code and commands with one-tap copy." | font=Inter Regular 14
+  - FRAME "Code block" | 1546x371 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Code block" | 93x21 | w=hug h=hug | color=text | "Code block" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1498x282 | w=fixed h=fixed
+      - COMPONENT_SET "Code block" | 1328x254 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=File" | 400x194 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | at 16,16 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "head" | 384x32 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=hug
+            - icon/file-text 16px color=text-muted
+            - TEXT "save.tsx" | 53x16 | w=hug h=hug | color=text | "save.tsx" | font=Inter Semi Bold 13
+            - FRAME "space" | 251x10 | w=fill h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "body" | 384x138 | column gap=0 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "line" | 255x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+                - TEXT "1" | 8x16 | w=hug h=hug | color=text-subtle | "1" | font=JetBrains Mono Regular 12
+              - TEXT "import { Button } from "lurt"" | 227x17 | w=hug h=hug | color=text | "import { Button } from \"lurt\"" | font=JetBrains Mono Regular 13
+            - FRAME "line" | 28x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+                - TEXT "2" | 8x16 | w=hug h=hug | color=text-subtle | "2" | font=JetBrains Mono Regular 12
+              - TEXT "Text" | 0x17 | w=hug h=hug | color=text | " " | font=JetBrains Mono Regular 13
+            - FRAME "line" | 216x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+                - TEXT "3" | 8x16 | w=hug h=hug | color=text-subtle | "3" | font=JetBrains Mono Regular 12
+              - TEXT "export function Save() {" | 188x17 | w=hug h=hug | color=text | "export function Save() {" | font=JetBrains Mono Regular 13
+            - FRAME "line" | 262x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+                - TEXT "4" | 8x16 | w=hug h=hug | color=text-subtle | "4" | font=JetBrains Mono Regular 12
+              - TEXT "return <Button>Save</Button>" | 234x17 | w=hug h=hug | color=text | "  return <Button>Save</Button>" | font=JetBrains Mono Regular 13
+            - FRAME "line" | 36x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+                - TEXT "5" | 8x16 | w=hug h=hug | color=text-subtle | "5" | font=JetBrains Mono Regular 12
+              - TEXT "}" | 8x17 | w=hug h=hug | color=text | "}" | font=JetBrains Mono Regular 13
+        - COMPONENT "Type=Tabs" | 400x108 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | at 448,59 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "head" | 384x34 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "managers" | 165x34 | row gap=2 pad=3 3 3 3 justify=MIN align=CENTER | w=hug h=hug | radius=999 | fill=row
+              - FRAME "npm" | 50x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                - TEXT "npm" | 26x15 | w=hug h=hug | color=on-accent | "npm" | font=Inter Semi Bold 12
+              - FRAME "pnpm" | 58x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+                - TEXT "pnpm" | 34x15 | w=hug h=hug | color=text-muted | "pnpm" | font=Inter Semi Bold 12
+              - FRAME "bun" | 47x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+                - TEXT "bun" | 23x15 | w=hug h=hug | color=text-muted | "bun" | font=Inter Semi Bold 12
+            - FRAME "space" | 163x10 | w=fill h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "body" | 384x50 | column gap=0 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "line" | 125x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - TEXT "npm install lurt" | 125x17 | w=hug h=hug | color=text | "npm install lurt" | font=JetBrains Mono Regular 13
+        - COMPONENT "Type=Command" | 400x48 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | at 880,89 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "command" | 384x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "code" | 344x32 | row gap=0 pad=0 0 0 12 justify=MIN align=CENTER | w=fill h=fixed
+              - FRAME "line" | 125x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+                - TEXT "npm install lurt" | 125x17 | w=hug h=hug | color=text | "npm install lurt" | font=JetBrains Mono Regular 13
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+  - FRAME "Examples" | 1546x305 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 832x216 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "code block" | 440x194 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4
+        - FRAME "head" | 424x32 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=hug
+          - icon/file-text 16px color=text-muted
+          - TEXT "save.tsx" | 53x16 | w=hug h=hug | color=text | "save.tsx" | font=Inter Semi Bold 13
+          - FRAME "space" | 291x10 | w=fill h=fixed
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "body" | 424x138 | column gap=0 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+          - FRAME "line" | 255x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+              - TEXT "1" | 8x16 | w=hug h=hug | color=text-subtle | "1" | font=JetBrains Mono Regular 12
+            - TEXT "import { Button } from "lurt"" | 227x17 | w=hug h=hug | color=text | "import { Button } from \"lurt\"" | font=JetBrains Mono Regular 13
+          - FRAME "line" | 28x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+              - TEXT "2" | 8x16 | w=hug h=hug | color=text-subtle | "2" | font=JetBrains Mono Regular 12
+            - TEXT "Text" | 0x17 | w=hug h=hug | color=text | " " | font=JetBrains Mono Regular 13
+          - FRAME "line" | 216x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+              - TEXT "3" | 8x16 | w=hug h=hug | color=text-subtle | "3" | font=JetBrains Mono Regular 12
+            - TEXT "export function Save() {" | 188x17 | w=hug h=hug | color=text | "export function Save() {" | font=JetBrains Mono Regular 13
+          - FRAME "line" | 262x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+              - TEXT "4" | 8x16 | w=hug h=hug | color=text-subtle | "4" | font=JetBrains Mono Regular 12
+            - TEXT "return <Button>Save</Button>" | 234x17 | w=hug h=hug | color=text | "  return <Button>Save</Button>" | font=JetBrains Mono Regular 13
+          - FRAME "line" | 36x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+            - FRAME "number" | 28x22 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed
+              - TEXT "5" | 8x16 | w=hug h=hug | color=text-subtle | "5" | font=JetBrains Mono Regular 12
+            - TEXT "}" | 8x17 | w=hug h=hug | color=text | "}" | font=JetBrains Mono Regular 13
+      - FRAME "install" | 360x216 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "code block" | 360x108 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "head" | 344x34 | row gap=8 pad=0 0 0 8 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "managers" | 165x34 | row gap=2 pad=3 3 3 3 justify=MIN align=CENTER | w=hug h=hug | radius=999 | fill=row
+              - FRAME "npm" | 50x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                - TEXT "npm" | 26x15 | w=hug h=hug | color=on-accent | "npm" | font=Inter Semi Bold 12
+              - FRAME "pnpm" | 58x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+                - TEXT "pnpm" | 34x15 | w=hug h=hug | color=text-muted | "pnpm" | font=Inter Semi Bold 12
+              - FRAME "bun" | 47x28 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+                - TEXT "bun" | 23x15 | w=hug h=hug | color=text-muted | "bun" | font=Inter Semi Bold 12
+            - FRAME "space" | 123x10 | w=fill h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "body" | 344x50 | column gap=0 pad=14 14 14 14 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "line" | 125x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+              - TEXT "npm install lurt" | 125x17 | w=hug h=hug | color=text | "npm install lurt" | font=JetBrains Mono Regular 13
+        - FRAME "code block" | 360x48 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "command" | 344x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - FRAME "code" | 304x32 | row gap=0 pad=0 0 0 12 justify=MIN align=CENTER | w=fill h=fixed
+              - FRAME "line" | 125x22 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+                - TEXT "npm install lurt" | 125x17 | w=hug h=hug | color=text | "npm install lurt" | font=JetBrains Mono Regular 13
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "copied" | 97x36 | row gap=8 pad=0 16 0 14 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=text
+          - icon/check 14px color=bg
+          - TEXT "Copied" | 45x16 | w=hug h=hug | color=bg | "Copied" | font=Inter Semi Bold 13

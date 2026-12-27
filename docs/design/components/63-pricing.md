@@ -1,0 +1,149 @@
+# 63 Pricing
+
+## Component API
+
+### Plan
+```json
+{"name":"Plan","type":"COMPONENT_SET","properties":{"Highlighted":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Pricing / Light" | 1064x1260 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Pricing" | 108x39 | w=hug h=hug | color=text | "Pricing" | font=Inter Semi Bold 32
+  - TEXT "Plans side by side, with one of them standing out." | 329x17 | w=hug h=hug | color=text-muted | "Plans side by side, with one of them standing out." | font=Inter Regular 14
+  - FRAME "Plan" | 968x530 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Plan" | 36x21 | w=hug h=hug | color=text | "Plan" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 826x441 | w=fixed h=fixed
+      - COMPONENT_SET "Plan" | 656x413 | at 170,28 | radius=5 | clip
+        - COMPONENT "Highlighted=No" | 280x344 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | at 16,20 | radius=32 | fill=surface-raised | shadow=soft/4
+          - FRAME "top" | 248x126 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "name row" | 216x19 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+              - TEXT "name" | 27x19 | w=hug h=hug | color=text | "Pro" | font=Inter Semi Bold 16
+              - FRAME "space" | 181x10 | w=fill h=fixed
+            - FRAME "price" | 112x44 | row gap=4 justify=MIN align=MAX | w=hug h=hug
+              - TEXT "price" | 64x44 | w=hug h=hug | color=text | "$12" | font=Inter Semi Bold 36
+              - FRAME "unit" | 44x22 | column gap=0 pad=0 0 7 0 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "/ month" | 44x15 | w=hug h=hug | color=text-muted | "/ month" | font=Inter Regular 12
+            - TEXT "description" | 115x15 | w=hug h=hug | color=text-muted | "For people who ship" | font=Inter Regular 12
+          - FRAME "features" | 248x94 | column gap=10 pad=0 8 0 8 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "feature" | 138x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Unlimited projects" | 112x16 | w=hug h=hug | color=text | "Unlimited projects" | font=Inter Regular 13
+            - FRAME "feature" | 95x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "5 members" | 69x16 | w=hug h=hug | color=text | "5 members" | font=Inter Regular 13
+            - FRAME "feature" | 122x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Priority support" | 96x16 | w=hug h=hug | color=text | "Priority support" | font=Inter Regular 13
+            - FRAME "feature" | 118x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Version history" | 92x16 | w=hug h=hug | color=text | "Version history" | font=Inter Regular 13
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Go Pro", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 248x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+        - COMPONENT "Highlighted=Yes" | 280x353 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | at 328,16 | radius=32 | fill=surface-raised | stroke=accent 2 inside | shadow=soft/6
+          - FRAME "top" | 248x131 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=accent-soft
+            - FRAME "name row" | 216x24 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+              - TEXT "name" | 27x19 | w=hug h=hug | color=text | "Pro" | font=Inter Semi Bold 16
+              - FRAME "space" | 109x10 | w=fill h=fixed
+              - <Badge {"Dot": false, "Label": "Popular", "Style": "Solid", "Tone": "Accent"}> 64x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - FRAME "price" | 112x44 | row gap=4 justify=MIN align=MAX | w=hug h=hug
+              - TEXT "price" | 64x44 | w=hug h=hug | color=text | "$12" | font=Inter Semi Bold 36
+              - FRAME "unit" | 44x22 | column gap=0 pad=0 0 7 0 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "/ month" | 44x15 | w=hug h=hug | color=text-muted | "/ month" | font=Inter Regular 12
+            - TEXT "description" | 115x15 | w=hug h=hug | color=text-muted | "For people who ship" | font=Inter Regular 12
+          - FRAME "features" | 248x94 | column gap=10 pad=0 8 0 8 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "feature" | 138x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Unlimited projects" | 112x16 | w=hug h=hug | color=text | "Unlimited projects" | font=Inter Regular 13
+            - FRAME "feature" | 95x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "5 members" | 69x16 | w=hug h=hug | color=text | "5 members" | font=Inter Regular 13
+            - FRAME "feature" | 122x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Priority support" | 96x16 | w=hug h=hug | color=text | "Priority support" | font=Inter Regular 13
+            - FRAME "feature" | 118x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Version history" | 92x16 | w=hug h=hug | color=text | "Version history" | font=Inter Regular 13
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Go Pro", "Variant": "Primary", "Size": "MD", "State": "Default"}> 244x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+  - FRAME "Examples" | 968x506 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "plans" | 920x417 | column gap=24 justify=MIN align=CENTER | w=fixed h=hug
+      - FRAME "billing" | 271x40 | row gap=2 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=hug | radius=999 | fill=row
+        - <Segment {"Label": "Monthly", "State": "Active"}> 87x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - <Segment {"Label": "Yearly, 2 months free", "State": "Default"}> 174x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+      - FRAME "cards" | 872x353 | row gap=16 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "plan" | 280x318 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=32 | fill=surface-raised | shadow=?
+          - FRAME "top" | 248x126 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "name row" | 216x19 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+              - TEXT "name" | 35x19 | w=hug h=hug | color=text | "Free" | font=Inter Semi Bold 16
+              - FRAME "space" | 173x10 | w=fill h=fixed
+            - FRAME "price" | 96x44 | row gap=4 justify=MIN align=MAX | w=hug h=hug
+              - TEXT "price" | 48x44 | w=hug h=hug | color=text | "$0" | font=Inter Semi Bold 36
+              - FRAME "unit" | 44x22 | column gap=0 pad=0 0 7 0 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "/ month" | 44x15 | w=hug h=hug | color=text-muted | "/ month" | font=Inter Regular 12
+            - TEXT "description" | 115x15 | w=hug h=hug | color=text-muted | "For trying things out" | font=Inter Regular 12
+          - FRAME "features" | 248x68 | column gap=10 pad=0 8 0 8 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "feature" | 88x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "3 projects" | 62x16 | w=hug h=hug | color=text | "3 projects" | font=Inter Regular 13
+            - FRAME "feature" | 87x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "1 member" | 61x16 | w=hug h=hug | color=text | "1 member" | font=Inter Regular 13
+            - FRAME "feature" | 126x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Community help" | 100x16 | w=hug h=hug | color=text | "Community help" | font=Inter Regular 13
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Start free", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 248x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=button-secondary | shadow=? | clip
+        - FRAME "plan" | 280x353 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=32 | fill=surface-raised | stroke=accent 2 inside | shadow=?
+          - FRAME "top" | 248x131 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=accent-soft
+            - FRAME "name row" | 216x24 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+              - TEXT "name" | 27x19 | w=hug h=hug | color=text | "Pro" | font=Inter Semi Bold 16
+              - FRAME "space" | 109x10 | w=fill h=fixed
+              - <Badge {"Dot": false, "Label": "Popular", "Style": "Solid", "Tone": "Accent"}> 64x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - FRAME "price" | 112x44 | row gap=4 justify=MIN align=MAX | w=hug h=hug
+              - TEXT "price" | 64x44 | w=hug h=hug | color=text | "$12" | font=Inter Semi Bold 36
+              - FRAME "unit" | 44x22 | column gap=0 pad=0 0 7 0 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "/ month" | 44x15 | w=hug h=hug | color=text-muted | "/ month" | font=Inter Regular 12
+            - TEXT "description" | 115x15 | w=hug h=hug | color=text-muted | "For people who ship" | font=Inter Regular 12
+          - FRAME "features" | 248x94 | column gap=10 pad=0 8 0 8 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "feature" | 138x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Unlimited projects" | 112x16 | w=hug h=hug | color=text | "Unlimited projects" | font=Inter Regular 13
+            - FRAME "feature" | 95x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "5 members" | 69x16 | w=hug h=hug | color=text | "5 members" | font=Inter Regular 13
+            - FRAME "feature" | 122x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Priority support" | 96x16 | w=hug h=hug | color=text | "Priority support" | font=Inter Regular 13
+            - FRAME "feature" | 118x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Version history" | 92x16 | w=hug h=hug | color=text | "Version history" | font=Inter Regular 13
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Go Pro", "Variant": "Primary", "Size": "MD", "State": "Default"}> 244x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "plan" | 280x344 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=32 | fill=surface-raised | shadow=?
+          - FRAME "top" | 248x126 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=16 | fill=row
+            - FRAME "name row" | 216x19 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+              - TEXT "name" | 43x19 | w=hug h=hug | color=text | "Team" | font=Inter Semi Bold 16
+              - FRAME "space" | 165x10 | w=fill h=fixed
+            - FRAME "price" | 118x44 | row gap=4 justify=MIN align=MAX | w=hug h=hug
+              - TEXT "price" | 70x44 | w=hug h=hug | color=text | "$29" | font=Inter Semi Bold 36
+              - FRAME "unit" | 44x22 | column gap=0 pad=0 0 7 0 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "/ month" | 44x15 | w=hug h=hug | color=text-muted | "/ month" | font=Inter Regular 12
+            - TEXT "description" | 106x15 | w=hug h=hug | color=text-muted | "For growing teams" | font=Inter Regular 12
+          - FRAME "features" | 248x94 | column gap=10 pad=0 8 0 8 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "feature" | 131x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Everything in Pro" | 105x16 | w=hug h=hug | color=text | "Everything in Pro" | font=Inter Regular 13
+            - FRAME "feature" | 146x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Unlimited members" | 120x16 | w=hug h=hug | color=text | "Unlimited members" | font=Inter Regular 13
+            - FRAME "feature" | 164x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Roles and permissions" | 138x16 | w=hug h=hug | color=text | "Roles and permissions" | font=Inter Regular 13
+            - FRAME "feature" | 81x16 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - icon/check 16px color=accent
+              - TEXT "Audit log" | 55x16 | w=hug h=hug | color=text | "Audit log" | font=Inter Regular 13
+          - FRAME "space" | 10x4 | w=fixed h=fixed
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Contact us", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 248x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=button-secondary | shadow=? | clip

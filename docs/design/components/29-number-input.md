@@ -1,0 +1,128 @@
+# 29 Number input
+
+## Component API
+
+### Number input
+```json
+{"name":"Number input","type":"COMPONENT_SET","properties":{"Value#11:1713":{"type":"TEXT","defaultValue":"1"},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Error","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Number input / Light" | 1306x900 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Number input" | 212x39 | w=hug h=hug | color=text | "Number input" | font=Inter Semi Bold 32
+  - TEXT "A value with minus and plus, for quantities and small ranges." | 399x17 | w=hug h=hug | color=text-muted | "A value with minus and plus, for quantities and small ranges." | font=Inter Regular 14
+  - FRAME "Number input" | 1210x377 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Number input" | 113x21 | w=hug h=hug | color=text | "Number input" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1162x288 | w=fixed h=fixed
+      - COMPONENT_SET "Number input" | 992x260 | at 170,28 | radius=5 | clip
+        - COMPONENT "Size=SM, State=Default" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 16,16 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 14px color=text
+          - TEXT "value" | 54x16 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 14px color=text
+        - COMPONENT "Size=SM, State=Hover" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 208,16 | radius=999 | fill=surface | stroke=text-muted 1 inside
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 14px color=text
+          - TEXT "value" | 54x16 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 14px color=text
+        - COMPONENT "Size=SM, State=Focus" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 400,16 | radius=999 | fill=surface | stroke=accent 2 inside | clip
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 14px color=text
+          - TEXT "value" | 52x16 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 14px color=text
+        - COMPONENT "Size=SM, State=Error" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 592,16 | radius=999 | fill=danger-field | stroke=danger 2 inside
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 14px color=text
+          - TEXT "value" | 52x16 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 14px color=text
+        - COMPONENT "Size=SM, State=Disabled" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 784,16 | radius=999 | fill=disabled-bg
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/minus 14px color=disabled-text
+          - TEXT "value" | 56x16 | w=fill h=hug | color=disabled-text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/plus 14px color=disabled-text
+        - COMPONENT "Size=MD, State=Default" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 16,92 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 62x17 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=MD, State=Hover" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 208,92 | radius=999 | fill=surface | stroke=text-muted 1 inside
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 62x17 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=MD, State=Focus" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 400,92 | radius=999 | fill=surface | stroke=accent 2 inside | clip
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 60x17 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=MD, State=Error" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 592,92 | radius=999 | fill=danger-field | stroke=danger 2 inside
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 60x17 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=MD, State=Disabled" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 784,92 | radius=999 | fill=disabled-bg
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/minus 16px color=disabled-text
+          - TEXT "value" | 64x17 | w=fill h=hug | color=disabled-text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/plus 16px color=disabled-text
+        - COMPONENT "Size=LG, State=Default" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 16,168 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 70x19 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=LG, State=Hover" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 208,168 | radius=999 | fill=surface | stroke=text-muted 1 inside
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 70x19 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=LG, State=Focus" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 400,168 | radius=999 | fill=surface | stroke=accent 2 inside | clip
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 68x19 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=LG, State=Error" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 592,168 | radius=999 | fill=danger-field | stroke=danger 2 inside
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 68x19 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+        - COMPONENT "Size=LG, State=Disabled" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 784,168 | radius=999 | fill=disabled-bg
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/minus 16px color=disabled-text
+          - TEXT "value" | 72x19 | w=fill h=hug | color=disabled-text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - icon/plus 16px color=disabled-text
+  - FRAME "Examples" | 1210x299 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "card" | 420x210 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "setting" | 380x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+        - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+          - TEXT "Seats" | 39x17 | w=hug h=hug | color=text | "Seats" | font=Inter Semi Bold 14
+          - TEXT "People with access" | 110x15 | w=hug h=hug | color=text-muted | "People with access" | font=Inter Regular 12
+        - <Number input {"Value": "12", "Size": "MD", "State": "Default"}> 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - RECTANGLE "line" | 380x1 | w=fixed h=fixed | fill=divider
+      - FRAME "setting" | 380x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+        - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+          - TEXT "Projects" | 56x17 | w=hug h=hug | color=text | "Projects" | font=Inter Semi Bold 14
+          - TEXT "Active at the same time" | 134x15 | w=hug h=hug | color=text-muted | "Active at the same time" | font=Inter Regular 12
+        - <Number input {"Value": "3", "Size": "MD", "State": "Default"}> 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - RECTANGLE "line" | 380x1 | w=fixed h=fixed | fill=divider
+      - FRAME "setting" | 380x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+        - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+          - TEXT "History" | 50x17 | w=hug h=hug | color=text | "History" | font=Inter Semi Bold 14
+          - TEXT "Months kept" | 72x15 | w=hug h=hug | color=text-muted | "Months kept" | font=Inter Regular 12
+        - <Number input {"Value": "6", "Size": "MD", "State": "Default"}> 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside

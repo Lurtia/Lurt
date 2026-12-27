@@ -1,0 +1,161 @@
+# 11 Checkbox
+
+## Component API
+
+### Checkbox
+```json
+{"name":"Checkbox","type":"COMPONENT_SET","properties":{"Label#7:100":{"type":"TEXT","defaultValue":"Checkbox label"},"Description#7:125":{"type":"TEXT","defaultValue":"Short description of what this changes."},"Show label#7:150":{"type":"BOOLEAN","defaultValue":true},"Show description#7:175":{"type":"BOOLEAN","defaultValue":false},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD"]},"Checked":{"type":"VARIANT","defaultValue":"Off","variantOptions":["Off","On","Indeterminate"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Checkbox / Light" | 1106x933 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Checkbox" | 157x39 | w=hug h=hug | color=text | "Checkbox" | font=Inter Semi Bold 32
+  - TEXT "Three values, four states, two sizes." | 238x17 | w=hug h=hug | color=text-muted | "Three values, four states, two sizes." | font=Inter Regular 14
+  - FRAME "Component" | 1010x413 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Component" | 97x21 | w=hug h=hug | color=text | "Component" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 962x324 | w=fixed h=fixed
+      - COMPONENT_SET "Checkbox" | 792x296 | at 170,28 | radius=5 | clip
+        - COMPONENT "Size=SM, Checked=Off, State=Default" | 129x17 | row gap=10 justify=MIN align=CENTER | at 16,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=surface | stroke=line-input 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Hover" | 129x17 | row gap=10 justify=MIN align=CENTER | at 206,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=surface-hover | stroke=line-input 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Focus" | 129x17 | row gap=10 justify=MIN align=CENTER | at 396,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=surface | stroke=line-input 1.5 inside | shadow=focus/accent | clip
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Disabled" | 129x17 | row gap=10 justify=MIN align=CENTER | at 586,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=disabled-bg | stroke=line 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Default" | 129x17 | row gap=10 justify=MIN align=CENTER | at 16,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent
+            - icon/check 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Hover" | 129x17 | row gap=10 justify=MIN align=CENTER | at 206,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent-hover
+            - icon/check 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Focus" | 129x17 | row gap=10 justify=MIN align=CENTER | at 396,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent | shadow=focus/accent | clip
+            - icon/check 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Disabled" | 129x17 | row gap=10 justify=MIN align=CENTER | at 586,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=disabled-bg
+            - icon/check 10px color=disabled-text
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Indeterminate, State=Default" | 129x17 | row gap=10 justify=MIN align=CENTER | at 16,104
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent
+            - icon/minus 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Indeterminate, State=Hover" | 129x17 | row gap=10 justify=MIN align=CENTER | at 206,104
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent-hover
+            - icon/minus 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Indeterminate, State=Focus" | 129x17 | row gap=10 justify=MIN align=CENTER | at 396,104
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=accent | shadow=focus/accent | clip
+            - icon/minus 10px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Indeterminate, State=Disabled" | 129x17 | row gap=10 justify=MIN align=CENTER | at 586,104
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=5 | fill=disabled-bg
+            - icon/minus 10px color=disabled-text
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Default" | 133x20 | row gap=10 justify=MIN align=CENTER | at 16,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=surface | stroke=line-input 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Hover" | 133x20 | row gap=10 justify=MIN align=CENTER | at 206,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=surface-hover | stroke=line-input 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Focus" | 133x20 | row gap=10 justify=MIN align=CENTER | at 396,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=surface | stroke=line-input 1.5 inside | shadow=focus/accent | clip
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Disabled" | 133x20 | row gap=10 justify=MIN align=CENTER | at 586,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=disabled-bg | stroke=line 1.5 inside
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Default" | 133x20 | row gap=10 justify=MIN align=CENTER | at 16,192
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent
+            - icon/check 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Hover" | 133x20 | row gap=10 justify=MIN align=CENTER | at 206,192
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent-hover
+            - icon/check 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Focus" | 133x20 | row gap=10 justify=MIN align=CENTER | at 396,192
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent | shadow=focus/accent | clip
+            - icon/check 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Disabled" | 133x20 | row gap=10 justify=MIN align=CENTER | at 586,192
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=disabled-bg
+            - icon/check 14px color=disabled-text
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Indeterminate, State=Default" | 133x20 | row gap=10 justify=MIN align=CENTER | at 16,236
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent
+            - icon/minus 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Indeterminate, State=Hover" | 133x20 | row gap=10 justify=MIN align=CENTER | at 206,236
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent-hover
+            - icon/minus 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Indeterminate, State=Focus" | 133x20 | row gap=10 justify=MIN align=CENTER | at 396,236
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent | shadow=focus/accent | clip
+            - icon/minus 14px color=on-accent
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Indeterminate, State=Disabled" | 133x20 | row gap=10 justify=MIN align=CENTER | at 586,236
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=disabled-bg
+            - icon/minus 14px color=disabled-text
+          - FRAME "text" | 103x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 103x17 | w=hug h=hug | color=disabled-text | "Checkbox label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+  - FRAME "Examples" | 1010x296 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "group" | 222x207 | column gap=16 pad=20 20 20 20 justify=MIN align=MIN | w=hug h=hug | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+      - TEXT "Notifications" | 87x17 | w=hug h=hug | color=text | "Notifications" | font=Inter Semi Bold 14
+      - <Checkbox {"Show description": true, "Show label": true, "Description": "A summary every morning.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Default"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Checkbox {"Show label": true, "Description": "Only for mentions.", "Show description": true, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 134x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Checkbox {"Show description": true, "Show label": true, "Description": "Some channels are on.", "Label": "All channels", "Size": "MD", "Checked": "Indeterminate", "State": "Default"}> 159x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug

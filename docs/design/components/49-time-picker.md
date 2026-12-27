@@ -1,0 +1,184 @@
+# 49 Time picker
+
+## Component API
+
+### Time slot
+```json
+{"name":"Time slot","type":"COMPONENT_SET","properties":{"Label#11:2132":{"type":"TEXT","defaultValue":"10:30"},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Selected","Disabled"]}}}
+```
+
+### Time picker
+```json
+{"name":"Time picker","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Wheel","variantOptions":["Wheel","Typed","Slots"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Time picker / Light" | 1342x1591 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Time picker" | 182x39 | w=hug h=hug | color=text | "Time picker" | font=Inter Semi Bold 32
+  - TEXT "Pick a time by scrolling, typing or choosing a free slot." | 357x17 | w=hug h=hug | color=text-muted | "Pick a time by scrolling, typing or choosing a free slot." | font=Inter Regular 14
+  - FRAME "Time slot" | 1246x217 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Time slot" | 76x21 | w=hug h=hug | color=text | "Time slot" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 682x128 | w=fixed h=fixed
+      - COMPONENT_SET "Time slot" | 512x100 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 88x40 | row gap=0 justify=CENTER align=CENTER | at 16,16 | radius=999 | fill=row
+          - TEXT "label" | 38x17 | w=hug h=hug | color=text | "10:30" | font=Inter Medium 14
+        - COMPONENT "State=Hover" | 88x40 | row gap=0 justify=CENTER align=CENTER | at 136,16 | radius=999 | fill=row-hover
+          - TEXT "label" | 38x17 | w=hug h=hug | color=text | "10:30" | font=Inter Medium 14
+        - COMPONENT "State=Selected" | 88x40 | row gap=0 justify=CENTER align=CENTER | at 256,16 | radius=999 | fill=accent
+          - TEXT "label" | 39x17 | w=hug h=hug | color=on-accent | "10:30" | font=Inter Semi Bold 14
+        - COMPONENT "State=Disabled" | 88x40 | row gap=0 justify=CENTER align=CENTER | at 376,16 | radius=999 | fill=disabled-bg
+          - TEXT "label" | 38x17 | w=hug h=hug | color=disabled-text | "10:30" | font=Inter Medium 14
+  - FRAME "Time picker" | 1246x397 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Time picker" | 97x21 | w=hug h=hug | color=text | "Time picker" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1198x308 | w=fixed h=fixed
+      - COMPONENT_SET "Time picker" | 1028x280 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=Wheel" | 240x220 | column gap=4 pad=16 16 16 16 justify=MIN align=CENTER | at 16,16 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 208x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "12" | 15x16 | w=hug h=hug | color=text-subtle | "12" | font=Inter Medium 13
+            - FRAME "v" | 8x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT ":" | 4x16 | w=hug h=hug | color=text-subtle | ":" | font=Inter Medium 13
+            - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "20" | 17x16 | w=hug h=hug | color=text-subtle | "20" | font=Inter Medium 13
+          - FRAME "row" | 208x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "13" | 18x19 | w=hug h=hug | color=text-muted | "13" | font=Inter Medium 16
+            - FRAME "v" | 8x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT ":" | 5x19 | w=hug h=hug | color=text-muted | ":" | font=Inter Medium 16
+            - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "25" | 20x19 | w=hug h=hug | color=text-muted | "25" | font=Inter Medium 16
+          - FRAME "row" | 208x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "v" | 40x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "14" | 26x27 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 22
+            - FRAME "v" | 8x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT ":" | 7x27 | w=hug h=hug | color=on-accent | ":" | font=Inter Semi Bold 22
+            - FRAME "v" | 40x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "30" | 30x27 | w=hug h=hug | color=on-accent | "30" | font=Inter Semi Bold 22
+          - FRAME "row" | 208x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "15" | 18x19 | w=hug h=hug | color=text-muted | "15" | font=Inter Medium 16
+            - FRAME "v" | 8x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT ":" | 5x19 | w=hug h=hug | color=text-muted | ":" | font=Inter Medium 16
+            - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "35" | 21x19 | w=hug h=hug | color=text-muted | "35" | font=Inter Medium 16
+          - FRAME "row" | 208x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "16" | 15x16 | w=hug h=hug | color=text-subtle | "16" | font=Inter Medium 13
+            - FRAME "v" | 8x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT ":" | 4x16 | w=hug h=hug | color=text-subtle | ":" | font=Inter Medium 13
+            - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+              - TEXT "40" | 17x16 | w=hug h=hug | color=text-subtle | "40" | font=Inter Medium 13
+        - COMPONENT "Type=Typed" | 240x189 | column gap=16 pad=20 20 20 20 justify=MIN align=CENTER | at 348,32 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "digits" | 194x93 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "Hour" | 84x93 | column gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "box" | 84x72 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "14" | 37x39 | w=hug h=hug | color=accent | "14" | font=Inter Semi Bold 32
+              - TEXT "Hour" | 28x15 | w=hug h=hug | color=text-muted | "Hour" | font=Inter Regular 12
+            - TEXT ":" | 10x39 | w=hug h=hug | color=text-subtle | ":" | font=Inter Semi Bold 32
+            - FRAME "Minute" | 84x93 | column gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "box" | 84x72 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                - TEXT "30" | 43x39 | w=hug h=hug | color=text | "30" | font=Inter Semi Bold 32
+              - TEXT "Minute" | 39x15 | w=hug h=hug | color=text-muted | "Minute" | font=Inter Regular 12
+          - FRAME "presets" | 204x40 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 64x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 40x17 | w=hug h=hug | color=text | "09:00" | font=Inter Medium 14
+            - FRAME "slot" | 64x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "12:00" | font=Inter Medium 14
+            - FRAME "slot" | 64x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "18:00" | font=Inter Medium 14
+        - COMPONENT "Type=Slots" | 300x168 | column gap=8 pad=16 16 16 16 justify=MIN align=MIN | at 680,42 | radius=24 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 268x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 40x17 | w=hug h=hug | color=text | "09:00" | font=Inter Medium 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+              - TEXT "label" | 40x17 | w=hug h=hug | color=disabled-text | "09:30" | font=Inter Medium 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "10:00" | font=Inter Medium 14
+          - FRAME "row" | 268x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "label" | 39x17 | w=hug h=hug | color=on-accent | "10:30" | font=Inter Semi Bold 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 36x17 | w=hug h=hug | color=text | "11:00" | font=Inter Medium 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 36x17 | w=hug h=hug | color=text | "11:30" | font=Inter Medium 14
+          - FRAME "row" | 268x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+              - TEXT "label" | 38x17 | w=hug h=hug | color=disabled-text | "13:00" | font=Inter Medium 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "13:30" | font=Inter Medium 14
+            - FRAME "slot" | 84x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "14:00" | font=Inter Medium 14
+  - FRAME "Examples" | 1246x729 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 724x640 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "booking" | 332x279 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Book a call" | 83x19 | w=hug h=hug | color=text | "Book a call" | font=Inter Semi Bold 16
+        - TEXT "Tuesday, 29 December" | 142x16 | w=hug h=hug | color=text-muted | "Tuesday, 29 December" | font=Inter Regular 13
+        - FRAME "slots" | 300x136 | column gap=8 justify=MIN align=MIN | w=fixed h=hug | radius=24
+          - FRAME "row" | 298x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 40x17 | w=hug h=hug | color=text | "09:00" | font=Inter Medium 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+              - TEXT "label" | 40x17 | w=hug h=hug | color=disabled-text | "09:30" | font=Inter Medium 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "10:00" | font=Inter Medium 14
+          - FRAME "row" | 298x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "label" | 39x17 | w=hug h=hug | color=on-accent | "10:30" | font=Inter Semi Bold 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 36x17 | w=hug h=hug | color=text | "11:00" | font=Inter Medium 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 36x17 | w=hug h=hug | color=text | "11:30" | font=Inter Medium 14
+          - FRAME "row" | 298x40 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+              - TEXT "label" | 38x17 | w=hug h=hug | color=disabled-text | "13:00" | font=Inter Medium 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "13:30" | font=Inter Medium 14
+            - FRAME "slot" | 94x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - TEXT "label" | 38x17 | w=hug h=hug | color=text | "14:00" | font=Inter Medium 14
+        - <Button {"Left icon": false, "Right icon": false, "Label": "Confirm 10:30", "Variant": "Primary", "Size": "MD", "State": "Default"}> 300x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+      - FRAME "phone" | 360x640 | w=fixed h=fixed | radius=40 | fill=bg | shadow=soft/4 | clip
+        - FRAME "title" | 140x22 | at 24,32 | radius=999 | fill=row-hover
+        - FRAME "card" | 312x108 | at 24,76 | radius=24 | fill=surface-raised
+        - FRAME "card" | 312x108 | at 24,200 | radius=24 | fill=surface-raised
+        - FRAME "scrim" | 360x640 | at 0,0 | fill=overlay
+        - FRAME "sheet" | 344x327 | column gap=8 pad=16 16 16 16 justify=MIN align=CENTER | at 8,305 | radius=32 | fill=surface-raised | shadow=soft/6
+          - TEXT "Reminder time" | 113x19 | w=hug h=hug | color=text | "Reminder time" | font=Inter Semi Bold 16
+          - FRAME "wheel" | 312x220 | column gap=4 pad=16 16 16 16 justify=MIN align=CENTER | w=fixed h=hug | radius=24
+            - FRAME "row" | 280x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "12" | 15x16 | w=hug h=hug | color=text-subtle | "12" | font=Inter Medium 13
+              - FRAME "v" | 8x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT ":" | 4x16 | w=hug h=hug | color=text-subtle | ":" | font=Inter Medium 13
+              - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "20" | 17x16 | w=hug h=hug | color=text-subtle | "20" | font=Inter Medium 13
+            - FRAME "row" | 280x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "13" | 18x19 | w=hug h=hug | color=text-muted | "13" | font=Inter Medium 16
+              - FRAME "v" | 8x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT ":" | 5x19 | w=hug h=hug | color=text-muted | ":" | font=Inter Medium 16
+              - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "25" | 20x19 | w=hug h=hug | color=text-muted | "25" | font=Inter Medium 16
+            - FRAME "row" | 280x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - FRAME "v" | 40x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "14" | 26x27 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 22
+              - FRAME "v" | 8x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT ":" | 7x27 | w=hug h=hug | color=on-accent | ":" | font=Inter Semi Bold 22
+              - FRAME "v" | 40x27 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "30" | 30x27 | w=hug h=hug | color=on-accent | "30" | font=Inter Semi Bold 22
+            - FRAME "row" | 280x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "15" | 18x19 | w=hug h=hug | color=text-muted | "15" | font=Inter Medium 16
+              - FRAME "v" | 8x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT ":" | 5x19 | w=hug h=hug | color=text-muted | ":" | font=Inter Medium 16
+              - FRAME "v" | 40x19 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "35" | 21x19 | w=hug h=hug | color=text-muted | "35" | font=Inter Medium 16
+            - FRAME "row" | 280x32 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "16" | 15x16 | w=hug h=hug | color=text-subtle | "16" | font=Inter Medium 13
+              - FRAME "v" | 8x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT ":" | 4x16 | w=hug h=hug | color=text-subtle | ":" | font=Inter Medium 13
+              - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
+                - TEXT "40" | 17x16 | w=hug h=hug | color=text-subtle | "40" | font=Inter Medium 13
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Done", "Variant": "Primary", "Size": "MD", "State": "Default"}> 312x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent

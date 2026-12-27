@@ -1,0 +1,190 @@
+# 09 Inputs
+
+## Component API
+
+### Text field
+```json
+{"name":"Text field","type":"COMPONENT_SET","properties":{"Label#7:1022":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1041":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1060":{"type":"BOOLEAN","defaultValue":true},"Leading icon#7:1079":{"type":"BOOLEAN","defaultValue":false},"Leading icon swap#7:1098":{"type":"INSTANCE_SWAP","defaultValue":"6:3414","preferredValues":[]},"Trailing icon#7:1117":{"type":"BOOLEAN","defaultValue":false},"Trailing icon swap#7:1136":{"type":"INSTANCE_SWAP","defaultValue":"6:3619","preferredValues":[]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled"]}}}
+```
+
+### Textarea
+```json
+{"name":"Textarea","type":"COMPONENT_SET","properties":{"Label#7:1155":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1162":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1169":{"type":"BOOLEAN","defaultValue":true},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Inputs / Light" | 2146x1265 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Inputs" | 98x39 | w=hug h=hug | color=text | "Inputs" | font=Inter Semi Bold 32
+  - TEXT "Text field and textarea. Password and search are the text field with an icon switched on." | 583x17 | w=hug h=hug | color=text-muted | "Text field and textarea. Password and search are the text field with an icon switched on." | font=Inter Regular 14
+  - FRAME "Text field" | 2050x479 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Text field" | 77x21 | w=hug h=hug | color=text | "Text field" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 2002x390 | w=fixed h=fixed
+      - COMPONENT_SET "Text field" | 1832x362 | at 170,28 | radius=5 | clip
+        - COMPONENT "Size=SM, State=Default" | 280x76 | column gap=6 justify=MIN align=MIN | at 16,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 254x18 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=SM, State=Hover" | 280x76 | column gap=6 justify=MIN align=MIN | at 316,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 254x18 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=SM, State=Focus" | 280x76 | column gap=6 justify=MIN align=MIN | at 616,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 252x18 | w=fill h=hug | color=text | "Lurt|" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=SM, State=Filled" | 280x76 | column gap=6 justify=MIN align=MIN | at 916,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 254x18 | w=fill h=hug | color=text | "Lurt" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=SM, State=Error" | 280x76 | column gap=6 justify=MIN align=MIN | at 1216,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 252x18 | w=fill h=hug | color=text | "Wrong value" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 118x16 | w=hug h=hug | color=danger | "This field is required." | text=body/xs/regular
+        - COMPONENT "Size=SM, State=Disabled" | 280x76 | column gap=6 justify=MIN align=MIN | at 1516,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 16px color=disabled-text hidden
+            - TEXT "value" | 254x18 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/sm/regular
+            - icon/eye 16px color=disabled-text hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Default" | 280x84 | column gap=6 justify=MIN align=MIN | at 16,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Hover" | 280x84 | column gap=6 justify=MIN align=MIN | at 316,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Focus" | 280x84 | column gap=6 justify=MIN align=MIN | at 616,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 244x20 | w=fill h=hug | color=text | "Lurt|" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Filled" | 280x84 | column gap=6 justify=MIN align=MIN | at 916,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text | "Lurt" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Error" | 280x84 | column gap=6 justify=MIN align=MIN | at 1216,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 244x20 | w=fill h=hug | color=text | "Wrong value" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+          - TEXT "helper" | 118x16 | w=hug h=hug | color=danger | "This field is required." | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Disabled" | 280x84 | column gap=6 justify=MIN align=MIN | at 1516,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 16px color=disabled-text hidden
+            - TEXT "value" | 246x20 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/md/regular
+            - icon/eye 16px color=disabled-text hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Default" | 280x92 | column gap=6 justify=MIN align=MIN | at 16,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 238x24 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Hover" | 280x92 | column gap=6 justify=MIN align=MIN | at 316,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 238x24 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Focus" | 280x92 | column gap=6 justify=MIN align=MIN | at 616,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 236x24 | w=fill h=hug | color=text | "Lurt|" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Filled" | 280x92 | column gap=6 justify=MIN align=MIN | at 916,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 238x24 | w=fill h=hug | color=text | "Lurt" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Error" | 280x92 | column gap=6 justify=MIN align=MIN | at 1216,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 236x24 | w=fill h=hug | color=text | "Wrong value" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+          - TEXT "helper" | 118x16 | w=hug h=hug | color=danger | "This field is required." | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Disabled" | 280x92 | column gap=6 justify=MIN align=MIN | at 1516,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 20px color=disabled-text hidden
+            - TEXT "value" | 238x24 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/lg/regular
+            - icon/eye 20px color=disabled-text hidden
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
+  - FRAME "Textarea" | 2050x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Textarea" | 72x21 | w=hug h=hug | color=text | "Textarea" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 2002x220 | w=fixed h=fixed
+      - COMPONENT_SET "Textarea" | 1832x192 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 280x140 | column gap=6 justify=MIN align=MIN | at 16,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/md/regular
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "State=Hover" | 280x140 | column gap=6 justify=MIN align=MIN | at 316,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=text-muted 1 inside
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text-muted | "Placeholder" | text=body/md/regular
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "State=Focus" | 280x140 | column gap=6 justify=MIN align=MIN | at 616,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=accent 2 inside
+            - TEXT "value" | 244x20 | w=fill h=hug | color=text | "Lurt|" | text=body/md/regular
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "State=Filled" | 280x140 | column gap=6 justify=MIN align=MIN | at 916,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text | "Lurt" | text=body/md/regular
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "State=Error" | 280x140 | column gap=6 justify=MIN align=MIN | at 1216,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=danger-field | stroke=danger 2 inside
+            - TEXT "value" | 244x20 | w=fill h=hug | color=text | "Wrong value" | text=body/md/regular
+          - TEXT "helper" | 118x16 | w=hug h=hug | color=danger | "This field is required." | text=body/xs/regular
+        - COMPONENT "State=Disabled" | 280x140 | column gap=6 justify=MIN align=MIN | at 1516,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=disabled-bg | stroke=line 1 inside
+            - TEXT "value" | 246x20 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/md/regular
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
+  - FRAME "Examples" | 2050x229 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "form" | 2002x140 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": false, "Label": "Email", "Size": "MD", "State": "Default"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+      - <Text field {"Show label": true, "Trailing icon": true, "Leading icon": false, "Show helper": true, "Label": "Password", "Size": "MD", "State": "Filled"}> 280x84 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+      - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": true, "Label": "Search", "Size": "MD", "State": "Default"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+      - <Textarea {"Show helper": true, "Show label": true, "Label": "Description", "State": "Default"}> 280x140 | column gap=6 justify=MIN align=MIN | w=fixed h=hug

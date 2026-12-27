@@ -1,0 +1,420 @@
+# 07 Icons
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Icons / Light" | 1200x1279 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Icons" | 84x39 | w=hug h=hug | color=text | "Icons" | font=Inter Semi Bold 32
+  - TEXT "Lucide (ISC license), 24 px grid, 2 px stroke. Each icon is a component." | 1104x17 | w=fixed h=hug | color=text-muted | "Lucide (ISC license), 24 px grid, 2 px stroke. Each icon is a component." | font=Inter Regular 14
+  - FRAME "Navigation" | 1104x158 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Navigation" | 89x21 | w=hug h=hug | color=text | "Navigation" | font=Inter Semi Bold 17
+    - FRAME "Navigation" | 1056x69 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "house" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/house" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x9 | at 9,12 | stroke=text 2 center
+          - VECTOR "Vector" | 18x19.0 | at 3,2.0 | stroke=text 2 center
+        - TEXT "house" | 73x11 | w=fixed h=hug | color=text-muted | "house" | font=Inter Regular 9
+      - FRAME "menu" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/menu" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x0 | at 4,12 | stroke=text 2 center
+          - VECTOR "Vector" | 16x0 | at 4,6 | stroke=text 2 center
+          - VECTOR "Vector" | 16x0 | at 4,18 | stroke=text 2 center
+        - TEXT "menu" | 73x11 | w=fixed h=hug | color=text-muted | "menu" | font=Inter Regular 9
+      - FRAME "search" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/search" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x16 | at 3,3 | stroke=text 2 center
+          - VECTOR "Vector" | 4.3x4.3 | at 16.7,16.7 | stroke=text 2 center
+        - TEXT "search" | 73x11 | w=fixed h=hug | color=text-muted | "search" | font=Inter Regular 9
+      - FRAME "arrow-left" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/arrow-left" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 7x14 | at 5,5 | stroke=text 2 center
+          - VECTOR "Vector" | 14x0 | at 5,12 | stroke=text 2 center
+        - TEXT "arrow-left" | 73x11 | w=fixed h=hug | color=text-muted | "arrow-left" | font=Inter Regular 9
+      - FRAME "arrow-right" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/arrow-right" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x0 | at 5,12 | stroke=text 2 center
+          - VECTOR "Vector" | 7x14 | at 12,5 | stroke=text 2 center
+        - TEXT "arrow-right" | 73x11 | w=fixed h=hug | color=text-muted | "arrow-right" | font=Inter Regular 9
+      - FRAME "arrow-up" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/arrow-up" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x7 | at 5,5 | stroke=text 2 center
+          - VECTOR "Vector" | 0x14 | at 12,5 | stroke=text 2 center
+        - TEXT "arrow-up" | 73x11 | w=fixed h=hug | color=text-muted | "arrow-up" | font=Inter Regular 9
+      - FRAME "arrow-down" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/arrow-down" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 0x14 | at 12,5 | stroke=text 2 center
+          - VECTOR "Vector" | 14x7 | at 5,12 | stroke=text 2 center
+        - TEXT "arrow-down" | 73x11 | w=fixed h=hug | color=text-muted | "arrow-down" | font=Inter Regular 9
+      - FRAME "chevron-left" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/chevron-left" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x12 | at 9,6 | stroke=text 2 center
+        - TEXT "chevron-left" | 73x11 | w=fixed h=hug | color=text-muted | "chevron-left" | font=Inter Regular 9
+      - FRAME "chevron-right" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/chevron-right" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x12 | at 9,6 | stroke=text 2 center
+        - TEXT "chevron-right" | 73x11 | w=fixed h=hug | color=text-muted | "chevron-right" | font=Inter Regular 9
+      - FRAME "chevron-down" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/chevron-down" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 12x6 | at 6,9 | stroke=text 2 center
+        - TEXT "chevron-down" | 73x11 | w=fixed h=hug | color=text-muted | "chevron-down" | font=Inter Regular 9
+      - FRAME "chevron-up" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/chevron-up" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 12x6 | at 6,9 | stroke=text 2 center
+        - TEXT "chevron-up" | 73x11 | w=fixed h=hug | color=text-muted | "chevron-up" | font=Inter Regular 9
+      - FRAME "external-link" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/external-link" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x6 | at 15,3 | stroke=text 2 center
+          - VECTOR "Vector" | 11x11 | at 10,3 | stroke=text 2 center
+          - VECTOR "Vector" | 15x15 | at 3,6 | stroke=text 2 center
+        - TEXT "external-link" | 73x11 | w=fixed h=hug | color=text-muted | "external-link" | font=Inter Regular 9
+  - FRAME "Actions" | 1104x158 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Actions" | 63x21 | w=hug h=hug | color=text | "Actions" | font=Inter Semi Bold 17
+    - FRAME "Actions" | 1056x69 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "plus" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/plus" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x0 | at 5,12 | stroke=text 2 center
+          - VECTOR "Vector" | 0x14 | at 12,5 | stroke=text 2 center
+        - TEXT "plus" | 73x11 | w=fixed h=hug | color=text-muted | "plus" | font=Inter Regular 9
+      - FRAME "minus" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/minus" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x0 | at 5,12 | stroke=text 2 center
+        - TEXT "minus" | 73x11 | w=fixed h=hug | color=text-muted | "minus" | font=Inter Regular 9
+      - FRAME "x" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/x" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 12x12 | at 6,6 | stroke=text 2 center
+          - VECTOR "Vector" | 12x12 | at 6,6 | stroke=text 2 center
+        - TEXT "x" | 73x11 | w=fixed h=hug | color=text-muted | "x" | font=Inter Regular 9
+      - FRAME "check" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/check" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x11 | at 4,6 | stroke=text 2 center
+        - TEXT "check" | 73x11 | w=fixed h=hug | color=text-muted | "check" | font=Inter Regular 9
+      - FRAME "pencil" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/pencil" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.0x20.0 | at 2.0,2.0 | stroke=text 2 center
+          - VECTOR "Vector" | 4x4 | at 15,5 | stroke=text 2 center
+        - TEXT "pencil" | 73x11 | w=fixed h=hug | color=text-muted | "pencil" | font=Inter Regular 9
+      - FRAME "trash-2" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/trash-2" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x0 | at 3,6 | stroke=text 2 center
+          - VECTOR "Vector" | 14x16 | at 5,6 | stroke=text 2 center
+          - VECTOR "Vector" | 8x4 | at 8,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0x6 | at 10,11 | stroke=text 2 center
+          - VECTOR "Vector" | 0x6 | at 14,11 | stroke=text 2 center
+        - TEXT "trash-2" | 73x11 | w=fixed h=hug | color=text-muted | "trash-2" | font=Inter Regular 9
+      - FRAME "copy" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/copy" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x14 | at 8,8 | stroke=text 2 center
+          - VECTOR "Vector" | 14x14 | at 2,2 | stroke=text 2 center
+        - TEXT "copy" | 73x11 | w=fixed h=hug | color=text-muted | "copy" | font=Inter Regular 9
+      - FRAME "download" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/download" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x6 | at 3,15 | stroke=text 2 center
+          - VECTOR "Vector" | 10x5 | at 7,10 | stroke=text 2 center
+          - VECTOR "Vector" | 0x12 | at 12,3 | stroke=text 2 center
+        - TEXT "download" | 73x11 | w=fixed h=hug | color=text-muted | "download" | font=Inter Regular 9
+      - FRAME "upload" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/upload" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x6 | at 3,15 | stroke=text 2 center
+          - VECTOR "Vector" | 10x5 | at 7,3 | stroke=text 2 center
+          - VECTOR "Vector" | 0x12 | at 12,3 | stroke=text 2 center
+        - TEXT "upload" | 73x11 | w=fixed h=hug | color=text-muted | "upload" | font=Inter Regular 9
+      - FRAME "share-2" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/share-2" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x6 | at 15,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 3,9 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 15,16 | stroke=text 2 center
+          - VECTOR "Vector" | 6.83x3.98 | at 8.59,13.51 | stroke=text 2 center
+          - VECTOR "Vector" | 6.82x3.98 | at 8.59,6.51 | stroke=text 2 center
+        - TEXT "share-2" | 73x11 | w=fixed h=hug | color=text-muted | "share-2" | font=Inter Regular 9
+      - FRAME "refresh-cw" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/refresh-cw" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x9 | at 3,3 | stroke=text 2 center
+          - VECTOR "Vector" | 5x5 | at 16,3 | stroke=text 2 center
+          - VECTOR "Vector" | 18x9 | at 3,12 | stroke=text 2 center
+          - VECTOR "Vector" | 5x5 | at 3,16 | stroke=text 2 center
+        - TEXT "refresh-cw" | 73x11 | w=fixed h=hug | color=text-muted | "refresh-cw" | font=Inter Regular 9
+      - FRAME "filter" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/filter" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x18 | at 2,3 | stroke=text 2 center
+        - TEXT "filter" | 73x11 | w=fixed h=hug | color=text-muted | "filter" | font=Inter Regular 9
+  - FRAME "Status" | 1104x158 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Status" | 54x21 | w=hug h=hug | color=text | "Status" | font=Inter Semi Bold 17
+    - FRAME "Status" | 1056x69 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "info" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/info" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 12,12 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 12,8 | stroke=text 2 center
+        - TEXT "info" | 73x11 | w=fixed h=hug | color=text-muted | "info" | font=Inter Regular 9
+      - FRAME "circle-check" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/circle-check" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x4 | at 9,10 | stroke=text 2 center
+        - TEXT "circle-check" | 73x11 | w=fixed h=hug | color=text-muted | "circle-check" | font=Inter Regular 9
+      - FRAME "triangle-alert" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/triangle-alert" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.02x18.01 | at 1.98,2.99 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 12,9 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 12,17 | stroke=text 2 center
+        - TEXT "triangle-alert" | 73x11 | w=fixed h=hug | color=text-muted | "triangle-alert" | font=Inter Regular 9
+      - FRAME "circle-x" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/circle-x" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 9,9 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 9,9 | stroke=text 2 center
+        - TEXT "circle-x" | 73x11 | w=fixed h=hug | color=text-muted | "circle-x" | font=Inter Regular 9
+      - FRAME "circle-help" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/circle-help" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 5.83x6.0 | at 9.09,7.0 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 12,17 | stroke=text 2 center
+        - TEXT "circle-help" | 73x11 | w=fixed h=hug | color=text-muted | "circle-help" | font=Inter Regular 9
+      - FRAME "bell" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/bell" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x15 | at 3,2 | stroke=text 2 center
+          - VECTOR "Vector" | 3.4x1.01 | at 10.3,21 | stroke=text 2 center
+        - TEXT "bell" | 73x11 | w=fixed h=hug | color=text-muted | "bell" | font=Inter Regular 9
+      - FRAME "loader-circle" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/loader-circle" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x18 | at 3,3.0 | stroke=text 2 center
+        - TEXT "loader-circle" | 73x11 | w=fixed h=hug | color=text-muted | "loader-circle" | font=Inter Regular 9
+      - FRAME "clock" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/clock" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 4x8 | at 12,6 | stroke=text 2 center
+        - TEXT "clock" | 73x11 | w=fixed h=hug | color=text-muted | "clock" | font=Inter Regular 9
+      - FRAME "lock" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/lock" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x11 | at 3,11 | stroke=text 2 center
+          - VECTOR "Vector" | 10x9 | at 7,2 | stroke=text 2 center
+        - TEXT "lock" | 73x11 | w=fixed h=hug | color=text-muted | "lock" | font=Inter Regular 9
+      - FRAME "lock-open" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/lock-open" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x11 | at 3,11 | stroke=text 2 center
+          - VECTOR "Vector" | 9.9x9.01 | at 7.0,1.99 | stroke=text 2 center
+        - TEXT "lock-open" | 73x11 | w=fixed h=hug | color=text-muted | "lock-open" | font=Inter Regular 9
+      - FRAME "eye" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/eye" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.0x14.0 | at 2.0,5.0 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 9,9 | stroke=text 2 center
+        - TEXT "eye" | 73x11 | w=fixed h=hug | color=text-muted | "eye" | font=Inter Regular 9
+      - FRAME "eye-off" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/eye-off" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 11.27x9.84 | at 10.73,5.0 | stroke=text 2 center
+          - VECTOR "Vector" | 5.08x5.08 | at 9.0,9.92 | stroke=text 2 center
+          - VECTOR "Vector" | 15.48x12.49 | at 2.0,6.51 | stroke=text 2 center
+          - VECTOR "Vector" | 20x20 | at 2,2 | stroke=text 2 center
+        - TEXT "eye-off" | 73x11 | w=fixed h=hug | color=text-muted | "eye-off" | font=Inter Regular 9
+  - FRAME "Content" | 1104x158 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Content" | 67x21 | w=hug h=hug | color=text | "Content" | font=Inter Semi Bold 17
+    - FRAME "Content" | 1056x69 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "file" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/file" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x20 | at 4,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 14,2 | stroke=text 2 center
+        - TEXT "file" | 73x11 | w=fixed h=hug | color=text-muted | "file" | font=Inter Regular 9
+      - FRAME "file-text" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/file-text" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x20 | at 4,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 14,2 | stroke=text 2 center
+          - VECTOR "Vector" | 2x0 | at 8,9 | stroke=text 2 center
+          - VECTOR "Vector" | 8x0 | at 8,13 | stroke=text 2 center
+          - VECTOR "Vector" | 8x0 | at 8,17 | stroke=text 2 center
+        - TEXT "file-text" | 73x11 | w=fixed h=hug | color=text-muted | "file-text" | font=Inter Regular 9
+      - FRAME "folder" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/folder" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x17 | at 2,3 | stroke=text 2 center
+        - TEXT "folder" | 73x11 | w=fixed h=hug | color=text-muted | "folder" | font=Inter Regular 9
+      - FRAME "image" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/image" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x18 | at 3,3 | stroke=text 2 center
+          - VECTOR "Vector" | 4x4 | at 7,7 | stroke=text 2 center
+          - VECTOR "Vector" | 15x9.67 | at 6,11.33 | stroke=text 2 center
+        - TEXT "image" | 73x11 | w=fixed h=hug | color=text-muted | "image" | font=Inter Regular 9
+      - FRAME "video" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/video" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x9.2 | at 16,7.37 | stroke=text 2 center
+          - VECTOR "Vector" | 14x12 | at 2,6 | stroke=text 2 center
+        - TEXT "video" | 73x11 | w=fixed h=hug | color=text-muted | "video" | font=Inter Regular 9
+      - FRAME "music" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/music" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 12x15 | at 9,3 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 3,15 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 15,13 | stroke=text 2 center
+        - TEXT "music" | 73x11 | w=fixed h=hug | color=text-muted | "music" | font=Inter Regular 9
+      - FRAME "link" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/link" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 11.94x12.94 | at 10,2.07 | stroke=text 2 center
+          - VECTOR "Vector" | 11.94x12.94 | at 2.06,8.99 | stroke=text 2 center
+        - TEXT "link" | 73x11 | w=fixed h=hug | color=text-muted | "link" | font=Inter Regular 9
+      - FRAME "paperclip" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/paperclip" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 19.44x19.99 | at 2.0,2.0 | stroke=text 2 center
+        - TEXT "paperclip" | 73x11 | w=fixed h=hug | color=text-muted | "paperclip" | font=Inter Regular 9
+      - FRAME "bookmark" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/bookmark" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x18 | at 5,3 | stroke=text 2 center
+        - TEXT "bookmark" | 73x11 | w=fixed h=hug | color=text-muted | "bookmark" | font=Inter Regular 9
+      - FRAME "tag" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/tag" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.0x20.0 | at 2,2 | stroke=text 2 center
+          - VECTOR "Vector" | 1x1 | at 7,7 | fill=text | stroke=text 2 center
+        - TEXT "tag" | 73x11 | w=fixed h=hug | color=text-muted | "tag" | font=Inter Regular 9
+      - FRAME "calendar" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/calendar" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 0x4 | at 8,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 16,2 | stroke=text 2 center
+          - VECTOR "Vector" | 18x18 | at 3,4 | stroke=text 2 center
+          - VECTOR "Vector" | 18x0 | at 3,10 | stroke=text 2 center
+        - TEXT "calendar" | 73x11 | w=fixed h=hug | color=text-muted | "calendar" | font=Inter Regular 9
+      - FRAME "map-pin" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/map-pin" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 16x20.0 | at 4,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 9,7 | stroke=text 2 center
+        - TEXT "map-pin" | 73x11 | w=fixed h=hug | color=text-muted | "map-pin" | font=Inter Regular 9
+  - FRAME "People and comms" | 1104x158 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "People and comms" | 156x21 | w=hug h=hug | color=text | "People and comms" | font=Inter Semi Bold 17
+    - FRAME "People and comms" | 1056x69 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "user" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/user" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x6 | at 5,15 | stroke=text 2 center
+          - VECTOR "Vector" | 8x8 | at 8,3 | stroke=text 2 center
+        - TEXT "user" | 73x11 | w=fixed h=hug | color=text-muted | "user" | font=Inter Regular 9
+      - FRAME "users" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/users" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x6 | at 2,15 | stroke=text 2 center
+          - VECTOR "Vector" | 8x8 | at 5,3 | stroke=text 2 center
+          - VECTOR "Vector" | 3x5.87 | at 19,15.13 | stroke=text 2 center
+          - VECTOR "Vector" | 3.01x7.75 | at 16,3.13 | stroke=text 2 center
+        - TEXT "users" | 73x11 | w=fixed h=hug | color=text-muted | "users" | font=Inter Regular 9
+      - FRAME "user-plus" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/user-plus" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x6 | at 2,15 | stroke=text 2 center
+          - VECTOR "Vector" | 8x8 | at 5,3 | stroke=text 2 center
+          - VECTOR "Vector" | 0x6 | at 19,8 | stroke=text 2 center
+          - VECTOR "Vector" | 6x0 | at 16,11 | stroke=text 2 center
+        - TEXT "user-plus" | 73x11 | w=fixed h=hug | color=text-muted | "user-plus" | font=Inter Regular 9
+      - FRAME "mail" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/mail" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x16 | at 2,4 | stroke=text 2 center
+          - VECTOR "Vector" | 20x6.0 | at 2,7 | stroke=text 2 center
+        - TEXT "mail" | 73x11 | w=fixed h=hug | color=text-muted | "mail" | font=Inter Regular 9
+      - FRAME "message-circle" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/message-circle" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 19.01x19.01 | at 2,2.99 | stroke=text 2 center
+        - TEXT "message-circle" | 73x11 | w=fixed h=hug | color=text-muted | "message-circle" | font=Inter Regular 9
+      - FRAME "message-square" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/message-square" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18x18 | at 3,3 | stroke=text 2 center
+        - TEXT "message-square" | 73x11 | w=fixed h=hug | color=text-muted | "message-square" | font=Inter Regular 9
+      - FRAME "send" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/send" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.0x20.0 | at 2.0,2.0 | stroke=text 2 center
+          - VECTOR "Vector" | 10.94x10.94 | at 10.91,2.15 | stroke=text 2 center
+        - TEXT "send" | 73x11 | w=fixed h=hug | color=text-muted | "send" | font=Inter Regular 9
+      - FRAME "phone" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/phone" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 19.89x19.93 | at 2.11,2.0 | stroke=text 2 center
+        - TEXT "phone" | 73x11 | w=fixed h=hug | color=text-muted | "phone" | font=Inter Regular 9
+      - FRAME "heart" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/heart" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x18 | at 2,3 | stroke=text 2 center
+        - TEXT "heart" | 73x11 | w=fixed h=hug | color=text-muted | "heart" | font=Inter Regular 9
+      - FRAME "star" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/star" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20.0x19.07 | at 2.0,2.0 | stroke=text 2 center
+        - TEXT "star" | 73x11 | w=fixed h=hug | color=text-muted | "star" | font=Inter Regular 9
+      - FRAME "thumbs-up" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/thumbs-up" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 0x12 | at 7,10 | stroke=text 2 center
+          - VECTOR "Vector" | 19.83x20 | at 2,2 | stroke=text 2 center
+        - TEXT "thumbs-up" | 73x11 | w=fixed h=hug | color=text-muted | "thumbs-up" | font=Inter Regular 9
+      - FRAME "at-sign" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/at-sign" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 8x8 | at 8,8 | stroke=text 2 center
+          - VECTOR "Vector" | 20.0x20.0 | at 2.0,2.0 | stroke=text 2 center
+        - TEXT "at-sign" | 73x11 | w=fixed h=hug | color=text-muted | "at-sign" | font=Inter Regular 9
+  - FRAME "Interface" | 1104x169 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Interface" | 75x21 | w=hug h=hug | color=text | "Interface" | font=Inter Semi Bold 17
+    - FRAME "Interface" | 1056x80 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "settings" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/settings" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18.04x20 | at 2.98,2 | stroke=text 2 center
+          - VECTOR "Vector" | 6x6 | at 9,9 | stroke=text 2 center
+        - TEXT "settings" | 73x11 | w=fixed h=hug | color=text-muted | "settings" | font=Inter Regular 9
+      - FRAME "sliders-horizontal" | 80x80 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/sliders-horizontal" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 7x0 | at 14,4 | stroke=text 2 center
+          - VECTOR "Vector" | 7x0 | at 3,4 | stroke=text 2 center
+          - VECTOR "Vector" | 9x0 | at 12,12 | stroke=text 2 center
+          - VECTOR "Vector" | 5x0 | at 3,12 | stroke=text 2 center
+          - VECTOR "Vector" | 5x0 | at 16,20 | stroke=text 2 center
+          - VECTOR "Vector" | 9x0 | at 3,20 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 14,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 8,10 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 16,18 | stroke=text 2 center
+        - TEXT "sliders-horizontal" | 73x22 | w=fixed h=hug | color=text-muted | "sliders-horizontal" | font=Inter Regular 9
+      - FRAME "ellipsis" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/ellipsis" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 2x2 | at 11,11 | stroke=text 2 center
+          - VECTOR "Vector" | 2x2 | at 18,11 | stroke=text 2 center
+          - VECTOR "Vector" | 2x2 | at 4,11 | stroke=text 2 center
+        - TEXT "ellipsis" | 73x11 | w=fixed h=hug | color=text-muted | "ellipsis" | font=Inter Regular 9
+      - FRAME "ellipsis-vertical" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/ellipsis-vertical" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 2x2 | at 11,11 | stroke=text 2 center
+          - VECTOR "Vector" | 2x2 | at 11,4 | stroke=text 2 center
+          - VECTOR "Vector" | 2x2 | at 11,18 | stroke=text 2 center
+        - TEXT "ellipsis-vertical" | 73x11 | w=fixed h=hug | color=text-muted | "ellipsis-vertical" | font=Inter Regular 9
+      - FRAME "layout-grid" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/layout-grid" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 7x7 | at 3,3 | stroke=text 2 center
+          - VECTOR "Vector" | 7x7 | at 14,3 | stroke=text 2 center
+          - VECTOR "Vector" | 7x7 | at 14,14 | stroke=text 2 center
+          - VECTOR "Vector" | 7x7 | at 3,14 | stroke=text 2 center
+        - TEXT "layout-grid" | 73x11 | w=fixed h=hug | color=text-muted | "layout-grid" | font=Inter Regular 9
+      - FRAME "list" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/list" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 0.01x0 | at 3,12 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 3,18 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 3,6 | stroke=text 2 center
+          - VECTOR "Vector" | 13x0 | at 8,12 | stroke=text 2 center
+          - VECTOR "Vector" | 13x0 | at 8,18 | stroke=text 2 center
+          - VECTOR "Vector" | 13x0 | at 8,6 | stroke=text 2 center
+        - TEXT "list" | 73x11 | w=fixed h=hug | color=text-muted | "list" | font=Inter Regular 9
+      - FRAME "sun" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/sun" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 8x8 | at 8,8 | stroke=text 2 center
+          - VECTOR "Vector" | 0x2 | at 12,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0x2 | at 12,20 | stroke=text 2 center
+          - VECTOR "Vector" | 1.41x1.41 | at 4.93,4.93 | stroke=text 2 center
+          - VECTOR "Vector" | 1.41x1.41 | at 17.66,17.66 | stroke=text 2 center
+          - VECTOR "Vector" | 2x0 | at 2,12 | stroke=text 2 center
+          - VECTOR "Vector" | 2x0 | at 20,12 | stroke=text 2 center
+          - VECTOR "Vector" | 1.41x1.41 | at 4.93,17.66 | stroke=text 2 center
+          - VECTOR "Vector" | 1.41x1.41 | at 17.66,4.93 | stroke=text 2 center
+        - TEXT "sun" | 73x11 | w=fixed h=hug | color=text-muted | "sun" | font=Inter Regular 9
+      - FRAME "moon" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/moon" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18.0x18.0 | at 3.0,3 | stroke=text 2 center
+        - TEXT "moon" | 73x11 | w=fixed h=hug | color=text-muted | "moon" | font=Inter Regular 9
+      - FRAME "monitor" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/monitor" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 20x14 | at 2,3 | stroke=text 2 center
+          - VECTOR "Vector" | 8x0 | at 8,21 | stroke=text 2 center
+          - VECTOR "Vector" | 0x4 | at 12,17 | stroke=text 2 center
+        - TEXT "monitor" | 73x11 | w=fixed h=hug | color=text-muted | "monitor" | font=Inter Regular 9
+      - FRAME "smartphone" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/smartphone" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 14x20 | at 5,2 | stroke=text 2 center
+          - VECTOR "Vector" | 0.01x0 | at 12,18 | stroke=text 2 center
+        - TEXT "smartphone" | 73x11 | w=fixed h=hug | color=text-muted | "smartphone" | font=Inter Regular 9
+      - FRAME "log-out" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/log-out" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 6x18 | at 3,3 | stroke=text 2 center
+          - VECTOR "Vector" | 5x10 | at 16,7 | stroke=text 2 center
+          - VECTOR "Vector" | 12x0 | at 9,12 | stroke=text 2 center
+        - TEXT "log-out" | 73x11 | w=fixed h=hug | color=text-muted | "log-out" | font=Inter Regular 9
+      - FRAME "zap" | 80x69 | column gap=10 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=hug | radius=12 | fill=surface-hover
+        - COMPONENT "icon/zap" | 24x24 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 18.01x20.01 | at 3.0,2.0 | stroke=text 2 center
+        - TEXT "zap" | 73x11 | w=fixed h=hug | color=text-muted | "zap" | font=Inter Regular 9

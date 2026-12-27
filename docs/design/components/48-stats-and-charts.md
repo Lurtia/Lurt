@@ -1,0 +1,212 @@
+# 48 Stats and charts
+
+## Component API
+
+### Stat tile
+```json
+{"name":"Stat tile","type":"COMPONENT_SET","properties":{"Label#11:2070":{"type":"TEXT","defaultValue":"Active users"},"Value#11:2074":{"type":"TEXT","defaultValue":"12,480"},"Trend":{"type":"VARIANT","defaultValue":"Up","variantOptions":["Up","Down","Flat"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Stats and charts / Light" | 1232x1617 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Stats and charts" | 255x39 | w=hug h=hug | color=text | "Stats and charts" | font=Inter Semi Bold 32
+  - TEXT "Headline numbers first, then one question per chart. Hover shows exact values." | 526x17 | w=hug h=hug | color=text-muted | "Headline numbers first, then one question per chart. Hover shows exact values." | font=Inter Regular 14
+  - FRAME "Stat tile" | 1136x329 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Stat tile" | 64x21 | w=hug h=hug | color=text | "Stat tile" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 994x240 | w=fixed h=fixed
+      - COMPONENT_SET "Stat tile" | 824x212 | at 170,28 | radius=5 | clip
+        - COMPONENT "Trend=Up" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | at 16,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+            - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - icon/users 16px color=text-muted
+          - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+          - FRAME "delta" | 143x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "pill" | 58x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+              - icon/arrow-up 12px color=success
+              - TEXT "delta" | 24x15 | w=hug h=hug | color=success | "12%" | font=Inter Semi Bold 12
+            - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - COMPONENT "Trend=Down" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | at 280,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+            - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - icon/users 16px color=text-muted
+          - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+          - FRAME "delta" | 138x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "pill" | 53x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=danger-soft
+              - icon/arrow-down 12px color=danger
+              - TEXT "delta" | 19x15 | w=hug h=hug | color=danger | "4%" | font=Inter Semi Bold 12
+            - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - COMPONENT "Trend=Flat" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | at 544,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+            - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+              - icon/users 16px color=text-muted
+          - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+          - FRAME "delta" | 138x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "pill" | 53x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - icon/arrow-right 12px color=text-muted
+              - TEXT "delta" | 19x15 | w=hug h=hug | color=text-muted | "0%" | font=Inter Semi Bold 12
+            - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+  - FRAME "Examples" | 1136x1064 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "tiles" | 1088x198 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "stat" | 260x198 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 220x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+          - TEXT "label" | 180x16 | w=fill h=hug | color=text-muted | "Revenue" | font=Inter Medium 13
+          - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+            - icon/tag 16px color=text-muted
+        - TEXT "value" | 126x36 | w=hug h=hug | color=text | "$48,200" | font=Inter Semi Bold 30
+        - FRAME "delta" | 143x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "pill" | 58x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+            - icon/arrow-up 12px color=success
+            - TEXT "delta" | 24x15 | w=hug h=hug | color=success | "12%" | font=Inter Semi Bold 12
+          - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - FRAME "spark" | 220x36 | w=fixed h=fixed
+          - VECTOR "path" | 216x32 | at 2,2 | stroke=chart-1 2 center
+      - FRAME "stat" | 260x198 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 220x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+          - TEXT "label" | 180x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+          - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+            - icon/users 16px color=text-muted
+        - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+        - FRAME "delta" | 137x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "pill" | 52x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+            - icon/arrow-up 12px color=success
+            - TEXT "delta" | 18x15 | w=hug h=hug | color=success | "8%" | font=Inter Semi Bold 12
+          - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - FRAME "spark" | 220x36 | w=fixed h=fixed
+          - VECTOR "path" | 216x32 | at 2,2 | stroke=chart-1 2 center
+      - FRAME "stat" | 260x198 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 220x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+          - TEXT "label" | 180x16 | w=fill h=hug | color=text-muted | "Churn" | font=Inter Medium 13
+          - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+            - icon/log-out 16px color=text-muted
+        - TEXT "value" | 65x36 | w=hug h=hug | color=text | "2.1%" | font=Inter Semi Bold 30
+        - FRAME "delta" | 149x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "pill" | 64x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+            - icon/arrow-down 12px color=success
+            - TEXT "delta" | 30x15 | w=hug h=hug | color=success | "0.4%" | font=Inter Semi Bold 12
+          - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - FRAME "spark" | 220x36 | w=fixed h=fixed
+          - VECTOR "path" | 216x32 | at 2,2 | stroke=chart-1 2 center
+      - FRAME "stat" | 260x198 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 220x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+          - TEXT "label" | 180x16 | w=fill h=hug | color=text-muted | "Open tasks" | font=Inter Medium 13
+          - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+            - icon/list 16px color=text-muted
+        - TEXT "value" | 40x36 | w=hug h=hug | color=text | "64" | font=Inter Semi Bold 30
+        - FRAME "delta" | 138x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "pill" | 53x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+            - icon/arrow-right 12px color=text-muted
+            - TEXT "delta" | 19x15 | w=hug h=hug | color=text-muted | "0%" | font=Inter Semi Bold 12
+          - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+        - FRAME "spark" | 220x36 | w=fixed h=fixed
+          - VECTOR "path" | 216x32 | at 2,2 | stroke=chart-1 2 center
+    - FRAME "charts" | 1088x343 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Revenue by month" | 536x343 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 235x39 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+          - TEXT "Revenue by month" | 144x19 | w=hug h=hug | color=text | "Revenue by month" | font=Inter Semi Bold 16
+          - TEXT "Last 6 months, in thousands of dollars" | 235x16 | w=hug h=hug | color=text-muted | "Last 6 months, in thousands of dollars" | font=Inter Regular 13
+        - FRAME "plot" | 488x240 | w=fixed h=fixed
+          - FRAME "grid" | 448x1 | at 40,216 | fill=divider
+          - TEXT "0" | 7x13 | at 0,209 | color=text-muted | "0" | font=Inter Regular 11
+          - FRAME "grid" | 448x1 | at 40,164 | fill=divider
+          - TEXT "15" | 12x13 | at 0,157 | color=text-muted | "15" | font=Inter Regular 11
+          - FRAME "grid" | 448x1 | at 40,112 | fill=divider
+          - TEXT "30" | 14x13 | at 0,105 | color=text-muted | "30" | font=Inter Regular 11
+          - FRAME "grid" | 448x1 | at 40,60 | fill=divider
+          - TEXT "45" | 14x13 | at 0,53 | color=text-muted | "45" | font=Inter Regular 11
+          - FRAME "grid" | 448x1 | at 40,8 | fill=divider
+          - TEXT "60" | 14x13 | at 0,1 | color=text-muted | "60" | font=Inter Regular 11
+          - FRAME "bar" | 32x97 | at 61,119 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Jul" | 15x13 | at 68,226 | color=text-muted | "Jul" | font=Inter Regular 11
+          - FRAME "bar" | 32x118 | at 136,98 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Aug" | 21x13 | at 143,226 | color=text-muted | "Aug" | font=Inter Regular 11
+          - FRAME "bar" | 32x107 | at 211,109 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Sep" | 21x13 | at 218,226 | color=text-muted | "Sep" | font=Inter Regular 11
+          - FRAME "bar" | 32x146 | at 285,70 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Oct" | 19x13 | at 292,226 | color=text-muted | "Oct" | font=Inter Regular 11
+          - FRAME "tooltip" | 79x47 | column gap=2 pad=8 12 8 12 justify=MIN align=MIN | at 265,18 | radius=12 | fill=text
+            - TEXT "October" | 43x13 | w=hug h=hug | color=bg | "October" | font=Inter Regular 11
+            - TEXT "$42,000" | 55x16 | w=hug h=hug | color=bg | "$42,000" | font=Inter Semi Bold 13
+          - FRAME "bar" | 32x135 | at 360,81 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Nov" | 21x13 | at 367,226 | color=text-muted | "Nov" | font=Inter Regular 11
+          - FRAME "bar" | 32x166 | at 435,50 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+          - TEXT "Dec" | 21x13 | at 442,226 | color=text-muted | "Dec" | font=Inter Regular 11
+      - FRAME "Traffic by device" | 536x303 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "head" | 129x39 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+          - TEXT "Traffic by device" | 129x19 | w=hug h=hug | color=text | "Traffic by device" | font=Inter Semi Bold 16
+          - TEXT "This month" | 69x16 | w=hug h=hug | color=text-muted | "This month" | font=Inter Regular 13
+        - FRAME "body" | 488x200 | row gap=40 justify=MIN align=CENTER | w=fixed h=hug
+          - FRAME "donut" | 200x200 | w=fixed h=fixed
+            - VECTOR "path" | 126.56x172.0 | at 59.45,14.01 | stroke=chart-1 24 center
+            - VECTOR "path" | 43.7x140.5 | at 14.0,34.38 | stroke=chart-2 24 center
+            - VECTOR "path" | 53.04x19.1 | at 45.96,14.01 | stroke=chart-3 24 center
+            - FRAME "center" | 200x200 | column gap=2 justify=CENTER align=CENTER | at 0,0
+              - TEXT "24.8k" | 66x29 | w=hug h=hug | color=text | "24.8k" | font=Inter Semi Bold 24
+              - TEXT "visits" | 30x15 | w=hug h=hug | color=text-muted | "visits" | font=Inter Regular 12
+          - FRAME "legend" | 248x136 | column gap=2 justify=MIN align=MIN | w=fixed h=hug
+            - FRAME "row" | 248x44 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=row
+              - FRAME "key" | 10x10 | w=fixed h=fixed | radius=999 | fill=chart-1
+              - TEXT "Desktop" | 162x16 | w=fill h=hug | color=text | "Desktop" | font=Inter Medium 13
+              - TEXT "58%" | 28x16 | w=hug h=hug | color=text | "58%" | font=Inter Semi Bold 13
+            - FRAME "row" | 248x44 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+              - FRAME "key" | 10x10 | w=fixed h=fixed | radius=999 | fill=chart-2
+              - TEXT "Mobile" | 164x16 | w=fill h=hug | color=text | "Mobile" | font=Inter Medium 13
+              - TEXT "31%" | 26x16 | w=hug h=hug | color=text | "31%" | font=Inter Semi Bold 13
+            - FRAME "row" | 248x44 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=row
+              - FRAME "key" | 10x10 | w=fixed h=fixed | radius=999 | fill=chart-3
+              - TEXT "Tablet" | 166x16 | w=fill h=hug | color=text | "Tablet" | font=Inter Medium 13
+              - TEXT "11%" | 24x16 | w=hug h=hug | color=text | "11%" | font=Inter Semi Bold 13
+    - FRAME "Sign-ups" | 1088x394 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "head" | 161x39 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Sign-ups" | 71x19 | w=hug h=hug | color=text | "Sign-ups" | font=Inter Semi Bold 16
+        - TEXT "This year against last year" | 161x16 | w=hug h=hug | color=text-muted | "This year against last year" | font=Inter Regular 13
+      - FRAME "legend" | 129x15 | row gap=20 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "item" | 55x15 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "key" | 16x4 | w=fixed h=fixed | radius=999 | fill=chart-1
+          - TEXT "2026" | 31x15 | w=hug h=hug | color=text-muted | "2026" | font=Inter Medium 12
+        - FRAME "item" | 54x15 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "key" | 16x4 | w=fixed h=fixed | radius=999 | fill=chart-2
+          - TEXT "2025" | 30x15 | w=hug h=hug | color=text-muted | "2025" | font=Inter Medium 12
+      - FRAME "plot" | 1040x260 | w=fixed h=fixed
+        - FRAME "grid" | 1000x1 | at 40,236 | fill=divider
+        - TEXT "0" | 7x13 | at 0,229 | color=text-muted | "0" | font=Inter Regular 11
+        - FRAME "grid" | 1000x1 | at 40,179 | fill=divider
+        - TEXT "250" | 21x13 | at 0,172 | color=text-muted | "250" | font=Inter Regular 11
+        - FRAME "grid" | 1000x1 | at 40,122 | fill=divider
+        - TEXT "500" | 21x13 | at 0,115 | color=text-muted | "500" | font=Inter Regular 11
+        - FRAME "grid" | 1000x1 | at 40,65 | fill=divider
+        - TEXT "750" | 20x13 | at 0,58 | color=text-muted | "750" | font=Inter Regular 11
+        - FRAME "grid" | 1000x1 | at 40,8 | fill=divider
+        - TEXT "1000" | 26x13 | at 0,1 | color=text-muted | "1000" | font=Inter Regular 11
+        - VECTOR "area" | 976x207.5 | at 52,28.5 | fill=chart-1 | opacity=0.1
+        - VECTOR "path" | 976x77.6 | at 52,117.4 | stroke=chart-2 2 center
+        - VECTOR "path" | 976x157.3 | at 52,28.5 | stroke=chart-1 2 center
+        - TEXT "Jan" | 19x13 | at 42,246 | color=text-muted | "Jan" | font=Inter Regular 11
+        - TEXT "Feb" | 20x13 | at 131,246 | color=text-muted | "Feb" | font=Inter Regular 11
+        - TEXT "Mar" | 21x13 | at 219,246 | color=text-muted | "Mar" | font=Inter Regular 11
+        - TEXT "Apr" | 19x13 | at 308,246 | color=text-muted | "Apr" | font=Inter Regular 11
+        - TEXT "May" | 22x13 | at 397,246 | color=text-muted | "May" | font=Inter Regular 11
+        - TEXT "Jun" | 19x13 | at 486,246 | color=text-muted | "Jun" | font=Inter Regular 11
+        - TEXT "Jul" | 15x13 | at 574,246 | color=text-muted | "Jul" | font=Inter Regular 11
+        - TEXT "Aug" | 21x13 | at 663,246 | color=text-muted | "Aug" | font=Inter Regular 11
+        - TEXT "Sep" | 21x13 | at 752,246 | color=text-muted | "Sep" | font=Inter Regular 11
+        - TEXT "Oct" | 19x13 | at 841,246 | color=text-muted | "Oct" | font=Inter Regular 11
+        - TEXT "Nov" | 21x13 | at 929,246 | color=text-muted | "Nov" | font=Inter Regular 11
+        - TEXT "Dec" | 21x13 | at 1018,246 | color=text-muted | "Dec" | font=Inter Regular 11
+        - FRAME "crosshair" | 1x228 | at 762,8 | fill=line-input
+        - FRAME "dot" | 10x10 | at 757,85 | radius=999 | fill=chart-1 | stroke=surface-raised 2 outside
+        - FRAME "dot" | 10x10 | at 757,142 | radius=999 | fill=chart-2 | stroke=surface-raised 2 outside
+        - FRAME "tooltip" | 102x71 | column gap=4 pad=10 12 10 12 justify=MIN align=MIN | at 642,20 | radius=12 | fill=button-secondary | shadow=soft/5
+          - TEXT "September" | 58x13 | w=hug h=hug | color=text-muted | "September" | font=Inter Regular 11
+          - FRAME "v" | 78x15 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "key" | 8x8 | w=fixed h=fixed | radius=999 | fill=chart-1
+            - TEXT "2026" | 30x15 | w=hug h=hug | color=text-muted | "2026" | font=Inter Regular 12
+            - TEXT "640" | 24x15 | w=hug h=hug | color=text | "640" | font=Inter Semi Bold 12
+          - FRAME "v" | 78x15 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "key" | 8x8 | w=fixed h=fixed | radius=999 | fill=chart-2
+            - TEXT "2025" | 30x15 | w=hug h=hug | color=text-muted | "2025" | font=Inter Regular 12
+            - TEXT "390" | 24x15 | w=hug h=hug | color=text | "390" | font=Inter Semi Bold 12
