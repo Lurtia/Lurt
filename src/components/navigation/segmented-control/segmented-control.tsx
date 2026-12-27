@@ -6,12 +6,14 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { useIndicator } from '../../../lib/use-indicator';
@@ -45,10 +47,20 @@ export function SegmentedControl({
   className,
   size = 'md',
   fullWidth = false,
+  value,
+  defaultValue,
+  onValueChange,
   onKeyDown,
   children,
   ...props
 }: SegmentedControlProps) {
+  // Held here rather than by Base UI, so that a form reset can bring it back.
+  const [initial] = useState(() => defaultValue);
+  const [uncontrolled, setUncontrolled] = useState(initial);
+  const controlled = value !== undefined;
+  // null, not undefined: nothing selected is still a value the group is given.
+  const selected = (controlled ? value : (uncontrolled ?? null)) as string;
+
   const { ref, style, hidden } = useIndicator<HTMLDivElement>('[data-checked]');
 
   // A control inside a hidden panel measures as nothing: no pill until it shows,
@@ -76,6 +88,29 @@ export function SegmentedControl({
     previous.current = checked;
   }, [ref, position, hidden]);
 
+  // The inputs reset themselves with their form; the selection has to follow.
+  useEffect(() => {
+    const root = ref.current?.getRootNode();
+    if (!root) return;
+    const onReset = (event: Event) => {
+      // Later: a listener may still cancel, and the inputs reset after this.
+      setTimeout(() => {
+        if (event.defaultPrevented) return;
+        const inputs = [...(ref.current?.querySelectorAll('input') ?? [])].filter(
+          (input) => input.form === event.target,
+        );
+        if (inputs.length === 0) return;
+        if (!controlled) flushSync(() => setUncontrolled(initial));
+        // The reset unchecks them even where the value stays.
+        for (const input of inputs) {
+          input.checked = input.previousElementSibling?.getAttribute('aria-checked') === 'true';
+        }
+      });
+    };
+    root.addEventListener('reset', onReset, true);
+    return () => root.removeEventListener('reset', onReset, true);
+  }, [ref, controlled, initial]);
+
   // Base UI moves with the arrows only.
   const handleKeyDown = (event: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
     onKeyDown?.(event);
@@ -98,10 +133,18 @@ export function SegmentedControl({
         data-direction={direction}
         {...props}
         ref={ref}
+        value={selected}
+        onValueChange={(next, details) => {
+          onValueChange?.(next, details);
+          if (!details.isCanceled) setUncontrolled(next);
+        }}
         onKeyDown={handleKeyDown}
         className={cn(
           // The indicator sits between the hover fills and the labels.
           'relative isolate flex items-center gap-0.5 rounded-full bg-row p-1',
+          // The browser points its "required" bubble at a hidden input: from the
+          // bottom edge it opens under the control, not over the choices.
+          '[&>input]:bottom-0',
           'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
           fullWidth ? 'w-full' : 'w-max',
           className,
