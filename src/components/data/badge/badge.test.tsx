@@ -41,6 +41,29 @@ describe('Badge', () => {
     );
   });
 
+  it('takes text put together from several parts as one label', async () => {
+    const count = (n: number) => <Badge data-testid="badge">{n} seats</Badge>;
+    const { rerender } = render(count(3));
+    expect(badge()).toHaveTextContent(/^3 seats$/);
+    rerender(count(4));
+    await waitFor(() => expect(badge()).toHaveTextContent(/^4 seats$/));
+  });
+
+  it('is never wider than its container, and ends a long label in an ellipsis', () => {
+    render(<Badge data-testid="badge">A long label</Badge>);
+    expect(badge()).toHaveClass('max-w-full', 'overflow-clip');
+    expect(screen.getByText('A long label')).toHaveClass('truncate');
+  });
+
+  it('leaves elements in the label as they are', () => {
+    render(
+      <Badge>
+        <em>New</em>
+      </Badge>,
+    );
+    expect(screen.getByText('New').parentElement).not.toHaveClass('truncate');
+  });
+
   it('replaces a changed label', async () => {
     const { rerender } = render(<Badge data-testid="badge">Pending</Badge>);
     rerender(<Badge data-testid="badge">Deployed</Badge>);

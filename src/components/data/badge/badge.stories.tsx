@@ -78,6 +78,25 @@ const statuses = [
   { label: 'Deployed to production', tone: 'success', dot: false },
 ] as const;
 
+const long = 'Deployed to production in the Frankfurt region after three retries';
+
+/** In a narrow place a long label ends in an ellipsis; the badge stays a pill. */
+export const LongLabel: Story = {
+  render: function Render() {
+    const [isLong, setLong] = useState(true);
+    return (
+      <div className="flex w-90 flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Button variant="secondary" onClick={() => setLong(!isLong)}>
+          Toggle the long label
+        </Button>
+        <Badge dot tone="success">
+          {isLong ? long : 'Deployed'}
+        </Badge>
+      </div>
+    );
+  },
+};
+
 /** The label cross-fades, the width and colours ease, the dot slides in and out. */
 export const Motion: Story = {
   render: function Render() {
