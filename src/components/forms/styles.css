@@ -160,8 +160,11 @@
    3px clear of the focus border and in the same place in every state. It is
    placed from inside the border of its box: --field-loading-edge is that
    border's width. A segment 35% long crosses it in 1.4s, from the start of the
-   line to its end, and keeps doing so under reduced motion, as the spinner
-   does: it is the only sign of progress. Pair it with motion-fade. */
+   line to its end. It leaves slowly, speeds up and arrives slowly again, on the
+   curves of the spinner: between 0.45 and 1.55 of its average speed, never a
+   stop, and speed and acceleration match where one pass meets the next. Under
+   reduced motion it keeps crossing, at a steady pace, as the spinner keeps
+   turning: it is the only sign of progress. Pair it with motion-fade. */
 @utility field-loading {
   position: absolute;
   inset-inline: calc(24px - var(--field-loading-edge, 1px));
@@ -179,7 +182,11 @@
     width: 35%;
     border-radius: inherit;
     background-color: var(--lurt-accent);
-    animation: lurt-field-loading 1.4s linear infinite;
+    animation: lurt-field-loading 1.4s infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: lurt-field-loading-steady 1.4s linear infinite;
+    }
   }
 
   @variant rtl {
@@ -198,6 +205,20 @@
 /* From just off one end to just off the other. The distances are in widths of
    the segment. */
 @keyframes lurt-field-loading {
+  0% {
+    translate: -100%;
+    animation-timing-function: cubic-bezier(0.5, 0.225, 0.5, 0.225);
+  }
+  50% {
+    translate: calc((100% / 0.35 - 100%) / 2);
+    animation-timing-function: cubic-bezier(0.5, 0.775, 0.5, 0.775);
+  }
+  100% {
+    translate: calc(100% / 0.35);
+  }
+}
+
+@keyframes lurt-field-loading-steady {
   from {
     translate: -100%;
   }

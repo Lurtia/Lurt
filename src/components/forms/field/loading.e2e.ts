@@ -109,14 +109,57 @@ for (const dir of ['ltr', 'rtl'] as const) {
   });
 }
 
-test('keeps moving with reduced motion', async ({ page }) => {
-  await openStory(page, 'forms-field-loading--states', { reducedMotion: true });
-  const segment = page.locator(`${line('md-resting')} > span`);
-  const x = () => segment.evaluate((element) => element.getBoundingClientRect().x);
-  const first = await x();
-  await page.waitForTimeout(200);
-  expect(await x()).not.toBe(first);
-});
+/**
+ * How far the segment goes on each 60Hz frame of two passes, in average frames.
+ * The animation is set to each moment in turn, so no frame is skipped on a busy
+ * machine.
+ */
+function speedPerFrame(page: Page, name: string) {
+  return page.locator(`${line(name)} > span`).evaluate((segment) => {
+    const [animation] = segment.getAnimations();
+    animation!.pause();
+    // 84 frames a pass, and the segment goes 135% of the line in each.
+    const average = (segment.parentElement!.getBoundingClientRect().width * 1.35) / 84;
+    const places: number[] = [];
+    for (let frame = 0; frame <= 168; frame++) {
+      animation!.currentTime = (frame * 1000) / 60;
+      places.push(segment.getBoundingClientRect().left);
+    }
+    animation!.play();
+    // Where one pass ends and the next begins it is off the line, at the other end.
+    return places
+      .slice(1)
+      .map((place, index) => Math.abs(place - places[index]!) / average)
+      .filter((_, index) => index % 84 !== 83);
+  });
+}
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`speeds up and slows down on its way, without a seam, ${dir}`, async ({ page }) => {
+    await openStory(page, 'forms-field-loading--states', { dir });
+    const speeds = await speedPerFrame(page, 'md-resting');
+    expect(Math.min(...speeds)).toBeGreaterThan(0.42);
+    expect(Math.min(...speeds)).toBeLessThan(0.5);
+    expect(Math.max(...speeds)).toBeGreaterThan(1.5);
+    expect(Math.max(...speeds)).toBeLessThan(1.58);
+    // It swells and eases: no step from one frame to the next is a jump.
+    const changes = speeds.slice(1).map((speed, index) => Math.abs(speed - speeds[index]!));
+    expect(Math.max(...changes)).toBeLessThan(0.08);
+    // The last frame of a pass moves as the first of the next does.
+    expect(speeds[82]!).toBeCloseTo(speeds[83]!, 1);
+  });
+
+  test(`crosses steadily under reduced motion, ${dir}`, async ({ page }) => {
+    await openStory(page, 'forms-field-loading--states', { dir, reducedMotion: true });
+    for (const speed of await speedPerFrame(page, 'md-resting')) expect(speed).toBeCloseTo(1, 1);
+    const segment = page.locator(`${line('md-resting')} > span`);
+    await expect(segment).toHaveCSS('animation-direction', dir === 'ltr' ? 'normal' : 'reverse');
+    const x = () => segment.evaluate((element) => element.getBoundingClientRect().x);
+    const first = await x();
+    await page.waitForTimeout(200);
+    expect(await x()).not.toBe(first);
+  });
+}
 
 test('lets every click through to the field', async ({ page }) => {
   await openStory(page, 'forms-field-loading--toggle');

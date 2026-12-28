@@ -49,7 +49,7 @@ Lurt is its own library. It must not look like Material Design.
 - A collapsible is one region under its own trigger; several in a set are an accordion.
 
 ## Loading fields
-- A field that is loading shows an indeterminate line inside it, never a spinner: 2px at every size, round ends, `accent`, no track. The segment is about 35% of the line and travels left to right, the other way in a right-to-left layout. One pass takes 1.4s, at a steady pace.
+- A field that is loading shows an indeterminate line inside it, never a spinner: 2px at every size, round ends, `accent`, no track. The segment is about 35% of the line and travels left to right, the other way in a right-to-left layout. One pass takes 1.4s: the segment leaves slowly, speeds up and arrives slowly again, on the curves of the spinner's turn, between 0.45 and 1.55 of its average speed, so it never stops and one pass runs into the next without a seam.
 - The line ends 5px above the field's bottom edge, 3px inside the 2px focus border, and stays there when the field is resting, focused or in error. It is 24px in from both sides.
 - Text, icons, clear and reveal buttons stay as they are. Nothing moves or resizes when loading starts.
 - Where addons, tags, chips or filled buttons sit in the bottom strip (input group, tags input, combobox, number input, chat composer), the line spans only the text area between them and follows it as it changes. A wrapped tags input has its tags above the strip and keeps the 24px inset.
@@ -85,4 +85,4 @@ Nothing appears, disappears or changes state abruptly.
 | Banner, floating bar | `base` · `emphasized` | `quick` · `exit` |
 | Accordion, indicator | `base` · `standard` | same |
 
-- With `prefers-reduced-motion`, nothing moves, scales or changes size; fades and colour changes stay. Decorative loops (shimmer, pulse) stop. A spinner keeps turning, at a steady pace, because it is the only sign of progress. For the same reason the field loading line keeps travelling, and the OTP wave, which only changes colour, keeps running.
+- With `prefers-reduced-motion`, nothing moves, scales or changes size; fades and colour changes stay. Decorative loops (shimmer, pulse) stop. A spinner keeps turning, at a steady pace, because it is the only sign of progress. For the same reason the field loading line keeps travelling, also at a steady pace, and the OTP wave, which only changes colour, keeps running.
