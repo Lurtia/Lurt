@@ -12,6 +12,15 @@ interface Place {
   height: number;
 }
 
+/** A pill on its way from one size to another. */
+interface Stretch {
+  animation: Animation;
+  /** Holds the label at its final width meanwhile, so that it does not rewrap. */
+  hold?: Animation;
+  from: { width: number; height: number };
+  to: { width: number; height: number };
+}
+
 const running = (animation?: Animation) =>
   animation !== undefined && animation.playState !== 'idle' && animation.playState !== 'finished';
 
@@ -46,8 +55,8 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
     // What the hook took out of the layout, and so may put back.
     const lifted = new WeakSet<Element>();
     const slides = new Map<HTMLElement, Animation>();
-    // Pills easing to a new width of their own, such as a title that arrived.
-    const stretches = new Map<HTMLElement, Animation>();
+    // Pills easing to a new size of their own, such as a title that arrived.
+    const stretches = new Map<HTMLElement, Stretch>();
     let resizes: Animation[] = [];
     let size = sizeOf(box);
     // Where the running resize set out from.
@@ -93,7 +102,14 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       }
     };
 
-    const busy = () => [...resizes, ...stretches.values()].some(running);
+    const busy = () =>
+      [...resizes, ...Array.from(stretches.values(), (stretch) => stretch.animation)].some(running);
+    const stopStretches = () => {
+      for (const { animation, hold } of stretches.values()) {
+        animation.cancel();
+        hold?.cancel();
+      }
+    };
     // Wrapping changes with the room there is, without a change to the crumbs.
     // A trail that is not shown has no places: what was last seen is kept, and
     // nothing moves from it when it is shown again with another path.
@@ -187,11 +203,15 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       resizes = [];
 
       const before = new Map(parts().map((element) => [element, places.get(element)]));
-      const widths = new Map<HTMLElement, number>();
-      for (const [element, animation] of stretches) {
-        if (running(animation)) widths.set(element, sizeOf(element).width);
-        animation.cancel();
-      }
+      const stretched = new Map(
+        Array.from(stretches)
+          .filter(([, stretch]) => running(stretch.animation))
+          .map(([element, stretch]) => [
+            element,
+            { ...stretch, drawn: sizeOf(element), elapsed: stretch.animation.currentTime },
+          ]),
+      );
+      stopStretches();
       stretches.clear();
       if (hidden()) {
         unseen = true;
@@ -242,20 +262,45 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
         const now = places.get(element);
         if (!was || !now || isLeaving(element)) continue;
 
-        // A pill whose label changed eases to its width. The margin keeps the
-        // room it takes at the final size, so no line rewraps on the way; a
-        // label on more than one line rewraps at once.
-        const width = widths.get(element) ?? was.width;
-        if (!same(width, now.width) && element.offsetHeight <= 36) {
-          const frame = (value: number) => ({
-            width: `${value}px`,
-            minWidth: `${value}px`,
-            marginInlineEnd: `${now.width - value}px`,
-            justifyContent: 'flex-start',
-            whiteSpace: 'nowrap',
+        // A pill whose label changed eases to its size. The margins keep the
+        // room it takes at the final one, so no line rewraps on the way. A
+        // label that is not text eases its width only where it ends on one
+        // line, or it would rewrap on every frame.
+        const last = stretched.get(element);
+        const onWay = last && same(last.to.width, now.width) && same(last.to.height, now.height);
+        const start = last ? (onWay ? last.from : last.drawn) : was;
+        const label = element.querySelector<HTMLElement>(':scope > [data-crumb-label]');
+        const wider = (label || now.height <= 36) && !same(start.width, now.width);
+        const taller = !same(start.height, now.height);
+        if (wider || taller) {
+          const frame = ({ width, height }: Stretch['to']) => ({
+            ...(wider && {
+              width: `${width}px`,
+              minWidth: `${width}px`,
+              marginInlineEnd: `${now.width - width}px`,
+              justifyContent: 'flex-start',
+              whiteSpace: 'nowrap',
+            }),
+            ...(taller && {
+              height: `${height}px`,
+              minHeight: `${height}px`,
+              marginBottom: `${now.height - height}px`,
+            }),
             overflow: 'clip',
           });
-          stretches.set(element, element.animate([frame(width), frame(now.width)], timing));
+          const to = { width: now.width, height: now.height };
+          let hold: Animation | undefined;
+          if (wider && label) {
+            const width = `${sizeOf(label).width}px`;
+            const still = { width, minWidth: width, flexShrink: 0 };
+            hold = label.animate([still, still], timing);
+          }
+          const animation = element.animate([frame(start), frame(to)], timing);
+          if (onWay) {
+            animation.currentTime = last.elapsed;
+            if (hold) hold.currentTime = last.elapsed;
+          }
+          stretches.set(element, { animation, hold, from: start, to });
         }
 
         // Where the layout has not moved it, a running slide carries on.
@@ -283,9 +328,8 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       observer.disconnect();
       box.removeEventListener('focusin', onFocusIn);
       box.removeEventListener('focusout', onFocusOut);
-      for (const animation of [...resizes, ...slides.values(), ...stretches.values()]) {
-        animation.cancel();
-      }
+      for (const animation of [...resizes, ...slides.values()]) animation.cancel();
+      stopStretches();
     };
   }, [ref]);
 }

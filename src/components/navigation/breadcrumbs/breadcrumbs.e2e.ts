@@ -317,7 +317,9 @@ test.describe('forced colours', () => {
   test('the current page and the trail stay marked', async ({ page }) => {
     await openStory(page, playground);
     const background = (name: string) =>
-      page.getByText(name).evaluate((element) => getComputedStyle(element).backgroundColor);
+      trail(page)
+        .locator('li > div > :last-child', { hasText: name })
+        .evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(await background('Members')).not.toBe(await background('Team'));
     await expect(trail(page).locator('> div')).toHaveCSS('outline-style', 'solid');
     await expect(trail(page).locator('> div')).toHaveCSS('outline-width', '1px');

@@ -64,8 +64,9 @@ describe('Breadcrumbs', () => {
     expect(onClick).toHaveBeenCalledOnce();
     // Text: an `a` without `href`, which is no link and takes no focus.
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('Here')).not.toHaveAttribute('href');
-    expect(screen.getByText('Here')).toHaveAttribute('aria-current', 'page');
+    const here = screen.getByText('Here').closest('a');
+    expect(here).not.toHaveAttribute('href');
+    expect(here).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders a router link given as render', () => {
@@ -143,7 +144,7 @@ describe('Breadcrumbs', () => {
     rerender(trail(['Home', 'Team']));
     await waitFor(() => expect(team).toHaveAttribute('tabindex', '-1'));
     expect(team).toHaveFocus();
-    expect(screen.getByText('Team')).toBe(team);
+    expect(screen.getByText('Team').closest('a')).toBe(team);
 
     // Gone again once the focus has moved on.
     act(() => team.blur());

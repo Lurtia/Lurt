@@ -15,11 +15,19 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { TransitionList } from '../transition-list';
 import { useTrailMotion } from './use-trail-motion';
 
 /** Whether a crumb starts the trail, and so has no separator before it. */
 const FirstCrumb = createContext(false);
+
+/** The label where it is text, which can be told apart from the next one. */
+function textOf(children: ReactNode) {
+  const parts = Children.toArray(children);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  return isText ? parts.join('') : '';
+}
 
 /**
  * The props of `nav`. Its name is "Breadcrumb"; replace it with `aria-label` to
@@ -89,7 +97,8 @@ export interface BreadcrumbProps extends Omit<useRender.ComponentProps<'a'>, 'cl
 
 /**
  * A link with `href`, a button with only `onClick`, otherwise text. `render`
- * swaps in a router link. `ref` and all other props go to the pill.
+ * swaps in a router link. `ref` and all other props go to the pill. A label
+ * given as text cross-fades when it changes.
  */
 export function Breadcrumb({
   className,
@@ -106,6 +115,7 @@ export function Breadcrumb({
   const tag = href === undefined && props.onClick ? 'button' : 'a';
   const interactive = href !== undefined || tag === 'button' || Boolean(render);
   const first = useContext(FirstCrumb);
+  const text = textOf(children);
 
   const pill = useRender({
     render,
@@ -143,7 +153,14 @@ export function Breadcrumb({
                 {icon}
               </span>
             ) : null}
-            {children}
+            {text ? (
+              // At the start, where the pill holds it while it changes width.
+              <span data-crumb-label className="min-w-0 text-start">
+                <Crossfade swapKey={text}>{text}</Crossfade>
+              </span>
+            ) : (
+              children
+            )}
           </>
         ),
       },
