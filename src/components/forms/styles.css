@@ -33,9 +33,10 @@
     outline-color: var(--lurt-accent);
   }
 
+  /* Not the hidden input of a disabled select in an addon of the field. */
   &[data-disabled],
   &:disabled,
-  &:has(input:disabled) {
+  &:has(input:disabled:not(:where([data-field-addon] *))) {
     border-color: var(--lurt-line);
     outline-color: transparent;
     background-color: var(--lurt-disabled-bg);
@@ -63,7 +64,7 @@
 
     &[data-disabled],
     &:disabled,
-    &:has(input:disabled) {
+    &:has(input:disabled:not(:where([data-field-addon] *))) {
       border-color: GrayText;
       outline-style: none;
     }

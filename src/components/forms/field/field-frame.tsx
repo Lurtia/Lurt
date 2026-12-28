@@ -108,10 +108,10 @@ export function FieldFrame({
                   // Not by data-invalid: a helper on its way out would turn red.
                   error === true && 'text-danger',
                   'group-data-disabled/field:text-disabled-text',
-                  // A disabled <fieldset> around the field.
-                  'group-has-[input:disabled,textarea:disabled]/field:text-disabled-text',
+                  // A disabled <fieldset> around the field; a disabled addon alone is not it.
+                  'group-has-[input:disabled:not(:where([data-field-addon]_*)),textarea:disabled]/field:text-disabled-text',
                   'forced-colors:group-data-disabled/field:text-[GrayText]',
-                  'forced-colors:group-has-[input:disabled,textarea:disabled]/field:text-[GrayText]',
+                  'forced-colors:group-has-[input:disabled:not(:where([data-field-addon]_*)),textarea:disabled]/field:text-[GrayText]',
                 )}
               >
                 {changing(helper)}
