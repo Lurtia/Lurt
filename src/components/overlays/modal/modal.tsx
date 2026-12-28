@@ -86,6 +86,12 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   description?: ReactNode;
   /** The glyph in the round mark of a `danger` modal; `null` leaves the mark out. @default <Trash2 /> */
   icon?: ReactNode;
+  /**
+   * The body, under the description. What is added to it or removed from it
+   * while the dialog is open fades and makes room, as do the actions; a change
+   * deeper inside one child is that child's to animate.
+   */
+  children?: ReactNode;
   /** The buttons, aligned to the end. */
   actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
@@ -242,14 +248,17 @@ export function ModalContent({
           </EaseHeight>
           <EaseHeight>
             <Presence present={hasBody}>
-              <div ref={bodyRef} className="flex flex-col gap-4 pt-4 motion-fade">
+              <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
                 {children}
               </div>
             </Presence>
           </EaseHeight>
           <EaseHeight>
             <Presence present={hasActions}>
-              <div ref={actionsRef} className="flex flex-wrap justify-end gap-2 pt-4 motion-fade">
+              <div
+                ref={actionsRef}
+                className="relative flex flex-wrap justify-end gap-2 pt-4 motion-fade"
+              >
                 {actions}
               </div>
             </Presence>

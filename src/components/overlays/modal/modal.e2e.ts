@@ -164,6 +164,114 @@ for (const slowDown of [1, 4]) {
   });
 }
 
+// What joins or leaves between other things, and what has to make room for it.
+const around = {
+  popup: '[role="dialog"]',
+  save: '[role="dialog"] .justify-end button:not([data-row])',
+};
+const rows: Record<string, Record<string, string>> = {
+  'Work account': {
+    ...around,
+    company: '[data-row="company"]',
+    below: '[role="dialog"] [role="checkbox"]',
+  },
+  'Came from the list': { ...around, back: '[data-row="back"]' },
+};
+
+async function openProfile(page: Page, reducedMotion = false) {
+  await openStory(page, 'overlays-modal--rows-come-and-go', { reducedMotion });
+  await button(page, 'Profile').click();
+  await opened(page);
+}
+
+const box = (page: Page, name: string) => page.getByRole('checkbox', { name });
+
+// In and out again.
+const toggles = ['Work account', 'Work account', 'Came from the list', 'Came from the list'] as const;
+
+for (const slowDown of [1, 4]) {
+  test(`rows join and leave smoothly, slowed ${slowDown} times`, async ({ page }) => {
+    await openProfile(page);
+    for (const name of toggles) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: rows[name]!,
+          action: () => box(page, name).click(),
+          slowDown,
+        }),
+      );
+      await expect(page.locator('[data-leaving]')).toHaveCount(0);
+    }
+  });
+}
+
+test('a row turned back halfway leaves from where it was', async ({ page }) => {
+  await openProfile(page);
+  const recording = await recordMotion(page, {
+    targets: rows['Work account']!,
+    action: async () => {
+      await box(page, 'Work account').click();
+      await page.waitForTimeout(300);
+      await box(page, 'Work account').click();
+    },
+  });
+  // Turning back is meant to move against the first direction.
+  await expectSmooth(recording, { ignore: ['jitter', 'backward'] });
+  await expect(page.locator('[data-leaving]')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Company' })).toHaveCount(0);
+});
+
+test('rows only fade under reduced motion', async ({ page }) => {
+  await openProfile(page, true);
+  for (const name of toggles) {
+    const targets: Record<string, string> =
+      name === 'Work account' ? { company: '[data-row="company"]' } : { back: '[data-row="back"]' };
+    await expectSmooth(
+      await recordMotion(page, { targets, action: () => box(page, name).click() }),
+      { reducedMotion: true },
+    );
+    await expect(page.locator('[data-leaving]')).toHaveCount(0);
+  }
+});
+
+test('leaves a picture of a removed row that cannot be used', async ({ page }) => {
+  await openProfile(page);
+  await page.addStyleTag({ content: ':root { --lurt-duration-base: 2s }' });
+  await box(page, 'Work account').click();
+  await page.getByRole('textbox', { name: 'Company' }).fill('Lurtia');
+  await box(page, 'Work account').click();
+  const ghost = page.locator('[data-leaving]');
+  await expect(ghost).toHaveCount(1);
+  expect(
+    await ghost.evaluate((element) => ({
+      inert: (element as HTMLElement).inert,
+      hidden: element.getAttribute('aria-hidden'),
+      ids: element.querySelectorAll('[id], [name]').length,
+      inForm: element.querySelector('input')!.form !== null,
+      value: element.querySelector('input')!.value,
+    })),
+  ).toEqual({ inert: true, hidden: 'true', ids: 0, inForm: false, value: 'Lurtia' });
+  await expect(page.getByRole('textbox', { name: 'Company' })).toHaveCount(0);
+  await expect(ghost).toHaveCount(0);
+});
+
+test('does not jump when a dialog scrolled to its end loses a row', async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 320 });
+  await openProfile(page);
+  await box(page, 'Work account').click();
+  await expect(page.locator('[data-row="company"]')).toHaveCSS('opacity', '1');
+  await settle(page);
+  await dialog(page).evaluate((element) => {
+    element.parentElement!.scrollTop = element.parentElement!.scrollHeight;
+  });
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { popup: '[role="dialog"]', save: around.save },
+      action: () => box(page, 'Work account').click(),
+    }),
+  );
+});
+
 test('keeps one copy of the content when it changes faster than it fades', async ({ page }) => {
   await openSteps(page);
   for (let index = 0; index < 4; index++) {

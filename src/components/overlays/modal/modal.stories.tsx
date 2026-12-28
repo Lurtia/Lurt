@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
+import { Checkbox } from '../../forms/checkbox';
 import { Select } from '../../forms/select';
 import { TextField } from '../../forms/text-field';
 import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalType } from './modal';
@@ -214,6 +215,41 @@ function Steps() {
 
 /** Content that changes while the modal is open: its height eases. */
 export const ContentChanges: Story = { render: () => <Steps /> };
+
+function Profile() {
+  const [work, setWork] = useState(false);
+  const [back, setBack] = useState(false);
+  return (
+    <Modal onOpenChangeComplete={(open) => !open && (setWork(false), setBack(false))}>
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Profile</ModalTrigger>
+      <ModalContent
+        title="Profile"
+        actions={
+          <>
+            {back ? (
+              <Button variant="ghost" size="md" data-row="back" onClick={() => setBack(false)}>
+                Back
+              </Button>
+            ) : null}
+            <ModalClose render={<Button size="md" />}>Save</ModalClose>
+          </>
+        }
+      >
+        <TextField size="md" label="Name" />
+        {work ? (
+          <div data-row="company">
+            <TextField size="md" label="Company" />
+          </div>
+        ) : null}
+        <Checkbox label="Work account" checked={work} onCheckedChange={setWork} />
+        <Checkbox label="Came from the list" checked={back} onCheckedChange={setBack} />
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** A field joins and leaves the middle of a form, and a button the row of actions. */
+export const RowsComeAndGo: Story = { render: () => <Profile /> };
 
 /** A select and a second modal inside a modal. Escape closes the top one only. */
 export const Nested: Story = {
