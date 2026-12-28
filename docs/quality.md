@@ -75,7 +75,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Menu, ContextMenu | [Menu and menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) |
 | Tabs | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | Breadcrumbs | [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) |
-| Pagination, Sidebar, BottomNavigation | navigation landmark with `aria-current` |
+| TabLinks, Pagination, Sidebar, BottomNavigation | navigation landmark with `aria-current` |
 | Avatar, Badge, Divider, KeyboardKey, EmptyState | semantics of their content; images and separators named or hidden |
 
 ## Commands

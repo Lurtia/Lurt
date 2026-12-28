@@ -15,7 +15,7 @@ const VariantContext = createContext<TabsVariant>('underline');
 
 // Ring in forced colours, where the focus shadow is dropped. Not outline-hidden:
 // that draws its outline there whether or not the part has focus.
-const focus = cn(
+export const focus = cn(
   'outline-none focus-visible:shadow-focus-accent',
   'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid',
   'forced-colors:focus-visible:outline-[Highlight]',
