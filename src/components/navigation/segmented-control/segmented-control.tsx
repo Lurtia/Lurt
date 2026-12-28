@@ -248,7 +248,7 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
       render={<button type="button" />}
       data-segment={String(props.value)}
       className={cn(
-        'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-control-md',
+        'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-control-md touch-target',
         'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
         // Clips the label while the segment changes width.

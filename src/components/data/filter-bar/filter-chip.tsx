@@ -93,7 +93,7 @@ export function FilterChip({
       data-active={active ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'relative inline-flex h-9 max-w-full shrink-0 items-center rounded-control border border-transparent text-label-sm whitespace-nowrap motion-state',
+        'relative inline-flex h-9 max-w-full shrink-0 items-center rounded-control border border-transparent text-label-sm whitespace-nowrap motion-state pointer-coarse:h-11',
         active
           ? 'bg-accent-soft text-accent not-data-disabled:hover:bg-accent-soft-hover not-data-disabled:hover:text-accent-hover'
           : 'bg-surface-raised text-text shadow-soft-2 not-data-disabled:hover:bg-surface-hover',
@@ -156,7 +156,7 @@ export function FilterChip({
             onRemove?.();
           }}
           className={cn(
-            'me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control outline-hidden motion-fade disabled:cursor-default',
+            'relative me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control outline-hidden motion-fade touch-target disabled:cursor-default',
             'hover:not-disabled:bg-accent-soft-pressed focus-visible:shadow-focus-accent',
             'data-ending-style:absolute data-ending-style:end-0.5',
           )}

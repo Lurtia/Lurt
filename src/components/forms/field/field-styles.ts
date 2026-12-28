@@ -7,8 +7,8 @@ export const fieldLabel =
 
 /** A pill control. The padding is one less than in Figma: the border takes that pixel. */
 export const fieldSizes: Record<FieldSize, string> = {
-  sm: 'h-8 gap-1.5 px-[calc(--spacing(3)-1px)] text-body-sm',
-  md: 'h-10 gap-2 px-[calc(--spacing(4)-1px)] text-body-md',
+  sm: 'h-8 gap-1.5 px-[calc(--spacing(3)-1px)] text-body-sm pointer-coarse:min-h-11',
+  md: 'h-10 gap-2 px-[calc(--spacing(4)-1px)] text-body-md pointer-coarse:min-h-11',
   lg: 'h-12 gap-2 px-[calc(--spacing(5)-1px)] text-body-lg',
 };
 

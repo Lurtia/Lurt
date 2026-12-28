@@ -130,6 +130,8 @@ export function CarouselMarks({
         onClick={() => onPick(at)}
         className={cn(
           'flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-control px-[calc(--spacing(1)-1px)]',
+          // Marks stand too close for a wider target: it only grows up and down.
+          'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5',
           'motion-state hover:*:not-data-current:brightness-90',
           rowFocusRing,
         )}

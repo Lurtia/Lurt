@@ -16,7 +16,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 
 ### Visual
 - [ ] **Contrast**, both themes: text 4.5:1, large text 3:1, and 3:1 for focus rings, borders and icons that carry meaning. Disabled controls are exempt; if axe flags their text, mark it disabled or exclude it with a comment.
-- [ ] **Target size** at least 24×24 CSS px (`expectTargetSize`), or spaced so a 24px circle on it touches no other target.
+- [ ] **Target size** at least 24×24 CSS px (`expectTargetSize`), or spaced so a 24px circle on it touches no other target. On a touch screen it is 44×44 (`src/styles/touch.e2e.ts`).
 - [ ] **Forced colours.** Boundaries, the focus ring, selected and checked states and icons stay visible. Shadows and background colours are dropped there, so a state shown only by them needs a `forced-colors:` style.
 - [ ] **RTL.** Logical properties (`ms-`, `pe-`, `start-`, `text-start`), mirrored directional icons, arrows and slide directions, and reversed arrow keys.
 - [ ] **200% zoom and 320px width.** Nothing is cut off or overlaps, and the page does not scroll sideways (tables may scroll inside their own box).
@@ -62,7 +62,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Radio, SegmentedControl | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
-| Table | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
+| Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
 | Card | a link or button when interactive, otherwise no role |
 | BarChart, LineChart, ScatterChart | one focusable [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) that moves over the points; the values also in a table for screen readers |
 | VirtualList | a list with `aria-posinset` and `aria-setsize`, or table rows with `aria-rowindex`; one Tab stop moved with the arrow keys |
@@ -81,7 +81,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Menu, ContextMenu | [Menu and menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) |
 | Tabs | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | Breadcrumbs | [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) |
-| Pagination, Sidebar, BottomNavigation | navigation landmark with `aria-current` |
+| TabLinks, Pagination, Sidebar, BottomNavigation | navigation landmark with `aria-current` |
 | Carousel | [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) without automatic rotation; its picker buttons with `aria-current` |
 | ResizeHandle | [Window splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/); Enter goes back to the default size instead of collapsing |
 | Avatar, Badge, Divider, KeyboardKey, EmptyState | semantics of their content; images and separators named or hidden |

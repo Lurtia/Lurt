@@ -4,6 +4,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Check, Plus, Search } from 'lucide-react';
 import {
+  useCallback,
   useId,
   useLayoutEffect,
   useMemo,
@@ -27,6 +28,7 @@ import { OptionRows } from '../../forms/select/option-rows';
 import { toSections, type Section, type SelectOption } from '../../forms/select/options';
 import { useListHeight } from '../command-palette/use-list-height';
 import { RowDetail } from '../row-detail';
+import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
 import type { OverlayPlacement } from '../types';
 
 /** One option of a Picker. */
@@ -148,6 +150,12 @@ export interface PickerProps<Multiple extends boolean | undefined = false> exten
   placement?: OverlayPlacement;
   /** `start` and `end` follow the writing direction. @default 'start' */
   align?: BasePopover.Positioner.Props['align'];
+  /**
+   * On a screen narrower than 40rem, the popup comes up as a sheet from the bottom edge
+   * over a dimmed page.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
   /** Gap to the trigger in px. @default 8 */
   sideOffset?: number;
   /** Where the popup is portalled to. @default document.body */
@@ -475,6 +483,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   placement = 'bottom',
   align = 'start',
   sideOffset = 8,
+  sheetOnPhones,
   container,
   className,
   ref,
@@ -496,7 +505,20 @@ export function Picker<Multiple extends boolean | undefined = false>({
 
   const input = useRef<HTMLInputElement | null>(null);
   const viewport = useRef<HTMLDivElement | null>(null);
-  const positioner = useRef<HTMLDivElement>(null);
+  const positioner = useRef<HTMLDivElement | null>(null);
+  const sheet = useSheetOnPhones(sheetOnPhones);
+  const aboveKeyboard = useKeyboardInset(sheet);
+  const setPositioner = useCallback(
+    (element: HTMLDivElement | null) => {
+      positioner.current = element;
+      const stop = aboveKeyboard(element);
+      return () => {
+        positioner.current = null;
+        stop?.();
+      };
+    },
+    [aboveKeyboard],
+  );
   const highlighted = useRef<string | undefined>(undefined);
   // Once its content changes, an open popup stays on its side.
   const [held, setHeld] = useState<OverlayPlacement>();
@@ -614,10 +636,14 @@ export function Picker<Multiple extends boolean | undefined = false>({
         />
       ) : null}
       <BasePopover.Portal container={container}>
+        {sheet ? <BasePopover.Backdrop className={sheetBackdrop} /> : null}
         <BasePopover.Positioner
-          ref={positioner}
+          ref={setPositioner}
           // Its trigger scrolled out of sight: what is left of it stays out of the way.
-          className="z-modal data-anchor-hidden:pointer-events-none"
+          className={cn(
+            'z-modal data-anchor-hidden:pointer-events-none',
+            sheet && 'sheet-positioner',
+          )}
           anchor={anchor}
           side={held ?? placement}
           align={align}
@@ -636,6 +662,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
               'rounded-xl bg-surface-raised p-surface pb-[calc(var(--lurt-gap,--spacing(2))-var(--lurt-spacing,0.25rem))] text-text shadow-soft-5 outline-hidden motion-pop',
               'in-data-anchor-hidden:opacity-0',
               'forced-colors:outline-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
+              sheet && 'sheet-popup',
               className,
             )}
           >

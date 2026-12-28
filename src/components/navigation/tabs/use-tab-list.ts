@@ -18,8 +18,7 @@ const selectedTab = (list: HTMLElement) =>
  * it goes on the indicator's duration and curve: the indicator scrolls with the
  * list, and any other pace would throw it off course. Returns how to stop.
  */
-function reveal(list: HTMLElement, smooth: boolean) {
-  const tab = selectedTab(list);
+export function reveal(list: HTMLElement, smooth: boolean, tab = selectedTab(list)) {
   const max = list.scrollWidth - list.clientWidth;
   if (!tab || max <= 0) return;
   const box = list.getBoundingClientRect();

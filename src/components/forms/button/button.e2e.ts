@@ -17,7 +17,9 @@ import {
   type AnalyzeOptions,
 } from '../../../test/browser';
 
-const variants = ['primary', 'secondary', 'outline', 'ghost', 'soft', 'danger'];
+/** The variants of the Figma page. */
+const designed = ['primary', 'secondary', 'outline', 'ghost', 'soft', 'danger'];
+const variants = [...designed, 'ghost-neutral', 'ghost-danger'];
 const themes = ['light', 'dark'] as const;
 
 const targets = {
@@ -302,12 +304,27 @@ test.describe('layout', () => {
       ['lg', 48],
     ] as const) {
       const buttons = page.locator(`[data-matrix] > button.min-h-${height / 4}`);
-      await expect(buttons, size).toHaveCount(variants.length * 6);
+      await expect(buttons, size).toHaveCount(designed.length * 6);
       const heights = await buttons.evaluateAll((all) =>
         all.map((button) => button.getBoundingClientRect().height),
       );
       expect(new Set(heights), size).toEqual(new Set([height]));
     }
+  });
+
+  test('the compact sizes are 24 and 28px high, ghosts included', async ({ page }) => {
+    await openStory(page, 'forms-button--compact-sizes');
+    for (const [size, height] of [
+      ['2xs', 24],
+      ['xs', 28],
+    ] as const) {
+      const buttons = page.locator(`button.min-h-${height / 4}, button.size-${height / 4}`);
+      await expect(buttons, size).toHaveCount(variants.length + 1);
+      for (const button of await buttons.all()) {
+        expect((await button.boundingBox())!.height, size).toBe(height);
+      }
+    }
+    await expectNoAxeViolations(page);
   });
 
   test('right to left puts the left icon on the right', async ({ page }) => {

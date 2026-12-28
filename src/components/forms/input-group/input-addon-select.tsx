@@ -51,7 +51,8 @@ export function InputAddonSelect({
 
   const look: SelectLook = {
     trigger: cn(
-      'group/trigger flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-control',
+      'group/trigger relative flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-control',
+      'touch-target',
       'bg-row ps-3 pe-2 text-text outline-hidden motion-state',
       addonHeights[group.size],
       addonText[group.size],

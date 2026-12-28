@@ -46,7 +46,7 @@ export function SidebarAction({ render, ref, className, ...props }: SidebarActio
       {
         ...(!render && { type: 'button' as const }),
         className: cn(
-          'grid size-(--sidebar-control,--spacing(8)) shrink-0 cursor-pointer place-items-center',
+          'relative grid size-(--sidebar-control,--spacing(8)) shrink-0 cursor-pointer place-items-center touch-target',
           'rounded-control outline-hidden motion-sidebar-part focus-visible:shadow-focus-accent [&_svg]:size-4',
           'disabled:cursor-not-allowed disabled:text-disabled-text',
           row?.filled

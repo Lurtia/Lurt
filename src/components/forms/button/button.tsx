@@ -15,6 +15,8 @@ import { IconSwap } from './icon-swap';
 import { useLoadingAnnouncement } from './use-loading-announcement';
 
 const gap: Record<ButtonSize, string> = {
+  '2xs': 'var(--lurt-spacing, 0.25rem)',
+  xs: 'var(--lurt-spacing, 0.25rem)',
   sm: 'calc(var(--lurt-spacing, 0.25rem) * 1.5)',
   md: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
   lg: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
@@ -27,9 +29,17 @@ const longWord = /\S{20,}/;
 export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
   /** Merged with the button's classes; a conflicting class wins over the built-in one. */
   className?: string;
-  /** @default 'primary' */
+  /**
+   * `ghost` is accent-coloured; `ghost-neutral` and `ghost-danger` are the same
+   * without a fill, in the muted text colour and in the danger colour.
+   * @default 'primary'
+   */
   variant?: ButtonVariant;
-  /** @default 'sm' */
+  /**
+   * 24, 28, 32, 40 or 48px high. The two compact ones are for dense toolbars and
+   * table rows.
+   * @default 'sm'
+   */
   size?: ButtonSize;
   /**
    * Icon before the label, which is on the right in right-to-left text. Another

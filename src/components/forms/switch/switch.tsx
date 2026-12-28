@@ -14,7 +14,7 @@ export type SwitchSize = 'sm' | 'md' | 'lg';
 const track = [
   'inline-flex shrink-0 items-center rounded-full p-0.5 outline-hidden motion-state',
   // At least 24px high to hit, however low the track is.
-  'relative after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2',
+  'relative after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 touch-target',
   'focus-visible:shadow-focus-accent',
   'data-unchecked:not-data-disabled:bg-line-input',
   'data-unchecked:not-data-disabled:group-hover/choice:bg-text-muted',

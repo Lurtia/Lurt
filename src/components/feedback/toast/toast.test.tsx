@@ -327,12 +327,78 @@ describe('Toast', () => {
     expect(screen.getByRole('dialog', { name: 'Saved' })).toBeInTheDocument();
   });
 
-  it('takes no action button, which it would not draw', () => {
-    const manager = setup();
-    const actionProps = { children: 'Undo' };
-    // @ts-expect-error actionProps is left out of the types.
-    act(() => void manager.add({ title: 'Deleted', actionProps }));
-    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  describe('with an action', () => {
+    const undo = () => screen.getByRole('button', { name: 'Undo' });
+
+    it('runs it and closes the toast', async () => {
+      const manager = setup();
+      const onClick = vi.fn();
+      act(
+        () =>
+          void manager.add({ title: 'Deleted', actionProps: { children: 'Undo', onClick } }),
+      );
+      await userEvent.click(undo());
+      expect(onClick).toHaveBeenCalledOnce();
+      await waitFor(() => expect(toasts()).toEqual([]));
+    });
+
+    it('keeps the toast when the action says so', async () => {
+      const manager = setup();
+      act(
+        () =>
+          void manager.add({
+            title: 'Deleted',
+            actionProps: { children: 'Undo', onClick: (event) => event.preventDefault() },
+          }),
+      );
+      await userEvent.click(undo());
+      expect(toasts()).toHaveLength(1);
+    });
+
+    it('is a button that does not submit, reached and pressed with the keyboard', async () => {
+      const manager = setup();
+      const onClick = vi.fn();
+      act(
+        () =>
+          void manager.add({ title: 'Deleted', actionProps: { children: 'Undo', onClick } }),
+      );
+      expect(undo()).toHaveAttribute('type', 'button');
+      act(() => screen.getByRole('dialog').focus());
+      await userEvent.tab();
+      expect(undo()).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      expect(onClick).toHaveBeenCalledOnce();
+      await waitFor(() => expect(toasts()).toEqual([]));
+    });
+
+    it('is added, renamed and taken away by updates', async () => {
+      const manager = setup();
+      let id = '';
+      act(() => void (id = manager.add({ title: 'One' })));
+      expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+      act(() => manager.update(id, { actionProps: { children: 'Undo' } }));
+      expect(undo()).toBeInTheDocument();
+      act(() => manager.update(id, { title: 'Two' }));
+      expect(undo()).toBeInTheDocument();
+      act(() => manager.update(id, { actionProps: { children: 'Open' } }));
+      expect(await screen.findByRole('button', { name: 'Open' })).toBeInTheDocument();
+      act(() => undoOrOpen().focus());
+      act(() => manager.update(id, { actionProps: undefined }));
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Open' })).not.toBeInTheDocument(),
+      );
+      expect(screen.getByRole('dialog')).toHaveFocus();
+    });
+
+    const undoOrOpen = () => screen.getByRole('button', { name: /Undo|Open/ });
+
+    it('is accessible', async () => {
+      const manager = setup();
+      act(
+        () => void manager.add({ title: 'Deleted', actionProps: { children: 'Undo' } }),
+      );
+      await expectNoA11yViolations();
+    });
   });
 
   it('adds one toast per call in Strict Mode', async () => {

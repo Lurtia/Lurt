@@ -109,7 +109,7 @@ export interface CollapsibleTriggerProps extends Omit<BaseCollapsible.Trigger.Pr
 const triggerVariantStyles: Record<CollapsibleTriggerVariant, string> = {
   button: cn(
     // 16px is a pill at its height of 32px, and stays clear of a wrapped label.
-    'inline-flex min-h-8 max-w-full gap-1.5 self-start rounded-control-sm py-[calc(--spacing(2)-1px)] ps-3.5 pe-3 text-label-md',
+    'relative inline-flex min-h-8 max-w-full gap-1.5 self-start rounded-control-sm py-[calc(--spacing(2)-1px)] ps-3.5 pe-3 text-label-md touch-target',
     'not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-pressed',
   ),
   row: cn(
@@ -232,7 +232,7 @@ export function Collapsible({
       ) : (
         <>
           {variant === 'inline' ? (
-            <div className="relative flex min-h-8 items-center justify-between gap-3">
+            <div className="relative flex min-h-8 items-center justify-between gap-3 pointer-coarse:min-h-11">
               <span
                 id={titleId}
                 className={cn(

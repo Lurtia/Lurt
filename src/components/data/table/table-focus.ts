@@ -34,23 +34,23 @@ function focusFirst(candidates: (HTMLElement | undefined)[]) {
  * The same control of the next row, or of the one before; without rows left,
  * the first control of what took their place, or else the table itself. Looks
  * around at once, and moves the focus when the returned function is called: by
- * then the row may be gone.
+ * then the row may be gone. `rowSelector` is for rows that are not a TableRow.
  */
-export function focusRescue(body: HTMLElement, lost: HTMLElement) {
+export function focusRescue(body: HTMLElement, lost: HTMLElement, rowSelector = row) {
   const candidates: (HTMLElement | undefined)[] = [];
-  const from = lost.closest<HTMLElement>(row);
+  const from = lost.closest<HTMLElement>(rowSelector);
   if (from?.parentElement && body.contains(from)) {
     const rows = Array.from(from.parentElement.children) as HTMLElement[];
     const at = rows.indexOf(from);
     const nearest = [...rows.slice(at + 1), ...rows.slice(0, at).reverse()];
-    for (const next of nearest.filter((element) => element.matches(row))) {
+    for (const next of nearest.filter((element) => element.matches(rowSelector))) {
       const inNext = controls(next);
       if (lost !== from) candidates.push(inNext[controls(from).indexOf(lost)]);
       else if (next.tabIndex >= 0) candidates.push(next);
       candidates.push(...inNext);
     }
   }
-  const table = body.closest<HTMLElement>('[data-slot="table"]');
+  const table = body.closest<HTMLElement>('[data-slot="table"], table');
 
   return () => {
     if (focusFirst([...candidates, ...controls(body)]) || !table) return;

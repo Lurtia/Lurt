@@ -17,7 +17,7 @@ export const listRow = 'flex flex-col pb-1';
 /** An option of the menu. Add the padding at the sides and the text style. */
 export const optionRow = [
   // 20px is the pill of one line; a longer label wraps instead of being cut.
-  'flex min-h-10 cursor-pointer select-none items-center rounded-lg py-2',
+  'relative flex min-h-10 cursor-pointer select-none items-center rounded-lg py-2 touch-target',
   'text-text outline-none motion-state',
   'data-highlighted:bg-surface-hover',
   'data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disabled-text',

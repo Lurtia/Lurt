@@ -595,3 +595,206 @@
     transition-property: background-color, filter;
   }
 }
+
+/* NativeTable: the looks of Table on a <table>. Every selector inside weighs
+   nothing, so that a class on a cell or a row wins; later rules win here. */
+@utility native-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  /* The spacing is drawn above the first row and under the last one too. */
+  margin-block: -2px;
+
+  :where(& th, & td) {
+    padding-inline: 1rem;
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+  }
+
+  :where(& caption) {
+    @apply text-body-sm;
+    padding: 0 1rem 0.5rem;
+    text-align: start;
+    color: var(--lurt-text-muted);
+  }
+
+  :where(& thead > tr > *) {
+    @apply text-body-xs-semibold;
+    height: 2.75rem;
+    color: var(--lurt-text-muted);
+  }
+
+  /* A header with a sort button, which brings its own padding. */
+  :where(& th:has(> button)) {
+    padding-inline: 0;
+  }
+
+  :where(& tbody > tr > *) {
+    @apply text-body-md;
+    height: 4.25rem;
+    color: var(--lurt-text-muted);
+    background-color: var(--lurt-row);
+    transition-property: color, background-color, border-color, border-radius, box-shadow, height;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  :where(& tbody > tr > th) {
+    @apply text-body-md-semibold;
+    color: var(--lurt-text);
+  }
+
+  :where(& tfoot > tr > *) {
+    @apply text-body-md-semibold;
+    height: 3rem;
+    color: var(--lurt-text);
+  }
+
+  :where(& tbody > tr > :first-child) {
+    border-start-start-radius: 6px;
+    border-end-start-radius: 6px;
+  }
+
+  :where(& tbody > tr > :last-child) {
+    border-start-end-radius: 6px;
+    border-end-end-radius: 6px;
+  }
+
+  :where(& tbody > tr:first-child > :first-child) {
+    border-start-start-radius: 20px;
+  }
+
+  :where(& tbody > tr:first-child > :last-child) {
+    border-start-end-radius: 20px;
+  }
+
+  :where(& tbody > tr:last-child > :first-child) {
+    border-end-start-radius: 20px;
+  }
+
+  :where(& tbody > tr:last-child > :last-child) {
+    border-end-end-radius: 20px;
+  }
+
+  :where(&[data-density='compact'] tbody > tr > *) {
+    height: 3rem;
+  }
+
+  &:where([data-variant='simple']) {
+    border-spacing: 0 5px;
+    margin-block: -5px;
+  }
+
+  :where(&[data-variant='simple'] thead > tr > *) {
+    height: 2.5rem;
+    background-color: var(--lurt-table-header);
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :first-child) {
+    border-start-start-radius: 16px;
+    border-end-start-radius: 16px;
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :last-child) {
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > *) {
+    position: relative;
+    height: 3rem;
+    color: var(--lurt-text);
+    background-color: transparent;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > :first-child) {
+    border-radius: 0;
+    border-start-start-radius: 6px;
+    border-end-start-radius: 6px;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > :last-child) {
+    border-start-end-radius: 6px;
+    border-end-end-radius: 6px;
+  }
+
+  :where(&[data-variant='simple'][data-density='compact'] tbody > tr > *) {
+    height: 2.5rem;
+  }
+
+  /* A line between rows, 2px away from each. */
+  :where(&[data-variant='simple'] tbody > tr > *)::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: -3px;
+    height: 1px;
+    background-color: var(--lurt-table-line);
+    transition: opacity var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+
+  :where(&[data-variant='simple'] tbody > tr:first-child > *)::before {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :where(& tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *) {
+      background-color: var(--lurt-row-hover);
+    }
+
+    /* The lines above and under the hovered row fade out. */
+    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *)::before,
+    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover + tr > *)::before {
+      opacity: 0;
+    }
+  }
+
+  :where(& tbody > tr:is([data-selected], [aria-selected='true']) > *) {
+    background-color: var(--lurt-row-selected);
+  }
+
+  @media (hover: hover) {
+    :where(& tbody > tr:is([data-selected], [aria-selected='true']):not([data-disabled], [aria-disabled='true']):hover > *) {
+      background-color: var(--lurt-row-selected-hover);
+      /* Muted text is too faint on this blue: a fifth of the way to text. */
+      --lurt-text-muted: color-mix(in srgb, var(--table-text-muted), var(--lurt-text) 20%);
+    }
+  }
+
+  :where(& tbody > tr) {
+    --table-text-muted: var(--lurt-text-muted);
+  }
+
+  :where(& tbody > tr:is([data-disabled], [aria-disabled='true'])) {
+    opacity: 0.45;
+  }
+
+  /* Forced colours drop the fills: the edge of a tile, and selection, are
+     borders there. One width, so that nothing moves as a row is selected. */
+  @media (forced-colors: active) {
+    :where(& tbody > tr > *) {
+      border-block: 2px solid Canvas;
+    }
+
+    :where(& tbody > tr > :first-child) {
+      border-inline-start: 2px solid Canvas;
+    }
+
+    :where(& tbody > tr > :last-child) {
+      border-inline-end: 2px solid Canvas;
+    }
+
+    :where(&[data-variant='tiled'] tbody > tr > *) {
+      border-color: CanvasText;
+    }
+
+    :where(&[data-variant='simple'] tbody > tr > *)::before {
+      background-color: CanvasText;
+    }
+
+    :where(& tbody > tr:is([data-selected], [aria-selected='true']) > *) {
+      border-color: Highlight;
+    }
+  }
+}

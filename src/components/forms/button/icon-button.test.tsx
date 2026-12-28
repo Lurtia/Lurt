@@ -19,6 +19,8 @@ describe('IconButton', () => {
   });
 
   it.each([
+    ['2xs', 'size-6'],
+    ['xs', 'size-7'],
     ['sm', 'size-8'],
     ['md', 'size-10'],
     ['lg', 'size-12'],
