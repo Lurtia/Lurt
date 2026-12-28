@@ -247,17 +247,19 @@ describe('TextField', () => {
 
   it('says that its faint label and helper text are disabled', () => {
     const { rerender } = render(<TextField label="Name" helper="Help" disabled />);
-    for (const text of [screen.getByText('Name'), screen.getByText('Help').parentElement!]) {
+    const helper = () => screen.getByText('Help').closest('p');
+    for (const text of [screen.getByText('Name'), helper()]) {
       expect(text).toHaveAttribute('aria-disabled', 'true');
     }
     rerender(<TextField label="Name" helper="Help" />);
     expect(screen.getByText('Name')).not.toHaveAttribute('aria-disabled');
-    expect(screen.getByText('Help').parentElement).not.toHaveAttribute('aria-disabled');
+    expect(helper()).not.toHaveAttribute('aria-disabled');
   });
 
   it('turns the helper text red only when the error is just true', () => {
     const { rerender } = render(<TextField label="Name" helper="Help" error />);
-    expect(screen.getByText('Help')).toHaveClass('text-danger');
+    const helper = () => screen.queryByText('Help')?.closest('p > span');
+    expect(helper()).toHaveClass('text-danger');
     // On its way out it must not change colour.
     rerender(<TextField label="Name" helper="Help" error="Wrong." />);
     expect(screen.queryByText('Help')?.className ?? '').not.toContain('invalid/field:text-danger');

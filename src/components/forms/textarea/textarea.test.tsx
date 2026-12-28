@@ -213,7 +213,7 @@ describe('Textarea', () => {
 
   it('turns the helper red and keeps it for error={true}', () => {
     render(<Textarea label="Note" helper="Required." error />);
-    expect(screen.getByText('Required.')).toHaveClass('text-danger');
+    expect(screen.getByText('Required.').closest('p > span')).toHaveClass('text-danger');
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
   });
 

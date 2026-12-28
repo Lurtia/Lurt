@@ -27,7 +27,7 @@ const present = (node: ReactNode) =>
 
 const message = 'col-start-1 row-start-1 pt-1.5 motion-fade';
 
-/** An error whose text changes cross-fades from the old text to the new. */
+/** A message whose text changes cross-fades from the old text to the new. */
 const changing = (text: ReactNode) => (
   <Crossfade swapKey={typeof text === 'string' ? `text:${withoutCounts(text)}` : 'node'}>
     {text}
@@ -101,7 +101,7 @@ export function FieldFrame({
                   'forced-colors:group-has-[input:disabled,textarea:disabled]/field:text-[GrayText]',
                 )}
               >
-                {helper}
+                {changing(helper)}
               </span>
             </Field.Description>
           </Presence>
