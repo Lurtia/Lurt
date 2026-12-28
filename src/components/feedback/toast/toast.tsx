@@ -18,6 +18,7 @@ import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
+import { KeepMoving } from './keep-moving';
 import { ToastBody, toastMessage, toastRow, toastTitle, type ToastTone } from './toast-card';
 
 /**
@@ -173,7 +174,7 @@ function ToastList({
     closeFront.current = front === undefined ? null : () => close(front);
   });
 
-  return toasts.map((toast) => {
+  const stack = toasts.map((toast) => {
     const tone = toneOf(toast.type);
     const hasTitle = has(toast.title);
     const hasDescription = has(toast.description);
@@ -251,6 +252,11 @@ function ToastList({
       </Toast.Root>
     );
   });
+  return (
+    <KeepMoving box={viewport} ids={toasts.map((toast) => toast.id)}>
+      {stack}
+    </KeepMoving>
+  );
 }
 
 /**
