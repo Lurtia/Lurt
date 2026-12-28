@@ -6,7 +6,6 @@
 
 import {
   Children,
-  Component,
   createContext,
   isValidElement,
   useContext,
@@ -17,6 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { BeforeUpdate } from '../../../lib/before-update';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 
 const ListKeyContext = createContext<string | undefined>(undefined);
@@ -60,19 +60,6 @@ interface Item {
   open?: Animation | undefined;
   exit?: Animation | undefined;
   move?: Animation | undefined;
-}
-
-/** Runs `take` after a render and before React touches the DOM, which no hook can. */
-export class BeforeUpdate extends Component<{ take: () => void }> {
-  override getSnapshotBeforeUpdate() {
-    this.props.take();
-    return null;
-  }
-  // React asks for it next to getSnapshotBeforeUpdate.
-  override componentDidUpdate() {}
-  override render() {
-    return null;
-  }
 }
 
 const itemsOf = (container: HTMLElement) =>

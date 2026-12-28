@@ -12,8 +12,9 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
+import { BeforeUpdate } from '../../../lib/before-update';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
-import { BeforeUpdate, useListEntries } from '../internal/list-motion';
+import { useListEntries } from '../internal/list-motion';
 
 interface Item {
   element: HTMLElement;
