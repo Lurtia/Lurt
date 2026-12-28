@@ -189,7 +189,13 @@ export function DockedDrawerItem({
           rail
             ? [
                 // Grows past the rail to the width of its label, on its own.
-                'w-max min-w-full max-w-60 focus-visible:z-10',
+                'z-0 w-max min-w-full max-w-60 focus-visible:z-10',
+                // It stays on top until it has closed, or the neighbours would
+                // cut into its shadow.
+                '[transition-property:color,background-color,box-shadow,z-index]',
+                // Leaving, the pill fades as slowly as its label closes, or the
+                // text would lie bare on the page beside the rail.
+                'not-hover:not-focus-visible:duration-(--lurt-duration-base)',
                 !disabled && [
                   'hover:z-10 hover:not-focus-visible:shadow-float-label',
                   'data-dismissed:not-focus-visible:shadow-none!',
@@ -205,6 +211,9 @@ export function DockedDrawerItem({
                 'text-text-muted',
                 !disabled && 'hover:bg-surface-hover hover:text-text',
                 rail && 'focus-visible:bg-surface-hover focus-visible:text-text',
+                // The nav's own colour, so the pill still hides the page while
+                // it closes. Without motion it closes at once, and must not.
+                rail && 'motion-safe:not-hover:not-focus-visible:bg-surface-raised',
                 disabled && 'text-disabled-text forced-colors:text-[GrayText]',
               ],
           className,
