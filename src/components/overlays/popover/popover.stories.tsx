@@ -202,6 +202,58 @@ export const Motion: Story = {
   },
 };
 
+const people = {
+  anna: {
+    name: 'Anna Nowak',
+    role: 'Product designer',
+    note: 'Works on the design system and the mobile app, and answers on weekdays.',
+  },
+  jan: { name: 'Jan Lis', role: 'Engineer', note: 'Keeps the build green.' },
+};
+
+/**
+ * A new title or description, and what another trigger brings as its payload,
+ * cross-fade.
+ */
+export const Changing: Story = {
+  render: function Render() {
+    const [followed, setFollowed] = useState(false);
+    return (
+      <div className="flex justify-center gap-40 px-40 py-70">
+        <Popover>
+          {({ payload }) => {
+            const person = (payload as typeof people.anna | undefined) ?? people.anna;
+            return (
+              <>
+                <PopoverTrigger payload={people.anna} render={button}>
+                  Anna
+                </PopoverTrigger>
+                <PopoverTrigger payload={people.jan} render={button}>
+                  Jan
+                </PopoverTrigger>
+                <PopoverContent
+                  placement="bottom"
+                  title={followed ? `Following ${person.name}` : person.name}
+                  description={person.role}
+                >
+                  <p className="text-body-sm text-text-muted">{person.note}</p>
+                  <Button
+                    variant="secondary"
+                    className="self-start"
+                    onClick={() => setFollowed(!followed)}
+                  >
+                    Follow
+                  </Button>
+                </PopoverContent>
+              </>
+            );
+          }}
+        </Popover>
+      </div>
+    );
+  },
+};
+
 /** Focus stays in the panel when the control that has it goes. */
 export const Removing: Story = {
   render: function Render() {

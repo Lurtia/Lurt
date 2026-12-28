@@ -305,6 +305,73 @@ test('keeps its content as wide as the panel, however that aligns it', async ({ 
   }
 });
 
+const fading = {
+  popup: '[role=dialog]',
+  entering: '[role=dialog] > div:last-child > :first-child',
+  leaving: '[data-leaving]',
+};
+
+/**
+ * The panel alone. What it holds starts from nothing under a copy that covers it
+ * whole, so one by one each would look abrupt: their sum is what counts.
+ */
+const panelOnly = (recording: Awaited<ReturnType<typeof recordMotion>>) => ({
+  ...recording,
+  frames: recording.frames.map((frame) => ({
+    ...frame,
+    targets: { popup: frame.targets.popup! },
+  })),
+});
+
+for (const reducedMotion of [false, true]) {
+  const how = reducedMotion ? ', under reduced motion too' : '';
+  for (const [change, name, title] of [
+    ['a new title', 'Follow', 'Following Anna Nowak'],
+    ['another trigger', 'Jan', 'Jan Lis'],
+  ] as const) {
+    test(`cross-fades ${change}${how}`, async ({ page }) => {
+      await openStory(page, 'overlays-popover--changing', { reducedMotion });
+      await open(page, 'Anna');
+      await settle(page);
+      const recording = await recordMotion(page, {
+        targets: fading,
+        action: () => button(page, name).click(),
+      });
+      // The two always add up to one opaque panel: nothing goes or comes at once.
+      const both = recording.frames.flatMap(({ targets }) =>
+        targets.leaving ? [[targets.entering!.opacity, targets.leaving.opacity] as const] : [],
+      );
+      expect(new Set(both.map(([entering]) => entering)).size).toBeGreaterThan(5);
+      for (const [entering, leaving] of both) expect(entering + leaving).toBeCloseTo(1, 1);
+      await expectSmooth(panelOnly(recording), reducedMotion ? { reducedMotion } : {});
+      await expect(popup(page)).toHaveAccessibleName(title);
+      await settle(page);
+      await expect(page.locator('[data-leaving]')).toHaveCount(0);
+      await expect(body(page)).not.toHaveAttribute('data-clipped');
+    });
+  }
+}
+
+test('cross-fades again from where it is when it changes again halfway', async ({ page }) => {
+  await openStory(page, 'overlays-popover--changing');
+  await open(page, 'Anna');
+  await settle(page);
+  const recording = await recordMotion(page, {
+    targets: fading,
+    action: async () => {
+      await button(page, 'Follow').click();
+      await page.waitForTimeout(200);
+      await button(page, 'Follow').click();
+    },
+  });
+  // Turning back is meant to move against the first direction.
+  await expectSmooth(panelOnly(recording), { ignore: ['jitter', 'backward'] });
+  await settle(page);
+  await expect(page.locator('[data-leaving]')).toHaveCount(0);
+  await expect(popup(page)).toHaveAccessibleName('Anna Nowak');
+  await expect(body(page).locator(':scope > :first-child')).toHaveCSS('opacity', '1');
+});
+
 test('follows a scrolling page without trailing behind', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 400 });
   await openStory(page, motion, { args: { placement: 'bottom' } });
