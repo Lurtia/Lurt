@@ -1,7 +1,8 @@
-// Builds this checkout's Storybook and serves it on 127.0.0.1, for the browser
-// tests. A static build does not reload mid-test the way the dev server can.
+// Serves this checkout's Storybook on 127.0.0.1, for the browser tests. A static
+// build does not reload mid-test the way the dev server can. It is built only
+// when the sources changed: storybook-build.mjs.
 //
-//   node scripts/serve-storybook.mjs --port 6123 [--no-build]
+//   node scripts/serve-storybook.mjs --port 6123
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -9,19 +10,17 @@ import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values } = parseArgs({
-  options: { port: { type: 'string' }, 'no-build': { type: 'boolean', default: false } },
-});
+import { storybookFor } from './storybook-build.mjs';
+
+const { values } = parseArgs({ options: { port: { type: 'string' } } });
 const port = Number(values.port);
-if (!port) throw new Error('usage: serve-storybook.mjs --port <port> [--no-build]');
+if (!port) throw new Error('usage: serve-storybook.mjs --port <port>');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const output = join(root, 'storybook-static');
-
-if (!values['no-build']) {
+const output = storybookFor(root, (folder) => {
   const storybook = join(root, 'node_modules/.bin/storybook');
-  execFileSync(storybook, ['build', '--quiet', '-o', output], { cwd: root, stdio: 'inherit' });
-}
+  execFileSync(storybook, ['build', '--quiet', '-o', folder], { cwd: root, stdio: 'inherit' });
+});
 
 const types = {
   '.css': 'text/css',
