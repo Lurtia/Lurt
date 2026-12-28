@@ -13,7 +13,15 @@ function nextSort(sort: TableSort | null, column: string): TableSort | null {
   return sort.direction === 'ascending' ? { column, direction: 'descending' } : null;
 }
 
-export function SortButton({ column, children }: { column: string; children: ReactNode }) {
+export function SortButton({
+  column,
+  align,
+  children,
+}: {
+  column: string;
+  align: 'start' | 'end';
+  children: ReactNode;
+}) {
   const { sort, setSort } = useContext(TableContext);
   const direction = sort?.column === column ? sort.direction : 'none';
   return (
@@ -24,6 +32,7 @@ export function SortButton({ column, children }: { column: string; children: Rea
         // Only on focus: forced colours would draw a hidden outline around every header.
         'focus-visible:outline-hidden forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:-2px]',
         direction === 'none' ? 'text-text-muted' : 'text-text',
+        align === 'end' && 'justify-end',
       )}
       onClick={() => setSort(nextSort(sort, column))}
     >

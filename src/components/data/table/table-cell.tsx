@@ -62,7 +62,13 @@ export function TableHead({
         className,
       )}
     >
-      {column ? <SortButton column={column}>{children}</SortButton> : children}
+      {column ? (
+        <SortButton column={column} align={align}>
+          {children}
+        </SortButton>
+      ) : (
+        children
+      )}
     </div>
   );
 }
