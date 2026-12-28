@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
+import { forcedColorsEdge } from '../choice/forced-colors-edge';
 import { useFormReset } from './use-form-reset';
 
 /** The Figma sizes: a 16, 20 or 24px high track. */
@@ -28,6 +29,7 @@ const track = [
   'forced-colors:data-disabled:border-[GrayText]!',
   'forced-colors:data-disabled:data-checked:border-[GrayText]!',
   'forced-colors:data-disabled:data-checked:bg-[GrayText]!',
+  ...forcedColorsEdge,
 ];
 
 // The colour goes in --switch-knob, so that switch-thumb can paint it where it

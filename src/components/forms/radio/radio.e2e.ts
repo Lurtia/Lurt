@@ -5,6 +5,7 @@ import {
   expect,
   expectFocusVisible,
   expectNoHorizontalScroll,
+  expectOneEdge,
   expectSmooth,
   openStory,
   pressTab,
@@ -459,6 +460,12 @@ test.describe('forced colours', () => {
         dot: dot ? getComputedStyle(dot).backgroundColor : null,
       };
     });
+
+  test('has one edge at rest, and focus adds a ring', async ({ page }) => {
+    await openStory(page, 'forms-radiogroup--motion', { forcedColors: true });
+    const checked = page.getByRole('radio', { checked: true });
+    await expectOneEdge(checked, () => tabTo(page, checked));
+  });
 
   for (const scheme of themes) {
     test(`tells checked and disabled apart, ${scheme}`, async ({ page }) => {
