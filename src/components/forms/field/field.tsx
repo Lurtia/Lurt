@@ -16,7 +16,7 @@ import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
-import { FormTags, InField, tagValues, type ControlReport } from './in-field';
+import { FormValues, InField, readFormValues, type ControlReport } from './in-field';
 import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
@@ -152,7 +152,7 @@ export function Field({
   // What the control has to say takes the place of the field's own.
   const [own, report] = useState<ControlReport>({});
   const value = useRef<unknown>(undefined);
-  const formTags = useContext(FormTags);
+  const formValues = useContext(FormValues);
   const refused = present(own.error);
   const shownState = refused ? 'invalid' : state;
   const shownMessage = refused ? own.error : message;
@@ -175,7 +175,8 @@ export function Field({
       name={name ?? own.name}
       validate={
         validate &&
-        ((typed, values) => validate(value.current ?? typed, { ...values, ...tagValues(formTags) }))
+        ((typed, values) =>
+          validate(value.current ?? typed, { ...values, ...readFormValues(formValues) }))
       }
       className={cn(
         // Anywhere, or a word too long for the line widens the page.

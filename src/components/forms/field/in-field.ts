@@ -10,14 +10,19 @@ export interface ControlReport {
   error?: ReactNode;
 }
 
-/** The tags of each tags input in a `Form`, which its values could not name. */
-export const FormTags = createContext<Map<
-  string,
-  { name: string; tags: readonly string[] }
-> | null>(null);
+/** The name a control submits under and its value, or nothing while it submits nothing. */
+export type ReadControl = () => readonly [name: string, value: unknown] | undefined;
 
-export const tagValues = (inputs: Map<string, { name: string; tags: readonly string[] }> | null) =>
-  Object.fromEntries([...(inputs?.values() ?? [])].map(({ name, tags }) => [name, [...tags]]));
+/** The controls of a `Form` whose values are not the text in their inputs. */
+export const FormValues = createContext<Map<string, ReadControl> | null>(null);
+
+export const readFormValues = (controls: Map<string, ReadControl> | null) =>
+  Object.fromEntries(
+    [...(controls?.values() ?? [])].flatMap((read) => {
+      const entry = read();
+      return entry ? [entry] : [];
+    }),
+  );
 
 /**
  * Set around the control of a `Field`, whose frame then stands in for the
@@ -25,7 +30,8 @@ export const tagValues = (inputs: Map<string, { name: string; tags: readonly str
  * parts Base UI does not tell, such as the addons of an input group. `loading`
  * is the field's `validating` state, and `said` that its message has a screen
  * reader hear of it. A control whose value is not the text in its input puts it
- * in `value`, for the field's `validate`, and says the rest with `report`.
+ * in `value`, for the field's `validate`, and says the rest with `report`: see
+ * `useFieldValue`.
  */
 export const InField = createContext<{
   labelId: string | undefined;
