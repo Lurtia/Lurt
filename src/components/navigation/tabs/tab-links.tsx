@@ -34,7 +34,7 @@ export interface TabLinksProps extends ComponentProps<'nav'> {
 
 const box: Record<TabsVariant, string> = {
   pill: cn(
-    'w-max scroll-px-8 rounded-full bg-surface-hover p-1',
+    'w-max scroll-px-8 rounded-control bg-surface-hover p-1',
     'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
   ),
   // The padding is room for a focus ring inside the scrolling box.
@@ -44,7 +44,7 @@ const box: Record<TabsVariant, string> = {
 const row: Record<TabsVariant, string> = { pill: 'gap-1', underline: 'items-end gap-2' };
 
 const indicator: Record<TabsVariant, string> = {
-  pill: 'rounded-full bg-accent forced-colors:bg-[Highlight]',
+  pill: 'rounded-control bg-accent forced-colors:bg-[Highlight]',
   // 2px along the bottom, under the label: the link has 8px padding each side.
   underline: cn(
     'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent',
@@ -234,8 +234,8 @@ const link = cn(
 
 const look: Record<TabsVariant, string> = {
   pill: cn(
-    'h-9 items-center rounded-full px-4 not-data-exiting:aria-[current]:text-on-accent',
-    'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+    'h-9 items-center rounded-control px-4 not-data-exiting:aria-[current]:text-on-accent',
+    'before:absolute before:inset-0 before:-z-20 before:rounded-control before:motion-state',
     'hover:before:bg-surface-pressed',
     // The label sits on the indicator, without the backplate that would hide it.
     'forced-colors:not-data-exiting:aria-[current]:text-[HighlightText]',

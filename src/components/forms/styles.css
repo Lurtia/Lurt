@@ -497,11 +497,11 @@
   --button-group-outer: min(var(--lurt-radius-control, 9999px), 1rem);
 
   &[data-size='2xs'] {
-    --button-group-outer: 12px;
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 0.75rem);
   }
 
   &[data-size='xs'] {
-    --button-group-outer: 14px;
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 0.875rem);
   }
 
   &[data-size='md'] {
