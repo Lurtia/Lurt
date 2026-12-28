@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Alert, type AlertProps } from './alert';
@@ -60,6 +60,57 @@ describe('Alert', () => {
   ] as const)('announces %s with role %s and its icon', (tone, role) => {
     render(<Alert tone={tone} title="Title" />);
     expect(activeTone(screen.getByRole(role))).toBe(tone);
+  });
+
+  describe('announces a polite alert when it appears', () => {
+    const said = () =>
+      [...document.querySelectorAll('[data-alert-announcement]')].map((node) => node.textContent);
+
+    afterEach(() => {
+      vi.useRealTimers();
+      document.querySelectorAll('[data-alert-announcement]').forEach((node) => node.remove());
+    });
+
+    it.each(['info', 'success'] as const)('from a region that was empty, for %s', (tone) => {
+      vi.useFakeTimers();
+      render(
+        <Alert tone={tone} title="Saved" message="All good." action={<button>Undo</button>} />,
+      );
+      act(() => vi.advanceTimersByTime(0));
+      expect(said()).toEqual(['']);
+      act(() => vi.advanceTimersByTime(100));
+      expect(said()).toEqual(['Saved All good.']);
+      act(() => vi.advanceTimersByTime(5000));
+      expect(said()).toEqual([]);
+    });
+
+    it('each time it opens, also in Strict Mode', () => {
+      vi.useFakeTimers();
+      const alert = (open: boolean) => (
+        <StrictMode>
+          <Alert title="Saved" open={open} appear={false} />
+        </StrictMode>
+      );
+      const { rerender } = render(alert(false));
+      act(() => vi.advanceTimersByTime(200));
+      expect(said()).toEqual([]);
+      rerender(alert(true));
+      act(() => vi.advanceTimersByTime(200));
+      expect(said()).toEqual(['Saved']);
+    });
+
+    it('not one that is there from the start, nor an urgent one', () => {
+      vi.useFakeTimers();
+      render(
+        <>
+          <Alert title="Standing" appear={false} />
+          <Alert title="Urgent" tone="danger" />
+          <Alert title="Mine" role="note" />
+        </>,
+      );
+      act(() => vi.advanceTimersByTime(200));
+      expect(said()).toEqual([]);
+    });
   });
 
   it('is tinted by default and floats as a card', () => {
