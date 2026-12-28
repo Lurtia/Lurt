@@ -14,6 +14,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { EaseHeight } from '../../overlays/modal/ease-height';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
 import { ToneIcon } from '../shared/tone-icon';
@@ -185,33 +186,41 @@ export function Alert({
                 )}
               </Crossfade>
             </span>
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pt-1.5 pb-1 wrap-anywhere">
-              <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
-                <Crossfade as="div" resize swapKey={swapKey(title)}>
-                  {title}
-                </Crossfade>
-              </div>
-              <Presence present={has(message)}>
-                <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
-                  <div className="text-body-sm leading-4 text-text-muted">
-                    <Crossfade as="div" resize swapKey={swapKey(message)}>
-                      {message}
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              {/* Eases what no part eases itself: new content in the same
+                  element, and text that wraps anew beside the X. */}
+              <EaseHeight>
+                <div className="flex flex-col items-start gap-1 pt-1.5 pb-1">
+                  <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
+                    <Crossfade as="div" resize swapKey={swapKey(title)}>
+                      {title}
                     </Crossfade>
                   </div>
+                  <Presence present={has(message)}>
+                    <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
+                      <div className="text-body-sm leading-4 text-text-muted">
+                        <Crossfade as="div" resize swapKey={swapKey(message)}>
+                          {message}
+                        </Crossfade>
+                      </div>
+                    </div>
+                  </Presence>
+                  <Presence present={hasAction}>
+                    <div
+                      ref={actionBox}
+                      className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]"
+                    >
+                      <div>
+                        <Crossfade as="div" resize swapKey={swapKey(action)}>
+                          <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
+                        </Crossfade>
+                      </div>
+                    </div>
+                  </Presence>
                 </div>
-              </Presence>
-              <Presence present={hasAction}>
-                <div
-                  ref={actionBox}
-                  className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]"
-                >
-                  <div>
-                    <Crossfade as="div" resize swapKey={swapKey(action)}>
-                      <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
-                    </Crossfade>
-                  </div>
-                </div>
-              </Presence>
+                {/* The X narrows the text from outside: tell the measure. */}
+                {dismiss ? <span aria-hidden className="absolute" /> : null}
+              </EaseHeight>
             </div>
             {/* The text takes or gives up the room at once, so that its height is
                 measured at its final width; only the X fades. */}
