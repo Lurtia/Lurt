@@ -25,13 +25,14 @@ export interface BadgeProps extends ComponentProps<'span'> {
   dot?: boolean;
   /**
    * The label. It cross-fades when what it reads changes: its text, and the
-   * elements and icons in it. Plain text that does not fit ends in an ellipsis.
+   * elements and icons in it. Plain text that does not fit ends in an ellipsis;
+   * in a flex row that should squeeze the badge, add `min-w-0 shrink`.
    */
   children?: ReactNode;
 }
 
 /**
- * Tells one label of elements from another: their names, keys and text. What a
+ * Tells one label of elements from another by their names and text. What a
  * component renders by itself is not seen, and changes without a fade.
  */
 function signature(node: ReactNode): string {
@@ -41,7 +42,7 @@ function signature(node: ReactNode): string {
   // A tag name, or the name of a component, such as an icon.
   const type = node.type as string | { displayName?: string; name?: string };
   const name = typeof type === 'string' ? type : (type.displayName ?? type.name ?? '');
-  return `<${name} ${node.key ?? ''}>${signature(node.props.children)}</>`;
+  return `<${name}>${signature(node.props.children)}</>`;
 }
 
 export function Badge({
