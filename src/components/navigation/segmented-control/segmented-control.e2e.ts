@@ -62,7 +62,7 @@ async function expectPillOn(control: Locator, name: string) {
  * it, so being where the segment was one frame earlier still counts;
  * `expectPillPainted` checks what reaches the screen.
  */
-function expectPillStaysOnLabel(recording: Recording, which: 'full' | 'hug') {
+function expectPillStaysOnLabel(recording: Recording, which: 'full' | 'hug' | 'pill') {
   const apart = recording.frames.flatMap((frame, index) => {
     const a = frame.targets[which];
     if (!a || !frame.targets[`${which}Checked`]) return [];
@@ -75,6 +75,42 @@ function expectPillStaysOnLabel(recording: Recording, which: 'full' | 'hug') {
   });
   expect(apart).toEqual([]);
 }
+
+/**
+ * How far the pill is from the selected segment in the frames that are painted,
+ * while the action runs: an observer made after the component's one is called
+ * after it, with the layout the frame is drawn from.
+ */
+async function paintedGap(control: Locator, action: () => Promise<unknown>) {
+  const handle = await control.evaluateHandle((track) => {
+    const seen = { worst: 0, frames: 0 };
+    const observer = new ResizeObserver(() => {
+      const pill = track.querySelector(':scope > span[aria-hidden]');
+      const checked = track.querySelector('[data-checked]:not([data-leaving])');
+      if (!pill || !checked) return;
+      const a = pill.getBoundingClientRect();
+      const b = checked.getBoundingClientRect();
+      seen.worst = Math.max(seen.worst, Math.abs(a.x - b.x), Math.abs(a.width - b.width));
+      seen.frames += 1;
+    });
+    for (const node of [track, ...track.querySelectorAll('[role=radio]')]) {
+      observer.observe(node, { box: 'border-box' });
+    }
+    return seen;
+  });
+  await action();
+  await settle(control.page());
+  return handle.jsonValue();
+}
+
+const without = (recording: Recording, name: string): Recording => ({
+  ...recording,
+  frames: recording.frames.map((frame) => {
+    const targets = { ...frame.targets };
+    delete targets[name];
+    return { ...frame, targets };
+  }),
+});
 
 /** Computed styles on every frame while the action runs. */
 async function framesOf(
@@ -269,6 +305,156 @@ test.describe('motion', () => {
     );
   });
 
+  for (const [label, name] of [
+    ['full width', 'Full'],
+    ['hugging', 'Hug'],
+  ] as const) {
+    test(`a segment grows in and folds away, ${label}`, async ({ page }) => {
+      await openStory(page, story('motion'));
+      await press(page, 'Set Day')();
+      await settle(page);
+      const of = (rest: string) => `[aria-label=${name}] > ${rest}`;
+      const targets = {
+        track: `[aria-label=${name}]`,
+        // The segment, then the copy that leaves in its place.
+        extra: of('[data-segment=Hour]'),
+        neighbour: of('[data-segment=Month]'),
+        pillChecked: of('[data-checked]'),
+        pill: of('span[aria-hidden]'),
+      };
+      const widths: number[] = [];
+      for (let step = 0; step < 2; step++) {
+        const recording = await recordMotion(page, {
+          targets,
+          action: press(page, 'Toggle first segment'),
+        });
+        // The pill is judged by the segment it is on: read a frame late, its
+        // steps are uneven wherever the frames are.
+        await expectSmooth(evenly(without(recording, 'pill')));
+        const seen = recording.frames.flatMap(({ targets: t }) => (t.extra ? [t.extra] : []));
+        widths.push(new Set(seen.map((sample) => Math.round(sample.width))).size);
+        expectPillStaysOnLabel(recording, 'pill');
+      }
+      for (const count of widths) expect(count).toBeGreaterThan(8);
+      await expect(page.locator('[data-leaving]')).toHaveCount(0);
+      await expect(page.locator('[data-moving], [style*=flex-shrink]')).toHaveCount(0);
+    });
+  }
+
+  for (const dir of ['ltr', 'rtl'] as const) {
+    test(`the pill is painted on its segment while neighbours move, ${dir}`, async ({ page }) => {
+      await openStory(page, story('motion'), { dir });
+      await press(page, 'Set Day')();
+      await settle(page);
+      for (const name of ['Full', 'Hug']) {
+        for (let step = 0; step < 2; step++) {
+          const gap = await paintedGap(group(page, name), press(page, 'Toggle first segment'));
+          expect(gap.frames, name).toBeGreaterThan(5);
+          expect(gap.worst, name).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+  }
+
+  test('a segment added and selected at once takes the pill as it grows', async ({
+    page,
+  }) => {
+    await openStory(page, story('motion'));
+    await press(page, 'Set Day')();
+    await settle(page);
+    const control = group(page, 'Full');
+    const targets = { pill: both.full, custom: '[aria-label=Full] > [data-segment=Custom]' };
+    for (const next of ['Custom', 'Day']) {
+      const recording = await recordMotion(page, {
+        targets,
+        action: press(page, 'Toggle custom range'),
+      });
+      // The pill chases a segment that is itself moving: it may pass and return.
+      await expectSmooth(evenly(recording), reversed);
+      await expectPillOn(control, next);
+    }
+  });
+
+  test('the selected segment leaves with its pill', async ({ page }) => {
+    await openStory(page, story('motion'));
+    const control = group(page, 'Hug');
+    await press(page, 'Toggle first segment')();
+    await segment(control, 'Hour').click();
+    await settle(page);
+    const recording = await recordMotion(page, {
+      targets: {
+        pill: '[aria-label=Hug] > span[aria-hidden]',
+        hour: '[aria-label=Hug] > [data-segment=Hour]',
+        track: '[aria-label=Hug]',
+      },
+      action: press(page, 'Toggle first segment'),
+    });
+    await expectSmooth(evenly(recording));
+    await expect(page.locator('[aria-label=Hug] > span')).toHaveCSS('opacity', '0');
+  });
+
+  test('turns round when a segment comes back before it has left', async ({ page }) => {
+    await openStory(page, story('motion'));
+    await press(page, 'Set Day')();
+    await settle(page);
+    for (const pause of [150, 300]) {
+      const recording = await recordMotion(page, {
+        targets: {
+          extra: '[aria-label=Hug] > [data-segment=Hour]',
+          track: '[aria-label=Hug]',
+        },
+        action: async () => {
+          await press(page, 'Toggle first segment')();
+          await page.waitForTimeout(pause);
+          await press(page, 'Toggle first segment')();
+          await page.waitForTimeout(pause);
+          await press(page, 'Toggle first segment')();
+        },
+      });
+      await expectSmooth(evenly(recording), reversed);
+      await expect(page.locator('[aria-label=Hug] > [data-segment=Hour]')).toHaveCount(1);
+      await expect(page.locator('[data-leaving]')).toHaveCount(0);
+      await press(page, 'Toggle first segment')();
+      await expect(page.locator('[data-segment=Hour]')).toHaveCount(0);
+      await settle(page);
+    }
+  });
+
+  test('a new label eases the segment to its width', async ({ page }) => {
+    await openStory(page, story('motion'));
+    const targets = {
+      segment: '[aria-label=Hug] > [data-segment=Week]',
+      next: '[aria-label=Hug] > [data-segment=Month]',
+      track: '[aria-label=Hug]',
+    };
+    for (let step = 0; step < 2; step++) {
+      const recording = await recordMotion(page, {
+        targets,
+        action: press(page, 'Toggle long label'),
+      });
+      await expectSmooth(evenly(recording));
+      const widths = recording.frames.map((frame) => Math.round(frame.targets.segment!.width));
+      expect(new Set(widths).size).toBeGreaterThan(8);
+    }
+    await expect(page.locator('[data-moving], [style*=flex-shrink]')).toHaveCount(0);
+    await expectPillOn(group(page, 'Hug'), 'Week');
+  });
+
+  test('a track arrives and leaves with its segments', async ({ page }) => {
+    await openStory(page, story('motion'));
+    const targets = {
+      track: '[aria-label=Loaded]',
+      week: '[aria-label=Loaded] > [data-segment=Week]',
+    };
+    for (let round = 0; round < 2; round++) {
+      await expectSmooth(
+        evenly(await recordMotion(page, { targets, action: press(page, 'Toggle loaded') })),
+      );
+    }
+    await expect(group(page, 'Loaded')).toHaveCount(0);
+    await expect(page.locator('[aria-label=Loaded]')).toBeHidden();
+  });
+
   test('a control shown after being hidden does not grow its pill', async ({ page }) => {
     await openStory(page, story('motion'));
     await press(page, 'Set Day')();
@@ -306,6 +492,26 @@ test.describe('motion', () => {
 
   test.describe('reduced motion', () => {
     test.use(emulate.reducedMotion);
+
+    test('segments only fade as they join and leave', async ({ page }) => {
+      await openStory(page, story('motion'));
+      const targets = {
+        extra: '[aria-label=Hug] > [data-segment=Hour]',
+        neighbour: '[aria-label=Hug] > [data-segment=Month]',
+        track: '[aria-label=Hug]',
+      };
+      for (let step = 0; step < 2; step++) {
+        const recording = await recordMotion(page, {
+          targets,
+          action: press(page, 'Toggle first segment'),
+        });
+        await expectSmooth(recording, { reducedMotion: true });
+        const faded = recording.frames.flatMap(({ targets: t }) =>
+          t.extra ? [Math.round(t.extra.opacity * 10)] : [],
+        );
+        expect(new Set(faded).size).toBeGreaterThan(4);
+      }
+    });
 
     test('the two fills cross-fade and nothing moves', async ({ page }) => {
       await openStory(page, story('playground'));
