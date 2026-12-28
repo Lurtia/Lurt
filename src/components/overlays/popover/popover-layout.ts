@@ -19,8 +19,6 @@ export function fitPopup(content: HTMLDivElement | null) {
     const height = parseFloat(getComputedStyle(content).height);
     // Not laid out, or hidden.
     if (!height) return;
-    body.style.height = `${height}px`;
-
     const style = getComputedStyle(popup);
     // The body reaches as far into the popup's padding as the content has of its
     // own, on both sides, so that a focus ring is not cut off.
@@ -30,7 +28,13 @@ export function fitPopup(content: HTMLDivElement | null) {
       parseFloat(style.paddingTop) -
       parseFloat(style.paddingBottom) +
       bleed;
-    const tooTall = height > room + 1;
+    // Just short of filling it: Base UI flips a panel that does, and content
+    // that grows must scroll where it is, not throw the panel to another side.
+    const limit = Math.floor(room) - 2;
+    const tooTall = height > limit + 0.5;
+    // No taller than can be seen: easing towards more would be over in an instant,
+    // and easing back from it would start late and end in a snap.
+    body.style.height = `${tooTall ? limit : height}px`;
     body.toggleAttribute('data-scrollable', tooTall);
     // Clips what has not got its room yet, while the height eases.
     body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
@@ -110,6 +114,11 @@ export function fitPopup(content: HTMLDivElement | null) {
   // Its height changes on every frame of the easing, and when the window does.
   sizes.observe(body);
 
+  // Base UI writes the room there is on the positioner, and the body does not
+  // resize by itself when it gets more.
+  const space = new MutationObserver(measure);
+  space.observe(positioner, { attributeFilter: ['style'] });
+
   const triggers = new MutationObserver(follow);
   triggers.observe(popup.ownerDocument.body, { subtree: true, attributeFilter: ['aria-controls'] });
   // Base UI takes the name away when a title goes.
@@ -125,6 +134,7 @@ export function fitPopup(content: HTMLDivElement | null) {
     popup.removeEventListener('focusin', hold);
     controls.disconnect();
     sizes.disconnect();
+    space.disconnect();
     triggers.disconnect();
     names.disconnect();
     cancelAnimationFrame(frame);

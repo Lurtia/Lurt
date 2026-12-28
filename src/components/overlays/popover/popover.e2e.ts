@@ -205,6 +205,39 @@ test('turns back halfway to its other trigger', async ({ page }) => {
   expect((await boxOf(popup(page))).x).toBeCloseTo(start.x, 0);
 });
 
+test('eases all the way as content outgrows the screen, and back', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openStory(page, motion, { args: { placement: 'bottom' } });
+  await page.locator('.py-70').evaluate((element) => (element.style.paddingBlock = '40px'));
+  await open(page);
+  await settle(page);
+  const short = await boxOf(popup(page));
+  // A long list that arrives late, and goes again.
+  for (const add of [true, false]) {
+    const recording = await recordMotion(page, {
+      targets: resizing,
+      action: () =>
+        body(page).evaluate((element, add) => {
+          if (!add) return element.querySelector('[data-long]')!.remove();
+          const long = document.createElement('div');
+          long.dataset.long = '';
+          long.style.height = '4000px';
+          element.firstElementChild!.append(long);
+        }, add),
+    });
+    await expectSmooth(recording);
+    // It scrolls where it is, on the side it was.
+    await expect(popup(page)).toHaveAttribute('data-side', 'bottom');
+    // Much of the easing is seen, not its first or last instant.
+    const heights = new Set(recording.frames.map((frame) => frame.targets.popup!.height));
+    expect(heights.size).toBeGreaterThan(20);
+    await settle(page);
+    if (add) await expect(body(page)).toHaveAttribute('data-scrollable');
+  }
+  expect((await boxOf(popup(page))).height).toBeCloseTo(short.height, 0);
+  await expect(body(page)).not.toHaveAttribute('data-scrollable');
+});
+
 test('keeps its content as wide as the panel, however that aligns it', async ({ page }) => {
   await openStory(page, playground);
   await open(page);
