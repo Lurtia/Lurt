@@ -2,6 +2,7 @@ export * from './accordion';
 export * from './avatar';
 export * from './badge';
 export * from './card';
+export * from './carousel';
 export * from './chat-composer';
 export * from './collapsible';
 export * from './divider';
