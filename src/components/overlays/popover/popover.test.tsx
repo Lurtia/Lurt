@@ -248,6 +248,13 @@ describe('Popover', () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
+  it('asks for an anchor when it is not to sit by its trigger', async () => {
+    const anchor = vi.fn(() => document.body);
+    render(<Example content={{ anchor }} />);
+    await userEvent.click(trigger());
+    await waitFor(() => expect(anchor).toHaveBeenCalled());
+  });
+
   it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (placement) => {
     render(<Example open content={{ placement }} />);
     expect(screen.getByRole('dialog')).toHaveAttribute('data-side', placement);
