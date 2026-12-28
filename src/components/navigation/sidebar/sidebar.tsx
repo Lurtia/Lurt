@@ -546,12 +546,13 @@ export function SidebarAccount({
 }: SidebarAccountProps) {
   const { collapsed } = useSidebarContext();
   const actionRef = useRef<HTMLSpanElement>(null);
+  const hidden = collapsed || !action;
 
-  // The rail hides the action. If it had focus, pass it to the control before it
-  // rather than let it drop to the page.
+  // The rail hides the action, and it can be taken away. If it had focus, pass
+  // it to the control before it rather than let it drop to the page.
   useLayoutEffect(() => {
     const element = actionRef.current;
-    if (!collapsed || !element?.contains(document.activeElement)) return;
+    if (!hidden || !element?.contains(document.activeElement)) return;
     const before = [
       ...(element
         .closest('[data-sidebar]')
@@ -560,7 +561,7 @@ export function SidebarAccount({
       (control) => element.compareDocumentPosition(control) === Node.DOCUMENT_POSITION_PRECEDING,
     );
     before.at(-1)?.focus();
-  }, [collapsed]);
+  }, [hidden]);
 
   return (
     <div
