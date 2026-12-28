@@ -60,7 +60,9 @@ export function Choice({
   return (
     <Root
       className={cn(
-        'group/choice inline-flex cursor-pointer select-none items-center gap-2.5',
+        // Relative, or the control's hidden input, which is absolute, escapes a
+        // scrolling box around the row and makes the whole page scroll.
+        'group/choice relative inline-flex cursor-pointer select-none items-center gap-2.5',
         'has-data-disabled:cursor-not-allowed',
         className,
       )}

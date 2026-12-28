@@ -141,6 +141,17 @@ export const OptionalText: Story = {
   ),
 };
 
+/** A long list of named switches in a box that scrolls by itself. */
+export const InAScrollBox: Story = {
+  render: () => (
+    <div className="flex h-50 flex-col items-start gap-4 overflow-auto p-1">
+      {Array.from({ length: 30 }, (_, index) => (
+        <Switch key={index} name={`item-${index}`} label={`Item ${index + 1}`} />
+      ))}
+    </div>
+  ),
+};
+
 /** Submits `on` under its `name`, and goes back to where it started on reset. */
 export const InAForm: Story = {
   render: () => (

@@ -406,6 +406,14 @@ test.describe('layout', () => {
     });
   }
 
+  test('stays inside a box that scrolls, and so does its hidden input', async ({ page }) => {
+    await openStory(page, 'forms-switch--in-a-scroll-box');
+    // The hidden input is absolute: outside its row it would lengthen the page.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
+    ).toBeLessThanOrEqual(0);
+  });
+
   test.describe('a single word, 320px wide', () => {
     test.use(emulate.reflow);
 
