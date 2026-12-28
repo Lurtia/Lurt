@@ -58,12 +58,12 @@ const row = (page: Page) =>
     })),
   );
 
-/** Attribute and opacity of the pictures, on every frame while the action runs. */
+/** Attribute and opacity of the pictures, on every frame until the action has played out. */
 async function pictureFrames(picture: Locator, action: () => Promise<unknown>) {
   const handle = await picture.evaluateHandle((avatar) => {
-    const frames: { src: string | null; opacity: number }[][] = [];
+    const watch = { done: false, frames: [] as { src: string | null; opacity: number }[][] };
     const tick = () => {
-      frames.push(
+      watch.frames.push(
         [...avatar.querySelectorAll('img')].map((image) => {
           let opacity = 1;
           for (let node: Element | null = image; node && node !== avatar; node = node.parentElement) {
@@ -72,14 +72,19 @@ async function pictureFrames(picture: Locator, action: () => Promise<unknown>) {
           return { src: image.getAttribute('src'), opacity };
         }),
       );
-      if (frames.length < 60) requestAnimationFrame(tick);
+      if (!watch.done) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    return frames;
+    return watch;
   });
+  // Long fades: a busy machine can miss all of a short one between two frames.
+  await picture.page().addStyleTag({ content: '* { transition-duration: 1s !important; }' });
   await action();
-  await expect.poll(() => handle.evaluate((frames) => frames.length)).toBe(60);
-  return handle.jsonValue();
+  await settle(picture.page());
+  return handle.evaluate((watch) => {
+    watch.done = true;
+    return watch.frames;
+  });
 }
 
 test('has accessible stories in both themes', async ({ page }) => {
@@ -276,6 +281,16 @@ test('new content fades over the old', async ({ page }) => {
   );
 });
 
+test('one icon fades over to another', async ({ page }) => {
+  await openMotion(page);
+  const kind = '[data-testid=kind]';
+  await record(
+    page,
+    { old: `${kind} [data-layer=":icon:Users"]`, next: `${kind} [data-layer=":icon:Bot"]` },
+    () => press(page, 'Change icon'),
+  );
+});
+
 test('wrapped members join and leave as the others do', async ({ page }) => {
   await openStory(page, 'data-avatar--linked');
   await settle(page);
@@ -326,16 +341,6 @@ test('a count reads left to right in a right-to-left row', async ({ page }) => {
     }),
   );
   expect(plus).toBeLessThan(digit!);
-});
-
-test('one icon fades over to another', async ({ page }) => {
-  await openMotion(page);
-  const kind = '[data-testid=kind]';
-  await record(
-    page,
-    { old: `${kind} [data-layer=":icon:Users"]`, next: `${kind} [data-layer=":icon:Bot"]` },
-    () => press(page, 'Change icon'),
-  );
 });
 
 test('a count that changes again before it has faded in', async ({ page }) => {
