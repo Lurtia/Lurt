@@ -589,3 +589,34 @@ function DockedExample({ defaultMode = 'expanded', ...props }: SidebarProps) {
  * line, and open branches stay open.
  */
 export const Docked: Story = { render: (args) => <DockedExample {...args} /> };
+
+function OfflineExample(props: SidebarProps) {
+  const [offline, setOffline] = useState(true);
+  const reason = offline ? 'Needs a connection' : undefined;
+  return (
+    <div className="flex min-h-105 items-start gap-6">
+      <Sidebar {...props} aria-label="Workspace" defaultValue="#issues">
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup label="Workspace">
+            <SidebarItem icon={<House />} href="#issues">
+              Issues
+            </SidebarItem>
+            <SidebarItem icon={<Mail />} href="#inbox" unavailable={reason}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem icon={<Folder />} unavailable={reason}>
+              Projects
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <Button variant="ghost" onClick={() => setOffline(!offline)}>
+        {offline ? 'Go online' : 'Go offline'}
+      </Button>
+    </div>
+  );
+}
+
+/** Items that need a connection: in the Tab order, and they say why. */
+export const Unavailable: Story = { render: (args) => <OfflineExample {...args} /> };
