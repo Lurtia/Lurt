@@ -26,6 +26,12 @@ async function draw(props: Partial<RichTextEditorProps> = {}) {
 }
 
 describe('RichTextEditor', () => {
+  it('adds no <style> element, which a Content Security Policy would refuse', async () => {
+    render(<RichTextEditor label="Text" />);
+    await screen.findByRole('textbox', { name: 'Text' });
+    expect(document.querySelector('style[data-tiptap-style]')).toBeNull();
+  });
+
   it('shows the Markdown formatted, under its label and helper', async () => {
     await draw({ defaultValue: '## Title\n\n**word**', helper: 'Help' });
     expect(text().querySelector('h2')).toHaveTextContent('Title');

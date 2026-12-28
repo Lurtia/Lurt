@@ -6,5 +6,6 @@ export * from './components/navigation';
 export * from './components/overlays';
 export * from './components/typography';
 export { cn } from './lib/cn';
+export { CSPProvider, type CSPProviderProps } from './lib/csp-provider';
 export { Presence, usePresence, type PresenceProps, type TransitionStatus } from './lib/presence';
 export { useIndicator } from './lib/use-indicator';

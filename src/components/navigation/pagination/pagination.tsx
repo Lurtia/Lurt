@@ -53,7 +53,7 @@ export function PaginationItem({
       focusableWhenDisabled
       {...props}
       className={cn(
-        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none',
+        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none touch-target',
         'text-label-md text-text motion-indicated',
         rowFocusRing,
         'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',

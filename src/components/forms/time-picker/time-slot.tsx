@@ -17,7 +17,7 @@ export const SlotFormat = createContext<TimeFormat | null>(null);
  * `data-checked`.
  */
 export const slotClass = [
-  'flex h-10 min-w-0 cursor-pointer items-center justify-center rounded-full px-1',
+  'relative flex h-10 min-w-0 cursor-pointer items-center justify-center rounded-full px-1 touch-target',
   'text-body-md-medium whitespace-nowrap select-none time-slot',
   'outline-hidden focus-visible:shadow-focus-accent',
   'bg-row text-text hover:bg-row-hover',

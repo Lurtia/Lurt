@@ -13,6 +13,32 @@
     background-color: var(--lurt-bg);
     -webkit-font-smoothing: antialiased;
   }
+
+  /* The rules Base UI adds in <style> elements of its own, here too, so that an
+     app under a Content Security Policy can leave those out (CSPProvider with
+     disableStyleElements). */
+  .base-ui-disable-scrollbar {
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .base-ui-disable-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  @supports (-webkit-backdrop-filter: none) {
+    .base-ui-scroll-area-content {
+      --scroll-area-overflow-x-start: initial;
+      --scroll-area-overflow-x-end: initial;
+      --scroll-area-overflow-y-start: initial;
+      --scroll-area-overflow-y-end: initial;
+    }
+  }
+
+  .base-ui-hide-native-reveal::-ms-reveal {
+    display: none;
+  }
 }
 
 /* Keyboard focus in forced colours, which drop the shadow that draws the ring.

@@ -99,7 +99,7 @@ function toggled(
 }
 
 const pill = cn(
-  'flex h-6.5 shrink-0 items-center rounded-full border border-transparent motion-state',
+  'relative flex h-6.5 shrink-0 items-center rounded-full border border-transparent motion-state touch-target',
   'outline-hidden focus-visible:shadow-focus-accent',
 );
 

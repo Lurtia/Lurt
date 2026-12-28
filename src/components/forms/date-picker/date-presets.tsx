@@ -47,7 +47,7 @@ export interface DatePresetsProps extends Omit<
 const custom = '\u0000custom';
 
 const row = [
-  'flex min-h-10 w-full cursor-pointer items-center rounded-[20px] px-3.5 py-2 text-start',
+  'relative flex min-h-10 w-full cursor-pointer items-center rounded-[20px] px-3.5 py-2 text-start touch-target',
   'text-body-md text-text select-none motion-state',
   ...rowFocusRing,
   'not-data-checked:not-data-disabled:hover:bg-surface-hover',

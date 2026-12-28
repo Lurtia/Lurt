@@ -15,7 +15,7 @@ const VariantContext = createContext<TabsVariant>('underline');
 
 // Ring in forced colours, where the focus shadow is dropped. Not outline-hidden:
 // that draws its outline there whether or not the part has focus.
-const focus = cn(
+export const focus = cn(
   'outline-none focus-visible:shadow-focus-accent',
   'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid',
   'forced-colors:focus-visible:outline-[Highlight]',
@@ -153,7 +153,7 @@ export function Tab({ className, children, ...props }: TabProps) {
     <BaseTabs.Tab
       {...props}
       className={cn(
-        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none',
+        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none touch-target',
         'text-label-md text-text-muted motion-indicated',
         focus,
         'not-data-disabled:not-data-active:hover:text-text',

@@ -496,6 +496,14 @@
 @utility button-group {
   --button-group-outer: 16px;
 
+  &[data-size='2xs'] {
+    --button-group-outer: 12px;
+  }
+
+  &[data-size='xs'] {
+    --button-group-outer: 14px;
+  }
+
   &[data-size='md'] {
     --button-group-outer: 20px;
   }
@@ -548,6 +556,20 @@
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
     border-end-start-radius: var(--button-group-outer);
+  }
+
+  /* On a touch screen, buttons side by side would take taps off each other: a
+     group widens their hit areas only across itself. */
+  @media (pointer: coarse) {
+    &[data-layout='horizontal'] > *::after {
+      left: 0 !important;
+      right: 0 !important;
+    }
+
+    &[data-layout='vertical'] > *::after {
+      top: 0 !important;
+      bottom: 0 !important;
+    }
   }
 
   /* The focus ring is drawn over the neighbours, not under the later one. */
@@ -956,6 +978,12 @@
   }
 }
 
+@keyframes rich-text-gapcursor {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* The document of the RichTextEditor, which is Tiptap's DOM and not ours to put
    classes on. It reads as the Markdown component draws the same text. */
 @utility rich-text {
@@ -1182,6 +1210,61 @@
     & .ProseMirror-selectednode,
     & .selectedCell {
       outline: 2px solid Highlight;
+    }
+  }
+
+  /* What Tiptap would add in a <style> element of its own (injectCSS), which a
+     Content Security Policy refuses. */
+  position: relative;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+
+  & [contenteditable='false'] {
+    white-space: normal;
+  }
+
+  & [contenteditable='false'] [contenteditable='true'],
+  & pre {
+    white-space: pre-wrap;
+  }
+
+  & img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  & .ProseMirror-gapcursor {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+    margin: 0;
+
+    &::after {
+      content: '';
+      display: block;
+      position: absolute;
+      top: -2px;
+      width: 20px;
+      border-top: 1px solid var(--lurt-text);
+      animation: rich-text-gapcursor 1.1s steps(2, start) infinite;
+    }
+  }
+
+  &.ProseMirror-focused .ProseMirror-gapcursor {
+    display: block;
+  }
+
+  &.ProseMirror-hideselection * {
+    caret-color: transparent;
+
+    &::selection {
+      background: transparent;
     }
   }
 }

@@ -114,8 +114,8 @@ export interface NumberInputProps
 const widths: Record<FieldSize, string> = { sm: 'w-28', md: 'w-34', lg: 'w-40' };
 
 const controls: Record<FieldSize, string> = {
-  sm: 'h-8 text-body-sm-semibold',
-  md: 'h-10 text-body-md-semibold',
+  sm: 'h-8 text-body-sm-semibold pointer-coarse:min-h-11',
+  md: 'h-10 text-body-md-semibold pointer-coarse:min-h-11',
   lg: 'h-12 text-body-lg-semibold',
 };
 
@@ -129,7 +129,7 @@ const stepper = [
   'relative grid shrink-0 touch-manipulation place-items-center rounded-full bg-surface-hover text-text select-none',
   'outline-hidden [-webkit-touch-callout:none] motion-state focus-visible:shadow-focus-accent',
   // 8px more to hit than to see.
-  'after:absolute after:-inset-1 after:rounded-full',
+  'after:absolute after:-inset-1 after:rounded-full touch-target',
   'enabled:not-aria-disabled:cursor-pointer enabled:not-aria-disabled:hover:bg-surface-pressed',
   'enabled:not-aria-disabled:active:bg-[color-mix(in_srgb,var(--lurt-surface-pressed),var(--lurt-text)_8%)]',
   // At a limit, read-only or disabled: no fill, a faint icon. A <fieldset

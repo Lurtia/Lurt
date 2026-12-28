@@ -100,6 +100,12 @@ The value of both editors is Markdown. A mention is stored as `[@Name](mention:i
 
 **Languages.** Dates, times and the figure of a `ProgressCircle` are written in the visitor's language unless you pass `locale`. A server does not know it, so it writes `en-US`, and the visitor's follows once the page has hydrated. Pass `locale` for text that never changes like this. The words of the components themselves are English; replace them with their `labels` and label props.
 
+**Touch screens.** Where the pointer is a finger (`pointer: coarse`), controls are at least 44px to press: the small ones keep their size and get a larger hit area, fields and list rows grow.
+
+**Phones.** `<SheetOnPhonesProvider>` around the app presents popovers, menus, selects, pickers, the command palette and dialogs as a sheet from the bottom edge on screens under 40rem; `sheetOnPhones` on one of them says yes or no for that one.
+
+**Content Security Policy.** Lurt works under one, with or without a nonce: see [docs/csp.md](docs/csp.md).
+
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 
 ## Develop

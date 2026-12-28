@@ -1,0 +1,22 @@
+/*
+ * On a touch screen a control answers to at least 44×44px (WCAG 2.5.5), however
+ * small it is drawn: an invisible layer over it, centred, and no bigger than
+ * the control where that is already big enough.
+ *
+ * The control has to be positioned (`relative` or `absolute`), must not cut off
+ * what reaches past it, and must have no ::after of its own to lose. Where two
+ * reach into the same place, the later one in the page gets the tap.
+ */
+@utility touch-target {
+  @media (pointer: coarse) {
+    /* Twice the class, to win over a smaller hit area the control has for a mouse. */
+    &&::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, (100% - 2.75rem) / 2);
+      width: auto;
+      height: auto;
+      translate: none;
+    }
+  }
+}

@@ -680,3 +680,54 @@ test.describe('forced colours', () => {
     expect(await outline()).toBe(resting);
   });
 });
+
+test.describe('with an action', () => {
+  test('presses it, closes the toast and leaves nothing behind', async ({ page }) => {
+    await open(page, 'with-action');
+    await button(page, 'Delete').click();
+    await expect(toast(page, 1)).toBeVisible();
+    await settle(page);
+    await expectTargetSize(toast(page, 1).getByRole('button'));
+    await expectNoAxeViolations(page);
+    await button(page, 'Undo').click();
+    await expect(page.getByText('Undone')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('shows its focus, and fades in and out when it comes and goes', async ({ page }) => {
+    await open(page, 'with-action', { theme: 'dark' });
+    await button(page, 'Create').click();
+    await settle(page);
+    const action = button(page, 'Open');
+    await page.keyboard.press('F6');
+    await tabTo(page, action);
+    await settle(page);
+    await expectFocusVisible(action);
+
+    const recording = await recordMotion(page, {
+      targets: { action: '[data-t="1"] button:not([aria-label])' },
+      action: async () => {
+        await button(page, 'Remove action').click();
+        await expect(action).toHaveCount(0);
+      },
+    });
+    // The toast's own height eases; the button only fades where it is.
+    await expectSmooth(recording, { ignore: ['missing'] });
+  });
+
+  test.describe('320px wide', () => {
+    test.use(emulate.reflow);
+
+    test('fits beside the text', async ({ page }) => {
+      await open(page, 'with-action');
+      await button(page, 'Delete').click();
+      await settle(page);
+      await expectNoHorizontalScroll(page);
+      const card = (await toast(page, 1).boundingBox())!;
+      for (const control of await toast(page, 1).getByRole('button').all()) {
+        const box = (await control.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+      }
+    });
+  });
+});

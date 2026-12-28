@@ -26,6 +26,7 @@ import { FoldRow } from '../../forms/select/fold-row';
 import { OptionRows } from '../../forms/select/option-rows';
 import type { Section, SelectOption } from '../../forms/select/options';
 import { DialogSurface } from '../modal/dialog-surface';
+import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import { RowDetail } from '../row-detail';
 import { HighlightedText } from './highlighted-text';
 import { matchRanges, type CommandPaletteMatch } from './match-ranges';
@@ -196,6 +197,12 @@ export interface CommandPaletteProps extends Omit<
   openHint?: ReactNode;
   /** After `esc` in the footer. @default 'to close' */
   closeHint?: ReactNode;
+  /**
+   * On a screen narrower than 40rem, the palette comes up as a sheet from the bottom edge
+   * over a dimmed page.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
   /** Where the palette is portalled to. @default document.body */
   container?: BaseDialog.Portal.Props['container'];
   /** Merged with the panel's classes; a conflicting class wins over the built-in one. */
@@ -534,6 +541,7 @@ export function CommandPalette({
   backHint = 'to go back',
   highlightMatches = true,
   container,
+  sheetOnPhones,
   className,
   ref,
   initialFocus,
@@ -560,6 +568,7 @@ export function CommandPalette({
   const opener = useRef<Element | null>(null);
   const highlighted = useRef<string | undefined>(undefined);
 
+  const sheet = useSheetOnPhones(sheetOnPhones);
   const popupRef = useCallback(
     (element: HTMLDivElement | null) => {
       popup.current = element;
@@ -719,6 +728,7 @@ export function CommandPalette({
         ref={popupRef}
         opener={opener}
         container={container}
+        sheet={sheet}
         initialFocus={initialFocus ?? input}
         finalFocus={finalFocus}
         onFocus={(event) => {
@@ -732,6 +742,11 @@ export function CommandPalette({
           // Near the top, so the search field stays put while the height changes.
           '[--palette-top:clamp(0px,8.75dvh_-_1rem,5rem)] mt-(--palette-top) self-start',
           'max-h-[max(15rem,min(35rem,100dvh_-_2rem_-_var(--palette-top)))]',
+          // As a sheet it keeps one height, so that the field stays put here too.
+          sheet && [
+            'max-sm:mt-0 max-sm:self-end max-sm:overflow-clip',
+            'max-sm:h-[min(35rem,var(--sheet-room))] max-sm:max-h-none',
+          ],
           className,
         )}
       >
@@ -767,7 +782,7 @@ export function CommandPalette({
             >
               <Search aria-hidden className="size-4.5 shrink-0 text-text-muted" />
               <Presence present={chipShown}>
-                <span className="shrink-0 motion-item [--collapse-gap:--spacing(3)]">
+                <span className="shrink-0 motion-item [--collapse-bleed:-8px] [--collapse-gap:--spacing(3)]">
                   <span className="flex">
                     <button
                       type="button"
@@ -775,7 +790,7 @@ export function CommandPalette({
                       aria-label={backLabel(chip ?? '')}
                       onClick={goBack}
                       className={cn(
-                        'inline-flex h-7 max-w-40 cursor-pointer items-center gap-1 rounded-full bg-key ps-2.5 pe-2',
+                        'relative inline-flex h-7 max-w-40 cursor-pointer items-center gap-1 rounded-full bg-key ps-2.5 pe-2 touch-target',
                         'text-label-xs text-text-muted outline-hidden motion-state',
                         'hover:text-text focus-visible:shadow-focus-accent',
                         'forced-colors:border forced-colors:border-[CanvasText]',
@@ -803,7 +818,7 @@ export function CommandPalette({
               <BaseDialog.Close
                 aria-label={`${closeLabel}, ${escapeKey}`}
                 className={cn(
-                  'inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-key px-2.5',
+                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-key px-2.5 touch-target',
                   'text-label-xs text-text-muted outline-hidden motion-state',
                   'hover:text-text focus-visible:shadow-focus-accent',
                   'forced-colors:border forced-colors:border-[CanvasText]',
@@ -833,7 +848,10 @@ export function CommandPalette({
         <div
           aria-hidden
           data-command-footer=""
-          className="flex min-h-12 shrink-0 flex-wrap content-center items-center gap-x-4 gap-y-1 px-5 py-2 text-body-xs text-text-muted"
+          className={cn(
+            'flex min-h-12 shrink-0 flex-wrap content-center items-center gap-x-4 gap-y-1 px-5 py-2 text-body-xs text-text-muted',
+            sheet && 'max-sm:mt-auto',
+          )}
         >
           <span className="flex items-center gap-1.5">
             <kbd dir="ltr" className={hintKey}>

@@ -231,6 +231,9 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions,
+    // Its rules are in the stylesheet (rich-text): a <style> element of its own
+    // is what a Content Security Policy refuses.
+    injectCSS: false,
     content: markdown.current,
     contentType: 'markdown',
     // The server has no document to put it in.

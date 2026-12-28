@@ -61,6 +61,8 @@ export const tagVariants = cva(
 export const choiceChipVariants = cva(
   [
     'group/chip inline-flex max-w-full shrink-0 cursor-pointer select-none items-center justify-center overflow-clip whitespace-nowrap rounded-full align-middle outline-hidden motion-chip',
+    // It clips its label, so it grows on a touch screen rather than reach past.
+    'pointer-coarse:min-h-11',
     'pe-3.5 ps-3.5 data-pressed:ps-2.5',
     'bg-row text-text not-data-disabled:hover:bg-row-hover not-data-disabled:active:bg-neutral-soft',
     'data-pressed:not-data-disabled:bg-accent data-pressed:not-data-disabled:text-on-accent',

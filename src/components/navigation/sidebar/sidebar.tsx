@@ -90,6 +90,8 @@ const densities: Record<SidebarDensity, string> = {
     '[--sidebar-row:--spacing(7.5)] [--sidebar-pad:--spacing(2.5)] [--sidebar-end:--spacing(1.5)]',
     '[--sidebar-icon:--spacing(4)] [--sidebar-indent:--spacing(4)] [--sidebar-control:--spacing(6)]',
     '[--sidebar-inset:--spacing(0.75)] [--sidebar-group-gap:--spacing(3)] [--entry-gap:--spacing(0.5)]',
+    // Compact is for a mouse: a finger gets the rows of the default.
+    'pointer-coarse:[--sidebar-row:--spacing(11)] pointer-coarse:[--sidebar-control:--spacing(8)]',
   ),
 };
 
@@ -362,7 +364,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
         className: render
           ? className
           : cn(
-              'grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden',
+              'relative grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden touch-target',
               'motion-state hover:bg-surface-hover hover:text-text focus-visible:shadow-focus-accent',
               className,
             ),
@@ -1027,7 +1029,7 @@ export function SidebarItem({
                     }
                     onKeyDown={onKeyDown}
                     className={cn(
-                      'grid size-(--sidebar-control) cursor-pointer place-items-center rounded-full outline-hidden',
+                      'relative grid size-(--sidebar-control) cursor-pointer place-items-center rounded-full outline-hidden touch-target',
                       'motion-sidebar-part focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
                       filled
                         ? 'text-on-accent hover:bg-accent-hover forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'

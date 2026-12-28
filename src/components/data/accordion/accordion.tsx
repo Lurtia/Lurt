@@ -175,7 +175,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text',
+            'group/trigger relative flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text touch-target',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
             rowFocusRing,
             triggerStyles[variant],

@@ -6,6 +6,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Children, useRef, type ReactNode, type RefObject } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useKeyboardInset } from '../sheet/sheet-on-phones';
 import { FocusRescue } from './focus-rescue';
 
 /** Whether there is anything to draw: `0` is content, `''` and `[false]` are not. */
@@ -41,6 +42,8 @@ export interface DialogSurfaceProps extends Omit<BaseDialog.Popup.Props, 'classN
   container?: BaseDialog.Portal.Props['container'];
   /** The trigger that opened it, for focus to return near. */
   opener: RefObject<Element | null>;
+  /** A sheet from the bottom edge on a phone. */
+  sheet?: boolean;
 }
 
 /** The popup, its backdrop included. Goes inside a dialog's root. */
@@ -49,6 +52,7 @@ export function DialogSurface({
   container,
   opener,
   finalFocus,
+  sheet = false,
   children,
   onClickCapture,
   onKeyDownCapture,
@@ -66,13 +70,22 @@ export function DialogSurface({
     });
   };
 
+  const aboveKeyboard = useKeyboardInset(sheet);
+
   return (
     <BaseDialog.Portal container={container}>
       {/* The `starting:` classes fade it in when it is open from its first render. */}
       <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
       {/* The gutter is kept, or a scrollbar that takes room would push the
           dialog aside as its content outgrows the screen. */}
-      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4 [scrollbar-gutter:stable_both-edges]">
+      <BaseDialog.Viewport
+        ref={aboveKeyboard}
+        className={cn(
+          'fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto',
+          'p-4 [scrollbar-gutter:stable_both-edges]',
+          sheet && 'sheet-viewport',
+        )}
+      >
         <BaseDialog.Popup
           {...props}
           finalFocus={finalFocus}
@@ -102,6 +115,8 @@ export function DialogSurface({
             'text-text shadow-elevation-6 outline-hidden wrap-break-word motion-dialog',
             'starting:opacity-0 starting:[transform:translateY(8px)_scale(0.96)]',
             'motion-reduce:starting:[transform:none]',
+            // Classes, so that a dialog that scrolls inside can take them off.
+            sheet && 'sheet-dialog max-sm:max-h-(--sheet-room) max-sm:overflow-y-auto',
             className,
           )}
         >

@@ -8,7 +8,7 @@ export const toggleVariants = cva(
   [
     // 24px is a pill up to 48px high, and stays clear of a label that wraps. The
     // focused one is drawn over its neighbours, which are closer than its ring.
-    'relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center',
+    'relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center touch-target',
     'rounded-[24px] text-center text-text select-none focus-visible:z-1',
     'outline-hidden motion-state focus-visible:shadow-focus-accent',
     'not-data-disabled:not-data-pressed:hover:bg-surface-hover',

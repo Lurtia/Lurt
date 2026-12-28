@@ -1,3 +1,4 @@
+export { TabLink, TabLinks, type TabLinkProps, type TabLinksProps } from './tab-links';
 export {
   Tab,
   Tabs,

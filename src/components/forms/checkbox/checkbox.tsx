@@ -64,7 +64,7 @@ export function Checkbox({
             checkboxBox,
             checkboxSizes[size],
             // A 24px target around the box, for a finger and for a box alone.
-            'after:absolute after:-inset-1.5',
+            'relative after:absolute after:-inset-1.5 touch-target',
           )}
         >
           <BaseCheckbox.Indicator

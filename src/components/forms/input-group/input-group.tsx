@@ -46,7 +46,11 @@ export interface InputGroupProps
   trailingAddon?: ReactNode;
 }
 
-const controlHeights: Record<FieldSize, string> = { sm: 'h-8', md: 'h-10', lg: 'h-12' };
+const controlHeights: Record<FieldSize, string> = {
+  sm: 'h-8 pointer-coarse:min-h-11',
+  md: 'h-10 pointer-coarse:min-h-11',
+  lg: 'h-12',
+};
 // The space between the text and the pill's edge or an addon.
 const inputPadding: Record<FieldSize, string> = { sm: 'px-2', md: 'px-3', lg: 'px-4' };
 
