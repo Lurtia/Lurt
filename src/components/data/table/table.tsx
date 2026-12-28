@@ -224,7 +224,9 @@ function useScrolls<T extends HTMLElement>(
     observer.observe(element);
     return () => observer.disconnect();
   }, [element, measure]);
-  useImperativeHandle(forwarded, () => element as T, [element]);
+  // From `also`, not from the state: the state is only set a render later, and
+  // the caller's mount effects would find nothing.
+  useImperativeHandle(forwarded, () => also.current as T, [also]);
   const scrollRef = useCallback(
     (node: T | null) => {
       also.current = node;
