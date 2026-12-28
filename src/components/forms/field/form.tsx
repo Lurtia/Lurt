@@ -1,10 +1,10 @@
 'use client';
 
 import { Form as BaseForm } from '@base-ui/react/form';
-import { useState, type Ref } from 'react';
+import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { FormTags, tagValues } from './in-field';
+import { formChecks, FormTags, tagValues } from './in-field';
 
 export interface FormProps<
   Values extends Record<string, unknown> = Record<string, unknown>,
@@ -22,13 +22,29 @@ export interface FormProps<
 export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
   className,
   onFormSubmit,
+  ref,
+  actionsRef,
   ...props
 }: FormProps<Values>) {
+  const actions = useRef<BaseForm.Actions>(null);
+  useImperativeHandle(actionsRef, () => ({
+    validate: (name?: string) => actions.current?.validate(name),
+  }));
+  const element = useCallback(
+    (form: HTMLFormElement | null) => {
+      if (form) formChecks.set(form, () => actions.current?.validate());
+      if (typeof ref === 'function') return ref(form);
+      if (ref) ref.current = form;
+    },
+    [ref],
+  );
   const [tags] = useState(() => new Map<string, { name: string; tags: readonly string[] }>());
   return (
     <FormTags value={tags}>
       <BaseForm<Values>
         {...props}
+        ref={element}
+        actionsRef={actions}
         // Base UI reads a tags input by the text in it: its values are its tags.
         onFormSubmit={
           onFormSubmit &&

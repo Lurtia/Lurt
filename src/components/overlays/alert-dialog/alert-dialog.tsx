@@ -16,6 +16,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -23,6 +24,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button';
 import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
+import { formChecks } from '../../forms/field/in-field';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
 import { EaseHeight } from '../modal/ease-height';
 import { useFocusKeeper } from '../modal/focus-rescue';
@@ -344,8 +346,16 @@ export function AlertDialogContent({
     if (event.detail > 1 || running.current) return ignore(event);
     const button = event.currentTarget;
     const form = button.type === 'submit' ? button.form : null;
-    // The browser will not send it: the dialog stays, for it to say why.
-    if (form && !form.noValidate && !button.formNoValidate && !form.checkValidity()) {
+    // A `Form` judges its fields only as it is sent: it is asked to now.
+    const judge = form && formChecks.get(form);
+    if (judge) flushSync(judge);
+    // The form will not be sent: the dialog stays, for it to say why.
+    const refused = judge
+      ? refusing(form)
+      : form && !form.noValidate && !button.formNoValidate && !form.checkValidity();
+    if (refused) {
+      // With nothing to run first, one sent from code once it is right closes it.
+      if (judge && !onConfirm) state.closeOnSubmit(form!);
       return event.preventBaseUIHandler();
     }
     const result = onConfirm?.(event);

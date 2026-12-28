@@ -439,6 +439,44 @@ describe('AlertDialog', () => {
     expect(onFormSubmit).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['nothing', () => undefined],
+    ['a promise', () => Promise.resolve()],
+  ])('does not run onConfirm, returning %s, on what a Form refuses', async (_, result) => {
+    const onConfirm = vi.fn(result);
+    const onFormSubmit = vi.fn();
+    const actionsRef = { current: null as { validate: (name?: string) => void } | null };
+    render(
+      <Example
+        content={{
+          onConfirm,
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" actionsRef={actionsRef} onFormSubmit={onFormSubmit}>
+              <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
+                <TextField />
+              </Field>
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    expect(actionsRef.current).not.toBeNull();
+    await userEvent.click(button('Continue'));
+    expect(await screen.findByText('Name it.')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(dialog()).toBeInTheDocument();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas');
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+  });
+
   it('forwards to the popup and keeps the handlers of the caller', async () => {
     const ref = createRef<HTMLDivElement>();
     const onKeyDownCapture = vi.fn();

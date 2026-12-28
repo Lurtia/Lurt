@@ -10,6 +10,9 @@ export interface ControlReport {
   error?: ReactNode;
 }
 
+/** What a `Form` runs to judge its fields before it is submitted, by its element. */
+export const formChecks = new WeakMap<HTMLFormElement, () => void>();
+
 /** The tags of each tags input in a `Form`, which its values could not name. */
 export const FormTags = createContext<Map<
   string,
