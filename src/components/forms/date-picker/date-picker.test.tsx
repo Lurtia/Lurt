@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState } from 'react';
+import { createRef, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -964,5 +964,71 @@ describe('DatePresets', () => {
     render(<Example />);
     for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Custom range' })).not.toBeInTheDocument();
+  });
+});
+
+describe('what a Field and a Form are given', () => {
+  const send = () => userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+  function setup(children: ReactNode, errors?: Record<string, string>) {
+    const onFormSubmit = vi.fn();
+    render(
+      <Form errors={errors} onFormSubmit={onFormSubmit}>
+        {children}
+        <button type="submit">Send</button>
+        <button type="reset">Reset</button>
+      </Form>,
+    );
+    const values = () => onFormSubmit.mock.lastCall![0] as Record<string, unknown>;
+    const data = (name: string) => new FormData(document.querySelector('form')!).getAll(name);
+    return { onFormSubmit, values, data };
+  }
+
+  it('is the ISO date of a DatePicker, not its text', async () => {
+    const validate = vi.fn((_value: unknown, _values: unknown) => null);
+    const { values } = setup(
+      <>
+        <Field label="Born" name="born" validate={validate}>
+          <DatePicker today={today} defaultValue={december(3)} />
+        </Field>
+        <DatePicker label="Due" name="due" today={today} />
+      </>,
+    );
+    await send();
+    expect(values()).toEqual({ born: '2026-12-03', due: '' });
+    expect(validate).toHaveBeenLastCalledWith('2026-12-03', { born: '2026-12-03', due: '' });
+  });
+
+  it('validates typed text as the date it becomes, however it is written', async () => {
+    const user = userEvent.setup();
+    render(
+      <Field
+        label="Born"
+        validationMode="onBlur"
+        validate={(value) => (value === '2026-12-25' ? 'Not that day.' : null)}
+      >
+        <DatePicker today={today} />
+      </Field>,
+    );
+    await user.type(field(), '25 December 2026');
+    await user.tab();
+    expect(await screen.findByText('Not that day.')).toBeInTheDocument();
+  });
+
+  it('is both days of a DateRangePicker as ISO', async () => {
+    const validate = vi.fn((_value: unknown, _values: unknown) => null);
+    const { values, data } = setup(
+      <>
+        <Field label="Period" name="period" validate={validate}>
+          <DateRangePicker today={today} defaultValue={holiday} />
+        </Field>
+        <DateRangePicker label="Other" name="other" today={today} />
+      </>,
+    );
+    await send();
+    const period = { start: '2026-12-14', end: '2026-12-18' };
+    expect(values()).toEqual({ period, other: '' });
+    expect(validate).toHaveBeenLastCalledWith(period, { period, other: '' });
+    expect(data('period')).toEqual(['2026-12-14', '2026-12-18']);
   });
 });

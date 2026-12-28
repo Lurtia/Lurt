@@ -36,8 +36,9 @@ export interface DatePickerProps extends DatePickerOptions {
 
 /**
  * A text field for a date with a calendar in a popup. A `name` submits the date
- * as `2026-12-31`; `required`, text that is no date and a date out of reach all
- * stop a form.
+ * as `2026-12-31`, which is also what a `Form` and the `validate` of a `Field`
+ * get, or `''` for none; `required`, text that is no date and a date out of reach
+ * all stop a form.
  */
 export function DatePicker({
   value,
@@ -81,6 +82,8 @@ export function DatePicker({
     available,
     yearOf: (typed) => dayParts(typed).year,
   });
+  // What is typed is validated as what it will be once the field is left.
+  const next = draft.next === undefined ? day : draft.next;
   // What the calendar marks: what is typed goes before the value.
   const marked = draft.shown ?? day;
 
@@ -144,6 +147,7 @@ export function DatePicker({
       validity={wrong ? message(wrong) : ''}
       problem={draft.left && draft.problem ? message(draft.problem) : undefined}
       submitted={[draft.problem || day === null ? '' : isoDay(day)]}
+      value={next === null ? '' : isoDay(next)}
       open={open}
       onOpenChange={changeOpen}
       triggerLabel={

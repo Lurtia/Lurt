@@ -57,7 +57,8 @@ const keyOf = (days: Days) => (days ? days.join('/') : 'none');
 /**
  * A text field for a range of dates with a calendar in a popup. The calendar
  * changes the value only on Apply. A `name` submits two entries, the first and
- * the last day, as `2026-12-14`.
+ * the last day, as `2026-12-14`. A `Form` and the `validate` of a `Field` get
+ * them as `{ start, end }`, or `''` for none.
  */
 export function DateRangePicker({
   value,
@@ -104,6 +105,9 @@ export function DateRangePicker({
     available: bothAvailable,
     yearOf: (typed) => dayParts(typed[1]).year,
   });
+
+  // What is typed is validated as what it will be once the field is left.
+  const next = draft.next === undefined ? days : draft.next;
 
   // What the calendar has picked and Apply has not taken.
   const [picked, setPicked] = useState<{
@@ -188,6 +192,7 @@ export function DateRangePicker({
       validity={wrong ? message(wrong) : ''}
       problem={draft.left && draft.problem ? message(draft.problem) : undefined}
       submitted={draft.problem || !days ? [''] : [isoDay(days[0]), isoDay(days[1])]}
+      value={next ? { start: isoDay(next[0]), end: isoDay(next[1]) } : ''}
       open={open}
       onOpenChange={changeOpen}
       triggerLabel={

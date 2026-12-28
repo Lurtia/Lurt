@@ -48,6 +48,8 @@ export function useDateDraft<Value>({
      */
     shown: current && now?.value != null && complete(current.text, now.value) ? now.value : null,
     problem: now?.problem ?? null,
+    /** What committing would take, or `undefined` where nothing is typed. */
+    next: now?.value,
     /** Whether the field has been left with it: only then is it an error to show. */
     left: current?.left ?? false,
     /** Takes what has been typed, and returns the date to show for it, if any. */
