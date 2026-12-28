@@ -81,6 +81,8 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Tabs | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | Breadcrumbs | [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) |
 | Pagination, Sidebar, BottomNavigation | navigation landmark with `aria-current` |
+| Carousel | [Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) without automatic rotation; its picker buttons with `aria-current` |
+| ResizeHandle | [Window splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/); Enter goes back to the default size instead of collapsing |
 | Avatar, Badge, Divider, KeyboardKey, EmptyState | semantics of their content; images and separators named or hidden |
 
 ## Commands
