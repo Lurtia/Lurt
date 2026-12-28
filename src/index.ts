@@ -1,6 +1,7 @@
 export * from './components/data';
 export * from './components/feedback';
 export * from './components/forms';
+export * from './components/layout';
 export * from './components/navigation';
 export * from './components/overlays';
 export * from './components/typography';
