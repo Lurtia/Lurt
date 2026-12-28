@@ -1,16 +1,22 @@
 # Lurt
 
-React UI library. Design export: [docs/design](docs/design/README.md). Adding a component: [docs/contributing.md](docs/contributing.md). When one is done: [docs/quality.md](docs/quality.md).
+A React UI library built on [Base UI](https://base-ui.com) and Tailwind CSS v4: accessible components with light and dark themes. What it contains is listed in the [changelog](CHANGELOG.md).
+
+## Install
+
+Lurt needs React 19. It is ESM only.
+
+```sh
+npm install lurt react react-dom
+# or: pnpm add lurt react react-dom
+# or: yarn add lurt react react-dom
+```
+
+Tailwind CSS is optional. If your app uses it, it needs to be version 4.3 or later.
 
 ## Use
 
-Lurt is not on the npm registry yet: build it with `pnpm install && pnpm build && pnpm pack` and install the tarball. It needs React 19.
-
-```sh
-pnpm add ./lurt-0.0.0.tgz react react-dom
-```
-
-Then load the styles once, in one of two ways. With Tailwind CSS v4, so that your utilities share the theme (`bg-surface`, `text-text-muted`, …):
+Load the styles once, in one of two ways. With Tailwind CSS v4, so that your utilities share the theme (`bg-surface`, `text-text-muted`, …):
 
 ```css
 @import 'tailwindcss';
@@ -80,12 +86,15 @@ export function App() {
 
 ## Develop
 
+The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`. Releases: `docs/releasing.md`.
+
 ```sh
 pnpm install
 pnpm storybook        # http://localhost:6006
 pnpm test             # or pnpm test:watch
 pnpm typecheck
-pnpm e2e              # browser tests, after: pnpm exec playwright install chromium firefox webkit
+pnpm e2e:changed      # while working: browser tests of what you changed, in Chromium
+pnpm e2e:all          # before a merge: all browser tests, in three browsers
 pnpm test:a11y        # axe on every story, light and dark
 pnpm build
 pnpm build-storybook
@@ -93,3 +102,9 @@ pnpm check            # typecheck, test, build, package and Storybook checks
 pnpm test:consumer    # install the built package into throwaway apps
 pnpm tokens           # after docs/design/tokens changes
 ```
+
+The browser tests need their browsers once per machine: `pnpm exec playwright install chromium firefox webkit`.
+
+## Licence
+
+[MIT](LICENSE). The bundled Inter and JetBrains Mono fonts are under the SIL Open Font License, included next to them.

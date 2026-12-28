@@ -39,7 +39,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 - [ ] **Tests.** `<component>.test.tsx` covers roles and names, keyboard, controlled and uncontrolled, disabled, forwarding and the edge cases, with `expectNoA11yViolations` on the states stories do not show (open, invalid). `<component>.e2e.ts` covers focus, motion, reduced motion, forced colours, RTL, zoom and touch in Chromium, Firefox and WebKit.
 - [ ] **Stories.** `Playground` with controls, the Figma matrix, and one story for each thing worth looking at: long content, empty, motion. `pnpm test:a11y` passes in both themes.
 - [ ] **TSDoc** on every public prop and exported type, with `@default` where there is one.
-- [ ] `pnpm check` passes.
+- [ ] `pnpm check` passes, and before the merge every browser test does (`pnpm e2e:all`).
 
 ## Patterns
 
@@ -74,20 +74,32 @@ pnpm install
 pnpm exec playwright install chromium firefox webkit   # once per machine
 
 pnpm test src/components/forms/button                  # Vitest for one component
-pnpm e2e src/components/forms/button                   # its *.e2e.ts in three browsers
-pnpm e2e src/components/forms/button --project=webkit  # in one
+pnpm e2e:changed                                       # while working: what you changed, in Chromium
+pnpm e2e src/components/forms/button --project=webkit  # one component in one browser
 pnpm test:a11y -g 'Forms/Button$'                      # axe on its stories, light and dark
 pnpm check                                             # before you finish
+pnpm e2e:all                                           # before a merge: everything, three browsers
 ```
 
-`pnpm e2e` and `pnpm test:a11y` build this checkout's Storybook into `storybook-static/` and serve it on a free port, so parallel checkouts never meet. Variables:
+### Which browser tests, when
+
+The browser tests are the slow part, so two rules:
+
+1. **While working**, run the tests of the components you changed, in Chromium only: `pnpm e2e:changed`.
+2. **Before a merge**, run everything once in Chromium, Firefox and WebKit: `pnpm e2e:all`.
+
+CI opens browsers only for the harness and the consumer check, never the component tests, so the second run is on whoever merges.
+
+`pnpm e2e:changed` compares the checkout, uncommitted and new files included, with where it left `origin/dev` (`--base <ref>` or `E2E_BASE` for another ref). A change inside a component folder runs that component's `*.e2e.ts`, the tests and axe checks of the components and stories that import the changed file, however deep, and any test that opens one of those stories. Anything else that can reach the browser runs every test, still in Chromium: shared code (`src/lib`, `src/styles`, `src/test`, group files and folders without stories), design tokens, configuration, scripts, dependencies and deleted files. So changing a component that most stories use, such as Button, runs nearly everything. `--dry-run` says what would run; other arguments go to Playwright.
+
+The browser tests serve a build of this checkout's Storybook on a free port, so parallel checkouts never meet. The build is kept in `node_modules/.cache/lurt-storybook/` under a fingerprint of everything that goes into it (every file git does not ignore, the installed dependencies, Node), and is reused until one of those changes. Variables:
 
 | Variable | Effect |
 |---|---|
-| `STORYBOOK_PORT=6123` | build and serve on this port; fails if it is taken |
+| `STORYBOOK_PORT=6123` | serve on this port; fails if it is taken |
 | `STORYBOOK_URL=http://127.0.0.1:6006/` | use a Storybook that is already running (yours: check it is this checkout) |
-| `E2E_SKIP_BUILD=1` | serve the last build; only when no source changed |
-| `E2E_WORKERS=2` | parallel browsers, 2 by default |
+| `E2E_WORKERS=4` | parallel browsers; by default 2 to 6, fewer the busier the machine |
+| `E2E_BASE=main` | what `pnpm e2e:changed` compares with |
 
 ## Unit tests
 

@@ -91,9 +91,9 @@ Vitest with Testing Library, next to the component. Test what a user does: roles
 Go through the [definition of done](quality.md), then:
 
 ```sh
-pnpm check   # typecheck, test, build, package, build-storybook
-pnpm e2e src/components/<group>/<component>
-pnpm test:a11y -g 'Group/Component$'
+pnpm check         # typecheck, test, build, package, build-storybook
+pnpm e2e:changed   # the browser tests of what you changed, axe included, in Chromium
+pnpm e2e:all       # once, before the merge: everything, in three browsers
 ```
 
 If another Storybook is running, start yours on a free port: `pnpm exec storybook dev -p 6007`.

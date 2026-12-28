@@ -20,8 +20,9 @@ const copy = (file) => {
 };
 
 // The theme sources, at the same relative paths so their @imports still resolve.
+// Only stylesheets: the folder has tests too.
 for (const file of readdirSync(join(src, 'styles'))) {
-  if (file !== 'index.css') copy(join('styles', file));
+  if (file.endsWith('.css') && file !== 'index.css') copy(join('styles', file));
 }
 for (const group of readdirSync(join(src, 'components'))) {
   copy(join('components', group, 'styles.css'));
@@ -31,11 +32,14 @@ writeFileSync(
   `@import './styles/theme.css';\n\n/* Lets Tailwind see the classes the components use. */\n@source './';\n`,
 );
 
-// Fonts: copy the woff2 files next to the CSS that names them.
+// Fonts: copy the woff2 files next to the CSS that names them, with the licence
+// each family has to travel with.
 mkdirSync(join(dist, 'fonts'), { recursive: true });
 const fonts = ['@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono']
   .map((name) => {
     const css = require.resolve(`${name}/index.css`);
+    const licence = `${name.split('/')[1]}.LICENSE.txt`;
+    copyFileSync(join(dirname(css), 'LICENSE'), join(dist, 'fonts', licence));
     return readFileSync(css, 'utf8').replace(/url\(\.\/files\/([^)]+)\)/g, (_, file) => {
       copyFileSync(join(dirname(css), 'files', file), join(dist, 'fonts', file));
       return `url(./fonts/${file})`;
