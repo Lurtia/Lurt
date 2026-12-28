@@ -19,3 +19,29 @@
     transition-timing-function: var(--lurt-ease-standard);
   }
 }
+
+/* The grip of a ResizeHandle, which grows under the pointer and in a drag. */
+@utility motion-resize-grip {
+  transition-property: width, height, background-color, box-shadow;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, box-shadow;
+  }
+}
+
+/* The panel around a ResizeHandle eases to a size a key or the caller gives it,
+   and follows a drag at once. In the base layer, so that a panel with
+   transitions of its own keeps them. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:has(> [data-resize-handle='width']:not([data-resizing]))) {
+      transition: width var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+
+    :where(:has(> [data-resize-handle='height']:not([data-resizing]))) {
+      transition: height var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+  }
+}
