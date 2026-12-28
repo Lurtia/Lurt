@@ -412,8 +412,10 @@ export function Select<Multiple extends boolean | undefined = false>({
         className={cn(
           'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
           'text-start text-text motion-state',
-          'data-placeholder:not-data-disabled:text-text-muted',
+          'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
+          // Also `disabled:`, for a disabled <fieldset> around the field.
           'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+          'disabled:cursor-not-allowed disabled:text-disabled-text',
           fieldSizes[size],
         )}
       >
@@ -421,7 +423,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         <BaseSelect.Icon
           className={cn(
             'grid shrink-0 place-items-center text-text-muted motion-state data-popup-open:rotate-180',
-            'group-data-disabled/trigger:text-disabled-text',
+            'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
             fieldIcons[size],
           )}
         >

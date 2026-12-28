@@ -310,6 +310,16 @@ export const InForm: Story = {
   render: () => <FormDemo />,
 };
 
+/** A disabled fieldset disables the fields in it, with a value or without. */
+export const InFieldset: Story = {
+  render: () => (
+    <fieldset disabled className="flex w-70 max-w-full flex-col gap-4">
+      <Select label="City" options={cities} />
+      <Select label="Team" options={teams} defaultValue="design" />
+    </fieldset>
+  ),
+};
+
 /** The menu stays above the dialog, and Escape closes only the menu. */
 export const InModal: Story = {
   render: () => (

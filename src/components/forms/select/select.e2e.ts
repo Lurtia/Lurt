@@ -684,6 +684,25 @@ test.describe('forms', () => {
     await expect(teams).toHaveText('Design');
   });
 
+  test('looks disabled in a disabled fieldset', async ({ page }) => {
+    await openStory(page, 'forms-select--in-fieldset');
+    const disabled = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.style.color = 'var(--lurt-disabled-text)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    for (const name of ['City', 'Team']) {
+      const trigger = combobox(page, name);
+      await expect(trigger).toBeDisabled();
+      // The value or the placeholder, and the chevron.
+      await expect(trigger.locator('[data-text]')).toHaveCSS('color', disabled);
+      await expect(trigger.locator('> span').last()).toHaveCSS('color', disabled);
+      await expect(trigger).toHaveCSS('cursor', 'not-allowed');
+    }
+  });
+
   test('the browser focuses a required field left empty', async ({ page }) => {
     await openStory(page, 'forms-select--in-form');
     await page.getByRole('button', { name: 'Send' }).click();
