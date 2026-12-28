@@ -61,12 +61,15 @@ export function FieldFrame({
   error,
   disabled,
   name,
+  messageId,
   className,
   children,
 }: Pick<FieldProps, 'helper' | 'error'> & {
   disabled?: boolean | undefined;
   /** For a control that does not give its input a name itself. */
   name?: string | undefined;
+  /** Goes on the box of the message, for a control that must point at it itself. */
+  messageId?: string | undefined;
   className?: string | undefined;
   children: ReactNode;
 }) {
@@ -97,7 +100,7 @@ export function FieldFrame({
     >
       {children}
       <AutoHeight>
-        <div ref={messages} className="grid text-body-xs">
+        <div ref={messages} id={messageId} className="grid text-body-xs">
           {native.mounted ? (
             <Field.Error
               ref={native.ref as Ref<HTMLDivElement>}

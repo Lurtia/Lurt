@@ -4,6 +4,7 @@ export * from './badge';
 export * from './card';
 export * from './chart';
 export * from './chat-composer';
+export * from './code-block';
 export * from './collapsible';
 export * from './color-dot';
 export * from './divider';
