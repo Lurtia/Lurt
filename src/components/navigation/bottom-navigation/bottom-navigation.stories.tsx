@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Bell, Folder, House, Plus, User } from 'lucide-react';
+import { Bell, Check, Folder, House, Plus, User } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '../../forms/button';
@@ -281,7 +281,7 @@ export const DisabledAction: Story = {
   ),
 };
 
-/** The action joins the bar on some screens and leaves on others. */
+/** The action joins the bar, changes and leaves from screen to screen. */
 export const ActionComingAndGoing: Story = {
   render: function Render() {
     const [value, setValue] = useState('Home');
@@ -290,7 +290,15 @@ export const ActionComingAndGoing: Story = {
         value={value}
         onValueChange={setValue}
         count={3}
-        action={value === 'Projects' ? action : undefined}
+        action={
+          value === 'Projects' ? (
+            action
+          ) : value === 'Alerts' ? (
+            <BottomNavigationAction aria-label="Mark all read">
+              <Check />
+            </BottomNavigationAction>
+          ) : undefined
+        }
       />
     );
   },
