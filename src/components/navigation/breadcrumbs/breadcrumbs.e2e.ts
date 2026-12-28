@@ -261,6 +261,28 @@ test('a label that changes cross-fades, and its pill follows', async ({ page }) 
   }
 });
 
+test('a title and icon that arrive open up their room', async ({ page }) => {
+  await openStory(page, 'navigation-breadcrumbs--late-content');
+  // Empty at first, it takes no room beyond the pill's padding.
+  const width = async () => (await crumb(page, 'project').boundingBox())!.width;
+  expect(await width()).toBeCloseTo(24, 0);
+  for (let index = 0; index < 2; index++) {
+    await settle(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: {
+          pill: `${root} [data-crumb="project"]`,
+          trail: `${root} nav > div`,
+          next: `${root} li:last-child > div > :last-child`,
+        },
+        action: () => press(page, 'Load'),
+      }),
+    );
+  }
+  await settle(page);
+  expect(await width()).toBeCloseTo(24, 0);
+});
+
 test('buttons ease their colours when one becomes the current page', async ({ page }) => {
   await openStory(page, 'navigation-breadcrumbs--buttons');
   await page.evaluate(() =>

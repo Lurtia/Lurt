@@ -257,6 +257,28 @@ describe('Breadcrumbs', () => {
     expect(screen.getByRole('link', { name: 'Atlas' })).toBeInTheDocument();
   });
 
+  it('adds a title and icon that arrive, and lets the icon fade out again', async () => {
+    const trail = (label?: string) => (
+      <Breadcrumbs>
+        <Breadcrumb href="#" aria-label="Project" icon={label ? <House /> : undefined}>
+          {label}
+        </Breadcrumb>
+      </Breadcrumbs>
+    );
+    const { rerender } = render(trail());
+    const link = screen.getByRole('link');
+    expect(link.querySelector('svg')).toBeNull();
+    rerender(trail('Atlas'));
+    expect(screen.getByText('Atlas')).toBeInTheDocument();
+    expect(link.querySelector('svg')).not.toBeNull();
+
+    const finish = holdExits();
+    rerender(trail());
+    expect(link.querySelector('svg')!.closest('[data-ending-style]')).not.toBeNull();
+    finish();
+    await waitFor(() => expect(link.querySelector('svg')).toBeNull());
+  });
+
   it('leaves a label that is not text as the pill’s own children', () => {
     render(
       <Breadcrumbs>
