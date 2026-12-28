@@ -86,6 +86,18 @@
   }
 }
 
+/* Beside motion-fold, for a block with controls at its edges: open, it leaves
+   --fold-bleed around itself for their focus rings and shadows. A clip and not
+   padding, which would make the page scroll sideways. */
+@utility motion-fold-bleed {
+  &:not([data-starting-style], [data-ending-style], [data-collapsed]) > * {
+    /* With nothing hidden its text would set the least width. */
+    min-width: 0;
+    overflow: visible;
+    clip-path: inset(calc(-1 * var(--fold-bleed, 6px)));
+  }
+}
+
 /* The parts of the sidebar that change size when it collapses; they may also
    have a hover colour, which is quicker than the resize. Both sides of an end
    offset are listed, for the two reading directions. */
@@ -105,23 +117,85 @@
   }
 }
 
+/* The sidebar as a whole: motion-resize, and the ways it leaves and comes back
+   (data-mode). Hidden, it slides under what is beside it and fades, and is
+   visible until it gets there. It drops under at once and rises above only when
+   it has arrived. Under reduced motion it fades, then gives up its room. */
+@utility motion-sidebar {
+  transition-property:
+    width, height, padding, gap, margin, border-radius, color, background-color, box-shadow,
+    opacity, visibility, z-index;
+  transition-duration:
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-mode='hidden'] {
+    transition-delay: 0s;
+  }
+
+  /* A ResizeHandle of its own is being dragged: the width follows at once. */
+  &:has(> [data-resizing]) {
+    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-duration: var(--lurt-duration-quick);
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-duration: var(--lurt-duration-quick);
+    transition-delay: 0s;
+
+    &[data-mode='hidden'] {
+      transition-property: color, background-color, box-shadow, opacity, visibility, margin;
+      transition-duration:
+        var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+        var(--lurt-duration-quick), var(--lurt-duration-quick), 0s;
+      transition-delay: 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
+    }
+  }
+}
+
+/* The card beside a sidebar, whose margin changes when the sidebar hides. */
+@utility motion-sidebar-content {
+  transition-property: margin;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+
+    [data-sidebar][data-mode='hidden'] ~ & {
+      transition-delay: var(--lurt-duration-quick);
+    }
+  }
+}
+
 /* A sidebar item: motion-state plus the padding that grows with its hover pill.
    The label follows the sliding pill: the one selected turns late, as the pill
    arrives, and the one left turns at once, so neither vanishes on the way. */
 @utility motion-rail-item {
-  transition-property: color, background-color, box-shadow, padding, max-width;
+  /* Not the font size: with it here WebKit would not ease the height of a
+     <button>. motion-sidebar-text eases it on the label. */
+  transition-property: color, background-color, box-shadow, padding, max-width, height, gap;
   transition-duration:
     var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
-    var(--lurt-duration-quick), var(--lurt-duration-base);
+    var(--lurt-duration-quick), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
 
   &[aria-current] {
     transition-duration:
       var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
-      var(--lurt-duration-quick), var(--lurt-duration-base);
+      var(--lurt-duration-quick), var(--lurt-duration-base), var(--lurt-duration-base),
+      var(--lurt-duration-base);
     transition-timing-function:
       var(--lurt-ease-exit), var(--lurt-ease-standard), var(--lurt-ease-standard),
-      var(--lurt-ease-standard), var(--lurt-ease-standard);
+      var(--lurt-ease-standard), var(--lurt-ease-standard), var(--lurt-ease-standard),
+      var(--lurt-ease-standard);
   }
 
   &:active {
@@ -135,6 +209,49 @@
     &[aria-current] {
       transition-duration: var(--lurt-duration-quick);
     }
+  }
+}
+
+/* A small part of a sidebar row (action, chevron, indent guide): motion-state,
+   plus its place and size, which the density of the sidebar sets. */
+@utility motion-sidebar-part {
+  transition-property:
+    color, background-color, box-shadow, opacity, translate, scale, rotate, width, height, top,
+    right, left;
+  transition-duration:
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow, opacity;
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* The label of a sidebar item, whose size the density of the sidebar sets. */
+@utility motion-sidebar-text {
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: font-size, line-height;
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+}
+
+/* The space between the rows of a sidebar, which its density sets. */
+@utility motion-sidebar-gap {
+  transition-property: gap;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
   }
 }
 
@@ -167,7 +284,7 @@
 
     &[data-starting-style],
     &[data-ending-style] {
-      height: --spacing(11);
+      height: var(--sidebar-row, --spacing(11));
       margin-bottom: 0;
     }
   }
@@ -195,7 +312,47 @@
   &[data-ending-style] {
     grid-template-rows: minmax(0, 0fr);
     /* The gap of the nav, which closes with it. */
-    margin-bottom: calc(-1 * --spacing(5));
+    margin-bottom: calc(-1 * var(--sidebar-group-gap, --spacing(5)));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* A sidebar item with nested items joining or leaving: motion-sidebar-entry for
+   a box with no fixed height. Takes one child, clipped only while it moves. */
+@utility motion-sidebar-branch {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+  }
+
+  &[data-moving] > * {
+    overflow-y: clip;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: minmax(0, 0fr);
+    margin-bottom: calc(-1 * var(--entry-gap, 0.25rem));
     opacity: 0;
   }
 
