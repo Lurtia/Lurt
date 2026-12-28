@@ -12,6 +12,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # A cache download that stalls counts as a miss after this, not after 10 minutes.
+  SEGMENT_DOWNLOAD_TIMEOUT_MINS: 2
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -38,7 +42,16 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - id: playwright
+        run: echo "key=browsers-$ImageOS-$RUNNER_ARCH-$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/apt-archives
+          key: ${{ steps.playwright.outputs.key }}
+      - run: scripts/ci-install-browsers.sh
+        timeout-minutes: 14
       - run: pnpm build
       - run: pnpm test:consumer
       - run: pnpm e2e src/test/browser/harness.e2e.ts
