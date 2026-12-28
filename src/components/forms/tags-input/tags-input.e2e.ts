@@ -518,6 +518,24 @@ test('submits, requires and resets in a form', async ({ page }) => {
   await expect(page.locator('[data-slot=tag]')).toHaveCount(0);
 });
 
+test('joins a Field, which names it, turns it off and submits it', async ({ page }) => {
+  await openStory(page, 'forms-tagsinput--in-a-field');
+  const box = page.getByRole('textbox', { name: 'Topics' });
+  await page.locator('label').click();
+  await expect(box).toBeFocused();
+  await box.fill('Web');
+  await box.press('Enter');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('output')).toHaveText('Design, Research, Web');
+  await page.getByRole('button', { name: 'Disable' }).click();
+  await expect(box).toBeDisabled();
+  await expect(x(page, 'Design')).toBeDisabled();
+  await settle(page);
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Disable' }).click();
+  await expect(x(page, 'Design')).toBeEnabled();
+});
+
 test.describe('right to left', () => {
   test('mirrors the field and the arrows', async ({ page }) => {
     await openStory(page, 'forms-tagsinput--motion', { dir: 'rtl' });

@@ -6,6 +6,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Field, Form as LurtForm } from '../field';
 import { TagsInput, type TagsInputProps } from './tags-input';
 import * as stories from './tags-input.stories';
 
@@ -577,6 +578,70 @@ describe('TagsInput with suggestions', () => {
     await screen.findByRole('listbox');
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     await expectNoA11yViolations();
+  });
+});
+
+describe('TagsInput in a Field', () => {
+  it('takes its name and description from the field', () => {
+    render(
+      <Field label="Topics" description="What it is about.">
+        <TagsInput defaultValue={['a']} />
+      </Field>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Topics' })).toHaveAccessibleDescription(
+      'a What it is about.',
+    );
+    expect(screen.getByRole('group', { name: 'Topics' })).toBeInTheDocument();
+  });
+
+  it('is off as a whole with the field, also when that changes later', async () => {
+    const view = render(
+      <Field label="Topics">
+        <TagsInput name="topics" defaultValue={['a']} />
+      </Field>,
+    );
+    expect(x('a')).toBeEnabled();
+    view.rerender(
+      <Field label="Topics" disabled>
+        <TagsInput name="topics" defaultValue={['a']} />
+      </Field>,
+    );
+    await waitFor(() => expect(x('a')).toBeDisabled());
+    expect(input()).toBeDisabled();
+    expect(document.querySelector('input[type=hidden]')).toBeNull();
+    view.rerender(
+      <Field label="Topics">
+        <TagsInput name="topics" defaultValue={['a']} />
+      </Field>,
+    );
+    await waitFor(() => expect(x('a')).toBeEnabled());
+    expect(input()).toBeEnabled();
+  });
+
+  it('submits the tags under the name of the field, and shows what the form says', async () => {
+    let sent: FormDataEntryValue[] = [];
+    const user = userEvent.setup();
+    const example = (errors?: Record<string, string>) => (
+      <LurtForm
+        {...(errors && { errors })}
+        onSubmit={(event) => {
+          event.preventDefault();
+          sent = new FormData(event.currentTarget).getAll('topics');
+        }}
+      >
+        <Field label="Topics" name="topics">
+          <TagsInput defaultValue={['a']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>
+    );
+    const view = render(example());
+    await user.type(input(), 'b{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(sent).toEqual(['a', 'b']);
+    view.rerender(example({ topics: 'Too many.' }));
+    expect(await screen.findByText('Too many.')).toBeInTheDocument();
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
   });
 });
 
