@@ -363,6 +363,35 @@ test.describe('a German browser', () => {
   });
 });
 
+test('keeps a range off the days that cannot be picked', async ({ page }) => {
+  await openStory(page, 'forms-datepicker--range-constraints');
+  await field(page).click();
+  await day(popup(page), '17 December 2026').click();
+  await day(popup(page), '18 December 2026').hover();
+  await settle(page);
+  // The band does not reach over the weekend: it fades away.
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { band: band('17 December 2026') },
+      action: () => day(popup(page), '22 December 2026').hover(),
+    }),
+  );
+  await expect(page.locator(band('17 December 2026'))).toHaveAttribute('data-empty', '');
+  await day(popup(page), '22 December 2026').click();
+  await expect(day(popup(page), '22 December 2026')).toHaveAttribute('aria-selected', 'true');
+  await expect(day(popup(page), '17 December 2026')).toHaveAttribute('aria-selected', 'false');
+  await day(popup(page), '23 December 2026').click();
+  await popup(page).getByRole('button', { name: 'Apply' }).click();
+  await expect(field(page)).toHaveValue(/^22\s?–\s?23 December 2026$/);
+
+  await field(page).fill('17 December 2026 – 22 December 2026');
+  await field(page).blur();
+  await expect(
+    page.getByText('The range includes a date that is not available', { exact: true }),
+  ).toBeVisible();
+  await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
+});
+
 test('shows an error for text that is no date, and takes it back', async ({ page }) => {
   await openStory(page, 'forms-datepicker--playground');
   await field(page).focus();

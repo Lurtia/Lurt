@@ -8,7 +8,7 @@ import { useFormReset } from '../select/use-form-reset';
 import { CalendarView } from './calendar-view';
 import { DateField } from './date-field';
 import { DatePresets } from './date-presets';
-import { dayParts, fromDay, isoDay, monthOf, toDay } from './dates';
+import { dayParts, fromDay, isoDay, monthOf, runsOver, toDay } from './dates';
 import { dateFormat } from './format';
 import { withDefaults } from './labels';
 import type { DatePickerOptions } from './picker-options';
@@ -38,6 +38,13 @@ export interface DateRangePickerProps extends DatePickerOptions {
    * day that cannot be picked are left out.
    */
   presets?: readonly DatePreset[];
+  /**
+   * Lets a range run over days that `isDateDisabled` refuses, such as a stay
+   * across a weekend nobody can arrive on. Without it, a day picked beyond one
+   * starts a new range, and such a range typed into the field is an error.
+   * @default false
+   */
+  allowUnavailableInRange?: boolean;
   /** @default 'Select dates' */
   placeholder?: string;
   /** The input. */
@@ -75,6 +82,7 @@ export function DateRangePicker({
   min: minDate,
   max: maxDate,
   isDateDisabled,
+  allowUnavailableInRange = false,
   weekStartsOn = 1,
   locale,
   labels: ownLabels,
@@ -94,7 +102,16 @@ export function DateRangePicker({
   const isDisabledDay = isDateDisabled && ((day: number) => isDateDisabled(fromDay(day)));
   const available = (day: number) =>
     !(min !== null && day < min) && !(max !== null && day > max) && !isDisabledDay?.(day);
-  const bothAvailable = (days: [number, number]) => available(days[0]) && available(days[1]);
+  /** Whether a range may not run from one day to the other. */
+  const blocked = allowUnavailableInRange
+    ? undefined
+    : (from: number, to: number) => runsOver(from, to, isDisabledDay);
+  const refusal = ([first, last]: [number, number]) =>
+    !available(first) || !available(last)
+      ? 'unavailable'
+      : blocked?.(first, last)
+        ? 'unavailableInRange'
+        : null;
 
   const [own, setOwn] = useState(() => daysOf(defaultValue));
   const days = value === undefined ? own : daysOf(value);
@@ -104,7 +121,7 @@ export function DateRangePicker({
     emptyKey: keyOf(null),
     formatted: days ? format.formatRange(...days) : '',
     parse: (text) => format.parseRange(text, today!),
-    available: bothAvailable,
+    refusal,
     yearOf: (typed) => dayParts(typed[1]).year,
   });
 
@@ -168,12 +185,16 @@ export function DateRangePicker({
       ? presets
       : presets?.filter((preset) => {
           const found = daysOf(preset.range(fromDay(today)));
-          return found && bothAvailable(found);
+          return found && !refusal(found);
         });
 
-  const wrong = draft.problem ?? (days && !bothAvailable(days) ? 'unavailable' : null);
-  const message = (problem: typeof wrong) =>
-    problem === 'invalid' ? labels.invalidRange : labels.unavailableDate;
+  const wrong = draft.problem ?? (days ? refusal(days) : null);
+  const message = (problem: NonNullable<typeof wrong>) =>
+    problem === 'invalid'
+      ? labels.invalidRange
+      : problem === 'unavailable'
+        ? labels.unavailableDate
+        : labels.unavailableInRange;
 
   return (
     <DateField
@@ -243,7 +264,7 @@ export function DateRangePicker({
               onSelect={(day) => {
                 draft.clear();
                 setPicked(
-                  start === null || end !== null
+                  start === null || end !== null || blocked?.(start, day)
                     ? { start: day, end: null, of: key }
                     : { start: Math.min(start, day), end: Math.max(start, day), of: key },
                 );
@@ -255,6 +276,7 @@ export function DateRangePicker({
               min={min}
               max={max}
               isDisabledDay={isDisabledDay}
+              blocked={blocked}
               weekStartsOn={weekStartsOn}
               format={dateFormat(used)}
               labels={labels}
@@ -266,6 +288,7 @@ export function DateRangePicker({
               end={end}
               labels={labels}
               disabled={false}
+              blocked={start !== null && end !== null && Boolean(blocked?.(start, end))}
               onCancel={() => changeOpen(false)}
               onApply={() => {
                 if (start === null || end === null) return;

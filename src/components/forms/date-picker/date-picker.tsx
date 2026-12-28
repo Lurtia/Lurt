@@ -81,7 +81,7 @@ export function DatePicker({
     emptyKey: String(null),
     formatted: day === null ? '' : format.format(day),
     parse: (text) => format.parse(text, today!),
-    available,
+    refusal: (typed) => (available(typed) ? null : 'unavailable'),
     yearOf: (typed) => dayParts(typed).year,
   });
   // What is typed is validated as what it will be once the field is left.

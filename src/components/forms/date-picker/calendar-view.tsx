@@ -42,6 +42,8 @@ export interface CalendarViewProps {
   max: number | null;
   /** Whether a day cannot be picked, `min` and `max` aside. */
   isDisabledDay: ((day: number) => boolean) | undefined;
+  /** Whether a range may not run from one day to the other. */
+  blocked?: ((from: number, to: number) => boolean) | undefined;
   weekStartsOn: Weekday;
   format: DateFormat;
   labels: DatePickerLabels;
@@ -61,6 +63,7 @@ export function CalendarView({
   min,
   max,
   isDisabledDay,
+  blocked,
   weekStartsOn,
   format,
   labels,
@@ -101,7 +104,9 @@ export function CalendarView({
   }
 
   const picking = range && start !== null && end === null && !readOnly && !disabled;
-  const preview = picking ? (hover ?? (within ? roving : null)) : null;
+  const wanted = picking ? (hover ?? (within ? roving : null)) : null;
+  // No band to a day that would not end the range that was begun.
+  const preview = wanted !== null && blocked?.(start!, wanted) ? null : wanted;
   const other = end ?? preview ?? start;
   const low = start === null ? null : Math.min(start, other!);
   const high = start === null ? null : Math.max(start, other!);
