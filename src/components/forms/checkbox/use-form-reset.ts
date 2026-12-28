@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useImperativeHandle, useRef, type Ref, type RefObject } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type Ref,
+  type RefObject,
+} from 'react';
 
 /**
  * What the box of this input shows by now: a controlled value may have been
@@ -30,7 +37,9 @@ export function useFormReset(
   useImperativeHandle(forwarded, () => input.current!, []);
 
   const latest = useRef(reset);
-  useEffect(() => {
+  // Before anything else: a form action of React resets the form as it commits,
+  // and the timer below must not find what was there before.
+  useLayoutEffect(() => {
     latest.current = reset;
   });
 
