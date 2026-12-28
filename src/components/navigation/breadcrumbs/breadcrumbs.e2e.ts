@@ -220,8 +220,113 @@ test('survives being changed quickly', async ({ page }) => {
   await expectAtRest(page, path);
 });
 
+/** The layers of a crumb's label: the one shown, and one still fading out. */
+const label = (page: Page, name: string) => crumb(page, name).locator('[data-crumb-label] > span > span');
+
+test('a label that changes cross-fades, and its pill follows', async ({ page }) => {
+  await openStory(page, changing);
+  const layer = `${root} [data-crumb="Lurt"] [data-crumb-label] > span > span`;
+  for (const [width, slowDown] of [
+    [1000, 4],
+    // Narrow enough for the long name to take two lines.
+    [190, 4],
+  ] as const) {
+    await page.setViewportSize({ width, height: 600 });
+    // The long name arrives, then goes again.
+    for (let index = 0; index < 2; index++) {
+      await settle(page);
+      const recording = await recordMotion(page, {
+        slowDown,
+        targets: {
+          old: `${layer}[inert]`,
+          pill: `${root} [data-crumb="Lurt"]`,
+          trail: `${root} nav > div`,
+          after: `${root} nav + div`,
+        },
+        action: () => press(page, 'Rename Lurt'),
+      });
+      const faded = recording.frames
+        .map((frame) => frame.targets.old?.opacity)
+        .filter((opacity) => opacity !== undefined);
+      expect(faded.filter((opacity) => opacity > 0.1 && opacity < 0.9).length).toBeGreaterThan(2);
+      // The old label comes and goes inside the pill, which is what must hold still.
+      const smooth = recording.frames.map(({ targets: { old: _, ...rest }, ...frame }) => ({
+        ...frame,
+        targets: rest,
+      }));
+      const { old: _, ...settled } = recording.settled;
+      await expectSmooth({ ...recording, frames: smooth, settled });
+      await expect(label(page, 'Lurt')).toHaveCount(1);
+    }
+  }
+});
+
+test('buttons ease their colours when one becomes the current page', async ({ page }) => {
+  await openStory(page, 'navigation-breadcrumbs--buttons');
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty('--lurt-duration-quick', '5s'),
+  );
+  const easing = () =>
+    crumb(page, 'Projects').evaluate((element) =>
+      element.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty),
+    );
+  // A button, then text: another element.
+  await crumb(page, 'Projects').click();
+  await expect(crumb(page, 'Projects')).toHaveJSProperty('tagName', 'A');
+  expect(await easing()).toContain('background-color');
+  // And back to a button.
+  await press(page, 'Deeper');
+  await expect(crumb(page, 'Projects')).toHaveJSProperty('tagName', 'BUTTON');
+  expect(await easing()).toContain('background-color');
+});
+
+test('a trail inside something scaled keeps its crumbs where they are', async ({ page }) => {
+  await openStory(page, changing);
+  // As a dialog that is still growing in, or a scaled preview.
+  await page.locator(root).evaluate((element) => {
+    element.style.transform = 'scale(0.8)';
+    element.style.transformOrigin = '0 0';
+  });
+  await press(page, 'Settings');
+  await settle(page);
+  await expectSmooth(await record(page, () => press(page, 'Home')));
+});
+
+test('a trail shown together with another path does not move', async ({ page }) => {
+  await openStory(page, changing);
+  // Not by role: a hidden landmark has none.
+  const nav = page.locator(`${root} nav`);
+  await nav.evaluate((element) => (element.style.display = 'none'));
+  // Long enough for the trail to have seen that it is not there.
+  await page.waitForTimeout(100);
+  await nav.evaluate((element) => {
+    element.style.display = '';
+    const buttons = Array.from(document.querySelectorAll('button'));
+    buttons.find((button) => button.textContent === 'Settings')!.click();
+  });
+  const moving = await nav.evaluate((element) =>
+    element
+      .getAnimations({ subtree: true })
+      .filter((animation) => !('transitionProperty' in animation)),
+  );
+  expect(moving).toHaveLength(0);
+});
+
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
+
+  test('an emptied trail holds its size while it fades', async ({ page }) => {
+    await openStory(page, changing);
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('--lurt-duration-quick', '5s'),
+    );
+    const box = trail(page).locator('> div');
+    const size = await box.boundingBox();
+    await press(page, 'Nowhere');
+    const now = (await box.boundingBox())!;
+    expect(now.width).toBeCloseTo(size!.width, 0);
+    expect(now.height).toBeCloseTo(size!.height, 0);
+  });
 
   test('only fades', async ({ page }) => {
     test.setTimeout(240_000);
@@ -323,5 +428,15 @@ test.describe('forced colours', () => {
     expect(await background('Members')).not.toBe(await background('Team'));
     await expect(trail(page).locator('> div')).toHaveCSS('outline-style', 'solid');
     await expect(trail(page).locator('> div')).toHaveCSS('outline-width', '1px');
+  });
+
+  test('focus on the current page stands off its fill', async ({ page }) => {
+    await openStory(page, changing);
+    await tabTo(page, crumb(page, 'Projects'));
+    await page.keyboard.press('Enter');
+    await expect(crumb(page, 'Projects')).toBeFocused();
+    await expect(crumb(page, 'Projects')).toHaveCSS('outline-style', 'solid');
+    await expect(crumb(page, 'Projects')).toHaveCSS('outline-width', '2px');
+    await expect(crumb(page, 'Projects')).toHaveCSS('outline-offset', '2px');
   });
 });
