@@ -11,6 +11,8 @@ import {
   checkStoriesA11y,
   emulate,
   expect,
+  tabTo,
+  expectOutlineOnFocusAlone,
   expectFocusVisible,
   expectNoHorizontalScroll,
   expectSmooth,
@@ -598,6 +600,15 @@ test.describe('forced colours', () => {
       expect(style).toBe('solid');
     });
   }
+
+  test('draws an outline on a destination on focus alone', async ({ page }) => {
+    for (const variant of variants) {
+      await openStory(page, motion, { args: { variant } });
+      const projects = item(page, 'Projects');
+      await expectOutlineOnFocusAlone(projects, () => tabTo(page, projects));
+      await expectFocusVisible(projects);
+    }
+  });
 
   test('a disabled action reads as disabled', async ({ page }) => {
     await openStory(page, 'navigation-bottomnavigation--disabled-action');

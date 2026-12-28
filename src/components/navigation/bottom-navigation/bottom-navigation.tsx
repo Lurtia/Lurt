@@ -18,6 +18,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Presence } from '../../../lib/presence';
 import { Destinations, destinationToFocus } from './destinations';
@@ -298,7 +299,7 @@ export function BottomNavigationItem({
         },
         className: cn(
           'relative flex min-w-0 cursor-pointer flex-col items-center gap-1 select-none',
-          'outline-hidden focus-visible:shadow-focus-accent',
+          rowFocusRing,
           variant === 'tiles' ? 'motion-bottom-tile' : 'motion-indicated',
           '[--indicator-duration:var(--lurt-duration-slow)]',
           'motion-reduce:[--indicator-duration:var(--lurt-duration-quick)]',

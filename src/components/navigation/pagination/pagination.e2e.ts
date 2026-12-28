@@ -11,6 +11,7 @@ import {
   checkStoriesA11y,
   emulate,
   expect,
+  expectOutlineOnFocusAlone,
   expectFocusVisible,
   expectNoHorizontalScroll,
   expectSmooth,
@@ -275,6 +276,13 @@ test.describe('forced colours', () => {
 
   /** What the pixels of an item look like. */
   const look = (locator: Locator) => locator.screenshot({ animations: 'disabled' });
+
+  test('draws an outline on a page on focus alone', async ({ page }) => {
+    await openStory(page, motion);
+    const next = button(page, 'Page 7');
+    await expectOutlineOnFocusAlone(next, () => tabTo(page, next));
+    await expectFocusVisible(next);
+  });
 
   test('keeps the current, disabled and gap states apart', async ({ page }) => {
     await openStory(page, motion);
