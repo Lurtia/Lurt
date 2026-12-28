@@ -23,6 +23,7 @@ import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
 import { InField } from '../field/in-field';
+import { useFieldValue } from '../field/use-field-value';
 import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
 
 /** The props of a field that a date picker passes on to its text field. */
@@ -51,6 +52,8 @@ export interface DateFieldProps extends DateFieldTextProps {
   problem: string | undefined;
   /** One entry of the form for each, under the field's `name`. */
   submitted: string[];
+  /** What a `Form` and the `validate` of a `Field` get. */
+  value: unknown;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerLabel: string;
@@ -72,6 +75,7 @@ export function DateField({
   validity,
   problem,
   submitted,
+  value,
   open,
   onOpenChange,
   triggerLabel,
@@ -95,6 +99,10 @@ export function DateField({
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const popupId = useId();
+  const entry = useRef<HTMLInputElement>(null);
+  useFieldValue(value, () =>
+    entry.current?.matches(':disabled') ? undefined : entry.current?.name,
+  );
   /** Whether focus is in the calendar, or on its way there, and so kept in it. */
   const [entered, setEntered] = useState(true);
   /**
@@ -266,14 +274,15 @@ export function DateField({
                 <>
                   <input {...rest} />
                   {name
-                    ? submitted.map((entry, index) => (
+                    ? submitted.map((text, index) => (
                         <input
                           key={index}
+                          ref={index === 0 ? entry : undefined}
                           type="hidden"
                           name={name}
                           form={rest.form}
                           disabled={rest.disabled}
-                          value={entry}
+                          value={text}
                         />
                       ))
                     : null}

@@ -8,6 +8,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -23,7 +24,9 @@ import {
 import { cn } from '../../../lib/cn';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button } from '../button/button';
-import { InField } from '../field/in-field';
+import { FieldFrame } from '../field/field-frame';
+import { FormValues, InField } from '../field/in-field';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { defaultRejectionMessage, sortFiles, type FileLimits, type FileRejection } from './files';
 import { useFileDrag, usePageDropGuard } from './use-file-drag';
@@ -188,6 +191,7 @@ export function Dropzone({
   const errorId = `${id}error`;
   const descriptionId = `${id}description`;
   const inField = useContext(InField);
+  const inForm = useContext(FormValues) !== null;
 
   const [own, setOwn] = useState<readonly File[]>(defaultValue ?? none);
   const files = valueProp ?? own;
@@ -220,6 +224,18 @@ export function Dropzone({
   const attributes = useInputAttributes(input);
   const disabled = disabledProp || attributes.disabled || Boolean(inField?.disabled);
   const held = useFileInput(input, files);
+  // The input holds a path: the files are what a Form and a Field are given.
+  useFieldValue(files, () =>
+    input.current?.matches(':disabled') ? undefined : input.current?.name,
+  );
+  // A Lurt Form does not fire `invalid`: it shows the input's own message.
+  const unmet = required && !files.length && typeof requiredMessage === 'string';
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!unmet || !element) return;
+    element.setCustomValidity(requiredMessage as string);
+    return () => element.setCustomValidity('');
+  }, [unmet, requiredMessage]);
 
   const resetRef = useFormReset(inputRef, () => {
     const initial = defaultValue ?? none;
@@ -348,7 +364,7 @@ export function Dropzone({
 
   const faint = disabled && 'text-disabled-text forced-colors:text-[GrayText]';
 
-  return (
+  const dropzone = (
     <div
       {...props}
       ref={root}
@@ -482,5 +498,13 @@ export function Dropzone({
       ) : null}
       <span ref={region} role="status" className="sr-only" />
     </div>
+  );
+
+  // A Form knows a control by its Field: one with none has its own here, which
+  // says what the Form reports.
+  return inForm && !inField ? (
+    <FieldFrame disabled={disabledProp}>{dropzone}</FieldFrame>
+  ) : (
+    dropzone
   );
 }

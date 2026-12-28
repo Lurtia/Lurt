@@ -7,7 +7,6 @@ import {
   useCallback,
   useContext,
   useId,
-  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -25,8 +24,9 @@ import { cn } from '../../../lib/cn';
 import { Tag } from '../../data/tag/tag';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
-import { FormTags, InField } from '../field/in-field';
+import { InField } from '../field/in-field';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { Suggestions } from './suggestions';
 import {
@@ -235,27 +235,13 @@ export function TagsInput({
 
   // The input holds what is being typed. The tags are what a Field validates and
   // a Form reads, and a refusal is for the Field to show.
-  const fieldValue = field?.value;
-  useInsertionEffect(() => {
-    if (!fieldValue) return;
-    fieldValue.current = tags;
-    return () => {
-      fieldValue.current = undefined;
-    };
-  }, [fieldValue, tags]);
+  useFieldValue(tags, () => (disabled ? undefined : fieldName));
   const report = field?.report;
   useLayoutEffect(() => {
     if (!report) return;
     report({ name, error: refusal });
     return () => report({});
   }, [report, name, refusal]);
-  const formTags = useContext(FormTags);
-  const submits = disabled ? undefined : fieldName;
-  useLayoutEffect(() => {
-    if (!formTags || !submits) return;
-    formTags.set(id, { name: submits, tags });
-    return () => void formTags.delete(id);
-  }, [formTags, id, submits, tags]);
 
   // `required` is the browser's and looks at the input only: with text in it but
   // no tag, that has to be said.

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState } from 'react';
+import { createRef, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -964,5 +964,132 @@ describe('DatePresets', () => {
     render(<Example />);
     for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
     expect(screen.queryByRole('radio', { name: 'Custom range' })).not.toBeInTheDocument();
+  });
+});
+
+describe('what a Field and a Form are given', () => {
+  const send = () => userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+  function setup(children: ReactNode, errors?: Record<string, string>) {
+    const onFormSubmit = vi.fn();
+    render(
+      <Form errors={errors} onFormSubmit={onFormSubmit}>
+        {children}
+        <button type="submit">Send</button>
+        <button type="reset">Reset</button>
+      </Form>,
+    );
+    const values = () => onFormSubmit.mock.lastCall![0] as Record<string, unknown>;
+    const data = (name: string) => new FormData(document.querySelector('form')!).getAll(name);
+    return { onFormSubmit, values, data };
+  }
+
+  it('is the ISO date of a DatePicker, not its text', async () => {
+    const validate = vi.fn((_value: unknown, _values: unknown) => null);
+    const { values } = setup(
+      <>
+        <Field label="Born" name="born" validate={validate}>
+          <DatePicker today={today} defaultValue={december(3)} />
+        </Field>
+        <DatePicker label="Due" name="due" today={today} />
+      </>,
+    );
+    await send();
+    expect(values()).toEqual({ born: '2026-12-03', due: '' });
+    expect(validate).toHaveBeenLastCalledWith('2026-12-03', { born: '2026-12-03', due: '' });
+  });
+
+  it('validates typed text as the date it becomes, however it is written', async () => {
+    const user = userEvent.setup();
+    render(
+      <Field
+        label="Born"
+        validationMode="onBlur"
+        validate={(value) => (value === '2026-12-25' ? 'Not that day.' : null)}
+      >
+        <DatePicker today={today} />
+      </Field>,
+    );
+    await user.type(field(), '25 December 2026');
+    await user.tab();
+    expect(await screen.findByText('Not that day.')).toBeInTheDocument();
+  });
+
+  it('is both days of a DateRangePicker as ISO', async () => {
+    const validate = vi.fn((_value: unknown, _values: unknown) => null);
+    const { values, data } = setup(
+      <>
+        <Field label="Period" name="period" validate={validate}>
+          <DateRangePicker today={today} defaultValue={holiday} />
+        </Field>
+        <DateRangePicker label="Other" name="other" today={today} />
+      </>,
+    );
+    await send();
+    const period = { start: '2026-12-14', end: '2026-12-18' };
+    expect(values()).toEqual({ period, other: '' });
+    expect(validate).toHaveBeenLastCalledWith(period, { period, other: '' });
+    expect(data('period')).toEqual(['2026-12-14', '2026-12-18']);
+  });
+
+  it('is the date of a Calendar, under the name of its Field, and resets', async () => {
+    const user = userEvent.setup();
+    const validate = vi.fn(() => null);
+    const { values, data } = setup(
+      <>
+        <Field label="Day" name="day" validate={validate}>
+          <Calendar today={today} defaultValue={december(3)} />
+        </Field>
+        <Calendar mode="range" name="stay" today={today} defaultValue={holiday} />
+      </>,
+    );
+    const stay = { start: '2026-12-14', end: '2026-12-18' };
+    await user.click(screen.getAllByRole('gridcell', { name: /\b9 December 2026/ })[0]!);
+    await send();
+    expect(values()).toEqual({ day: '2026-12-09', stay });
+    expect(validate).toHaveBeenLastCalledWith('2026-12-09', expect.anything());
+    expect(data('day')).toEqual(['2026-12-09']);
+    expect(data('stay')).toEqual(['2026-12-14', '2026-12-18']);
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(data('day')).toEqual(['2026-12-03']));
+  });
+
+  it('shows under a Calendar what a Form says and what its Field refuses', async () => {
+    const user = userEvent.setup();
+    const { onFormSubmit } = setup(
+      <>
+        <Calendar name="day" today={today} />
+        <Field label="Other" name="other" validate={(value) => (value ? null : 'Pick a day.')}>
+          <Calendar today={today} />
+        </Field>
+      </>,
+      { day: 'That day is taken.' },
+    );
+    expect(screen.getByText('That day is taken.')).toBeInTheDocument();
+    // Picking answers what the server said.
+    await user.click(screen.getAllByRole('gridcell', { name: /\b9 December 2026/ })[0]!);
+    await waitFor(() => expect(screen.queryByText('That day is taken.')).not.toBeInTheDocument());
+    await send();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(await screen.findByText('Pick a day.')).toBeInTheDocument();
+    expect(screen.getAllByRole('gridcell', { name: /\b27 December 2026/ })[1]).toHaveFocus();
+    await expectNoA11yViolations();
+  });
+
+  it('turns a Calendar off with its Field, which then submits nothing', async () => {
+    const { values, data } = setup(
+      <Field label="Day" name="day" disabled>
+        <Calendar today={today} defaultValue={december(3)} />
+      </Field>,
+    );
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    await send();
+    expect(values()).toEqual({});
+    expect(data('day')).toEqual([]);
+  });
+
+  it('adds nothing to a Calendar with neither a name nor a Field', () => {
+    render(<Calendar today={today} />);
+    expect(document.querySelector('input')).not.toBeInTheDocument();
   });
 });

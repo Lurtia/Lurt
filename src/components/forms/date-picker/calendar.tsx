@@ -1,8 +1,20 @@
 'use client';
 
-import { useState, type ComponentProps, type KeyboardEvent } from 'react';
+import { Field } from '@base-ui/react/field';
+import {
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ComponentProps,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
+import { FieldFrame } from '../field/field-frame';
+import { InField } from '../field/in-field';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { CalendarView } from './calendar-view';
 import { fromDay, isoDay, monthOf, toDay } from './dates';
@@ -105,6 +117,8 @@ function daysOf(value: Date | DateRangeSelection | null | undefined, range: bool
  * A month to pick a date or a range of dates from, following the grid of the
  * APG date picker: arrows move by day and week, Home and End to the ends of the
  * week, Page Up and Down by month and with Shift by year, Enter or Space picks.
+ * A `name` submits the date as `2026-12-31`, or two of them for a range, which a
+ * `Form` and the `validate` of a `Field` get as `{ start, end }`; `''` for none.
  */
 export function Calendar({
   className,
@@ -124,13 +138,15 @@ export function Calendar({
   locale,
   labels: ownLabels,
   today: todayDate,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   name,
   form,
   onKeyDown,
   ...props
 }: CalendarProps) {
+  const field = useContext(InField);
+  const disabled = disabledProp || (field?.disabled ?? false);
   const range = mode === 'range';
   const labels = withDefaults(ownLabels);
   const today = useToday(todayDate);
@@ -201,10 +217,30 @@ export function Calendar({
   const { start, end } = committed;
   const submitted =
     start === null || end === null ? [''] : range ? [isoDay(start), isoDay(end)] : [isoDay(start)];
+  const entry = useRef<HTMLInputElement>(null);
+  useFieldValue(
+    start === null || end === null
+      ? ''
+      : range
+        ? { start: isoDay(start), end: isoDay(end) }
+        : isoDay(start),
+    () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
+  );
+  const panel = useRef<HTMLDivElement | null>(null);
+  const forwarded = props.ref;
+  const setPanel = useCallback(
+    (element: HTMLDivElement | null) => {
+      panel.current = element;
+      if (typeof forwarded === 'function') return forwarded(element);
+      if (forwarded) forwarded.current = element;
+    },
+    [forwarded],
+  );
 
   return (
     <div
       {...props}
+      ref={setPanel}
       className={cn(
         'flex w-78 max-w-full flex-col gap-3 rounded-2xl bg-surface-raised p-4 text-text',
         // A transparent outline: the edge of the panel in forced colours.
@@ -246,19 +282,53 @@ export function Calendar({
           }}
         />
       ) : null}
-      {name
-        ? submitted.map((entry, index) => (
-            <input
-              key={index}
-              ref={index === 0 ? resetRef : undefined}
-              type="hidden"
-              name={name}
-              form={form}
-              disabled={disabled}
-              value={entry}
-            />
-          ))
-        : null}
+      {/* What a form and a Field see. Its own field is for where there is none:
+          it says what a Form reports. It takes no room of its own. */}
+      {name || field ? (
+        <FieldFrame className="-mt-3" disabled={disabled}>
+          <Field.Control
+            ref={resetRef}
+            name={name}
+            form={form}
+            disabled={disabled}
+            // One text for both days, so that a change of either is one.
+            value={submitted.join('/')}
+            onChange={() => {}}
+            tabIndex={-1}
+            aria-hidden
+            autoComplete="off"
+            className="pointer-events-none absolute size-px opacity-0"
+            // Where the label of a Field or a Form sends focus.
+            onFocus={() =>
+              panel.current
+                ?.querySelector<HTMLElement>("[data-state='current'] [tabindex='0']")
+                ?.focus()
+            }
+            // Under the name Base UI gives, which may be that of a Field.
+            render={(given) => {
+              const { name: fieldName, ...rest } = given as InputHTMLAttributes<HTMLInputElement>;
+              return (
+                <>
+                  <input {...rest} />
+                  {fieldName
+                    ? submitted.map((text, index) => (
+                        <input
+                          key={index}
+                          ref={index === 0 ? entry : undefined}
+                          type="hidden"
+                          name={fieldName}
+                          form={form}
+                          disabled={rest.disabled}
+                          value={text}
+                        />
+                      ))
+                    : null}
+                </>
+              );
+            }}
+          />
+        </FieldFrame>
+      ) : null}
     </div>
   );
 }

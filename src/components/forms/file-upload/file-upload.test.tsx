@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode, useRef, useState } from 'react';
+import { createRef, StrictMode, useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -750,3 +750,84 @@ describe('FileUpload', () => {
 });
 
 it('has accessible stories', () => expectStoriesAccessible(stories));
+
+describe('what a Field and a Form are given', () => {
+  const send = () => userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  const drop = (files: File[]) => fireEvent.drop(zone(), { dataTransfer: carrying(files) });
+
+  function setup(children: ReactNode, errors?: Record<string, string>) {
+    const onFormSubmit = vi.fn();
+    render(
+      <Form errors={errors} onFormSubmit={onFormSubmit}>
+        {children}
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    const values = () => onFormSubmit.mock.lastCall![0] as Record<string, unknown>;
+    return { onFormSubmit, values };
+  }
+
+  it('is the files a Dropzone holds, under its own name', async () => {
+    const { values } = setup(<Dropzone name="files" multiple />);
+    await send();
+    expect(values()).toEqual({ files: [] });
+    const held = [file('a.txt'), file('b.txt')];
+    drop(held);
+    await send();
+    expect(values().files).toEqual(held);
+  });
+
+  it('is the files of a FileUpload, which its Field names and validates', async () => {
+    const validate = vi.fn((value: unknown) =>
+      (value as File[]).length ? null : 'Attach the contract.',
+    );
+    const { onFormSubmit, values } = setup(
+      <Field label="Contract" name="contract" validate={validate}>
+        <FileUpload />
+      </Field>,
+    );
+    await send();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(await screen.findByText('Attach the contract.')).toBeInTheDocument();
+    const held = [file('a.txt')];
+    drop(held);
+    await waitFor(() =>
+      expect(screen.queryByText('Attach the contract.')).not.toBeInTheDocument(),
+    );
+    expect(validate.mock.lastCall![0]).toEqual(held);
+    await send();
+    expect(values()).toEqual({ contract: held });
+  });
+
+  it('shows what a Form says about a name of its own', async () => {
+    setup(<Dropzone name="files" />, { files: 'That file is already there.' });
+    expect(screen.getByText('That file is already there.')).toBeInTheDocument();
+    await waitFor(() => expect(zone()).toHaveAttribute('data-invalid'));
+    await expectNoA11yViolations();
+  });
+
+  it('stops a Form without a required file, in its own words', async () => {
+    const { onFormSubmit } = setup(
+      <Dropzone name="files" required requiredMessage="Add a file" />,
+    );
+    await send();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    const shown = await screen.findByText('Add a file', { selector: '[data-field-error] *' });
+    expect(shown).toBeVisible();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Browse file' })).toHaveFocus());
+    drop([file('a.txt')]);
+    // jsdom cannot put a dropped file in the input: the browser tests submit one.
+    await waitFor(() => expect(input().validity.customError).toBe(false));
+  });
+
+  it('gives a Form nothing while disabled, or with no name', async () => {
+    const { values } = setup(
+      <>
+        <Dropzone name="off" disabled defaultValue={[file('a.txt')]} />
+        <Dropzone defaultValue={[file('b.txt')]} />
+      </>,
+    );
+    await send();
+    expect(values()).toEqual({});
+  });
+});

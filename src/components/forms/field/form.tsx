@@ -4,7 +4,7 @@ import { Form as BaseForm } from '@base-ui/react/form';
 import { useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { FormTags, tagValues } from './in-field';
+import { FormValues, readFormValues, type ReadControl } from './in-field';
 
 export interface FormProps<
   Values extends Record<string, unknown> = Record<string, unknown>,
@@ -24,18 +24,19 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   onFormSubmit,
   ...props
 }: FormProps<Values>) {
-  const [tags] = useState(() => new Map<string, { name: string; tags: readonly string[] }>());
+  const [controls] = useState(() => new Map<string, ReadControl>());
   return (
-    <FormTags value={tags}>
+    <FormValues value={controls}>
       <BaseForm<Values>
         {...props}
-        // Base UI reads a tags input by the text in it: its values are its tags.
+        // Base UI reads a control by the text in its input, which is not always its
+        // value: tags, a date written out, files.
         onFormSubmit={
           onFormSubmit &&
-          ((values, details) => onFormSubmit({ ...values, ...tagValues(tags) }, details))
+          ((values, details) => onFormSubmit({ ...values, ...readFormValues(controls) }, details))
         }
         className={cn('flex flex-col gap-4', className)}
       />
-    </FormTags>
+    </FormValues>
   );
 }
