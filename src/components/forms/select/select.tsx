@@ -3,6 +3,7 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import {
+  Fragment,
   useContext,
   useId,
   useLayoutEffect,
@@ -21,6 +22,7 @@ import { fieldMenu, listRow, optionRow } from '../field/field-menu';
 import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { FoldRow } from './fold-row';
+import { Leading } from './leading';
 import { OptionRows } from './option-rows';
 import { toSections, type SelectOption, type SelectOptions } from './options';
 import { SelectLookContext } from './select-look';
@@ -80,25 +82,40 @@ const multipleOption = 'gap-2.5 text-label-md';
 
 const message = 'px-4 py-2.5 text-body-md wrap-anywhere text-text-muted';
 
+/** The slot of an option's `leading`, as wide in every row so that the labels line up. */
+const optionLeading = 'size-5 in-data-disabled:opacity-50';
+
+/** The same before the picked value, within its line of text. */
+const valueLeading = [
+  'me-1.5 inline-grid align-top',
+  'group-data-disabled/trigger:opacity-50 group-disabled/trigger:opacity-50',
+];
+
 function OptionContent({
   item,
   selected,
   multiple,
+  rich,
 }: {
   item: SelectOption;
   selected: boolean;
   multiple: boolean;
+  /** Some option has a `leading`, so every row keeps room for one. */
+  rich: boolean;
 }) {
+  const leading = rich ? <Leading className={optionLeading}>{item.leading}</Leading> : null;
   if (multiple) {
     return (
       <>
         <CheckboxBox checked={selected} disabled={item.disabled ?? false} />
+        {leading}
         <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
       </>
     );
   }
   return (
     <>
+      {leading}
       {/* The picked option turns medium by degrees. */}
       <span className="min-w-0 flex-1 wrap-anywhere motion-weight">{item.label}</span>
       <span
@@ -129,7 +146,15 @@ function useKeepFocusInMenu() {
   return ref;
 }
 
-function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
+function Option({
+  item,
+  multiple,
+  rich,
+}: {
+  item: SelectOption;
+  multiple: boolean;
+  rich: boolean;
+}) {
   const ref = useKeepFocusInMenu();
   return (
     <BaseSelect.Item
@@ -140,7 +165,7 @@ function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
       className={cn(option, multiple ? multipleOption : singleOption)}
       render={(props, state) => (
         <div {...props}>
-          <OptionContent item={item} selected={state.selected} multiple={multiple} />
+          <OptionContent item={item} selected={state.selected} multiple={multiple} rich={rich} />
         </div>
       )}
     />
@@ -153,11 +178,13 @@ function OptionGhost({
   selected,
   highlighted,
   multiple,
+  rich,
 }: {
   item: SelectOption;
   selected: boolean;
   highlighted: boolean;
   multiple: boolean;
+  rich: boolean;
 }) {
   return (
     <div
@@ -166,7 +193,7 @@ function OptionGhost({
       data-highlighted={highlighted ? '' : undefined}
       data-disabled={item.disabled ? '' : undefined}
     >
-      <OptionContent item={item} selected={selected} multiple={multiple} />
+      <OptionContent item={item} selected={selected} multiple={multiple} rich={rich} />
     </div>
   );
 }
@@ -231,6 +258,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
+  const rich = flat.some((item) => Boolean(item.leading));
   const labelId = useId();
   const emptyId = useId();
 
@@ -249,11 +277,37 @@ export function Select<Multiple extends boolean | undefined = false>({
   const count = flat.filter(matches).length;
 
   const renderValue = (current: unknown) => {
-    const text = toValues(current)
-      .map((entry) => flat.find((item) => item.value === entry)?.label ?? entry)
-      .join(', ');
-    if (look) return look.value(text || String(placeholder));
-    return <ValueText id={text}>{text || placeholder}</ValueText>;
+    const picked = toValues(current).map((entry) => ({
+      value: entry,
+      item: flat.find((item) => item.value === entry),
+    }));
+    const text = picked.map(({ value, item }) => item?.label ?? value).join(', ');
+    // One line of text, with what leads each option before its label.
+    const content =
+      rich && picked.length
+        ? picked.map(({ value, item }, index) => (
+            <Fragment key={value}>
+              {index > 0 ? ', ' : null}
+              {item?.leading ? (
+                <Leading className={cn(valueLeading, size === 'lg' ? 'h-6' : 'h-5')}>
+                  {item.leading}
+                </Leading>
+              ) : null}
+              {item?.label ?? value}
+            </Fragment>
+          ))
+        : text;
+    if (look) return look.value(text || String(placeholder), content || placeholder);
+    return (
+      <ValueText
+        // Two options of one label can differ in what leads them.
+        id={rich ? `${picked.map(({ value }) => value).join()}|${text}` : text}
+        // As high as an avatar, also without one, so the placeholder does not move.
+        className={rich ? (size === 'lg' ? 'leading-6' : 'leading-5') : undefined}
+      >
+        {content || placeholder}
+      </ValueText>
+    );
   };
 
   // The list is named like the trigger: in a Field, by the field's label.
@@ -356,11 +410,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         >
           <BaseSelect.Popup
             data-select-menu=""
-            className={cn(
-              fieldMenu,
-              'gap-1 shadow-elevation-4',
-              popupClassName,
-            )}
+            className={cn(fieldMenu, 'gap-1 shadow-elevation-4', popupClassName)}
           >
             {searchable ? (
               <div
@@ -405,13 +455,14 @@ export function Select<Multiple extends boolean | undefined = false>({
                 <OptionRows
                   sections={sections}
                   shown={matches}
-                  render={(item) => <Option item={item} multiple={isMultiple} />}
+                  render={(item) => <Option item={item} multiple={isMultiple} rich={rich} />}
                   ghost={(item) => (
                     <OptionGhost
                       item={item}
                       selected={selected.includes(item.value)}
                       highlighted={highlighted.current === item.value}
                       multiple={isMultiple}
+                      rich={rich}
                     />
                   )}
                 />

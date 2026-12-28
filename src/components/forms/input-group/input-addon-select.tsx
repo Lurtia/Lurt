@@ -69,9 +69,9 @@ export function InputAddonSelect({
       'data-popup-open:rotate-180',
       'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
     ),
-    value: (text) => (
+    value: (text, content) => (
       <CrossFade inline id={text} className={addonCrossFade}>
-        <span className="min-w-0 truncate">{text}</span>
+        <span className="min-w-0 truncate">{content}</span>
       </CrossFade>
     ),
   };
