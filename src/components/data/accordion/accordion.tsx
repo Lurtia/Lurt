@@ -217,6 +217,8 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
           'text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
           // At rest, focus rings reach out at the top; the sides have padding.
           'data-settled:overflow-x-clip data-settled:overflow-y-visible',
+          // Over the two above: a waiting answer takes no room at all.
+          'data-waiting:h-0! data-waiting:overflow-hidden! data-waiting:opacity-0',
         )}
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (

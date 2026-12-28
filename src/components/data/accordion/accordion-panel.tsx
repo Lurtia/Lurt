@@ -1,8 +1,9 @@
 'use client';
 
 // The element of an open answer. Base UI animates it open and closed; this adds
-// what it leaves out: a closing answer cannot be used any more, and an open one
-// eases to the new height of its content and clips nothing while it is at rest.
+// what it leaves out: a closing answer cannot be used any more, an open one
+// eases to the new height of its content and stops clipping it once it is still,
+// and with reduced motion one answer takes its room only when the other has gone.
 
 import {
   useCallback,
@@ -12,6 +13,7 @@ import {
   type ComponentProps,
 } from 'react';
 
+import { prefersReducedMotion } from '../../../lib/motion-timing';
 import { focusNear } from './focus-near';
 
 const HEIGHT = '--accordion-panel-height';
@@ -24,6 +26,27 @@ const animatesItsHeight = (content: Element) =>
       playState !== 'idle' &&
       (effect as KeyframeEffect | null)?.getKeyframes().some((frame) => 'height' in frame),
   ) ?? false;
+
+/** The answers of the list itself, not of an accordion nested in one of them. */
+const answersOf = (list: Element) => [
+  ...list.querySelectorAll<HTMLElement>(':scope > [data-list-key] > [data-slot=accordion-panel]'),
+];
+
+/**
+ * With reduced motion an opening answer waits, unseen, while another one fades
+ * out. Its room then changes hands in one step instead of two.
+ */
+function stopWaiting(list: Element) {
+  const answers = answersOf(list);
+  const fading = answers.some(
+    (answer) =>
+      answer.hasAttribute('data-closed') && !answer.hidden && !answer.hasAttribute('data-waiting'),
+  );
+  if (fading) return;
+  for (const answer of answers) {
+    if (answer.hasAttribute('data-open')) answer.removeAttribute('data-waiting');
+  }
+}
 
 /**
  * An answer that is open and at rest lets the focus rings at its edge show. While
@@ -69,6 +92,7 @@ export function AccordionPanelElement({
 }: ComponentProps<'div'> & { open: boolean }) {
   const element = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
+  const wasOpen = useRef(false);
 
   useLayoutEffect(() => {
     const panel = element.current;
@@ -79,8 +103,26 @@ export function AccordionPanelElement({
     const list = item?.parentElement;
     if (closing && item && list && panel.contains(document.activeElement)) focusNear(list, item);
     panel.toggleAttribute('inert', closing);
+
+    // One that is reopened while still in sight keeps its room.
+    const arriving = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (arriving && prefersReducedMotion() && getComputedStyle(panel).opacity === '0') {
+      panel.setAttribute('data-waiting', '');
+    } else if (!open && panel.hidden) {
+      panel.removeAttribute('data-waiting');
+    }
+    if (list) stopWaiting(list);
     settle(panel);
   });
+
+  // The last answer to leave the page lets the waiting ones in.
+  useLayoutEffect(() => {
+    const list = element.current?.parentElement?.parentElement;
+    return () => {
+      if (list) queueMicrotask(() => stopWaiting(list));
+    };
+  }, []);
 
   // The content's size as last seen.
   const size = useRef<{ width: number; height: number }>(null);
