@@ -157,7 +157,6 @@ export function CheckboxGroup({
         {...props}
         ref={root}
         data-field=""
-        data-marked={present(error) || undefined}
         disabled={disabled ?? false}
         value={value ?? own}
         onValueChange={(next, details) => {
