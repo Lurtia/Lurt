@@ -30,11 +30,15 @@ const track = [
   'forced-colors:data-disabled:data-checked:bg-[GrayText]!',
 ];
 
+// The colour goes in --switch-knob, so that switch-thumb can paint it where it
+// belongs.
 const thumb = [
-  'block shrink-0 rounded-full bg-knob switch-thumb data-disabled:bg-disabled-text',
-  'forced-colors:bg-[CanvasText]! forced-colors:data-checked:bg-[HighlightText]!',
-  'forced-colors:data-disabled:bg-[GrayText]!',
-  'forced-colors:data-disabled:data-checked:bg-[Canvas]!',
+  'block shrink-0 rounded-full switch-thumb [--switch-knob:var(--lurt-knob)]',
+  'data-disabled:[--switch-knob:var(--lurt-disabled-text)]',
+  'forced-colors:[--switch-knob:CanvasText]!',
+  'forced-colors:data-checked:[--switch-knob:HighlightText]!',
+  'forced-colors:data-disabled:[--switch-knob:GrayText]!',
+  'forced-colors:data-disabled:data-checked:[--switch-knob:Canvas]!',
 ];
 
 // The thumb's size, how far it travels and how much it stretches while pressed.

@@ -160,8 +160,8 @@
 
 /* The thumb of a switch (13). While the switch or its text is pressed it
    stretches into a pill toward the other side, as on iOS, and turns round again
-   where it lands. The switch sets --switch-size, --switch-travel
-   and --switch-stretch. It slides with a
+   where it lands. The switch sets --switch-size, --switch-travel,
+   --switch-stretch and --switch-knob, the thumb's colour. It slides with a
    logical inset, which follows the direction however it was set; a translate
    would have to be told. Not motion-state: the pace must not depend on whether
    the press landed on the thumb or beside it. */
@@ -170,6 +170,7 @@
   position: relative;
   inset-inline-start: 0px;
   width: calc(var(--switch-size) + var(--switch-grow));
+  background-color: var(--switch-knob);
   transition-property: inset-inline-start, width, background-color;
   transition-duration: var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
@@ -185,8 +186,31 @@
     }
   }
 
+  /* Without motion nothing slides: the thumb fades out at one end while a
+     second disc fades in at the other. */
   @media (prefers-reduced-motion: reduce) {
     transition-property: background-color;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: var(--switch-travel);
+      width: 100%;
+      border-radius: inherit;
+      background-color: transparent;
+      transition: background-color var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+
+    &[data-checked] {
+      inset-inline-start: 0px;
+      background-color: transparent;
+
+      &::after {
+        background-color: var(--switch-knob);
+      }
+    }
   }
 }
 

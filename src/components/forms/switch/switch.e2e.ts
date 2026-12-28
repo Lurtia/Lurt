@@ -42,21 +42,38 @@ const room = (element: Locator) =>
   });
 
 /** Distinct computed values, frame by frame, while the action runs. */
-async function valuesOf(element: Locator, property: string, action: () => Promise<unknown>) {
-  const handle = await element.evaluateHandle((node, name) => {
-    const state = { values: [] as string[], frames: 0 };
-    const tick = () => {
-      const value = getComputedStyle(node).getPropertyValue(name);
-      if (state.values.at(-1) !== value) state.values.push(value);
-      if (++state.frames < 60) requestAnimationFrame(tick);
-    };
-    tick();
-    return state;
-  }, property);
+async function valuesOf(
+  element: Locator,
+  property: string,
+  action: () => Promise<unknown>,
+  pseudo = '',
+) {
+  const handle = await element.evaluateHandle(
+    (node, [name, part]) => {
+      const state = { values: [] as string[], frames: 0 };
+      const tick = () => {
+        const value = getComputedStyle(node, part || null).getPropertyValue(name!);
+        if (state.values.at(-1) !== value) state.values.push(value);
+        if (++state.frames < 60) requestAnimationFrame(tick);
+      };
+      tick();
+      return state;
+    },
+    [property, pseudo],
+  );
   await action();
   await element.page().waitForFunction((state) => state.frames >= 60, handle);
   return (await handle.jsonValue()).values;
 }
+
+/** The thumb's colour and that of the disc which stands at the other end without motion. */
+const discs = (element: Locator) =>
+  element.evaluate((node) => [
+    getComputedStyle(node.firstElementChild!).backgroundColor,
+    getComputedStyle(node.firstElementChild!, '::after').backgroundColor,
+  ]);
+
+const clear = 'rgba(0, 0, 0, 0)';
 
 /** Slow enough that a busy machine still draws the frames in between. */
 const slowColors = (page: Page) =>
@@ -199,7 +216,7 @@ test.describe('motion', () => {
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
 
-  test('the thumb changes side at once while the colours still fade', async ({ page }) => {
+  test('the thumb cross-fades to the other side instead of moving', async ({ page }) => {
     await openStory(page, 'forms-switch--motion', { reducedMotion: true });
     const lg = control(page, 'lg');
     await expectSmooth(await record(page, () => lg.click()), { reducedMotion: true });
@@ -213,8 +230,32 @@ test.describe('reduced motion', () => {
     await page.mouse.up();
 
     await slowColors(page);
-    const colors = await valuesOf(lg, 'background-color', () => outside(page).click());
-    expect(colors.length).toBeGreaterThan(3);
+    const flip = () => outside(page).click();
+    await settle(page);
+    const [knob, other] = await discs(lg);
+    expect(other).toBe(clear);
+
+    // Off to on and back: the track, the disc left behind and the one arriving
+    // all change gradually.
+    for (const after of [
+      [clear, knob],
+      [knob, clear],
+    ]) {
+      for (const [element, pseudo] of [
+        [lg, ''],
+        [thumb(page, 'lg'), ''],
+        [thumb(page, 'lg'), '::after'],
+      ] as const) {
+        const colors = await valuesOf(element, 'background-color', flip, pseudo);
+        expect(colors.length, pseudo).toBeGreaterThan(3);
+        await settle(page);
+        await flip();
+        await settle(page);
+      }
+      await flip();
+      await settle(page);
+      expect(await discs(lg)).toEqual(after);
+    }
   });
 });
 
@@ -308,7 +349,7 @@ test.describe('contrast', () => {
 
   for (const theme of themes) {
     test(`the track and thumb stand out, ${theme}`, async ({ page }) => {
-      await openStory(page, 'forms-switch--motion', { theme, reducedMotion: true });
+      await openStory(page, 'forms-switch--motion', { theme });
       const lg = control(page, 'lg');
       const surface = await background(page.locator('#storybook-root .bg-surface').first());
       for (const state of ['off', 'on']) {
@@ -351,8 +392,25 @@ test.describe('forced colours', () => {
     }
   });
 
-  test('keeps the track, thumb and state visible', async ({ page }) => {
+  test('keeps the thumb visible on its side without motion', async ({ page }) => {
     await openStory(page, 'forms-switch--motion', { forcedColors: true, reducedMotion: true });
+    const lg = control(page, 'lg');
+    await settle(page);
+    // Chromium keeps the alpha of a transparent colour, and nothing else of it.
+    const unseen = /^rgba\(.*, 0\)$/;
+    const [off, other] = await discs(lg);
+    expect(off).not.toMatch(unseen);
+    expect(other).toMatch(unseen);
+    await outside(page).click();
+    await settle(page);
+    const [left, on] = await discs(lg);
+    expect(left).toMatch(unseen);
+    expect(on).not.toMatch(unseen);
+    expect(on).not.toBe(off);
+  });
+
+  test('keeps the track, thumb and state visible', async ({ page }) => {
+    await openStory(page, 'forms-switch--motion', { forcedColors: true });
     const lg = control(page, 'lg');
     const paint = async () => {
       await settle(page);
