@@ -4,6 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../internal/cross-fade';
 import { focusAround } from './table-focus';
 
 export interface TableSelectionBarProps extends ComponentProps<'div'> {
@@ -61,9 +62,10 @@ export function TableSelectionBar({
                 className,
               )}
             >
-              <span aria-hidden className="flex-1 text-body-sm-semibold wrap-anywhere text-text">
-                {formatCount(shown)}
-              </span>
+              <div aria-hidden className="flex-1 text-body-sm-semibold wrap-anywhere text-text">
+                {/* One number fades into the next. */}
+                <CrossFade id={String(shown)}>{formatCount(shown)}</CrossFade>
+              </div>
               {children}
             </div>
           </div>

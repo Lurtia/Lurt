@@ -442,10 +442,13 @@ test.describe('forced colours', () => {
     expect(await outline(first!)).not.toBe(await outline(second!));
 
     await members(page);
-    const border = (id: string) =>
-      member(page, id).evaluate((element) => getComputedStyle(element, '::after').borderTopWidth);
-    expect(await border('marek')).toBe('2px');
-    expect(await border('anna')).not.toBe('2px');
+    const ring = (id: string) =>
+      member(page, id).evaluate((element) => {
+        const { borderTopWidth, opacity } = getComputedStyle(element, '::after');
+        return `${borderTopWidth} ${opacity}`;
+      });
+    expect(await ring('marek')).toBe('2px 1');
+    expect(await ring('anna')).toBe('2px 0');
   });
 
   test('outlines a sort header only while it has focus', async ({ page }) => {
@@ -473,7 +476,7 @@ test.describe('right to left', () => {
     const actions = await button(page, 'Actions for Anna Kowalska').boundingBox();
     expect(check!.x).toBeGreaterThan(actions!.x);
     await expect(button(page, 'Role')).toHaveCSS('text-align', 'start');
-    const summary = page.getByText('Showing 4 of 24 members');
+    const summary = page.getByRole('status').filter({ hasText: 'Showing 4 of 24 members' });
     await expect(summary).toHaveCSS('padding-right', '16px');
     await expect(summary).toHaveCSS('padding-left', '0px');
   });

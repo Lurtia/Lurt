@@ -118,16 +118,16 @@ export function TableRow({
           {section === 'header' && check !== undefined ? (
             <span className="sr-only">{selectionColumnLabel}</span>
           ) : null}
-          {section === 'header' ? (
-            // A skeleton given as `check` while loading fades in and out.
-            <CrossFade inline id={check === undefined ? 'checkbox' : 'check'}>
-              {check === undefined ? <SelectAllCheckbox /> : check}
-            </CrossFade>
-          ) : check !== undefined ? (
-            check
-          ) : value !== undefined ? (
-            <RowCheckbox value={value} label={label ?? value} disabled={disabled} />
-          ) : null}
+          {/* A spinner or a skeleton given as `check` fades in and out. */}
+          <CrossFade inline id={check === undefined ? 'checkbox' : 'check'}>
+            {check !== undefined ? (
+              check
+            ) : section === 'header' ? (
+              <SelectAllCheckbox />
+            ) : value !== undefined ? (
+              <RowCheckbox value={value} label={label ?? value} disabled={disabled} />
+            ) : null}
+          </CrossFade>
         </div>
       ) : null}
       {children}
@@ -153,9 +153,10 @@ const bodyRow = [
   // Above its neighbours, or their background covers the ring.
   'focus-visible:z-10 focus-visible:shadow-focus-accent',
   // Forced colours drop fills and shadows: selection is a ring inside the row,
-  // focus a ring around it.
-  'forced-colors:data-selected:after:pointer-events-none forced-colors:data-selected:after:absolute forced-colors:data-selected:after:inset-[3px]',
-  'forced-colors:data-selected:after:rounded-[inherit] forced-colors:data-selected:after:border-2 forced-colors:data-selected:after:border-[Highlight]',
+  // which fades as the fill does, and focus a ring around it.
+  'forced-colors:after:pointer-events-none forced-colors:after:absolute forced-colors:after:inset-[3px]',
+  'forced-colors:after:rounded-[inherit] forced-colors:after:border-2 forced-colors:after:border-[Highlight]',
+  'after:motion-tile forced-colors:after:opacity-0 forced-colors:data-selected:after:opacity-100',
   'forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:0px]',
 ];
 

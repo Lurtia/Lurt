@@ -1,6 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react';
+'use client';
+
+import { useState, type ComponentProps, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../internal/cross-fade';
 
 /** The card around a tiled table and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: ComponentProps<'div'>) {
@@ -50,22 +53,38 @@ export function TableToolbar({
 }
 
 export interface TableFooterProps extends ComponentProps<'div'> {
-  /** "Showing 4 of 24 members". Screen readers hear it when it changes. */
+  /**
+   * "Showing 4 of 24 members". Screen readers hear it when it changes. Pass `''`
+   * while there is nothing to say yet, to keep its place.
+   */
   summary?: ReactNode;
 }
 
 /** Holds a summary and, as children, the pagination. */
 export function TableFooter({ summary, className, children, ...props }: TableFooterProps) {
+  // Once there has been a summary its place stays, or the rest would jump.
+  const given = summary !== undefined && summary !== null && summary !== false;
+  const [kept, setKept] = useState(given);
+  if (given && !kept) setKept(true);
+  const text = typeof summary === 'string' || typeof summary === 'number' ? String(summary) : null;
+
   return (
     <div
       {...props}
-      className={cn('flex flex-wrap items-center justify-center gap-1 pt-3', className)}
+      className={cn('relative flex flex-wrap items-center justify-center gap-1 pt-3', className)}
     >
-      {summary ? (
-        <p role="status" className="flex-1 ps-4 text-body-sm wrap-anywhere text-text-muted">
-          {summary}
-        </p>
-      ) : null}
+      {/* There before it has anything to say, or it is not announced. */}
+      <div
+        role="status"
+        className={cn(
+          'ps-4 text-body-sm wrap-anywhere text-text-muted',
+          // Out of the way until then, at full width: its text never grows from nothing.
+          kept ? 'flex-1' : 'absolute inset-x-0',
+        )}
+      >
+        {/* A new text fades in over the old one. */}
+        <CrossFade id={text ?? (given ? 'summary' : '')}>{summary}</CrossFade>
+      </div>
       {children}
     </div>
   );
