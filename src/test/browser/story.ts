@@ -2,8 +2,8 @@
 import type { Page } from '@playwright/test';
 
 export interface StoryOptions {
-  /** @default 'light' */
-  theme?: 'light' | 'dark';
+  /** `system` leaves the theme to the emulated colour scheme. @default 'light' */
+  theme?: 'light' | 'dark' | 'system';
   /** @default 'ltr' */
   dir?: 'ltr' | 'rtl';
   /**
