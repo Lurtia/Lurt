@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
+import { PasswordInput } from '../password-input';
 import { Radio, RadioGroup } from '../radio';
 import { Select } from '../select';
 import { Switch } from '../switch';
@@ -45,6 +46,25 @@ describe('Field', () => {
     expect(element).toHaveAccessibleName('Label');
     expect(element).toHaveAccessibleDescription('Description. Message.');
     await expectNoA11yViolations();
+  });
+
+  it('names, describes and disables a PasswordInput', async () => {
+    const { rerender } = render(
+      <Field label="Password" message="At least 8 characters.">
+        <PasswordInput />
+      </Field>,
+    );
+    const input = document.querySelector('input')!;
+    expect(input).toHaveAccessibleName('Password');
+    expect(input).toHaveAccessibleDescription('At least 8 characters.');
+    await expectNoA11yViolations();
+    rerender(
+      <Field label="Password" disabled>
+        <PasswordInput />
+      </Field>,
+    );
+    expect(input).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Show password' })).toBeDisabled();
   });
 
   it('names a group of radios, and leaves each radio its own name', async () => {
