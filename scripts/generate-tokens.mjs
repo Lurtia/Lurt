@@ -185,6 +185,11 @@ const motionVars = [
 ];
 
 const nest = (text) => text.replace(/^(?=.)/gm, '  ');
+// Dark because the system is, on a page that chose neither theme. The extra
+// specificity over `:root` keeps what a project sets for light out of it.
+const systemSelector = ":root:not(.light, .dark, [data-theme='light'], [data-theme='dark'])";
+const whenSystemIsDark = (lines) =>
+  `@media (prefers-color-scheme: dark) {\n${nest(block(systemSelector, lines))}}\n`;
 
 write(
   'src/styles/tokens.css',
@@ -195,12 +200,16 @@ write(
     block(lightSelector, ['color-scheme: light;', ...colorVars('Light')]) +
     '\n' +
     block(darkSelector, ['color-scheme: dark;', ...colorVars('Dark')]) +
+    '\n/* The dark theme follows the system until the app picks a theme. */\n' +
+    whenSystemIsDark(['color-scheme: dark;', ...colorVars('Dark')]) +
     '\n/* Where relative colours work, a set colour is also kept readable. */\n' +
     '@supports (color: oklch(from red l c h)) {\n' +
     nest(
       block(lightSelector, derivations(relative, 'Light')) +
         '\n' +
-        block(darkSelector, derivations(relative, 'Dark')),
+        block(darkSelector, derivations(relative, 'Dark')) +
+        '\n' +
+        whenSystemIsDark(derivations(relative, 'Dark')),
     ) +
     '}\n',
 );

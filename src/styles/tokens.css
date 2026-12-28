@@ -262,6 +262,131 @@
   --lurt-progress-danger: var(--lurt-from-progress-danger, #da503d);
 }
 
+/* The dark theme follows the system until the app picks a theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light, .dark, [data-theme='light'], [data-theme='dark']) {
+    color-scheme: dark;
+    --lurt-source-primary: var(--lurt-primary-color-dark, var(--lurt-primary-color));
+    --lurt-source-success: var(--lurt-success-color-dark, var(--lurt-success-color));
+    --lurt-source-warning: var(--lurt-warning-color-dark, var(--lurt-warning-color));
+    --lurt-source-danger: var(--lurt-danger-color-dark, var(--lurt-danger-color));
+    --lurt-source-info: var(--lurt-info-color-dark, var(--lurt-info-color));
+    --lurt-from-accent-hover: color-mix(in oklab, var(--lurt-source-primary) 82%, white);
+    --lurt-from-accent-pressed: color-mix(in oklab, var(--lurt-source-primary) 64%, white);
+    --lurt-from-accent-soft: color-mix(in oklab, var(--lurt-source-primary) 18%, var(--lurt-surface));
+    --lurt-from-accent-soft-hover: color-mix(in oklab, var(--lurt-source-primary) 26%, var(--lurt-surface));
+    --lurt-from-accent-soft-pressed: color-mix(in oklab, var(--lurt-source-primary) 34%, var(--lurt-surface));
+    --lurt-from-row-selected: color-mix(in oklab, var(--lurt-source-primary) 32%, var(--lurt-surface));
+    --lurt-from-row-selected-hover: color-mix(in oklab, var(--lurt-source-primary) 45%, var(--lurt-surface));
+    --lurt-from-accent-text: var(--lurt-source-primary);
+    --lurt-from-focus-ring: var(--lurt-source-primary);
+    --lurt-from-shadow-focus-accent: var(--lurt-source-primary);
+    --lurt-from-chart-1: var(--lurt-source-primary);
+    --lurt-from-success-soft: color-mix(in oklab, var(--lurt-source-success) 16%, var(--lurt-surface));
+    --lurt-from-alert-success: color-mix(in oklab, var(--lurt-source-success) 16%, var(--lurt-surface));
+    --lurt-from-progress-success: var(--lurt-source-success);
+    --lurt-from-warning-soft: color-mix(in oklab, var(--lurt-source-warning) 16%, var(--lurt-surface));
+    --lurt-from-alert-warning: color-mix(in oklab, var(--lurt-source-warning) 16%, var(--lurt-surface));
+    --lurt-from-progress-warning: var(--lurt-source-warning);
+    --lurt-from-danger-hover: color-mix(in oklab, var(--lurt-source-danger) 82%, white);
+    --lurt-from-danger-pressed: color-mix(in oklab, var(--lurt-source-danger) 66%, white);
+    --lurt-from-danger-soft: color-mix(in oklab, var(--lurt-source-danger) 18%, var(--lurt-surface));
+    --lurt-from-danger-field: color-mix(in oklab, var(--lurt-source-danger) 18%, var(--lurt-surface));
+    --lurt-from-alert-danger: color-mix(in oklab, var(--lurt-source-danger) 18%, var(--lurt-surface));
+    --lurt-from-progress-danger: var(--lurt-source-danger);
+    --lurt-from-shadow-focus-danger: var(--lurt-source-danger);
+    --lurt-from-info-soft: color-mix(in oklab, var(--lurt-source-info) 16%, var(--lurt-surface));
+    --lurt-from-alert-info: color-mix(in oklab, var(--lurt-source-info) 16%, var(--lurt-surface));
+    --lurt-bg: #020203;
+    --lurt-surface: #090a0d;
+    --lurt-surface-raised: #16181e;
+    --lurt-surface-hover: #1b1e25;
+    --lurt-line: #1a1d24;
+    --lurt-line-input: #7c8494;
+    --lurt-text: #eceef2;
+    --lurt-text-muted: #a3a9b6;
+    --lurt-accent: var(--lurt-source-primary, #567ae8);
+    --lurt-accent-hover: var(--lurt-from-accent-hover, #7292f5);
+    --lurt-accent-soft: var(--lurt-from-accent-soft, #141c3a);
+    --lurt-on-accent: var(--lurt-on-primary-color-dark, var(--lurt-from-on-accent, #070b1a));
+    --lurt-success: var(--lurt-from-success, var(--lurt-source-success, #5ccb7a));
+    --lurt-warning: var(--lurt-from-warning, var(--lurt-source-warning, #f0b544));
+    --lurt-danger: var(--lurt-from-danger, var(--lurt-source-danger, #f26d5b));
+    --lurt-info: var(--lurt-from-info, var(--lurt-source-info, #55c4e0));
+    --lurt-surface-elevation-1: #111318;
+    --lurt-surface-elevation-2: #14161c;
+    --lurt-surface-elevation-3: #171a20;
+    --lurt-surface-elevation-4: #1c1f26;
+    --lurt-surface-elevation-5: #21242c;
+    --lurt-surface-elevation-6: #272a32;
+    --lurt-surface-inset: #0f1115;
+    --lurt-shadow-inset-1: #0000004d;
+    --lurt-shadow-inset-2: #0000006b;
+    --lurt-shadow-inset-3: #00000085;
+    --lurt-shadow-inset-4: #000000a3;
+    --lurt-shadow-inset-5: #000000c7;
+    --lurt-shadow-inset-6: #000000eb;
+    --lurt-text-subtle: #808794;
+    --lurt-accent-pressed: var(--lurt-from-accent-pressed, #93acff);
+    --lurt-surface-pressed: #262a33;
+    --lurt-disabled-bg: #14171c;
+    --lurt-disabled-text: #4a505c;
+    --lurt-focus-ring: var(--lurt-from-focus-ring, #8facff);
+    --lurt-success-soft: var(--lurt-from-success-soft, #0d1f15);
+    --lurt-warning-soft: var(--lurt-from-warning-soft, #231b0c);
+    --lurt-danger-soft: var(--lurt-from-danger-soft, #26110e);
+    --lurt-info-soft: var(--lurt-from-info-soft, #0a1e25);
+    --lurt-on-danger: var(--lurt-on-danger-color-dark, var(--lurt-from-on-danger, #1a0704));
+    --lurt-on-success: var(--lurt-on-success-color-dark, var(--lurt-from-on-success, #04140a));
+    --lurt-overlay: #000000a3;
+    --lurt-row: #0f1115;
+    --lurt-row-hover: #1b1e25;
+    --lurt-row-selected: var(--lurt-from-row-selected, #1b2a5c);
+    --lurt-table-header: #0f1115;
+    --lurt-table-line: #1a1d24;
+    --lurt-neutral-soft: #2a2f39;
+    --lurt-row-selected-hover: var(--lurt-from-row-selected-hover, #23377a);
+    --lurt-avatar-blue-bg: #152566;
+    --lurt-avatar-blue-fg: #b4c8ff;
+    --lurt-avatar-violet-bg: #321e66;
+    --lurt-avatar-violet-fg: #d3c4fd;
+    --lurt-avatar-pink-bg: #56143a;
+    --lurt-avatar-pink-fg: #fbc5df;
+    --lurt-avatar-green-bg: #0f3a24;
+    --lurt-avatar-green-fg: #a8e6ba;
+    --lurt-avatar-amber-bg: #412d04;
+    --lurt-avatar-amber-fg: #f8d993;
+    --lurt-avatar-cyan-bg: #063341;
+    --lurt-avatar-cyan-fg: #a9dfee;
+    --lurt-danger-field: var(--lurt-from-danger-field, #26110e);
+    --lurt-danger-hover: var(--lurt-from-danger-hover, #f58a7c);
+    --lurt-danger-pressed: var(--lurt-from-danger-pressed, #f9a89d);
+    --lurt-alert-success: var(--lurt-from-alert-success, #0d1f15);
+    --lurt-alert-warning: var(--lurt-from-alert-warning, #231b0c);
+    --lurt-alert-danger: var(--lurt-from-alert-danger, #26110e);
+    --lurt-alert-info: var(--lurt-from-alert-info, #0a1e25);
+    --lurt-divider: #2a2f39;
+    --lurt-key: #1a1d24;
+    --lurt-key-pressed: #2c313c;
+    --lurt-button-secondary: #1a1d24;
+    --lurt-button-secondary-hover: #222630;
+    --lurt-button-secondary-pressed: #2c313c;
+    --lurt-chart-1: var(--lurt-from-chart-1, #5b7ff5);
+    --lurt-chart-2: #cc7a2e;
+    --lurt-chart-3: #22a08e;
+    --lurt-rating: #f0b544;
+    --lurt-knob: #ffffff;
+    --lurt-shadow-focus-accent: var(--lurt-from-shadow-focus-accent, #6388fb);
+    --lurt-shadow-focus-danger: var(--lurt-from-shadow-focus-danger, #f26d5b);
+    --lurt-accent-soft-hover: var(--lurt-from-accent-soft-hover, #1a244a);
+    --lurt-accent-soft-pressed: var(--lurt-from-accent-soft-pressed, #212d5a);
+    --lurt-accent-text: var(--lurt-from-accent-text, #7292f5);
+    --lurt-progress-success: var(--lurt-from-progress-success, #3ea260);
+    --lurt-progress-warning: var(--lurt-from-progress-warning, #c08b22);
+    --lurt-progress-danger: var(--lurt-from-progress-danger, #da503d);
+  }
+}
+
 /* Where relative colours work, a set colour is also kept readable. */
 @supports (color: oklch(from red l c h)) {
   :root,
@@ -291,5 +416,20 @@
     --lurt-from-warning: oklch(from var(--lurt-source-warning) max(l, 0.72) c h);
     --lurt-from-danger: oklch(from var(--lurt-source-danger) max(l, 0.7) c h);
     --lurt-from-info: oklch(from var(--lurt-source-info) max(l, 0.72) c h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light, .dark, [data-theme='light'], [data-theme='dark']) {
+      --lurt-from-on-accent: oklch(from var(--lurt-source-primary) clamp(0, (0.57 - l) * 999, 1) 0 0);
+      --lurt-from-accent-text: oklch(from var(--lurt-source-primary) max(l, 0.7) c h);
+      --lurt-from-focus-ring: oklch(from var(--lurt-source-primary) max(l, 0.74) c h);
+      --lurt-from-shadow-focus-accent: oklch(from var(--lurt-source-primary) max(l, 0.7) c h);
+      --lurt-from-on-danger: oklch(from var(--lurt-source-danger) clamp(0, (0.57 - l) * 999, 1) 0 0);
+      --lurt-from-on-success: oklch(from var(--lurt-source-success) clamp(0, (0.57 - l) * 999, 1) 0 0);
+      --lurt-from-success: oklch(from var(--lurt-source-success) max(l, 0.72) c h);
+      --lurt-from-warning: oklch(from var(--lurt-source-warning) max(l, 0.72) c h);
+      --lurt-from-danger: oklch(from var(--lurt-source-danger) max(l, 0.7) c h);
+      --lurt-from-info: oklch(from var(--lurt-source-info) max(l, 0.72) c h);
+    }
   }
 }
