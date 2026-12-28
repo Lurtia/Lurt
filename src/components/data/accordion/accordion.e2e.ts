@@ -328,6 +328,23 @@ for (const variant of variants) {
       await expect(answer).toHaveCSS('overflow-y', 'hidden');
     });
 
+    test('cross-fades a title that changes and eases to its height', async ({ page }) => {
+      await openStory(page, 'data-accordion--motion', { args: { variant } });
+      for (let step = 0; step < 2; step++) {
+        expectSmooth(
+          await recordMotion(page, {
+            targets: only('billing', 'team', 'under'),
+            action: button(page, 'Rename the first item'),
+          }),
+        );
+      }
+      // The old text is still there while the new one fades in.
+      await page.addStyleTag({ content: ':root { --lurt-duration-quick: 5s !important }' });
+      await page.getByRole('button', { name: 'Rename the first item' }).click();
+      const texts = page.locator(`${item('billing')} [data-slot=accordion-trigger] > span:not([aria-hidden]) > span`);
+      await expect(texts).toHaveCount(2);
+    });
+
     test('fades to and from disabled', async ({ page }) => {
       await openStory(page, 'data-accordion--in-form', { args: { variant } });
       // The answer's own text, which only a transition on it keeps from snapping.

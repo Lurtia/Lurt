@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
 import { AccordionPanelElement } from './accordion-panel';
 import { focusNear } from './focus-near';
@@ -131,6 +132,10 @@ const triggerStyles: Record<AccordionVariant, string> = {
 const disabledIcon =
   'group-data-disabled/trigger:text-disabled-text forced-colors:group-data-disabled/trigger:text-[GrayText]';
 
+/** Changes when plain text does, so the old title can fade out under the new one. */
+const textKey = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
+
 /** Either chevron of a tile: muted, accent while open. */
 const chevron = cn(
   'text-text-muted motion-state group-data-panel-open/trigger:not-group-data-disabled/trigger:text-accent',
@@ -170,7 +175,10 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
             triggerStyles[variant],
           )}
         >
-          <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
+          {/* A new text fades in over the old, and the row eases to its height. */}
+          <Crossfade resize swapKey={textKey(title)} className="min-w-0 flex-1 wrap-anywhere">
+            {title}
+          </Crossfade>
           {variant === 'tiles' ? (
             // The chevron turns over. With reduced motion, where nothing turns,
             // one pointing up fades in over it instead.

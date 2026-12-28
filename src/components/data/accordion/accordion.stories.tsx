@@ -109,6 +109,7 @@ export const Motion: Story = {
     const [second, setSecond] = useState(true);
     const [last, setLast] = useState(true);
     const [more, setMore] = useState(false);
+    const [renamed, setRenamed] = useState(false);
     return (
       <div className="flex w-90 flex-col items-start gap-4">
         <div className="flex flex-wrap gap-2">
@@ -121,9 +122,16 @@ export const Motion: Story = {
           <Button variant="secondary" onClick={() => setLast(!last)}>
             Toggle the last item
           </Button>
+          <Button variant="secondary" onClick={() => setRenamed(!renamed)}>
+            Rename the first item
+          </Button>
         </div>
         <Accordion {...args}>
-          <AccordionItem key="billing" value="billing" title="How does billing work?">
+          <AccordionItem
+            key="billing"
+            value="billing"
+            title={renamed ? long : 'How does billing work?'}
+          >
             <p>{answer}</p>
             {more && <p className="pt-3">{long}</p>}
           </AccordionItem>
