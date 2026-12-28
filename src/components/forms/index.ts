@@ -16,6 +16,7 @@ export * from './tags-input';
 export * from './input-group';
 export * from './otp-input';
 export * from './number-input';
+export * from './slider';
 export * from './combobox';
 export * from './date-picker';
 export * from './time-picker';
