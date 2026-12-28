@@ -35,6 +35,16 @@ export async function expectOneEdge(control: Locator, focus: () => Promise<unkno
   await expect(control).toHaveCSS('outline-color', await systemColor(page, 'Highlight'));
 }
 
+/**
+ * In forced colours: a row of a list draws no outline at rest, where it would
+ * run into its neighbours, and one once it has focus.
+ */
+export async function expectOutlineOnFocusAlone(control: Locator, focus: () => Promise<unknown>) {
+  await expect(control).toHaveCSS('outline-style', 'none');
+  await focus();
+  await expect(control).toHaveCSS('outline-style', 'solid');
+}
+
 /** Nothing makes the page scroll sideways. */
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(

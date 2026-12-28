@@ -21,6 +21,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
 import { Presence } from '../../../lib/presence';
 import { SidebarEntries, SidebarEntryContext, SidebarSection } from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
@@ -277,8 +278,9 @@ export function SidebarSearch({
         ...(!render && { type: 'button' as const }),
         className: cn(
           'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
-          'bg-surface-inset text-body-md whitespace-nowrap text-text-muted outline-hidden',
-          'motion-resize hover:bg-row-hover hover:text-text focus-visible:shadow-focus-accent',
+          'bg-surface-inset text-body-md whitespace-nowrap text-text-muted',
+          'motion-resize hover:bg-row-hover hover:text-text',
+          rowFocusRing,
           collapsed ? 'ps-[13px] pe-0' : 'px-4',
           'forced-colors:border forced-colors:border-[ButtonText]',
           className,
@@ -451,8 +453,9 @@ export function SidebarItem({
         },
         className: cn(
           'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-start',
-          'text-label-md whitespace-nowrap outline-hidden select-none',
-          'motion-rail-item focus-visible:shadow-focus-accent',
+          'text-label-md whitespace-nowrap select-none',
+          'motion-rail-item',
+          rowFocusRing,
           // One width rule for both states, so that reversing halfway has nothing
           // to snap to: only the limit changes, and it is transitioned.
           'w-max min-w-full',
