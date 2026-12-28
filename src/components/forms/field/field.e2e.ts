@@ -176,7 +176,7 @@ test.describe('motion', () => {
     }
   });
 
-  test('no message or colour changes in one frame', async ({ page }) => {
+  test('no message or colour changes in one frame', async ({ page, browserName }) => {
     await openStory(page, 'forms-field--motion');
     await page.evaluate(() => {
       for (const name of ['fast', 'quick', 'base']) {
@@ -187,15 +187,22 @@ test.describe('motion', () => {
       const frames = await colourFrames(page, () => button(page, name).click());
       const keys = new Set(frames.flatMap((frame) => Object.keys(frame)));
       for (const key of keys) {
-        const values = frames.map((frame) => frame[key] ?? 0);
-        const steps = values.slice(1).map((value, index) => Math.abs(value - values[index]!));
-        // The middle of three, or one frame WebKit misreads would count.
-        const calm = steps.map((step, index) =>
-          Math.min(step, Math.max(steps[index - 1] ?? 0, steps[index + 1] ?? 0)),
-        );
+        let values = frames.map((frame) => frame[key] ?? 0);
+        // WebKit now and then misreads a running transition in its last
+        // millisecond, for one frame. The median of three drops that and keeps a
+        // real change.
+        if (browserName === 'webkit') {
+          values = values.map((value, index) => {
+            const three = [values[index - 1] ?? value, value, values[index + 1] ?? value];
+            return three.sort((a, b) => a - b)[1]!;
+          });
+        }
         const range = Math.max(...values) - Math.min(...values);
         if (range === 0) continue;
-        expect(Math.max(...calm), `${name}, ${key}: ${values.join(' ')}`).toBeLessThan(range * 0.7);
+        const steps = values.slice(1).map((value, index) => Math.abs(value - values[index]!));
+        expect(Math.max(...steps), `${name}, ${key}: ${values.join(' ')}`).toBeLessThan(
+          range * 0.7,
+        );
       }
       await settle(page);
     }
