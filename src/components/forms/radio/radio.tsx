@@ -1,9 +1,12 @@
 'use client';
 
+import { Field } from '@base-ui/react/field';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
+import { useContext } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
+import { InField } from '../field/in-field';
 
 /** 16px or 20px across. */
 export type RadioSize = 'sm' | 'md';
@@ -54,7 +57,8 @@ export function Radio<Value = string>({
   description,
   ...props
 }: RadioProps<Value>) {
-  return (
+  const inField = useContext(InField) !== null;
+  const radio = (
     <Choice className={className} label={label} description={description}>
       {(aria, inFieldset) => (
         <BaseRadio.Root
@@ -68,4 +72,7 @@ export function Radio<Value = string>({
       )}
     </Choice>
   );
+  // In a Field each radio needs an id of its own, or all of them would be the
+  // one the field's label names and toggles.
+  return inField ? <Field.Item className="contents">{radio}</Field.Item> : radio;
 }
