@@ -330,7 +330,7 @@ test.describe('motion', () => {
         });
         // The pill is judged by the segment it is on: read a frame late, its
         // steps are uneven wherever the frames are.
-        await expectSmooth(evenly(without(recording, 'pill')));
+        await expectSmooth(without(recording, 'pill'));
         const seen = recording.frames.flatMap(({ targets: t }) => (t.extra ? [t.extra] : []));
         widths.push(new Set(seen.map((sample) => Math.round(sample.width))).size);
         expectPillStaysOnLabel(recording, 'pill');
@@ -370,7 +370,7 @@ test.describe('motion', () => {
         action: press(page, 'Toggle custom range'),
       });
       // The pill chases a segment that is itself moving: it may pass and return.
-      await expectSmooth(evenly(recording), reversed);
+      await expectSmooth(recording, reversed);
       await expectPillOn(control, next);
     }
   });
@@ -389,7 +389,7 @@ test.describe('motion', () => {
       },
       action: press(page, 'Toggle first segment'),
     });
-    await expectSmooth(evenly(recording));
+    await expectSmooth(recording);
     await expect(page.locator('[aria-label=Hug] > span')).toHaveCSS('opacity', '0');
   });
 
@@ -411,7 +411,7 @@ test.describe('motion', () => {
           await press(page, 'Toggle first segment')();
         },
       });
-      await expectSmooth(evenly(recording), reversed);
+      await expectSmooth(recording, reversed);
       await expect(page.locator('[aria-label=Hug] > [data-segment=Hour]')).toHaveCount(1);
       await expect(page.locator('[data-leaving]')).toHaveCount(0);
       await press(page, 'Toggle first segment')();
@@ -432,7 +432,7 @@ test.describe('motion', () => {
         targets,
         action: press(page, 'Toggle long label'),
       });
-      await expectSmooth(evenly(recording));
+      await expectSmooth(recording);
       const widths = recording.frames.map((frame) => Math.round(frame.targets.segment!.width));
       expect(new Set(widths).size).toBeGreaterThan(8);
     }
@@ -448,7 +448,7 @@ test.describe('motion', () => {
     };
     for (let round = 0; round < 2; round++) {
       await expectSmooth(
-        evenly(await recordMotion(page, { targets, action: press(page, 'Toggle loaded') })),
+        await recordMotion(page, { targets, action: press(page, 'Toggle loaded') }),
       );
     }
     await expect(group(page, 'Loaded')).toHaveCount(0);
