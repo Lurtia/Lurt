@@ -5,13 +5,16 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as Lurt from './index';
+import * as MarkdownEntry from './markdown';
 import { allFixtures } from './test/ssr-fixtures';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 afterEach(() => vi.restoreAllMocks());
 
 describe('hydration', () => {
-  it.each(Object.keys(Lurt).sort())('%s', async (name) => {
+  const exports = [Lurt, MarkdownEntry].flatMap(Object.keys);
+
+  it.each(exports.sort())('%s', async (name) => {
     const element = <>{allFixtures[name]?.()}</>;
     const container = document.body.appendChild(document.createElement('div'));
     container.innerHTML = renderToString(element);

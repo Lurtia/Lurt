@@ -1,7 +1,9 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  // The one beside the index needs optional peer dependencies, which no user of
+  // the other components has to install.
+  entry: ['src/index.ts', 'src/markdown.ts'],
   tsconfig: 'tsconfig.build.json',
   format: 'esm',
   platform: 'browser',
