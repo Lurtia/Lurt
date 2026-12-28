@@ -257,6 +257,97 @@ test('keeps a figure with a unit in its own order in right-to-left', async ({ pa
   expect(order, 'the number comes before the unit').toBe(true);
 });
 
+const figure = '#storybook-root [role=progressbar] .tabular-nums';
+
+/** The figure after every frame the recorder draws while `action` runs. */
+async function watchFigure(page: Page, action: () => Promise<unknown>) {
+  type Watched = Window & { __figure?: { seen: number[]; done: boolean } };
+  await page.evaluate((selector) => {
+    const state = { seen: [] as number[], done: false };
+    (window as Watched).__figure = state;
+    const read = () => {
+      state.seen.push(parseInt(document.querySelector(selector)!.textContent, 10));
+      // After every other frame callback, so what is read is what gets painted.
+      if (!state.done) requestAnimationFrame(() => setTimeout(read));
+    };
+    read();
+  }, figure);
+  await recordMotion(page, { targets: { figure }, action });
+  return page.evaluate(() => {
+    const state = (window as Watched).__figure!;
+    state.done = true;
+    return state.seen;
+  });
+}
+
+test('counts from the value on show when the range changes', async ({ page }) => {
+  await openStory(page, 'feedback-progress--quota');
+  const press = (name: string) => () => button(page, name).click();
+  // The same 41 GB of a bigger plan: the arc moves, the figure does not.
+  expect(new Set(await watchFigure(page, press('Change plan')))).toEqual(new Set([41]));
+  expect(new Set(await watchFigure(page, press('Change plan')))).toEqual(new Set([41]));
+  // 41 GB of 50 to 10 GB of 200 and back: only values in between.
+  for (const last of [10, 41]) {
+    const seen = await watchFigure(page, press('Switch drive'));
+    expect(seen.filter((value) => value < 10 || value > 41)).toEqual([]);
+    expect(new Set(seen).size, 'values on the way').toBeGreaterThan(8);
+    expect(seen.at(-1)).toBe(last);
+  }
+  // Turned back halfway: on from the value on show.
+  const back = await watchFigure(page, async () => {
+    await press('Switch drive')();
+    await page.waitForTimeout(250);
+    await press('Switch drive')();
+  });
+  expect(back.filter((value) => value < 10 || value > 41)).toEqual([]);
+  const steps = back.slice(1).map((value, index) => Math.abs(value - back[index]!));
+  expect(Math.max(...steps)).toBeLessThan(8);
+  expect(back.at(-1)).toBe(41);
+});
+
+for (const reducedMotion of [false, true]) {
+  test(`eases a caption over, out and in, reduced motion ${reducedMotion}`, async ({ page }) => {
+    await openStory(page, 'feedback-progress--quota', { reducedMotion });
+    const root = '#storybook-root [role=progressbar]';
+    const layers = `${root} [id] .motion-fade`;
+    // To another text, to none, and back.
+    for (const [text, moves] of [
+      ['of your plan', false],
+      ['', true],
+      ['used', true],
+    ] as const) {
+      // The layer on show now, apart from the one that takes its place.
+      await page.locator(layers).evaluate((element) => {
+        element.setAttribute('data-old', '');
+      });
+      const recording = await recordMotion(page, {
+        targets: {
+          figure: `${root} .tabular-nums`,
+          leaving: `${layers}[data-old]`,
+          arriving: `${layers}:not([data-old])`,
+        },
+        action: () => button(page, 'Next caption').click(),
+      });
+      await expectSmooth(recording, { reducedMotion });
+      await settle(page);
+      await expect(page.locator(layers)).toHaveCount(1);
+      await expect(page.locator(layers)).toHaveText(text);
+      // Where the text wraps to two lines the figure moves too.
+      const places = new Set(recording.frames.map((frame) => frame.targets.figure?.y)).size;
+      if (moves && !reducedMotion) expect(places, 'places on the way').toBeGreaterThan(4);
+    }
+  });
+}
+
+test('wraps the caption where the page does not wrap', async ({ page }) => {
+  await openStory(page, 'feedback-progress--long-content');
+  await page.addStyleTag({ content: 'body { white-space: nowrap }' });
+  for (const name of ['Download', 'Data', 'Storage used']) {
+    const root = page.getByRole('progressbar', { name, exact: true });
+    expect(await root.evaluate(contained), name).toBe(true);
+  }
+});
+
 /** Nothing inside `outer` reaches past it sideways or below. */
 function contained(outer: Element) {
   const box = outer.getBoundingClientRect();
@@ -278,7 +369,7 @@ for (const [name, settings] of [
     test.use(settings);
     for (const dir of ['ltr', 'rtl'] as const) {
       test(`fits long content and the edge values, ${dir}`, async ({ page }) => {
-        for (const id of ['long-content', 'edges', 'changing', 'playground']) {
+        for (const id of ['long-content', 'edges', 'changing', 'quota', 'playground']) {
           await openStory(page, `feedback-progress--${id}`, { dir });
           await expectNoHorizontalScroll(page);
           for (const root of await page.getByRole('progressbar').all()) {

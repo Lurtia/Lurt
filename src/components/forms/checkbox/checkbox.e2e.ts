@@ -177,9 +177,13 @@ test.describe('motion', () => {
     }
   });
 
-  // About 50ms and 150ms into the animation: the recorder runs at a quarter speed.
-  for (const pause of [200, 600]) {
-    test(`turns back after ${pause}ms without a jump`, async ({ page }) => {
+  // Counted in the recorder's frames, at a quarter speed, and pressed from inside
+  // the page: a pause by the clock lands elsewhere on a busy machine.
+  for (const [frames, ms] of [
+    [12, 50],
+    [36, 150],
+  ] as const) {
+    test(`turns back ${ms}ms into a change without a jump`, async ({ page }) => {
       await openStory(page, 'forms-checkbox--motion', { args: { size: 'md' } });
       for (const [from, to] of [
         ['off', 'on'],
@@ -189,11 +193,23 @@ test.describe('motion', () => {
       ] as const) {
         await set(page, from).click();
         await settle(page);
-        const run = await film(page, async () => {
-          await set(page, to).click();
-          await page.waitForTimeout(pause);
-          await set(page, from).click();
-        });
+        const back = await set(page, from).elementHandle();
+        const run = await film(page, () =>
+          set(page, to).evaluate(
+            (first, [second, count]) =>
+              new Promise<void>((done) => {
+                let left = count;
+                const tick = () => {
+                  if (--left > 0) return void requestAnimationFrame(tick);
+                  (second as HTMLElement).click();
+                  done();
+                };
+                (first as HTMLElement).click();
+                requestAnimationFrame(tick);
+              }),
+            [back!, frames] as const,
+          ),
+        );
         await test.step(`${from}, ${to}, ${from}`, async () => expectGradual(run));
       }
     });
@@ -244,6 +260,54 @@ test.describe('motion', () => {
         await test.step(`${value}, ${state}`, async () => expectGradual(run));
       }
     }
+  });
+
+  test('a fieldset disables and enables its boxes gradually', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--fieldset');
+    for (const name of ['Enable', 'Disable']) {
+      expectGradual(await film(page, () => page.getByRole('button', { name }).click()));
+    }
+  });
+
+  for (const motion of ['full', 'reduced'] as const) {
+    test(`a description comes, changes and goes gradually, ${motion} motion`, async ({ page }) => {
+      const reducedMotion = motion === 'reduced';
+      await openStory(page, 'forms-checkbox--changing-text', { reducedMotion });
+      const next = page.getByRole('button', { name: 'Next text' });
+      const control = page.getByRole('checkbox');
+      for (const text of [
+        'Only for mentions.',
+        'Every message, in every channel you follow.',
+        '',
+      ]) {
+        const run = await recordMotion(page, {
+          targets: { button: 'button[type=button]', box },
+          action: () => next.click(),
+        });
+        // Reduced motion changes the height at once; only the text fades.
+        if (!reducedMotion) await expectSmooth(run);
+        await expect(control).toHaveAccessibleDescription(text);
+      }
+    });
+  }
+
+  test('a leaving description keeps its wrapping while it fades', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--changing-text');
+    const next = page.getByRole('button', { name: 'Next text' });
+    await next.click();
+    await next.click();
+    const long = page.getByText('Every message, in every channel you follow.');
+    await settle(page);
+    const before = (await long.boundingBox())!;
+    // Holds the fade, so that the text can be measured on its way out.
+    await page.addStyleTag({
+      content: '[inert] { transition-duration: 30s !important; }',
+    });
+    await next.click();
+    await expect(long.locator('xpath=..')).toHaveAttribute('inert', '');
+    const leaving = (await long.boundingBox())!;
+    expect(leaving.width).toBeCloseTo(before.width, 0);
+    expect(leaving.height).toBeCloseTo(before.height, 0);
   });
 
   test('the box of a multiple select draws and retracts its mark', async ({ page }) => {
@@ -328,6 +392,35 @@ test.describe('keyboard and focus', () => {
 });
 
 test.describe('forms', () => {
+  // The browser's own name, not the one a test library works out.
+  test('a label of yours names a box with only a description', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--own-label');
+    const control = page.getByRole('checkbox');
+    await expect(control).toHaveAccessibleName('Accept the terms');
+    await expect(control).toHaveAccessibleDescription('Version 2, changed in May.');
+    await page.getByText('Version 2, changed in May.').click();
+    await expect(control).toBeChecked();
+    expect(await control.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
+    await page.getByText('Accept the terms').click();
+    await expect(control).not.toBeChecked();
+  });
+
+  test('a disabled fieldset keeps its boxes from being changed', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--fieldset');
+    const push = page.getByRole('checkbox', { name: 'Push' });
+    await expect(push).toBeDisabled();
+    await push.click({ force: true });
+    await page.getByText('Push').click({ force: true });
+    await push.focus();
+    await page.keyboard.press('Space');
+    await expect(push).not.toBeChecked();
+
+    await page.getByRole('button', { name: 'Enable' }).click();
+    await expect(push).toBeEnabled();
+    await push.click();
+    await expect(push).toBeChecked();
+  });
+
   test('required blocks the form and reset restores both boxes', async ({ page }) => {
     await openStory(page, 'forms-checkbox--form');
     const terms = page.getByRole('checkbox', { name: 'I accept the terms' });
@@ -448,6 +541,63 @@ test.describe('forced colours', () => {
     // Checked and mixed take the highlight colour.
     expect(edges[1]).not.toBe(edges[0]);
     expect(edges[2]).toBe(edges[1]);
+  });
+
+  /** A system colour as the browser paints it here. */
+  const system = (page: Page, name: string) =>
+    page.evaluate((color) => {
+      const probe = document.createElement('i');
+      probe.style.cssText = `forced-color-adjust: none; color: ${color}`;
+      document.body.append(probe);
+      const painted = getComputedStyle(probe).color;
+      probe.remove();
+      return painted;
+    }, name);
+
+  test('a box has one edge at rest, and focus adds a ring without a flash', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--motion', { forcedColors: true });
+    const control = page.getByRole('checkbox');
+    const canvas = await system(page, 'Canvas');
+    const highlight = await system(page, 'Highlight');
+    const ring = () =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`;
+      });
+
+    for (const value of values) {
+      await set(page, value).click();
+      await settle(page);
+      expect(await ring(), value).toBe(`solid 4px ${canvas}`);
+    }
+
+    await tabTo(page, control);
+    await expectFocusVisible(control);
+    await expect.poll(ring).toBe(`solid 4px ${highlight}`);
+
+    // On every frame, leaving and coming back.
+    for (const move of ['blur', 'focus'] as const) {
+      const colors = await control.evaluate(async (element, method) => {
+        const seen = new Set<string>();
+        (element as HTMLElement)[method]();
+        const start = performance.now();
+        while (performance.now() - start < 400) {
+          seen.add(getComputedStyle(element).outlineColor);
+          await new Promise(requestAnimationFrame);
+        }
+        return [...seen];
+      }, move);
+      expect(colors, move).toEqual([move === 'blur' ? canvas : highlight]);
+    }
+  });
+
+  test('the box of a multiple select has one edge too', async ({ page }) => {
+    await openStory(page, 'forms-select--menu-types', { forcedColors: true });
+    await page.getByRole('combobox').last().click();
+    const boxes = page.locator('[role=option] > [aria-hidden]');
+    await boxes.first().waitFor();
+    await settle(page);
+    await expect(boxes.first()).toHaveCSS('outline-color', await system(page, 'Canvas'));
   });
 
   test('a disabled box and its text are told apart', async ({ page }) => {

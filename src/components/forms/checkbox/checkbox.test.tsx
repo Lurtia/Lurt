@@ -173,6 +173,90 @@ describe('Checkbox', () => {
     expect(box()).toBeChecked();
   });
 
+  it('fades an old description out before it is gone', async () => {
+    const { rerender } = render(<Checkbox label="Push" description="Some." />);
+    rerender(<Checkbox label="Push" description="All." />);
+    expect(screen.getByText('All.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Some.')).toBeNull());
+    expect(box()).toHaveAccessibleDescription('All.');
+
+    rerender(<Checkbox label="Push" />);
+    expect(box()).not.toHaveAccessibleDescription();
+    await waitFor(() => expect(screen.queryByText('All.')).toBeNull());
+  });
+
+  it('is named by a label of yours, not by a description alone', async () => {
+    const onCheckedChange = vi.fn();
+    render(
+      <>
+        <label htmlFor="terms">Accept the terms</label>
+        <Checkbox id="terms" description="Version 2." onCheckedChange={onCheckedChange} />
+      </>,
+    );
+    expect(box()).toHaveAccessibleName('Accept the terms');
+    expect(box()).toHaveAccessibleDescription('Version 2.');
+    // The description still toggles it, once.
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(box()).toBeChecked();
+    expect(onCheckedChange).toHaveBeenCalledOnce();
+  });
+
+  it('toggles once on a description inside a label of yours', async () => {
+    render(
+      <label>
+        Accept the terms
+        <Checkbox description="Version 2." />
+      </label>,
+    );
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(box()).toBeChecked();
+  });
+
+  it('leaves a link in a description alone, and a disabled box', async () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(
+      <Checkbox
+        aria-label="Terms"
+        description={<a href="#terms">Read them</a>}
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('link'));
+    rerender(
+      <Checkbox
+        aria-label="Terms"
+        description="Version 2."
+        disabled
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the same control, and its focus, as text comes and goes', async () => {
+    const { rerender } = render(<Checkbox aria-label="Push" />);
+    const control = box();
+    control.focus();
+    for (const text of [{ description: 'Some.' }, { label: 'Push' }, {}]) {
+      rerender(<Checkbox aria-label="Push" {...text} />);
+      expect(box()).toBe(control);
+      expect(control).toHaveFocus();
+    }
+  });
+
+  it('toggles once on the text a row gained, or on the box beside it', async () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(<Checkbox aria-label="Push" onCheckedChange={onCheckedChange} />);
+    rerender(<Checkbox label="Push" onCheckedChange={onCheckedChange} />);
+    await userEvent.click(await screen.findByText('Push'));
+    expect(box()).toBeChecked();
+    await userEvent.click(box());
+    expect(box()).not.toBeChecked();
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    expect(box()).toHaveAccessibleName('Push');
+  });
+
   it('takes empty text for none', () => {
     render(<Checkbox aria-label="Email" label="" description="" />);
     expect(box()).toHaveAccessibleName('Email');
@@ -334,6 +418,35 @@ describe('Checkbox', () => {
       await userEvent.click(box());
       await reset();
       expect(box()).not.toBeChecked();
+    });
+
+    it('is disabled by a disabled fieldset around it, as long as that lasts', async () => {
+      const onCheckedChange = vi.fn();
+      const form = (disabled: boolean) => (
+        <fieldset disabled={disabled}>
+          <legend>
+            <Checkbox label="All" />
+          </legend>
+          <fieldset>
+            <Checkbox label="Terms" onCheckedChange={onCheckedChange} />
+          </fieldset>
+        </fieldset>
+      );
+      const { rerender } = render(form(true));
+      const [all, terms] = screen.getAllByRole('checkbox');
+      expect(terms).toHaveAttribute('aria-disabled', 'true');
+      // What is in the legend stays usable.
+      expect(all).not.toHaveAttribute('aria-disabled');
+
+      await userEvent.click(terms!);
+      await userEvent.click(screen.getByText('Terms'));
+      expect(terms).not.toBeChecked();
+      expect(onCheckedChange).not.toHaveBeenCalled();
+
+      rerender(form(false));
+      await waitFor(() => expect(terms).not.toHaveAttribute('aria-disabled'));
+      await userEvent.click(terms!);
+      expect(terms).toBeChecked();
     });
 
     it('blocks a required box that is not checked', async () => {

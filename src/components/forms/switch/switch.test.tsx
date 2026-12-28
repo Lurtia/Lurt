@@ -21,6 +21,27 @@ const toggle = () => screen.getByRole('switch');
 describe('Switch', () => {
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
+  it('is disabled by a disabled fieldset around it, as long as that lasts', async () => {
+    const onCheckedChange = vi.fn();
+    const form = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <Switch label="Sounds" onCheckedChange={onCheckedChange} />
+      </fieldset>
+    );
+    const { rerender } = render(form(true));
+    expect(toggle()).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(toggle());
+    await userEvent.click(screen.getByText('Sounds'));
+    await userEvent.tab();
+    expect(toggle()).not.toHaveFocus();
+    expect(onCheckedChange).not.toHaveBeenCalled();
+
+    rerender(form(false));
+    await waitFor(() => expect(toggle()).not.toHaveAttribute('aria-disabled'));
+    await userEvent.click(toggle());
+    expect(toggle()).toBeChecked();
+  });
+
   describe('names and keys', () => {
     it('is named and described, and flipped by a click on its text', async () => {
       const onCheckedChange = vi.fn();

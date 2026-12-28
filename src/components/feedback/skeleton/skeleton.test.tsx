@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -174,6 +174,9 @@ describe('SkeletonContent', () => {
     act(() => screen.getByRole('button').focus());
     rerender(view(true));
     expect(region()).toHaveFocus();
+    // A window that loses focus blurs the element, which keeps it.
+    fireEvent.blur(region());
+    expect(region()).toHaveAttribute('tabindex', '-1');
     act(() => region().blur());
     expect(region()).not.toHaveAttribute('tabindex');
   });

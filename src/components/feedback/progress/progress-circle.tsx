@@ -1,9 +1,10 @@
 'use client';
 
 import { Progress } from '@base-ui/react/progress';
-import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { Children, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../../data/internal/cross-fade';
 import { progressStroke, type ProgressTone } from './tones';
 import { useArcShare } from './use-arc-share';
 import { figureText, filledShare, finiteValue } from './value';
@@ -19,7 +20,10 @@ const sizes = {
 
 const subscribe = () => () => {};
 
-export interface ProgressCircleProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
+export interface ProgressCircleProps extends Omit<
+  Progress.Root.Props,
+  'children' | 'className' | 'value'
+> {
   /** Added to the root, after the component's own classes. */
   className?: string;
   /**
@@ -36,8 +40,13 @@ export interface ProgressCircleProps extends Omit<Progress.Root.Props, 'classNam
   /** 64px or 128px. @default 'md' */
   size?: ProgressCircleSize;
   /**
+   * The value written in the ring in place of the percentage. About seven
+   * characters fit the 64px ring: use `notation: 'compact'` for large numbers.
+   */
+  format?: Intl.NumberFormatOptions;
+  /**
    * A word under the figure, such as "used". It describes the progressbar, and
-   * wraps inside the ring: keep it short.
+   * wraps inside the ring: keep it short. One that comes, goes or changes eases.
    */
   caption?: ReactNode;
 }
@@ -56,7 +65,6 @@ export function ProgressCircle({
   caption,
   format,
   locale,
-  children,
   'aria-describedby': describedBy,
   ...props
 }: ProgressCircleProps) {
@@ -68,7 +76,13 @@ export function ProgressCircle({
   const captionId = useId();
   const captioned = caption != null && typeof caption !== 'boolean' && caption !== '';
   const arc = useRef<SVGCircleElement>(null);
-  const shown = useArcShare(arc, fraction, length);
+  // The value the figure counts to: aria-valuenow, as Base UI computes it.
+  const end = Math.min(Math.max(current, min), max);
+  const shown = useArcShare(arc, fraction, end, length);
+  // Text put together from several parts is one caption.
+  const parts = Children.toArray(caption);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  const captionKey = !captioned ? '' : isText ? `text:${parts.join('')}` : 'node';
   // As Base UI: the server does not know the visitor's locale, so both sides of
   // hydration write en-US.
   const hydrated = useSyncExternalStore(
@@ -77,9 +91,7 @@ export function ProgressCircle({
     () => false,
   );
   const text = figureText(shown, {
-    value: current,
-    min,
-    max,
+    end,
     format,
     locale: locale ?? (hydrated ? undefined : 'en-US'),
   });
@@ -95,17 +107,25 @@ export function ProgressCircle({
       locale={locale}
       data-tone={tone}
       // A progressbar's content is not read out, so the caption is given to it.
-      aria-describedby={[describedBy, captioned && captionId].filter(Boolean).join(' ') || undefined}
-      className={cn('relative inline-grid shrink-0 grid-cols-1 place-items-center', root, className)}
+      aria-describedby={
+        [describedBy, captioned && captionId].filter(Boolean).join(' ') || undefined
+      }
+      className={cn(
+        'relative inline-grid shrink-0 grid-cols-1 place-items-center',
+        root,
+        className,
+      )}
     >
-      {children}
       <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="col-start-1 row-start-1 size-full">
         {/* In forced colours a hairline ring, so the thick arc stands apart from it. */}
         <circle
           {...circle}
           className="stroke-neutral-soft forced-colors:stroke-[CanvasText] forced-colors:[stroke-width:1px]"
         />
+        {/* A new circle for a new size, or the arc would sweep from the old
+            offset through shares it never had. */}
         <circle
+          key={size}
           {...circle}
           ref={arc}
           data-arc=""
@@ -122,24 +142,27 @@ export function ProgressCircle({
           transform={`rotate(-90 ${box / 2} ${box / 2})`}
         />
       </svg>
-      {/* No wider than the hole of the ring, however long the caption. */}
-      <span
+      {/* No wider than the hole of the ring, however long the caption, which
+          wraps even where the page does not. */}
+      <div
         aria-hidden
-        className="col-start-1 row-start-1 flex max-w-3/4 min-w-0 flex-col items-center gap-0.5 text-center"
+        className="col-start-1 row-start-1 flex w-3/4 min-w-0 flex-col items-center text-center whitespace-normal"
       >
         {/* Its own direction, or a right-to-left page shows "41 GB" as "GB 41". */}
         <span dir="auto" className={cn('text-text tabular-nums', figure)}>
           {text}
         </span>
-        {captioned ? (
-          <span
-            id={captionId}
-            className="max-w-full text-body-xs leading-[15px] wrap-anywhere text-text-muted"
-          >
-            {caption}
-          </span>
-        ) : null}
-      </span>
+        <div id={captionId} className="self-stretch">
+          {/* Unclipped: a leaving caption fades whole, not cut through its letters. */}
+          <CrossFade id={captionKey} clip={false}>
+            {captioned ? (
+              <div className="pt-0.5 text-body-xs leading-[15px] wrap-anywhere text-text-muted">
+                {caption}
+              </div>
+            ) : null}
+          </CrossFade>
+        </div>
+      </div>
     </Progress.Root>
   );
 }

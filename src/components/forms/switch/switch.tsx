@@ -103,10 +103,11 @@ export function Switch({
 
   return (
     <Choice className={className} label={label} description={description}>
-      {(aria) => (
+      {(aria, inFieldset) => (
         <BaseSwitch.Root
           {...props}
           {...choiceAria(aria, props)}
+          disabled={props.disabled || inFieldset}
           checked={checked ?? own}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);

@@ -32,7 +32,11 @@ const reload = (page: Page) => page.getByRole('button', { name: 'Load again' }).
 /** Lets the running transitions get a part of the way. */
 const wait = (page: Page, ms: number) => page.waitForTimeout(ms);
 
-const values = (recording: Recording, target: string, property: 'height' | 'opacity' | 'y') =>
+const values = (
+  recording: Recording,
+  target: string,
+  property: 'height' | 'width' | 'opacity' | 'y',
+) =>
   recording.frames.flatMap((frame) => {
     const sample = frame.targets[target];
     return sample ? [Math.round(sample[property] * 100) / 100] : [];
@@ -50,6 +54,49 @@ for (const story of ['resizing', 'shrinking']) {
     }
   });
 }
+
+for (const story of ['widening', 'narrowing']) {
+  test(`eases the width where the content sets it (${story})`, async ({ page }) => {
+    await open(page, story);
+    for (const action of [() => finish(page), () => reload(page)]) {
+      const recording = await recordMotion(page, {
+        targets: { ...targets, card: '[data-testid=region]' },
+        action,
+      });
+      await expectSmooth(recording);
+      expect(new Set(values(recording, 'card', 'width')).size).toBeGreaterThan(5);
+      // What fades out keeps the width it had, so none of it reflows.
+      for (const target of ['skeleton', 'content']) {
+        expect(new Set(values(recording, target, 'width')).size, target).toBeLessThan(2);
+      }
+      await settle(page);
+    }
+  });
+}
+
+test('eases on to content that grows during the swap', async ({ page }) => {
+  await open(page, 'widening');
+  const card = '[data-testid=region]';
+  const recording = await recordMotion(page, {
+    targets: { card },
+    action: async () => {
+      await finish(page);
+      await wait(page, 250);
+      // As a picture without a size of its own would.
+      await page.locator(targets.content).evaluate((text) => {
+        const picture = document.createElement('div');
+        picture.style.height = '80px';
+        text.after(picture);
+      });
+    },
+  });
+  await expectSmooth(recording);
+  await settle(page);
+  const [box, content] = await page
+    .locator(targets.box)
+    .evaluate((box) => [box.clientHeight, box.querySelector('p')!.parentElement!.clientHeight]);
+  expect(box).toBe(content);
+});
 
 test('turns back halfway without a jump', async ({ page }) => {
   await open(page, 'resizing');
@@ -192,9 +239,11 @@ test('keeps focus when what had it starts loading again', async ({ page }) => {
   await expect(region).toBeFocused();
   await settle(page);
   await expect(region).toBeFocused();
+  // What a browser sends when its window loses focus: the element keeps it.
+  await region.dispatchEvent('blur');
+  await expect(region).toBeFocused();
+  // Leaving it, as this does, takes it out of the focus order again.
   await expectFocusVisible(region);
-  // Leaving it takes it out of the focus order again.
-  await finish(page);
   await expect(region).not.toHaveAttribute('tabindex');
 });
 

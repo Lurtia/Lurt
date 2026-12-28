@@ -133,7 +133,7 @@ export const Loading: Story = {
   },
 };
 
-function Toggled({ long = false }: { long?: boolean }) {
+function Toggled({ long = false, fitted = false }: { long?: boolean; fitted?: boolean }) {
   const [loading, setLoading] = useState(true);
   return (
     <div className="flex w-full max-w-80 flex-col items-start gap-4">
@@ -142,10 +142,10 @@ function Toggled({ long = false }: { long?: boolean }) {
       </Button>
       <SkeletonContent
         data-testid="region"
-        className={`${card} self-stretch p-6`}
+        className={`${card} p-6 ${fitted ? '' : 'self-stretch'}`}
         loading={loading}
         skeleton={
-          <div className="flex flex-col gap-2">
+          <div className={`flex flex-col gap-2 ${fitted ? 'w-40' : ''}`}>
             <Skeleton shape="title" />
             <Skeleton />
           </div>
@@ -179,6 +179,16 @@ export const Resizing: Story = {
 /** The content is shorter than its skeleton. */
 export const Shrinking: Story = {
   render: () => <Toggled />,
+};
+
+/** A card only as wide as what is in it: the width eases too, here outwards. */
+export const Widening: Story = {
+  render: () => <Toggled long fitted />,
+};
+
+/** The content is narrower than its skeleton. */
+export const Narrowing: Story = {
+  render: () => <Toggled fitted />,
 };
 
 /** Lines and titles give way to their neighbours; circles and buttons keep their size. */

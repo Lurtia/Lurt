@@ -360,6 +360,33 @@ describe('Modal', () => {
     expect(screen.getByRole('list', { hidden: true })).not.toHaveAttribute('tabindex');
   });
 
+  it('leaves the tabindex of a container that takes focus as it is', async () => {
+    function Scroller() {
+      const [rows, setRows] = useState(['Atlas']);
+      return (
+        <Modal>
+          <ul tabIndex={0}>
+            {rows.map((row) => (
+              <li key={row}>
+                <ModalTrigger>{row}</ModalTrigger>
+              </li>
+            ))}
+          </ul>
+          <ModalContent
+            title="Delete?"
+            actions={<ModalClose onClick={() => setRows([])}>Delete</ModalClose>}
+          />
+        </Modal>
+      );
+    }
+    render(<Scroller />);
+    await userEvent.click(screen.getByRole('button', { name: 'Atlas' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(screen.getByRole('list')).toHaveFocus());
+    await userEvent.tab();
+    expect(screen.getByRole('list', { hidden: true })).toHaveAttribute('tabindex', '0');
+  });
+
   it('leaves focus alone when the whole view is gone', async () => {
     const view = render(<Deletable />);
     await userEvent.click(screen.getByRole('button', { name: 'Atlas' }));

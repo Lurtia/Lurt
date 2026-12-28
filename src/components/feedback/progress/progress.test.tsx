@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ProgressBar } from './progress-bar';
-import { ProgressCircle } from './progress-circle';
+import { ProgressCircle, type ProgressCircleProps } from './progress-circle';
 import * as stories from './progress.stories';
 
 const fill = () => screen.getByRole('progressbar').querySelector<HTMLElement>('.motion-progress')!;
@@ -198,6 +198,27 @@ describe('ProgressCircle caption', () => {
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-describedby');
   });
 
+  it('follows a caption that changes, goes and comes back', async () => {
+    const ring = (caption?: string) => <ProgressCircle caption={caption} aria-label="Storage" />;
+    const { rerender } = render(ring('used'));
+    rerender(ring('full'));
+    await waitFor(() => expect(root()).toHaveTextContent('0%full'));
+    expect(root()).toHaveAccessibleDescription('full');
+    rerender(ring());
+    await waitFor(() => expect(root()).not.toHaveTextContent('full'));
+    expect(root()).not.toHaveAttribute('aria-describedby');
+    rerender(ring('used'));
+    await waitFor(() => expect(root()).toHaveAccessibleDescription('used'));
+  });
+
+  it('takes no children, which would squeeze the ring', () => {
+    // @ts-expect-error `caption` is the one thing that goes in the ring.
+    const props: ProgressCircleProps = { children: 'Upload' };
+    expect(props).toBeDefined();
+  });
+
+  const root = () => screen.getByRole('progressbar');
+
   it('shows a 0', () => {
     render(<ProgressCircle caption={0} aria-label="Storage" />);
     expect(screen.getByRole('progressbar')).toHaveAccessibleDescription('0');
@@ -218,6 +239,13 @@ describe('ProgressCircle figure', () => {
     render(<ProgressCircle value={41} max={50} format={format} aria-label="Storage" />);
     expect(root()).toHaveTextContent('41 GB');
     expect(root()).toHaveAttribute('aria-valuetext', '41 GB');
+  });
+
+  it('draws a new arc for a new size, so it does not sweep to it', () => {
+    const { rerender } = render(<ProgressCircle value={25} aria-label="Upload" />);
+    const before = root().querySelector('[data-arc]');
+    rerender(<ProgressCircle value={25} size="lg" aria-label="Upload" />);
+    expect(root().querySelector('[data-arc]')).not.toBe(before);
   });
 
   it('is in the server markup', () => {
@@ -287,6 +315,37 @@ describe('ProgressCircle figure', () => {
       offset = length() * (2 / 3);
       rerender(<ProgressCircle value={41} max={50} format={format} aria-label="Storage" />);
       await waitFor(() => expect(root()).toHaveTextContent('17 GB'));
+    });
+
+    it('counts from the value on show when the range changes too', async () => {
+      moving = false;
+      fakeArc();
+      const format: Intl.NumberFormatOptions = { style: 'unit', unit: 'gigabyte' };
+      const ring = (value: number, max: number) => (
+        <ProgressCircle value={value} max={max} format={format} aria-label="Storage" />
+      );
+      const { rerender } = render(ring(41, 50));
+      moving = true;
+      // A quarter of the way from 82% to 5%.
+      offset = length() * (1 - 0.6275);
+      rerender(ring(10, 200));
+      // Not 126 GB, the share of the new range.
+      await waitFor(() => expect(root()).toHaveTextContent('33 GB'));
+    });
+
+    it('keeps the value when only the range changes', async () => {
+      moving = false;
+      fakeArc();
+      const format: Intl.NumberFormatOptions = { style: 'unit', unit: 'gigabyte' };
+      const ring = (max: number) => (
+        <ProgressCircle value={41} max={max} format={format} aria-label="Storage" />
+      );
+      const { rerender } = render(ring(50));
+      moving = true;
+      offset = length() * (1 - 0.6);
+      rerender(ring(100));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(root()).toHaveTextContent('41 GB');
     });
 
     it('stops following when it is unmounted', () => {

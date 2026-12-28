@@ -37,6 +37,7 @@ export function Checkbox({
   defaultChecked = false,
   onCheckedChange,
   inputRef,
+  disabled,
   ...props
 }: CheckboxProps) {
   // Held here rather than by Base UI, which does not hear a form reset.
@@ -45,10 +46,11 @@ export function Checkbox({
 
   return (
     <Choice className={className} label={label} description={description}>
-      {(aria) => (
+      {(aria, inFieldset) => (
         <BaseCheckbox.Root
           {...props}
           {...choiceAria(aria, props)}
+          disabled={disabled || inFieldset}
           checked={checked ?? uncontrolled}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);

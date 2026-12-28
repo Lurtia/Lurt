@@ -32,6 +32,16 @@ export const checkboxBox = [
   'forced-colors:data-indeterminate:not-data-disabled:border-[Highlight]!',
   'forced-colors:data-indeterminate:not-data-disabled:text-[Highlight]!',
   'forced-colors:data-disabled:border-[GrayText]! forced-colors:data-disabled:text-[GrayText]!',
+  // The border is the box's edge there, and the transparent outline that
+  // outline-hidden leaves would be painted as a second one. At rest it takes the
+  // page's colour and the focus ring's place, so focus only changes its colour.
+  // Not with not-focus-visible:, which Storybook's pseudo states widen to match
+  // a focused box as well.
+  'forced-colors:[outline:4px_solid_Canvas] forced-colors:outline-offset-0',
+  'forced-colors:focus-visible:outline-[Highlight]',
+  // System colours cannot be blended: while one turns into another the browser
+  // paints the text colour, which would flash a ring round a box losing focus.
+  'forced-colors:transition-none',
 ];
 
 export const checkboxSizes: Record<CheckboxSize, string> = {

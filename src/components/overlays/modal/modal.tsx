@@ -17,7 +17,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { EaseHeight } from './ease-height';
-import { FocusRescue } from './focus-rescue';
+import { FocusRescue, useFocusKeeper } from './focus-rescue';
 
 /** The Figma "Type" property. */
 export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
@@ -86,6 +86,12 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   description?: ReactNode;
   /** The glyph in the round mark of a `danger` modal; `null` leaves the mark out. @default <Trash2 /> */
   icon?: ReactNode;
+  /**
+   * The body, under the description. What is added to it or removed from it
+   * while the dialog is open fades and makes room, as do the actions; a change
+   * deeper inside one child is that child's to animate.
+   */
+  children?: ReactNode;
   /** The buttons, aligned to the end. */
   actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
@@ -128,6 +134,7 @@ export function ModalContent({
   finalFocus,
   children,
   onClickCapture,
+  onKeyDownCapture,
   onSubmitCapture,
   ...props
 }: ModalContentProps) {
@@ -136,6 +143,7 @@ export function ModalContent({
   const descriptionRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const focusKeeper = useFocusKeeper();
   const hasDescription = has(description);
   const hasBody = has(children);
   const hasActions = has(actions);
@@ -152,6 +160,17 @@ export function ModalContent({
     }
   }, [hasDescription, hasBody, hasActions]);
 
+  // True from a press made while the dialog is open until what it sets off has
+  // happened: the button that submits a form may close the dialog first.
+  const pressed = useRef(false);
+  const press = () => {
+    pressed.current = true;
+    // Not a microtask, which would run before the browser submits.
+    setTimeout(() => {
+      pressed.current = false;
+    });
+  };
+
   // Skips the hidden inputs behind custom controls, which are not Tab stops.
   const firstField = () =>
     Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(fields) ?? []).find(
@@ -162,7 +181,9 @@ export function ModalContent({
     <BaseDialog.Portal container={container}>
       {/* The `starting:` classes fade it in when it is open from its first render. */}
       <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
-      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4">
+      {/* The gutter is kept, or a scrollbar that takes room would push the
+          dialog aside as its content outgrows the screen. */}
+      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4 [scrollbar-gutter:stable_both-edges]">
         <BaseDialog.Popup
           // An explicit `role={undefined}` would erase Base UI's own.
           {...(type === 'danger' && { role: 'alertdialog' })}
@@ -175,10 +196,17 @@ export function ModalContent({
             if (event.currentTarget.hasAttribute('data-closed')) {
               event.preventDefault();
               event.stopPropagation();
-            } else onClickCapture?.(event);
+            } else {
+              press();
+              onClickCapture?.(event);
+            }
+          }}
+          onKeyDownCapture={(event) => {
+            if (!event.currentTarget.hasAttribute('data-closed')) press();
+            onKeyDownCapture?.(event);
           }}
           onSubmitCapture={(event) => {
-            if (event.currentTarget.hasAttribute('data-closed')) {
+            if (event.currentTarget.hasAttribute('data-closed') && !pressed.current) {
               event.preventDefault();
               event.stopPropagation();
             } else onSubmitCapture?.(event);
@@ -192,7 +220,7 @@ export function ModalContent({
           )}
         >
           {finalFocus === false ? null : <FocusRescue opener={opener} />}
-          <div className="flex items-center">
+          <div ref={focusKeeper} className="flex items-center">
             <Presence present={type === 'danger' && has(icon)}>
               <span
                 aria-hidden
@@ -242,14 +270,17 @@ export function ModalContent({
           </EaseHeight>
           <EaseHeight>
             <Presence present={hasBody}>
-              <div ref={bodyRef} className="flex flex-col gap-4 pt-4 motion-fade">
+              <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
                 {children}
               </div>
             </Presence>
           </EaseHeight>
           <EaseHeight>
             <Presence present={hasActions}>
-              <div ref={actionsRef} className="flex flex-wrap justify-end gap-2 pt-4 motion-fade">
+              <div
+                ref={actionsRef}
+                className="relative flex flex-wrap justify-end gap-2 pt-4 motion-fade"
+              >
                 {actions}
               </div>
             </Presence>

@@ -40,7 +40,6 @@ async function expectOutlinedFocus(element: Locator, line = 'solid 4px 0px') {
 
 const tabbed: [name: string, story: string, target: (page: Page) => Locator][] = [
   ['accordion', 'data-accordion--playground', (page) => page.locator('h3 button').first()],
-  ['checkbox', 'forms-checkbox--playground', (page) => page.getByRole('checkbox')],
   ['radio', 'forms-radiogroup--playground', (page) => page.getByRole('radio', { checked: true })],
   ['switch', 'forms-switch--playground', (page) => page.getByRole('switch')],
   ['page', 'navigation-pagination--playground', (page) => page.locator('[aria-current=page]')],

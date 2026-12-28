@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import { Presence } from '../../../lib/presence';
 import { Button } from '../../forms/button';
+import { Checkbox } from '../../forms/checkbox';
 import { Select } from '../../forms/select';
 import { TextField } from '../../forms/text-field';
 import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalType } from './modal';
@@ -215,6 +217,88 @@ function Steps() {
 /** Content that changes while the modal is open: its height eases. */
 export const ContentChanges: Story = { render: () => <Steps /> };
 
+function Profile() {
+  const [work, setWork] = useState(false);
+  const [back, setBack] = useState(false);
+  return (
+    <Modal onOpenChangeComplete={(open) => !open && (setWork(false), setBack(false))}>
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Profile</ModalTrigger>
+      <ModalContent
+        title="Profile"
+        actions={
+          <>
+            {back ? (
+              <Button variant="ghost" size="md" data-row="back" onClick={() => setBack(false)}>
+                Back
+              </Button>
+            ) : null}
+            <ModalClose render={<Button size="md" />}>Save</ModalClose>
+          </>
+        }
+      >
+        <TextField size="md" label="Name" />
+        {work ? (
+          <div data-row="company">
+            <TextField size="md" label="Company" />
+          </div>
+        ) : null}
+        <Checkbox label="Work account" checked={work} onCheckedChange={setWork} />
+        <Checkbox label="Came from the list" checked={back} onCheckedChange={setBack} />
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** A field joins and leaves the middle of a form, and a button the row of actions. */
+export const RowsComeAndGo: Story = { render: () => <Profile /> };
+
+const picture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" rx="12" fill="gray"/></svg>',
+)}`;
+
+function Reveals() {
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const toggle = (name: string) => () => setOn({ ...on, [name]: !on[name] });
+  const note = 'Only people you invite can open it.';
+  return (
+    <Modal>
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Details</ModalTrigger>
+      <ModalContent title="Details">
+        <p data-row="hidden" hidden={!on.hidden} className="text-body-sm text-text-muted">
+          {note}
+        </p>
+        <p data-row="class" className={`text-body-sm text-text-muted ${on.class ? '' : 'hidden'}`}>
+          {note}
+        </p>
+        <p
+          data-row="style"
+          className="text-body-sm text-text-muted"
+          style={{ display: on.style ? undefined : 'none' }}
+        >
+          {note}
+        </p>
+        <div>
+          {/* Deeper than a child of the body, which only its height follows. */}
+          <p hidden={!on.inside} className="pb-2 text-body-sm text-text-muted">
+            {note}
+          </p>
+          {on.picture ? <img alt="" src={picture} className="mx-auto block" /> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {['hidden', 'class', 'style', 'inside', 'picture'].map((name) => (
+            <Button key={name} variant="soft" data-toggle={name} onClick={toggle(name)}>
+              Toggle {name}
+            </Button>
+          ))}
+        </div>
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** Content shown by an attribute, a class or a style, and a picture that arrives. */
+export const ShownInPlace: Story = { render: () => <Reveals /> };
+
 /** A select and a second modal inside a modal. Escape closes the top one only. */
 export const Nested: Story = {
   render: () => (
@@ -253,23 +337,25 @@ export const Nested: Story = {
   ),
 };
 
-function Projects() {
-  const [names, setNames] = useState(['Atlas', 'Borealis']);
+const projects = ['Atlas', 'Borealis'];
+
+/** `wait` is how long the server takes to delete; the row then fades out. */
+function Projects({ wait = 0 }: { wait?: number }) {
+  const [names, setNames] = useState(projects);
   const [target, setTarget] = useState('');
   const [open, setOpen] = useState(false);
   return (
     <Modal type="danger" open={open} onOpenChange={setOpen}>
       <ul className="flex flex-col gap-2">
-        {names.map((name) => (
-          <li key={name} className="flex items-center gap-3 text-body-md">
-            {name}
-            <ModalTrigger
-              render={<Button variant="soft" />}
-              onClick={() => setTarget(name)}
-            >
-              Delete {name}
-            </ModalTrigger>
-          </li>
+        {projects.map((name) => (
+          <Presence key={name} present={names.includes(name)}>
+            <li className="flex items-center gap-3 text-body-md motion-fade">
+              {name}
+              <ModalTrigger render={<Button variant="soft" />} onClick={() => setTarget(name)}>
+                Delete {name}
+              </ModalTrigger>
+            </li>
+          </Presence>
         ))}
       </ul>
       <ModalContent
@@ -279,7 +365,11 @@ function Projects() {
             <ModalClose render={<Button variant="ghost" size="md" />}>Cancel</ModalClose>
             <ModalClose
               render={<Button variant="danger" size="md" />}
-              onClick={() => setNames((all) => all.filter((other) => other !== target))}
+              onClick={() => {
+                const remove = () => setNames((all) => all.filter((other) => other !== target));
+                if (wait) setTimeout(remove, wait);
+                else remove();
+              }}
             >
               Delete
             </ModalClose>
@@ -292,6 +382,9 @@ function Projects() {
 
 /** Deleting takes the trigger away with it: focus moves to what is left. */
 export const RemovesTrigger: Story = { render: () => <Projects /> };
+
+/** The same, when the row only goes after the modal has closed. */
+export const RemovesTriggerLater: Story = { render: () => <Projects wait={600} /> };
 
 function Mounted() {
   const [shown, setShown] = useState(false);
@@ -346,3 +439,36 @@ function Rename() {
 
 /** A form as the dialog itself. It cannot be sent again while it closes. */
 export const Form: Story = { render: () => <Rename /> };
+
+function SaveAndClose() {
+  const [saved, setSaved] = useState('');
+  return (
+    <div className="flex items-center gap-3">
+      <Modal type="form">
+        <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit</ModalTrigger>
+        <ModalContent
+          title="Edit name"
+          actions={
+            <ModalClose render={<Button type="submit" form="edit-name" size="md" />}>
+              Save
+            </ModalClose>
+          }
+        >
+          <form
+            id="edit-name"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSaved(String(new FormData(event.currentTarget).get('name')));
+            }}
+          >
+            <TextField size="md" label="Name" name="name" />
+          </form>
+        </ModalContent>
+      </Modal>
+      <output className="text-body-sm text-text-muted">{saved}</output>
+    </div>
+  );
+}
+
+/** The button both submits the form and closes the modal. */
+export const SubmitAndClose: Story = { render: () => <SaveAndClose /> };

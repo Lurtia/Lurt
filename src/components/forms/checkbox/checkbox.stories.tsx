@@ -141,6 +141,53 @@ export const Motion: Story = {
   },
 };
 
+/** A disabled `<fieldset>` disables the boxes in it, as it does native ones. */
+export const Fieldset: Story = {
+  render: function Render() {
+    const [disabled, setDisabled] = useState(true);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <fieldset disabled={disabled} className="flex flex-col items-start gap-4">
+          <legend className="mb-3 text-body-md-semibold">Notifications</legend>
+          <Checkbox size="md" label="Email" description="A summary every morning." defaultChecked />
+          <Checkbox size="md" label="Push" />
+        </fieldset>
+        <Button size="sm" variant="soft" onClick={() => setDisabled(!disabled)}>
+          {disabled ? 'Enable' : 'Disable'}
+        </Button>
+      </div>
+    );
+  },
+};
+
+/** A description that comes, changes and goes, and what is below follows it. */
+export const ChangingText: Story = {
+  render: function Render() {
+    const texts = [undefined, 'Only for mentions.', 'Every message, in every channel you follow.'];
+    const [step, setStep] = useState(0);
+    return (
+      <div className="flex max-w-60 flex-col items-start gap-4">
+        <Checkbox size="md" label="Push" description={texts[step]} />
+        <Button size="sm" variant="soft" onClick={() => setStep((step + 1) % texts.length)}>
+          Next text
+        </Button>
+      </div>
+    );
+  },
+};
+
+/** Named by a `<label>` of your own, with a description and no `label`. */
+export const OwnLabel: Story = {
+  render: () => (
+    <div className="flex items-center gap-2.5">
+      <label htmlFor="own-label" className="text-label-md">
+        Accept the terms
+      </label>
+      <Checkbox id="own-label" description="Version 2, changed in May." />
+    </div>
+  ),
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col items-start gap-4">
