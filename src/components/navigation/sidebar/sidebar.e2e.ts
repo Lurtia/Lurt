@@ -910,3 +910,186 @@ test.describe('nested items', () => {
     }
   });
 });
+
+test.describe('density and actions', () => {
+  const dense = 'navigation-sidebar--compact-with-actions';
+  const link = (page: Page, name: string) =>
+    nav(page).getByRole('link', { name: new RegExp(`^${name}( \\d+)?$`) });
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  /** The box that hides an action until its row is pointed at. */
+  const reveal = (action: Locator) => action.locator('xpath=ancestor::span[@data-sidebar-actions]');
+
+  const watched: Record<string, string> = {
+    sidebar: '[data-sidebar]',
+    header: '[data-testid=teams] .motion-fold',
+    web: '[data-testid=web]',
+    webAdd: '[aria-label="Create project in Web"]',
+    webOptions: '[aria-label="Options of Web"]',
+    sync: '[data-testid=sync]',
+    syncIcon: '[data-testid=web] > span:first-child',
+    mobile: '[data-testid=mobile]',
+    design: '[data-testid=design]',
+    files: '[data-testid=files]',
+    filesAdd: '[aria-label="Add a file"]',
+    teamAdd: '[aria-label="Create team"]',
+  };
+
+  test('has rows of 30px, and 44px by default', async ({ page }) => {
+    await openStory(page, dense);
+    for (const [name, height] of [
+      ['compact', 30],
+      ['default', 44],
+    ] as const) {
+      await expect(aside(page)).toHaveAttribute('data-density', name);
+      const design = nav(page).getByRole('button', { name: 'Design', exact: true });
+      for (const row of [link(page, 'Web'), link(page, 'Sync engine'), design]) {
+        await expect.poll(async () => (await row.boundingBox())!.height).toBeCloseTo(height, 0);
+      }
+      await toggle(page, 'density').click();
+      await settle(page);
+    }
+    await openStory(page, playground, { args: { density: 'compact' } });
+    await expect.poll(async () => (await item(page, 'Home').boundingBox())!.height).toBe(30);
+    await expect.poll(async () => (await pill(page).boundingBox())!.height).toBeCloseTo(30, 0);
+  });
+
+  test('keeps the icons of a compact rail in its middle', async ({ page }) => {
+    await openStory(page, playground, { args: { density: 'compact', defaultCollapsed: true } });
+    const box = (await item(page, 'Home').boundingBox())!;
+    const icon = (await item(page, 'Home').locator('svg').boundingBox())!;
+    expect(box.width).toBe(44);
+    expect(icon.x + icon.width / 2).toBeCloseTo(box.x + box.width / 2, 0);
+  });
+
+  test('keeps actions inside their row, at its end', async ({ page }) => {
+    await openStory(page, dense);
+    for (const [row, action] of [
+      [link(page, 'Web'), button(page, 'Options of Web')],
+      [link(page, 'Sync engine'), button(page, 'Options of Sync engine')],
+    ]) {
+      const outer = (await row!.boundingBox())!;
+      const inner = (await action!.boundingBox())!;
+      expect(inner.y).toBeGreaterThanOrEqual(outer.y);
+      expect(inner.y + inner.height).toBeLessThanOrEqual(outer.y + outer.height);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+      await expectTargetSize(action!);
+    }
+    // The label keeps clear of them.
+    const files = link(page, 'Files');
+    const label = (await item(page, 'Files with a name that is much too long')
+      .locator('.motion-rail-label')
+      .boundingBox())!;
+    const action = (await button(page, 'Add a file').boundingBox())!;
+    expect(label.x + label.width).toBeLessThanOrEqual(action.x);
+    await expect(files).toHaveCount(0);
+  });
+
+  test('brings an action out under the pointer, on focus and while its menu is open', async ({
+    page,
+  }) => {
+    await openStory(page, dense);
+    const action = button(page, 'Options of Mobile app');
+    await expect(reveal(action)).toHaveCSS('opacity', '0');
+    await link(page, 'Mobile app').hover();
+    await expect(reveal(action)).toHaveCSS('opacity', '1');
+    // The row stays pointed at while the pointer is on the action.
+    await action.hover();
+    await settle(page);
+    await expect.poll(() => background(link(page, 'Mobile app'))).not.toBe('rgba(0, 0, 0, 0)');
+    await action.click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.mouse.move(600, 400);
+    await settle(page);
+    await expect(reveal(action)).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Escape');
+    await expect(action).toBeFocused();
+  });
+
+  test('shows focus on the actions, those out of sight too', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await openStory(page, dense, { theme });
+      for (const name of [
+        'Create team',
+        'Create project in Web',
+        'Options of Web',
+        'Options of Sync engine',
+        'Options of Mobile app',
+      ]) {
+        await tabTo(page, button(page, name));
+        await settle(page);
+        await expectFocusVisible(button(page, name));
+      }
+      await expect(reveal(button(page, 'Options of Mobile app'))).toHaveCSS('opacity', '1');
+    }
+  });
+
+  test('actions join and leave smoothly', async ({ page }) => {
+    await openStory(page, dense);
+    await expectSmoothAction(page, () => toggle(page, 'create actions').click(), {}, watched);
+    await expectSmoothAction(page, () => toggle(page, 'create actions').click(), {}, watched);
+  });
+
+  test('changes density smoothly', async ({ page }) => {
+    await openStory(page, dense);
+    await expectSmoothAction(page, () => toggle(page, 'density').click(), {}, watched);
+    await expectSmoothAction(page, () => toggle(page, 'density').click(), {}, watched);
+  });
+
+  test('turns into a rail and back with actions', async ({ page }) => {
+    await openStory(page, dense);
+    // A label too long for its row is as wide as its limit, which goes from the
+    // shrinking row to the 240px of the rail pill, and that is not one way.
+    const { files: _, ...rest } = watched;
+    // The actions fold at the pace of an exit from the end of a row that is
+    // narrowing at its own, so their place may turn back by a pixel as they fade.
+    await expectSmoothAction(page, () => trigger(page).click(), { ignore: ['backward'] }, rest);
+    await expect(button(page, 'Options of Web')).toHaveCount(0);
+    await expect(button(page, 'Create team')).toHaveCount(0);
+    await expectSmoothAction(page, () => trigger(page).click(), {}, rest);
+    await expect(button(page, 'Options of Web')).toBeVisible();
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('changes density and actions without moving', async ({ page }) => {
+      await openStory(page, dense);
+      for (const what of ['create actions', 'create actions', 'density', 'density']) {
+        await expectSmoothAction(
+          page,
+          () => toggle(page, what).click(),
+          { reducedMotion: true },
+          watched,
+        );
+      }
+    });
+  });
+
+  test.describe('touch', () => {
+    test.use(emulate.touch);
+
+    test('shows every action without a pointer to hover with', async ({ page }) => {
+      await openStory(page, dense);
+      await expect(reveal(button(page, 'Options of Mobile app'))).toHaveCSS('opacity', '1');
+      await button(page, 'Options of Mobile app').tap();
+      await expect(page.getByRole('menu')).toBeVisible();
+    });
+  });
+
+  test('has no axe violations in both themes, at rest and with a menu', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await openStory(page, dense, { theme, reducedMotion: true });
+      await expectNoAxeViolations(page);
+      await button(page, 'Options of Web').click();
+      await expect(page.getByRole('menu')).toBeVisible();
+      await expectNoAxeViolations(page);
+    }
+  });
+
+  test('mirrors right to left', async ({ page }) => {
+    await openStory(page, dense, { dir: 'rtl' });
+    const row = (await link(page, 'Sync engine').boundingBox())!;
+    const action = (await button(page, 'Options of Sync engine').boundingBox())!;
+    expect(action.x - row.x).toBeCloseTo(3, 0);
+  });
+});

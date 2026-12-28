@@ -1,10 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Calendar, FileText, Folder, House, LogOut, Mail, Settings, Users } from 'lucide-react';
+import {
+  Calendar,
+  Ellipsis,
+  FileText,
+  Folder,
+  House,
+  LogOut,
+  Mail,
+  Plus,
+  Settings,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
 import { Badge } from '../../data/badge';
 import { Button, IconButton } from '../../forms/button';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import { FigmaMatrix } from '../story-matrix';
 import {
   Sidebar,
@@ -17,11 +29,13 @@ import {
   SidebarTrigger,
   type SidebarProps,
 } from './sidebar';
+import { SidebarAction } from './sidebar-action';
 
 const meta = {
   title: 'Navigation/Sidebar',
   component: Sidebar,
-  args: { defaultValue: 'Home', defaultCollapsed: false },
+  args: { defaultValue: 'Home', defaultCollapsed: false, density: 'default' },
+  argTypes: { density: { control: 'inline-radio', options: ['default', 'compact'] } },
 } satisfies Meta<typeof Sidebar>;
 
 export default meta;
@@ -72,6 +86,12 @@ const App = (props: SidebarProps) => (
 );
 
 export const Playground: Story = { render: (args) => <App {...args} /> };
+
+/** Rows of 30px, for a dense app. */
+export const Compact: Story = {
+  args: { density: 'compact' },
+  render: (args) => <App {...args} />,
+};
 
 /** Hover an item of the rail: only that one grows into a labelled pill. */
 export const Rail: Story = {
@@ -344,6 +364,119 @@ export const Tree: Story = {
   args: { defaultValue: '#web/sync' },
   render: (args) => <TreeExample {...args} />,
 };
+
+const options = (name: string) => (
+  <Menu>
+    <MenuTrigger render={<SidebarAction aria-label={`Options of ${name}`} />}>
+      <Ellipsis />
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem>Rename</MenuItem>
+      <MenuItem>Leave</MenuItem>
+    </MenuContent>
+  </Menu>
+);
+
+const add = (label: string) => (
+  <SidebarAction aria-label={label}>
+    <Plus />
+  </SidebarAction>
+);
+
+function DenseExample(props: SidebarProps) {
+  const [creating, setCreating] = useState(true);
+  const [dense, setDense] = useState(true);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar
+        aria-label="Workspace"
+        defaultValue="#web/sync"
+        {...props}
+        density={dense ? 'compact' : 'default'}
+      >
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarSearch />
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem icon={<Mail />} badge={badge}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem data-testid="mine" icon={<FileText />}>
+              My issues
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup
+            data-testid="teams"
+            label="Teams"
+            action={creating ? add('Create team') : null}
+          >
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              action={
+                <>
+                  {creating ? add('Create project in Web') : null}
+                  {options('Web')}
+                </>
+              }
+              items={
+                <>
+                  <SidebarItem data-testid="sync" href="#web/sync" action={options('Sync engine')}>
+                    Sync engine
+                  </SidebarItem>
+                  <SidebarItem
+                    data-testid="mobile"
+                    href="#web/mobile"
+                    badge={badge}
+                    action={options('Mobile app')}
+                    actionVisibility="hover"
+                  >
+                    Mobile app
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem
+              data-testid="design"
+              icon={<Folder />}
+              action={options('Design')}
+              actionVisibility="hover"
+              items={<SidebarItem value="brand">Brand</SidebarItem>}
+            >
+              Design
+            </SidebarItem>
+            <SidebarItem
+              data-testid="files"
+              icon={<Settings />}
+              action={creating ? add('Add a file') : null}
+            >
+              Files with a name that is much too long
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setCreating((value) => !value)}>
+          Toggle create actions
+        </Button>
+        <Button variant="outline" onClick={() => setDense((value) => !value)}>
+          Toggle density
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The compact density, with buttons and menus at the end of rows and of a group
+ * header. An action with `actionVisibility="hover"` comes out under the pointer.
+ */
+export const CompactWithActions: Story = { render: (args) => <DenseExample {...args} /> };
 
 /** With a set height that is too short for the items, they scroll and the rest stays. */
 export const Scrolling: Story = {

@@ -5,9 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { ChevronDown, ChevronLeft, Search } from 'lucide-react';
 import {
   Children,
-  cloneElement,
   createContext,
-  Fragment,
   isValidElement,
   useCallback,
   useContext,
@@ -29,12 +27,15 @@ import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Presence } from '../../../lib/presence';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '../../data/collapsible';
+import { SidebarActions, SidebarTrailing, type SidebarActionVisibility } from './sidebar-action';
 import {
   closedPanelSelector,
   SidebarBranchContext,
   SidebarGuides,
+  SidebarRowContext,
   type SidebarBranchState,
 } from './sidebar-branch';
+import { unwrapFragments } from './unwrap-fragments';
 import { SidebarEntries, SidebarEntryContext, SidebarSection } from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
 
@@ -42,6 +43,7 @@ interface SidebarContextValue {
   /** The id of the Sidebar, for what controls it. */
   id: string;
   collapsed: boolean;
+  compact: boolean;
   setCollapsed: (collapsed: boolean) => void;
   value: string | undefined;
   select: (value: string) => void;
@@ -61,6 +63,22 @@ export function useSidebar() {
   return { collapsed, setCollapsed };
 }
 
+export type SidebarDensity = 'default' | 'compact';
+
+// The sizes of the rows, read by every part.
+const densities: Record<SidebarDensity, string> = {
+  default: cn(
+    '[--sidebar-row:--spacing(11)] [--sidebar-pad:--spacing(4)] [--sidebar-end:--spacing(2.5)]',
+    '[--sidebar-icon:--spacing(5)] [--sidebar-indent:--spacing(5)] [--sidebar-control:--spacing(8)]',
+    '[--sidebar-inset:--spacing(1.5)] [--sidebar-group-gap:--spacing(5)] [--entry-gap:--spacing(1)]',
+  ),
+  compact: cn(
+    '[--sidebar-row:--spacing(7.5)] [--sidebar-pad:--spacing(2.5)] [--sidebar-end:--spacing(1.5)]',
+    '[--sidebar-icon:--spacing(4)] [--sidebar-indent:--spacing(4)] [--sidebar-control:--spacing(6)]',
+    '[--sidebar-inset:--spacing(0.75)] [--sidebar-group-gap:--spacing(3)] [--entry-gap:--spacing(0.5)]',
+  ),
+};
+
 /** Besides these, takes every prop of an `<aside>`. Name it with `aria-label`. */
 export interface SidebarProps extends Omit<ComponentProps<'aside'>, 'defaultValue'> {
   /** Whether the sidebar is an icon rail, when controlled. */
@@ -78,6 +96,11 @@ export interface SidebarProps extends Omit<ComponentProps<'aside'>, 'defaultValu
   defaultValue?: string;
   /** Called with the `value` of an item that is activated and was not active. */
   onValueChange?: (value: string) => void;
+  /**
+   * How tall the rows are: 44px, or 30px for a dense app.
+   * @default 'default'
+   */
+  density?: SidebarDensity;
 }
 
 export function Sidebar({
@@ -87,6 +110,7 @@ export function Sidebar({
   value: valueProp,
   defaultValue,
   onValueChange,
+  density = 'default',
   className,
   id,
   ...props
@@ -100,6 +124,7 @@ export function Sidebar({
   const context: SidebarContextValue = {
     id: id ?? generatedId,
     collapsed,
+    compact: density === 'compact',
     value,
     setCollapsed: (next) => {
       if (next === collapsed) return;
@@ -120,8 +145,10 @@ export function Sidebar({
         id={context.id}
         data-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
+        data-density={density}
         className={cn(
-          'relative flex shrink-0 flex-col gap-5 rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
+          'relative flex shrink-0 flex-col gap-(--sidebar-group-gap) rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
+          densities[density],
           // Forced colours drop the shadow, which is all that bounds the sidebar.
           'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
           // The rail's hover pills reach over the page.
@@ -281,7 +308,7 @@ export function SidebarSearch({
   children = 'Search',
   ...props
 }: SidebarSearchProps) {
-  const { collapsed } = useSidebarContext();
+  const { collapsed, compact } = useSidebarContext();
 
   return useRender({
     render,
@@ -291,8 +318,9 @@ export function SidebarSearch({
       {
         ...(!render && { type: 'button' as const }),
         className: cn(
-          'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
+          'flex h-(--sidebar-row) w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted',
+          compact && 'gap-2 text-body-sm',
           'motion-resize hover:bg-row-hover hover:text-text',
           rowFocusRing,
           collapsed ? 'ps-[13px] pe-0' : 'px-4',
@@ -344,10 +372,10 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
       {...props}
       ref={setRefs}
       className={cn(
-        'relative flex min-h-0 flex-col gap-5',
+        'relative flex min-h-0 flex-col gap-(--sidebar-group-gap) motion-sidebar-gap',
         // At least two items stay in view. They have to be at rest, or the floor
         // would be there before they have grown.
-        'has-[[data-sidebar-section]:not([data-moving])_li:not([data-moving])~li:not([data-moving])]:min-h-22',
+        'has-[[data-sidebar-section]:not([data-moving])_li:not([data-moving])~li:not([data-moving])]:min-h-[calc(2*var(--sidebar-row))]',
         // Set by useSidebarIndicator. The padding is room for the focus ring.
         'data-scrolls:-mx-3 data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-3 data-scrolls:py-1',
         'data-scrolls:overflow-x-hidden data-scrolls:overflow-y-auto',
@@ -378,28 +406,82 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
 export interface SidebarGroupProps extends ComponentProps<'div'> {
   /** An overline above the items, which also names their list. It folds away in the rail. */
   label?: ReactNode;
+  /**
+   * Buttons at the end of the header, such as a `SidebarAction`. They fold away
+   * with it in the rail.
+   */
+  action?: ReactNode;
+  /**
+   * Whether `action` shows at rest, or only while the header is hovered or holds
+   * focus. On a touch screen it always shows.
+   * @default 'always'
+   */
+  actionVisibility?: SidebarActionVisibility;
 }
 
 /** A list of SidebarItems. Items added or removed later animate in and out. */
-export function SidebarGroup({ label, className, children, ...props }: SidebarGroupProps) {
-  const { collapsed } = useSidebarContext();
+export function SidebarGroup({
+  label,
+  action,
+  actionVisibility = 'always',
+  className,
+  children,
+  ...props
+}: SidebarGroupProps) {
+  const { collapsed, compact } = useSidebarContext();
   const id = useId();
+  const hasAction = action !== undefined && action !== null && action !== false;
+  const header = useRef<HTMLDivElement>(null);
+  // For an action with focus that goes, or folds away with the header in the
+  // rail: to the first item with it, not to the page.
+  const focusFirst = useCallback(() => {
+    header.current
+      ?.closest('[data-sidebar-group]')
+      ?.querySelector<HTMLElement>('[data-sidebar-row] > :is(a[href], button:not(:disabled))')
+      ?.focus();
+  }, []);
+  // The header as a whole goes, with no action left to say so.
+  useLayoutEffect(() => {
+    if (label || hasAction || !header.current?.contains(document.activeElement)) return;
+    focusFirst();
+  }, [label, hasAction, focusFirst]);
 
   return (
-    <div {...props} className={cn('flex flex-col', className)}>
-      <Presence present={Boolean(label)}>
+    <div {...props} data-sidebar-group="" className={cn('flex flex-col', className)}>
+      <Presence present={Boolean(label) || hasAction}>
         <div className="motion-fold" data-collapsed={collapsed ? '' : undefined}>
           <div>
             <div
-              id={id}
-              className="px-4 pb-2.5 text-overline-sm leading-[13px] whitespace-nowrap text-text-subtle uppercase"
+              ref={header}
+              className={cn(
+                'group/sidebar-row flex ps-4 motion-resize',
+                compact && 'ps-2.5',
+                hasAction
+                  ? 'h-(--sidebar-row) items-center gap-2 pe-(--sidebar-inset) pb-0'
+                  : cn('h-[23px] pe-4 pb-2.5', compact && 'h-[19px] pe-2.5 pb-1.5'),
+              )}
             >
-              {label}
+              <div
+                id={id}
+                className="min-w-0 flex-1 overflow-hidden text-overline-sm leading-[13px] whitespace-nowrap text-text-subtle uppercase"
+              >
+                {label}
+              </div>
+              <SidebarActions
+                present={hasAction && !collapsed}
+                visibility={actionVisibility}
+                onLeavingWithFocus={focusFirst}
+              >
+                {action}
+              </SidebarActions>
             </div>
           </div>
         </div>
       </Presence>
-      <ul aria-labelledby={label ? id : undefined} className="flex flex-col gap-1">
+      <ul
+        aria-labelledby={label ? id : undefined}
+        className="flex flex-col gap-(--entry-gap) motion-sidebar-gap"
+      >
         <SidebarEntries>{children}</SidebarEntries>
       </ul>
     </div>
@@ -417,6 +499,17 @@ export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'c
   icon?: ReactNode;
   /** A badge after the label, shown in the rail while the item is hovered or focused. */
   badge?: ReactNode;
+  /**
+   * Buttons at the end of the row, beside the link and not inside it, such as a
+   * `SidebarAction` that opens a menu. The rail shows none.
+   */
+  action?: ReactNode;
+  /**
+   * Whether `action` shows at rest, or only while the row is hovered or holds
+   * focus. On a touch screen it always shows.
+   * @default 'always'
+   */
+  actionVisibility?: SidebarActionVisibility;
   /** Matches the Sidebar's `value`. @default `href`, else the label */
   value?: string;
   /**
@@ -458,6 +551,8 @@ export function SidebarItem({
   href,
   icon,
   badge,
+  action,
+  actionVisibility = 'always',
   value,
   disabled = false,
   items,
@@ -468,7 +563,7 @@ export function SidebarItem({
   children,
   ...props
 }: SidebarItemProps) {
-  const { collapsed, setCollapsed, value: selected, select } = useSidebarContext();
+  const { collapsed, compact, setCollapsed, value: selected, select } = useSidebarContext();
   const entry = useContext(SidebarEntryContext);
   const parent = useContext(SidebarBranchContext);
   const depth = parent?.depth ?? 0;
@@ -532,6 +627,15 @@ export function SidebarItem({
     }
   };
 
+  const hasAction = action !== undefined && action !== null && action !== false;
+  const actionsShown = hasAction && !collapsed;
+  // The box of the actions stays once there was one, for it to fade out of.
+  const [acted, setActed] = useState(hasAction);
+  if (hasAction && !acted) setActed(true);
+  const controlRef = useRef<HTMLElement | null>(null);
+  // An action with focus is going: to the row with it, not to the page.
+  const focusControl = useCallback(() => controlRef.current?.focus(), []);
+
   // On the accent fill forced colours need their own pair, on the text itself or
   // Chromium paints a backplate behind it.
   const onFill =
@@ -539,7 +643,7 @@ export function SidebarItem({
 
   const item = useRender({
     render: disabled ? undefined : render,
-    ref,
+    ref: [ref, controlRef].filter(Boolean) as Ref<HTMLAnchorElement>[],
     defaultTagName: tag,
     props: mergeProps<'a'>(
       {
@@ -568,17 +672,33 @@ export function SidebarItem({
           if (!elsewhere) select(key);
         },
         className: cn(
-          'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-start',
-          'text-label-md whitespace-nowrap select-none',
+          'absolute start-0 top-0 flex h-(--sidebar-row) cursor-pointer items-center gap-3 rounded-full',
+          'text-start text-label-md whitespace-nowrap select-none',
+          compact && 'gap-2 text-label-sm',
           'motion-rail-item',
           rowFocusRing,
           // One width rule for both states, so that reversing halfway has nothing
           // to snap to: only the limit changes, and it is transitioned.
           'w-max min-w-full',
-          collapsed ? 'max-w-60 ps-3 pe-0' : 'max-w-full ps-4 pe-2.5',
-          !collapsed && depth > 0 && 'ps-[calc(--spacing(4)+var(--sidebar-depth)*--spacing(5))]',
-          // Room for the chevron at the end.
-          !collapsed && branch && 'pe-11',
+          collapsed
+            ? // Centred in the 44px of the rail.
+              'max-w-60 ps-[calc((--spacing(11)-var(--sidebar-icon))/2)] pe-0'
+            : 'max-w-full ps-(--sidebar-pad) pe-(--sidebar-end)',
+          !collapsed &&
+            depth > 0 &&
+            'ps-[calc(var(--sidebar-pad)+var(--sidebar-depth)*var(--sidebar-indent))]',
+          // Room for the chevron and the actions at the end.
+          !collapsed &&
+            (branch || hasAction) &&
+            'pe-[calc(var(--sidebar-trailing,var(--sidebar-control))+2*var(--sidebar-inset))]',
+          // Under the pointer on an action the row is still the one pointed at.
+          !filled &&
+            !disabled &&
+            !collapsed &&
+            hasAction && [
+              'group-has-[[data-sidebar-actions]:hover]/sidebar-row:bg-surface-hover',
+              'group-has-[[data-popup-open]]/sidebar-row:bg-surface-hover',
+            ],
           // Under reduced motion nothing resizes: the rail takes its width at
           // once, and the fading label must not stay behind over the page.
           collapsed &&
@@ -620,7 +740,11 @@ export function SidebarItem({
             {depth === 0 || icon ? (
               <span
                 aria-hidden
-                className={cn('grid size-5 shrink-0 place-items-center [&_svg]:size-5', onFill)}
+                className={cn(
+                  'grid size-(--sidebar-icon) shrink-0 place-items-center motion-resize',
+                  '[&_svg]:size-(--sidebar-icon) [&_svg]:motion-resize',
+                  onFill,
+                )}
               >
                 {icon}
               </span>
@@ -632,7 +756,7 @@ export function SidebarItem({
               data-collapsed={collapsed ? '' : undefined}
             >
               {/* As tall as a badge, so the box does not shrink when it goes. */}
-              <span className="flex h-6 items-center">
+              <span className="flex h-6 items-center motion-sidebar-text">
                 {/* Clipped, not truncated: an ellipsis would show while the width changes. */}
                 <span className="flex-1 overflow-hidden">{children}</span>
                 <Presence present={hasBadge}>
@@ -648,7 +772,8 @@ export function SidebarItem({
               <span
                 aria-hidden
                 className={cn(
-                  'absolute end-1.5 top-1.5 grid size-8 place-items-center motion-state',
+                  'absolute end-(--sidebar-inset) top-(--sidebar-inset) grid size-(--sidebar-control)',
+                  'place-items-center motion-sidebar-part',
                   collapsed && 'opacity-0',
                   onFill,
                 )}
@@ -671,15 +796,68 @@ export function SidebarItem({
     'data-ending-style': entry?.status === 'ending' ? '' : undefined,
   };
 
+  const trailing =
+    acted || branch ? (
+      <SidebarTrailing>
+        <SidebarRowContext value={{ filled }}>
+          <SidebarActions
+            present={actionsShown}
+            visibility={actionVisibility}
+            onLeavingWithFocus={focusControl}
+          >
+            {action}
+          </SidebarActions>
+        </SidebarRowContext>
+        {ownToggle ? (
+          <Presence present={!collapsed}>
+            <span className="motion-item">
+              <CollapsibleTrigger
+                render={
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-label={
+                      toggleLabel ??
+                      (typeof children === 'string' ? `Toggle ${children}` : 'Toggle section')
+                    }
+                    onKeyDown={onKeyDown}
+                    className={cn(
+                      'grid size-(--sidebar-control) cursor-pointer place-items-center rounded-full outline-hidden',
+                      'motion-sidebar-part focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
+                      filled
+                        ? 'text-on-accent hover:bg-accent-hover forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
+                        : disabled
+                          ? 'text-disabled-text'
+                          : 'text-text-muted hover:bg-surface-pressed hover:text-text',
+                    )}
+                  >
+                    <BranchChevron open={shown} />
+                  </button>
+                }
+              />
+            </span>
+          </Presence>
+        ) : rowToggle ? (
+          // Where the chevron of the row is. It folds away as the toggle does.
+          <Presence present={!collapsed}>
+            <span aria-hidden className="pointer-events-none! motion-item">
+              <span className="w-(--sidebar-control) motion-resize" />
+            </span>
+          </Presence>
+        ) : null}
+      </SidebarTrailing>
+    ) : null;
+
   if (!branch) {
     return (
       <li
         {...entryProps}
         data-sidebar-row=""
         data-active={active ? '' : undefined}
-        className="relative h-11 shrink-0 motion-sidebar-entry"
+        className="group/sidebar-row relative h-(--sidebar-row) shrink-0 motion-sidebar-entry"
       >
         {item}
+        {trailing}
       </li>
     );
   }
@@ -692,44 +870,18 @@ export function SidebarItem({
             ref={row}
             data-sidebar-row=""
             data-active={filled ? '' : undefined}
-            className="relative h-11 shrink-0"
+            className="group/sidebar-row relative h-(--sidebar-row) shrink-0 motion-resize"
           >
             {rowToggle && !disabled ? <CollapsibleTrigger render={item} /> : item}
-            {ownToggle ? (
-              <Presence present={!collapsed}>
-                <span className="absolute end-1.5 top-1.5 z-1 flex motion-fade">
-                  <CollapsibleTrigger
-                    render={
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        aria-label={
-                          toggleLabel ??
-                          (typeof children === 'string' ? `Toggle ${children}` : 'Toggle section')
-                        }
-                        onKeyDown={onKeyDown}
-                        className={cn(
-                          'grid size-8 cursor-pointer place-items-center rounded-full outline-hidden',
-                          'motion-state focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
-                          filled
-                            ? 'text-on-accent hover:bg-accent-hover forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
-                            : disabled
-                              ? 'text-disabled-text'
-                              : 'text-text-muted hover:bg-surface-pressed hover:text-text',
-                        )}
-                      >
-                        <BranchChevron open={shown} />
-                      </button>
-                    }
-                  />
-                </span>
-              </Presence>
-            ) : null}
+            {trailing}
           </div>
           <SidebarBranchContext value={branchState}>
             {/* Kept while closed: it says whether the current page is inside. */}
-            <CollapsiblePanel keepMounted className="pt-1">
-              <ul aria-labelledby={`${id}-item`} className="flex flex-col gap-1">
+            <CollapsiblePanel keepMounted className="pt-(--entry-gap)">
+              <ul
+                aria-labelledby={`${id}-item`}
+                className="flex flex-col gap-(--entry-gap) motion-sidebar-gap"
+              >
                 <SidebarEntries>{unwrapFragments(items)}</SidebarEntries>
               </ul>
             </CollapsiblePanel>
@@ -738,20 +890,6 @@ export function SidebarItem({
       </div>
     </li>
   );
-}
-
-/**
- * The children with those of fragments among them, so that each nested item
- * joins and leaves by itself.
- */
-function unwrapFragments(children: ReactNode, prefix = ''): ReactNode[] {
-  return Children.toArray(children).flatMap((child) => {
-    if (!isValidElement<{ children?: ReactNode }>(child)) return [child];
-    const key = `${prefix}${child.key}`;
-    return child.type === Fragment
-      ? unwrapFragments(child.props.children, key)
-      : [cloneElement(child, { key })];
-  });
 }
 
 /** Points along the reading direction while closed, and down while open. */

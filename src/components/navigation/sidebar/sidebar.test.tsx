@@ -17,6 +17,7 @@ import {
   useSidebar,
   type SidebarProps,
 } from './sidebar';
+import { SidebarAction } from './sidebar-action';
 import * as stories from './sidebar.stories';
 
 // Of the definition of done (docs/quality.md), these do not apply: there is no
@@ -680,6 +681,104 @@ describe('Sidebar with nested items', () => {
   it('is accessible when open', async () => {
     render(<Tree defaultOpen defaultValue="#c12" />);
     await userEvent.click(button('Cycles'));
+    await expectNoA11yViolations();
+  });
+});
+
+const WithActions = ({
+  adding = true,
+  onAdd,
+  ...props
+}: SidebarProps & { adding?: boolean; onAdd?: () => void }) => (
+  <Sidebar aria-label="Workspace" {...props}>
+    <SidebarHeader mark="L" action={<SidebarTrigger />} />
+    <SidebarNav>
+      <SidebarGroup
+        label="Teams"
+        action={adding ? <SidebarAction aria-label="Create team">+</SidebarAction> : null}
+      >
+        <SidebarItem
+          icon={<House />}
+          href="#web"
+          action={
+            adding ? (
+              <SidebarAction aria-label="Add project" onClick={onAdd}>
+                +
+              </SidebarAction>
+            ) : null
+          }
+        >
+          Web
+        </SidebarItem>
+        <SidebarItem icon={<Mail />}>Inbox</SidebarItem>
+      </SidebarGroup>
+    </SidebarNav>
+  </Sidebar>
+);
+
+describe('Sidebar actions and density', () => {
+  it('keeps an action beside its link, and it selects nothing', async () => {
+    const onAdd = vi.fn();
+    const onValueChange = vi.fn();
+    render(<WithActions onAdd={onAdd} onValueChange={onValueChange} />);
+    expect(link('Web')).not.toContainElement(button('Add project'));
+    await userEvent.click(button('Add project'));
+    expect(onAdd).toHaveBeenCalledOnce();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('reaches the actions by Tab, after their row', async () => {
+    render(<WithActions />);
+    button('Create team').focus();
+    await userEvent.tab();
+    expect(link('Web')).toHaveFocus();
+    await userEvent.tab();
+    expect(button('Add project')).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.tab();
+    expect(button('Inbox')).toHaveFocus();
+  });
+
+  it('gives focus to the row when its action goes away', async () => {
+    const { rerender } = render(<WithActions />);
+    button('Add project').focus();
+    rerender(<WithActions adding={false} />);
+    expect(link('Web')).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Add project' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('hides the actions in the rail and passes their focus on', async () => {
+    const { rerender } = render(<WithActions collapsed={false} />);
+    button('Add project').focus();
+    rerender(<WithActions collapsed />);
+    expect(link('Web')).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Add project' })).not.toBeInTheDocument(),
+    );
+    rerender(<WithActions collapsed={false} />);
+    expect(button('Add project')).toBeInTheDocument();
+  });
+
+  it('passes focus from a header action to the first item in the rail', () => {
+    const { rerender } = render(<WithActions collapsed={false} />);
+    button('Create team').focus();
+    rerender(<WithActions collapsed />);
+    expect(link('Web')).toHaveFocus();
+  });
+
+  it('says which density it has', () => {
+    const { rerender } = render(<WithActions />);
+    expect(sidebar()).toHaveAttribute('data-density', 'default');
+    rerender(<WithActions density="compact" />);
+    expect(sidebar()).toHaveAttribute('data-density', 'compact');
+    expect(link('Web')).toHaveClass('text-label-sm');
+    expect(link('Web')).not.toHaveClass('text-label-md');
+  });
+
+  it('is accessible with actions', async () => {
+    render(<WithActions density="compact" />);
     await expectNoA11yViolations();
   });
 });

@@ -8,6 +8,7 @@ export {
   SidebarSearch,
   SidebarTrigger,
   useSidebar,
+  type SidebarDensity,
   type SidebarAccountProps,
   type SidebarGroupProps,
   type SidebarHeaderProps,
@@ -17,3 +18,8 @@ export {
   type SidebarSearchProps,
   type SidebarTriggerProps,
 } from './sidebar';
+export {
+  SidebarAction,
+  type SidebarActionProps,
+  type SidebarActionVisibility,
+} from './sidebar-action';
