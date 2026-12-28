@@ -1,0 +1,17 @@
+import { type Fixtures } from '../../../test/ssr-fixtures';
+import { BarChart } from './bar-chart';
+
+const data = [
+  { label: 'Jan', values: { a: 1, b: 2 } },
+  { label: 'Feb', values: { a: 3, b: null } },
+];
+const series = [
+  { key: 'a', name: 'A' },
+  { key: 'b', name: 'B' },
+];
+
+export const fixtures: Fixtures = {
+  BarChart: () => (
+    <BarChart aria-label="Sales" data={data} series={series} defaultActiveIndex={0} />
+  ),
+};
