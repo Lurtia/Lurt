@@ -14,6 +14,7 @@ import {
 import { Fragment, useState, type ReactNode } from 'react';
 
 import { Button } from '../../forms/button';
+import { TextField } from '../../forms/text-field';
 import {
   Drawer,
   DrawerClose,
@@ -366,3 +367,36 @@ function Unsaved() {
 
 /** Controlled: a parent that refuses to close keeps the drawer where it is. */
 export const Controlled: Story = { render: () => <Unsaved /> };
+
+function SaveAndClose() {
+  const [saved, setSaved] = useState('');
+  return (
+    <div className="flex items-center gap-3">
+      <Drawer>
+        <DrawerTrigger render={<Button variant="secondary" />}>Edit</DrawerTrigger>
+        <DrawerContent
+          title="Edit name"
+          footer={
+            <DrawerClose render={<Button type="submit" form="drawer-edit-name" />}>
+              Save
+            </DrawerClose>
+          }
+        >
+          <form
+            id="drawer-edit-name"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSaved(String(new FormData(event.currentTarget).get('name')));
+            }}
+          >
+            <TextField label="Name" name="name" />
+          </form>
+        </DrawerContent>
+      </Drawer>
+      <output className="text-body-md">{saved}</output>
+    </div>
+  );
+}
+
+/** The button both submits the form and closes the drawer. */
+export const SubmitAndClose: Story = { render: () => <SaveAndClose /> };
