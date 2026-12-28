@@ -232,7 +232,12 @@ function useKeepFocus(root: { readonly current: HTMLElement | null }) {
 
     if (!element.hasAttribute('tabindex')) {
       element.setAttribute('tabindex', '-1');
-      element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
+      element.addEventListener('blur', function release() {
+        // A window that loses focus blurs it too, and it has to stay focusable.
+        if (element.ownerDocument.activeElement === element) return;
+        element.removeEventListener('blur', release);
+        element.removeAttribute('tabindex');
+      });
     }
     element.focus({ preventScroll: true });
   });

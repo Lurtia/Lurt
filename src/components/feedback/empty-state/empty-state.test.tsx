@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -197,6 +197,30 @@ describe('EmptyState', () => {
     for (const title of ['Two', 'Three', 'Two', 'One', 'Four']) rerender(view(title));
     await waitFor(() => expect(screen.getAllByRole('heading')).toHaveLength(1));
     expect(screen.getByRole('heading')).toHaveTextContent('Four');
+  });
+
+  it('stays focusable while the window is away', async () => {
+    function Once() {
+      const [done, setDone] = useState(false);
+      return (
+        <>
+          <EmptyState
+            data-testid="empty"
+            title="Title"
+            action={done ? null : <button onClick={() => setDone(true)}>Once</button>}
+          />
+          <button>Next</button>
+        </>
+      );
+    }
+    render(<Once />);
+    await userEvent.click(screen.getByRole('button', { name: 'Once' }));
+    const root = screen.getByTestId('empty');
+    // What a browser sends when its window loses focus: the element keeps it.
+    fireEvent.blur(root);
+    expect(root).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(root).not.toHaveAttribute('tabindex');
   });
 
   it('forwards its ref and the props of a div', async () => {
