@@ -156,6 +156,8 @@ try {
   const { Markdown } = await import(pathToFileURL(join(dist, 'markdown.js')).href);
   const html = renderToString(createElement(Markdown, null, '**bold**'));
   if (!html.includes('<strong')) fail(`server render of Markdown gave ${html}`);
+  const rich = await import(pathToFileURL(join(dist, 'rich-text-editor.js')).href);
+  renderToString(createElement(rich.RichTextEditor, { 'aria-label': 'Text' }));
 } catch (error) {
   fail(`Node cannot use the entries with optional peers: ${error.message}`);
 }

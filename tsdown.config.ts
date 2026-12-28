@@ -1,9 +1,9 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  // The one beside the index needs optional peer dependencies, which no user of
+  // The two beside the index need optional peer dependencies, which no user of
   // the other components has to install.
-  entry: ['src/index.ts', 'src/markdown.ts'],
+  entry: ['src/index.ts', 'src/markdown.ts', 'src/rich-text-editor.ts'],
   tsconfig: 'tsconfig.build.json',
   format: 'esm',
   platform: 'browser',

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as Lurt from './index';
 import * as MarkdownEntry from './markdown';
+import * as RichTextEditorEntry from './rich-text-editor';
 import { allFixtures } from './test/ssr-fixtures';
 
 afterEach(() => vi.restoreAllMocks());
@@ -15,7 +16,7 @@ describe('server rendering', () => {
     expect(typeof document).toBe('undefined');
   });
 
-  const exports = [Lurt, MarkdownEntry].flatMap(Object.keys);
+  const exports = [Lurt, MarkdownEntry, RichTextEditorEntry].flatMap(Object.keys);
 
   it.each(exports.sort())('%s', (name) => {
     const fixture = allFixtures[name];

@@ -6,13 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as Lurt from './index';
 import * as MarkdownEntry from './markdown';
+import * as RichTextEditorEntry from './rich-text-editor';
 import { allFixtures } from './test/ssr-fixtures';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 afterEach(() => vi.restoreAllMocks());
 
 describe('hydration', () => {
-  const exports = [Lurt, MarkdownEntry].flatMap(Object.keys);
+  const exports = [Lurt, MarkdownEntry, RichTextEditorEntry].flatMap(Object.keys);
 
   it.each(exports.sort())('%s', async (name) => {
     const element = <>{allFixtures[name]?.()}</>;
