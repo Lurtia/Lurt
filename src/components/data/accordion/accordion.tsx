@@ -94,6 +94,8 @@ export function Accordion<Value = unknown>({
 const itemStyles: Record<AccordionVariant, string> = {
   tiles: cn(
     'motion-tile rounded-[6px] bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    // Forced colours drop the fill that sets one tile apart from the next.
+    'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
     // Not on touch screens, where a tap would leave the tile hovered.
     '[@media(hover:hover)]:not-data-disabled:has-[>[data-slot=accordion-header]>button:hover]:bg-row-hover',
     'has-[>[data-slot=accordion-header]>button:focus-visible]:shadow-[inset_0_0_0_2px_var(--lurt-focus-ring)]',
@@ -161,6 +163,10 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
           className={cn(
             'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text outline-hidden',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
+            // Forced colours draw outline-hidden's outline at rest too, a box
+            // across the answer. The tiles and lines are the boundaries here.
+            // Not :not(:focus-visible), which Storybook's pseudo states rewrite.
+            'forced-colors:outline-0 forced-colors:focus-visible:outline-4 forced-colors:focus-visible:outline-solid',
             triggerStyles[variant],
           )}
         >
