@@ -160,12 +160,17 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
     });
     resize.observe(list);
     // Base UI scrolls too, once the tabs are registered, and to the end of a tab
-    // wider than the list: its start wins.
+    // wider than the list: its start wins. WebKit can report that smooth scroll
+    // before it has moved, so wait for a position to take back.
     const showStart = () => {
       const tab = selectedTab(list);
-      if (tab && tab.offsetWidth > list.clientWidth) reveal(list, false);
+      if (!tab || tab.offsetWidth <= list.clientWidth) return;
+      const from = list.scrollLeft;
+      // Also ends the smooth scroll under way.
+      reveal(list, false);
+      if (list.scrollLeft !== from) list.removeEventListener('scroll', showStart);
     };
-    list.addEventListener('scroll', showStart, { once: true });
+    list.addEventListener('scroll', showStart);
 
     return () => {
       list.removeEventListener('scroll', showStart);
