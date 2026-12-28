@@ -85,7 +85,8 @@ pnpm install
 pnpm storybook        # http://localhost:6006
 pnpm test             # or pnpm test:watch
 pnpm typecheck
-pnpm e2e              # browser tests, after: pnpm exec playwright install chromium firefox webkit
+pnpm e2e:changed      # while working: browser tests of what you changed, in Chromium
+pnpm e2e:all          # before a merge: all browser tests, in three browsers
 pnpm test:a11y        # axe on every story, light and dark
 pnpm build
 pnpm build-storybook
@@ -93,3 +94,5 @@ pnpm check            # typecheck, test, build, package and Storybook checks
 pnpm test:consumer    # install the built package into throwaway apps
 pnpm tokens           # after docs/design/tokens changes
 ```
+
+The browser tests need their browsers once per machine: `pnpm exec playwright install chromium firefox webkit`.
