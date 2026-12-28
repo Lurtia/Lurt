@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Table, TableBody, TableHeader, type TableProps } from './table';
@@ -38,6 +39,22 @@ function Members({ rows = people, ...props }: TableProps & { rows?: typeof peopl
 const row = (name: string) => screen.getByRole('row', { name: new RegExp(name) });
 
 describe('Table', () => {
+  it('has its element in the ref by the time the mount effects of the caller run', () => {
+    const seen: (string | null | undefined)[] = [];
+    function Caller() {
+      const ref = useRef<HTMLDivElement>(null);
+      useLayoutEffect(() => void seen.push(ref.current?.dataset.slot), []);
+      useEffect(() => void seen.push(ref.current?.dataset.slot), []);
+      return <Members ref={ref} />;
+    }
+    render(<Caller />);
+    expect(seen).toEqual(['table', 'table']);
+
+    const callback = vi.fn();
+    render(<Members ref={callback} />);
+    expect(callback.mock.calls).toEqual([[expect.any(HTMLDivElement)]]);
+  });
+
   it('has the roles of a table', () => {
     render(<Members />);
     expect(screen.getByRole('table', { name: 'Members' })).toBeInTheDocument();

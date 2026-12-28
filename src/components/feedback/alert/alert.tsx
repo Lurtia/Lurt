@@ -20,6 +20,7 @@ import { dismissStyles } from '../shared/dismiss-styles';
 import { ToneIcon } from '../shared/tone-icon';
 import { focusElsewhere } from './focus-elsewhere';
 import { swapKey } from './swap-key';
+import { useAppearanceAnnouncement } from './use-appearance-announcement';
 
 /** The Figma "Tone" property. */
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
@@ -120,6 +121,13 @@ export function Alert({
   const actionBox = useRef<HTMLDivElement>(null);
   const dismissBox = useRef<HTMLSpanElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
+  const liveRole = role ?? (tone === 'warning' || tone === 'danger' ? 'alert' : 'status');
+  useAppearanceAnnouncement(root, {
+    shown,
+    // `alert` is announced as it arrives, and a role of your own is yours.
+    polite: liveRole === 'status',
+    still: !appear || hydrating,
+  });
 
   // Whatever is on its way out must not keep focus.
   useLayoutEffect(() => {
@@ -156,7 +164,7 @@ export function Alert({
         <div>
           <div
             {...props}
-            role={role ?? (tone === 'warning' || tone === 'danger' ? 'alert' : 'status')}
+            role={liveRole}
             data-tone={tone}
             data-variant={variant}
             className={cn(
@@ -191,14 +199,17 @@ export function Alert({
                   element, and text that wraps anew beside the X. */}
               <EaseHeight>
                 <div className="flex flex-col items-start gap-1 pt-1.5 pb-1">
-                  <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
+                  <div
+                    data-alert-text=""
+                    className="self-stretch text-body-md-semibold leading-[17px] text-text"
+                  >
                     <Crossfade as="div" resize swapKey={swapKey(title)}>
                       {title}
                     </Crossfade>
                   </div>
                   <Presence present={has(message)}>
                     <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
-                      <div className="text-body-sm leading-4 text-text-muted">
+                      <div data-alert-text="" className="text-body-sm leading-4 text-text-muted">
                         <Crossfade as="div" resize swapKey={swapKey(message)}>
                           {message}
                         </Crossfade>

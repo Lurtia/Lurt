@@ -101,8 +101,16 @@ export function Presence({ present, appear, children }: PresenceProps) {
   const setRefs = useCallback<RefCallback<HTMLElement>>(
     (element) => {
       ref.current = element;
-      if (typeof childRef === 'function') childRef(element);
-      else if (childRef) childRef.current = element;
+      if (typeof childRef === 'function') {
+        // A ref that returns a cleanup expects it to run, not to get `null`.
+        const cleanup = childRef(element);
+        if (typeof cleanup === 'function') {
+          return () => {
+            ref.current = null;
+            cleanup();
+          };
+        }
+      } else if (childRef) childRef.current = element;
     },
     [ref, childRef],
   );
