@@ -52,8 +52,9 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
   /** Goes on the outermost element, as the other attributes do. */
   className?: string;
   /**
-   * The control. A `TextField`, `Textarea` or `Select` here takes no `label`,
-   * `helper` or `error` of its own.
+   * The control. A `TextField`, `PasswordInput`, `Textarea` or `Select` here
+   * takes no `label`, `helper` or `error` of its own. A `CheckboxGroup` has its
+   * own label and message: it goes in the form as it is.
    */
   children: ReactNode;
 }

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Eye, EyeOff } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
 import { Card } from '../../data/card';
@@ -7,6 +6,7 @@ import { Divider } from '../../data/divider';
 import { Alert } from '../../feedback/alert';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
+import { PasswordInput } from '../password-input';
 import { Radio, RadioGroup } from '../radio';
 import { Select } from '../select';
 import { Switch } from '../switch';
@@ -143,32 +143,6 @@ export const AroundAnyControl: Story = {
   ),
 };
 
-function Password() {
-  const [shown, setShown] = useState(false);
-  return (
-    <TextField
-      size="md"
-      label="Password"
-      helper="At least 8 characters."
-      type={shown ? 'text' : 'password'}
-      autoComplete="new-password"
-      defaultValue="correct-ho"
-      trailingIcon={
-        <button
-          type="button"
-          aria-label="Show password"
-          aria-pressed={shown}
-          className="grid cursor-pointer rounded-full outline-hidden motion-state hover:text-text focus-visible:shadow-focus-accent"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setShown((value) => !value)}
-        >
-          {shown ? <EyeOff /> : <Eye />}
-        </button>
-      }
-    />
-  );
-}
-
 /** A form is a column of fields with 16px between them. */
 export const Forms: Story = {
   parameters: { layout: 'fullscreen' },
@@ -193,7 +167,14 @@ export const Forms: Story = {
           <Field label="Work email" required state="valid" message="This address is available.">
             <TextField size="md" type="email" required defaultValue="anna@lurt.dev" />
           </Field>
-          <Password />
+          <PasswordInput
+            size="md"
+            lockIcon={false}
+            label="Password"
+            helper="At least 8 characters."
+            autoComplete="new-password"
+            defaultValue="correct-ho"
+          />
           <Checkbox size="md" label="Send me product news" defaultChecked />
           <Button size="md" type="button">
             Create account
