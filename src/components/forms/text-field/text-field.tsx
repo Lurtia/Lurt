@@ -2,10 +2,19 @@
 
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldGaps, fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
 
@@ -22,11 +31,16 @@ export interface TextFieldProps
    * @default 'sm'
    */
   size?: FieldSize;
-  /** A decorative icon before the text, which is on the right in right-to-left text. */
+  /**
+   * A decorative icon before the text, which is on the right in right-to-left
+   * text. One that becomes another cross-fades; give two of the same component
+   * different `key`s for that.
+   */
   leadingIcon?: ReactNode;
   /**
    * An icon after the text, or a small button such as "show password". Name the
    * button yourself. One that leaves while it has focus passes it to the input.
+   * It cross-fades to another one, as `leadingIcon` does.
    */
   trailingIcon?: ReactNode;
 }
@@ -45,15 +59,31 @@ const disabledText = [
   'forced-colors:group-has-[input:disabled]/field:text-[GrayText]',
 ];
 
+/**
+ * A name for what the icon is, so that another one in its place cross-fades and
+ * one that returns halfway comes back from where it was.
+ */
+function useSwapKey(icon: ReactNode) {
+  const type: unknown = isValidElement(icon) ? icon.type : typeof icon;
+  const key = isValidElement(icon) ? icon.key : String(icon);
+  const [known, setKnown] = useState<{ type: unknown; key: string | null }[]>([]);
+  const index = known.findIndex((other) => other.type === type && other.key === key);
+  if (index < 0 && icon) setKnown([...known, { type, key }]);
+  return String(index < 0 ? known.length : index);
+}
+
 function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
   const present = Boolean(icon);
+  const swapKey = useSwapKey(icon);
   const slot = useRef<HTMLSpanElement>(null);
 
-  // A button that leaves with focus, such as "clear", would drop it on <body>.
+  // A button that leaves or is replaced with focus, such as "clear", would drop
+  // it on <body>.
   useLayoutEffect(() => {
-    if (present || !slot.current?.contains(document.activeElement)) return;
+    const focused = document.activeElement;
+    if (!slot.current?.contains(focused) || (present && !focused?.closest('[inert]'))) return;
     slot.current.parentElement?.querySelector('input')?.focus();
-  }, [present]);
+  }, [present, swapKey]);
 
   return (
     <Presence present={present}>
@@ -72,7 +102,9 @@ function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
       >
         {/* The colour has its own element: the slot's transition is the collapse. */}
         <span className={cn('grid place-items-center text-text-muted motion-state', disabledText)}>
-          {icon}
+          <Crossfade swapKey={swapKey} className="*:grid *:place-items-center">
+            {icon}
+          </Crossfade>
         </span>
       </span>
     </Presence>
