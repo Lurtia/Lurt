@@ -173,3 +173,27 @@
     overflow: visible;
   }
 }
+
+/* The icon and the X of a tag, which join and leave it: motion-collapse-x for a
+   row with a 2px gap, except that it clips only on its way, so that the X can
+   have a target wider than its icon. */
+@utility motion-tag-slot {
+  transition-property: opacity, width, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      overflow: clip;
+      width: 0;
+      margin-inline-end: -2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
