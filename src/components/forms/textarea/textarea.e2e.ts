@@ -110,6 +110,32 @@ async function expectMessagesFade(page: Page, action: () => Promise<unknown>) {
   await settle(page);
 }
 
+/**
+ * The darkest red channel painted where the placeholder is. Read from the
+ * screen: computed values do not show what Firefox does with ::placeholder.
+ */
+async function placeholderShade(page: Page) {
+  const box = (await page.getByRole('textbox').boundingBox())!;
+  const png = await page.screenshot({
+    clip: { x: box.x + 16, y: box.y + 10, width: 100, height: 24 },
+  });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let darkest = 255;
+    for (let index = 0; index < pixels.length; index += 4) {
+      darkest = Math.min(darkest, pixels[index]!);
+    }
+    return darkest;
+  }, png.toString('base64'));
+}
+
 const changes = [
   'Toggle error', // helper to message
   'Toggle long error', // one message to a taller one
@@ -253,6 +279,26 @@ test.describe('motion', () => {
       }
       expect(changed).toBeGreaterThan(0);
       await settle(page);
+    }
+  });
+
+  test('the placeholder fades between its colours', async ({ page }) => {
+    await openStory(page, 'forms-textarea--motion');
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('--lurt-duration-quick', '2000ms'),
+    );
+    for (let toggle = 0; toggle < 2; toggle++) {
+      const shades = [await placeholderShade(page)];
+      await button(page, 'Toggle disabled').click();
+      // Long enough to see the end of the fade.
+      const end = Date.now() + 3000;
+      while (Date.now() < end) shades.push(await placeholderShade(page));
+      const [from, to] = [shades[0]!, shades.at(-1)!];
+      expect(Math.abs(to - from)).toBeGreaterThan(40);
+      const between = shades.filter(
+        (shade) => Math.abs(shade - from) > 15 && Math.abs(shade - to) > 15,
+      );
+      expect(between.length, `shades ${shades.join(' ')}`).toBeGreaterThan(1);
     }
   });
 

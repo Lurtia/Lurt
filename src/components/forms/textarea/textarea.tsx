@@ -52,10 +52,9 @@ export function Textarea({
         aria-invalid={ariaInvalid}
         render={<textarea {...props} />}
         className={cn(
-          'field-border block min-h-24 w-full resize-none rounded-xl px-[15px] py-[11px]',
-          'text-body-md text-text motion-state',
-          'placeholder:text-text-muted placeholder:motion-state',
-          'disabled:cursor-not-allowed disabled:text-disabled-text disabled:placeholder:text-disabled-text',
+          'field-border field-text-motion block min-h-24 w-full resize-none rounded-xl px-[15px] py-[11px]',
+          'text-body-md text-text',
+          'disabled:cursor-not-allowed disabled:text-disabled-text',
         )}
       />
     </FieldFrame>
