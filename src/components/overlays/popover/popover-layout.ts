@@ -19,6 +19,12 @@ export function fitPopup(content: HTMLDivElement | null) {
     const height = parseFloat(getComputedStyle(content).height);
     // Not laid out, or hidden.
     if (!height) return;
+    // It keeps its height while the panel slides to another trigger: each change
+    // of it would restart the slide. It eases once the panel is there.
+    if (positioner.hasAttribute('data-moving')) {
+      body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
+      return;
+    }
     const style = getComputedStyle(popup);
     // The body reaches as far into the popup's padding as the content has of its
     // own, on both sides, so that a focus ring is not cut off.
@@ -81,12 +87,20 @@ export function fitPopup(content: HTMLDivElement | null) {
     if (!moved) return;
     const current = ++move;
     positioner.setAttribute('data-moving', '');
-    requestAnimationFrame(() => {
-      const running = positioner.getAnimations?.() ?? [];
-      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
-        if (current === move) positioner.removeAttribute('data-moving');
-      });
-    });
+    const arrive = () => {
+      if (current !== move) return;
+      const arrow = popup.querySelector(':scope > [data-side]');
+      const running = [positioner, arrow].flatMap((element) => element?.getAnimations?.() ?? []);
+      if (running.length) {
+        // A slide that is cancelled has given way to another: look again.
+        const finished = running.map((animation) => animation.finished);
+        void Promise.allSettled(finished).then(() => requestAnimationFrame(arrive));
+        return;
+      }
+      positioner.removeAttribute('data-moving');
+      measure();
+    };
+    requestAnimationFrame(arrive);
   };
 
   // A control that is removed or disabled while it has focus leaves focus on the
@@ -132,6 +146,7 @@ export function fitPopup(content: HTMLDivElement | null) {
 
   return () => {
     popup.removeEventListener('focusin', hold);
+    move++;
     controls.disconnect();
     sizes.disconnect();
     space.disconnect();

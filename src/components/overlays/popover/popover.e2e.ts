@@ -205,6 +205,32 @@ test('turns back halfway to its other trigger', async ({ page }) => {
   expect((await boxOf(popup(page))).x).toBeCloseTo(start.x, 0);
 });
 
+test('slides to its other trigger first, then eases to what changed with it', async ({ page }) => {
+  await openStory(page, motion, { args: { placement: 'top' } });
+  await open(page);
+  await settle(page);
+  const recording = await recordMotion(page, {
+    targets,
+    action: () =>
+      // Both in one commit, as with a payload for each trigger.
+      page.evaluate(() => {
+        const buttons = Array.from(document.querySelectorAll('button'));
+        for (const name of ['Open here', 'Show more']) {
+          buttons.find((element) => element.textContent === name)!.click();
+        }
+      }),
+  });
+  // Upwards, the recorder reads `y` a frame before Base UI has moved the panel.
+  await expectSmooth(recording, { properties: ['x', 'width', 'height', 'opacity'] });
+  const frames = recording.frames.map((frame) => frame.targets.popup!);
+  const [first, last] = [frames[0]!, frames.at(-1)!];
+  const sliding = frames.filter((frame) => Math.abs(frame.x - last.x) > 1);
+  expect(sliding.length).toBeGreaterThan(5);
+  for (const frame of sliding) expect(frame.height).toBeCloseTo(first.height, 0);
+  expect(last.height).toBeGreaterThan(first.height + 50);
+  await expect(body(page)).not.toHaveAttribute('data-clipped');
+});
+
 test('eases all the way as content outgrows the screen, and back', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openStory(page, motion, { args: { placement: 'bottom' } });
