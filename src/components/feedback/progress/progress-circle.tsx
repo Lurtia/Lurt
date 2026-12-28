@@ -19,7 +19,10 @@ const sizes = {
 
 const subscribe = () => () => {};
 
-export interface ProgressCircleProps extends Omit<Progress.Root.Props, 'className' | 'value'> {
+export interface ProgressCircleProps extends Omit<
+  Progress.Root.Props,
+  'children' | 'className' | 'value'
+> {
   /** Added to the root, after the component's own classes. */
   className?: string;
   /**
@@ -56,7 +59,6 @@ export function ProgressCircle({
   caption,
   format,
   locale,
-  children,
   'aria-describedby': describedBy,
   ...props
 }: ProgressCircleProps) {
@@ -104,7 +106,6 @@ export function ProgressCircle({
         className,
       )}
     >
-      {children}
       <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="col-start-1 row-start-1 size-full">
         {/* In forced colours a hairline ring, so the thick arc stands apart from it. */}
         <circle

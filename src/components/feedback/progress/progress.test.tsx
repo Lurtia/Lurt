@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ProgressBar } from './progress-bar';
-import { ProgressCircle } from './progress-circle';
+import { ProgressCircle, type ProgressCircleProps } from './progress-circle';
 import * as stories from './progress.stories';
 
 const fill = () => screen.getByRole('progressbar').querySelector<HTMLElement>('.motion-progress')!;
@@ -196,6 +196,12 @@ describe('ProgressCircle caption', () => {
   it.each([undefined, null, false, ''])('adds nothing for %j', (caption) => {
     render(<ProgressCircle caption={caption} aria-label="Storage" />);
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('takes no children, which would squeeze the ring', () => {
+    // @ts-expect-error `caption` is the one thing that goes in the ring.
+    const props: ProgressCircleProps = { children: 'Upload' };
+    expect(props).toBeDefined();
   });
 
   it('shows a 0', () => {
