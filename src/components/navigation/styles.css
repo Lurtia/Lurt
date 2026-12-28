@@ -86,6 +86,18 @@
   }
 }
 
+/* Beside motion-fold, for a block with controls at its edges: open, it leaves
+   --fold-bleed around itself for their focus rings and shadows. A clip and not
+   padding, which would make the page scroll sideways. */
+@utility motion-fold-bleed {
+  &:not([data-starting-style], [data-ending-style], [data-collapsed]) > * {
+    /* With nothing hidden its text would set the least width. */
+    min-width: 0;
+    overflow: visible;
+    clip-path: inset(calc(-1 * var(--fold-bleed, 6px)));
+  }
+}
+
 /* The parts of the sidebar that change size when it collapses; they may also
    have a hover colour, which is quicker than the resize. Both sides of an end
    offset are listed, for the two reading directions. */

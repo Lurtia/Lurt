@@ -553,7 +553,10 @@ export function SidebarGroup({
   return (
     <div {...props} data-sidebar-group="" className={cn('flex flex-col', className)}>
       <Presence present={Boolean(label) || hasAction}>
-        <div className="motion-fold" data-collapsed={collapsed && !railMark ? '' : undefined}>
+        <div
+          className="motion-fold motion-fold-bleed"
+          data-collapsed={collapsed && !railMark ? '' : undefined}
+        >
           <div>
             <div
               ref={header}
