@@ -24,6 +24,7 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroup,
   MenuHeader,
   MenuItem,
   MenuLinkItem,
@@ -392,3 +393,51 @@ export const KeyShortcuts: Story = {
     </div>
   ),
 };
+
+function GroupedMenu() {
+  const [offline, setOffline] = useState(true);
+  const reason = offline ? 'Needs a connection' : undefined;
+  return (
+    <div className="flex h-160 items-start justify-center gap-3 pt-6">
+      <Button variant="ghost" onClick={() => setOffline(!offline)}>
+        {offline ? 'Go online' : 'Go offline'}
+      </Button>
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}>
+          Issue
+        </MenuTrigger>
+        <MenuContent>
+          <MenuGroup label="Edit">
+            <MenuItem icon={<Copy />} shortcut="⌘D">
+              Duplicate
+            </MenuItem>
+            <MenuItem icon={<User />} unavailable={reason}>
+              Assign
+            </MenuItem>
+          </MenuGroup>
+          <MenuGroup label="Share">
+            <MenuItem icon={<Link />}>Copy link</MenuItem>
+            <MenuItem icon={<Mail />} unavailable={reason}>
+              Send by email
+            </MenuItem>
+            <MenuSubmenu>
+              <MenuSubmenuTrigger icon={<Share2 />} unavailable={reason}>
+                Publish
+              </MenuSubmenuTrigger>
+              <MenuContent>
+                <MenuItem>To the web</MenuItem>
+              </MenuContent>
+            </MenuSubmenu>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem variant="danger" icon={<Trash2 />} unavailable={reason}>
+            Delete
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+    </div>
+  );
+}
+
+/** Groups with headings, and items that say why they cannot be used. */
+export const Groups: Story = { render: () => <GroupedMenu /> };

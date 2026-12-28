@@ -2,9 +2,10 @@
 
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { Search } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import {
   useCallback,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -16,6 +17,8 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { BeforeUpdate } from '../../../lib/before-update';
+import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { listRow, optionRow } from '../../forms/field/field-menu';
 import { LoadingLine } from '../../forms/field/loading-line';
@@ -23,8 +26,12 @@ import { FoldRow } from '../../forms/select/fold-row';
 import { OptionRows } from '../../forms/select/option-rows';
 import type { Section, SelectOption } from '../../forms/select/options';
 import { DialogSurface } from '../modal/dialog-surface';
+import { RowDetail } from '../row-detail';
+import { HighlightedText } from './highlighted-text';
+import { matchRanges, type CommandPaletteMatch } from './match-ranges';
 import { useHotkey } from './use-hotkey';
 import { useListHeight } from './use-list-height';
+import { useStepMotion } from './use-step-motion';
 
 /** One row of the palette. */
 export interface CommandPaletteCommand {
@@ -41,8 +48,28 @@ export interface CommandPaletteCommand {
   shortcut?: ReactNode;
   /** More words the search finds the command by. */
   keywords?: readonly string[];
+  /** A second line under the label. The search does not look through it. */
+  description?: string;
+  /**
+   * Why the command cannot be run now, such as `Needs a connection`. The row
+   * looks disabled but takes the highlight, and the reason shows in the place of
+   * the description. Wins over `disabled`.
+   */
+  unavailable?: string;
   /** Shown, but not to be run. @default false */
   disabled?: boolean;
+  /**
+   * The `value` of the step, among `steps`, that running the command goes to.
+   * The palette then stays open.
+   */
+  step?: string;
+  /**
+   * The parts of the label to mark, in order, such as those a search on a server
+   * matched. By default, where the typed text is found.
+   */
+  labelMatches?: readonly CommandPaletteMatch[];
+  /** The same for `description`. */
+  descriptionMatches?: readonly CommandPaletteMatch[];
   /** Runs the command, by Enter or a press. */
   onSelect?: () => void;
   /** Whether running it closes the palette. @default true */
@@ -60,6 +87,19 @@ export interface CommandPaletteGroup {
 /** Single commands, groups of them, or both. */
 export type CommandPaletteCommands = ReadonlyArray<CommandPaletteCommand | CommandPaletteGroup>;
 
+/** A list of commands of its own, that a command leads to. */
+export interface CommandPaletteStep {
+  /** What a command's `step` and `path` name it by. */
+  value: string;
+  /** Says where the palette is, in the chip beside the search field. */
+  label: string;
+  commands: CommandPaletteCommands;
+  /** The text of the empty search field in this step. @default the palette's `placeholder` */
+  placeholder?: string;
+  /** As the palette's `filter`, for this step. @default the palette's `filter` */
+  filter?: ((command: CommandPaletteCommand, query: string) => boolean) | null;
+}
+
 /**
  * Besides these, takes every prop of Base UI's `Dialog.Popup`, `ref` included;
  * they go on the panel.
@@ -73,6 +113,27 @@ export interface CommandPaletteProps extends Omit<
    * passing those of the last search until the next ones arrive.
    */
   commands: CommandPaletteCommands;
+  /** The steps that commands lead to. */
+  steps?: readonly CommandPaletteStep[];
+  /**
+   * The steps the palette has gone through, the one it shows last. Empty is
+   * `commands`. A palette that opens with a path starts there: Escape closes it,
+   * and there is nothing to go back to.
+   */
+  path?: readonly string[];
+  /** The path each time the palette opens. @default [] */
+  defaultPath?: readonly string[];
+  /**
+   * Called with the new path as a command is run or a step is left, and with
+   * `defaultPath` once the palette has closed.
+   */
+  onPathChange?: (path: string[]) => void;
+  /** The name of the button that goes back a step. @default (step) => `${step}, back` */
+  backLabel?: (step: string) => string;
+  /** After `esc` in the footer while there is a step to go back to. @default 'to go back' */
+  backHint?: ReactNode;
+  /** Marks what the typed text matched in labels and descriptions. @default true */
+  highlightMatches?: boolean;
   /** Called with the command that is run, after its own `onSelect`. */
   onSelect?: (command: CommandPaletteCommand) => void;
   /** Whether the palette is open. */
@@ -145,8 +206,15 @@ export interface CommandPaletteProps extends Omit<
 
 const defaultEmptyTitle = (query: string) => (query ? `No results for “${query}”` : 'No results');
 const results = (count: number) => (count === 1 ? '1 result' : `${count} results`);
+const back = (step: string) => `${step}, back`;
+const noPath: readonly string[] = [];
 
-const row = cn(optionRow, 'group/command shrink-0 gap-2.5 px-3.5 text-body-md');
+const row = cn(
+  optionRow,
+  'group/command shrink-0 gap-2.5 px-3.5 text-body-md',
+  // Blocked with a reason, it is still where the keyboard is.
+  'data-unavailable:data-highlighted:bg-surface-hover',
+);
 
 const heading =
   'flex min-h-8 items-center px-3.5 pt-2 text-body-xs-semibold wrap-anywhere text-text-muted';
@@ -171,8 +239,22 @@ function toCommandSections(commands: CommandPaletteCommands) {
   return sections;
 }
 
-function CommandContent({ command }: { command: CommandPaletteCommand }) {
-  const { icon, shortcut, label } = command;
+function CommandContent({
+  command,
+  query,
+  highlight,
+  detailId,
+}: {
+  command: CommandPaletteCommand;
+  query: string;
+  highlight: boolean;
+  /** Missing on the picture of a row that leaves. */
+  detailId?: string | undefined;
+}) {
+  const { icon, shortcut, label, description, unavailable, step } = command;
+  const marked = (text: string, ranges: readonly CommandPaletteMatch[] | undefined) => (
+    <HighlightedText text={text} ranges={highlight ? (ranges ?? matchRanges(text, query)) : []} />
+  );
   return (
     <>
       {icon ? (
@@ -180,7 +262,15 @@ function CommandContent({ command }: { command: CommandPaletteCommand }) {
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 wrap-anywhere">{label}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="wrap-anywhere">{marked(label, command.labelMatches)}</span>
+        <RowDetail
+          id={detailId}
+          text={unavailable || description}
+          reason={Boolean(unavailable)}
+          render={(text) => marked(text, command.descriptionMatches)}
+        />
+      </span>
       {/* The hint and ↵ share a place, so the label never moves. */}
       <span
         className={cn(
@@ -213,7 +303,49 @@ function CommandContent({ command }: { command: CommandPaletteCommand }) {
           ↵
         </span>
       </span>
+      {step !== undefined ? (
+        // It leads on rather than does something.
+        <ChevronRight
+          aria-hidden
+          data-step-mark=""
+          className={cn(
+            '-ms-1 size-4 shrink-0 text-text-muted rtl:rotate-180',
+            'group-data-disabled/command:text-disabled-text',
+            'forced-colors:group-data-disabled/command:text-[GrayText]',
+          )}
+        />
+      ) : null}
     </>
+  );
+}
+
+/** One command. Its own component, for the id of its second line. */
+function CommandRow({
+  command,
+  query,
+  highlight,
+  run,
+}: {
+  command: CommandPaletteCommand;
+  query: string;
+  highlight: boolean;
+  run: (command: CommandPaletteCommand) => void;
+}) {
+  const detailId = useId();
+  const { unavailable, description, disabled = false } = command;
+  const blocked = Boolean(unavailable);
+  return (
+    <Autocomplete.Item
+      value={command.value}
+      // Disabled by Base UI, it could not take the highlight and be read out.
+      disabled={blocked ? false : disabled}
+      {...(blocked && { 'aria-disabled': true, 'data-disabled': '', 'data-unavailable': '' })}
+      aria-describedby={unavailable || description ? detailId : undefined}
+      onClick={() => run(command)}
+      className={row}
+    >
+      <CommandContent command={command} query={query} highlight={highlight} detailId={detailId} />
+    </Autocomplete.Item>
   );
 }
 
@@ -221,6 +353,9 @@ interface View {
   commands: CommandPaletteCommands;
   query: string;
   loading: boolean;
+  step: CommandPaletteStep | undefined;
+  /** How many steps deep it is: tells one step from another, and on from back. */
+  depth: number;
 }
 
 type ResultsProps = Pick<
@@ -233,6 +368,7 @@ type ResultsProps = Pick<
   run: (command: CommandPaletteCommand) => void;
   open: boolean;
   viewport: { current: HTMLDivElement | null };
+  highlight: boolean;
 };
 
 /** The list of results and what stands in for it. Mounted with the dialog. */
@@ -248,6 +384,7 @@ function Results({
   emptyDescription,
   loadingMessage,
   resultsMessage,
+  highlight,
 }: ResultsProps) {
   const count = sections.reduce((total, section) => total + section.options.length, 0);
   const now = view.loading ? 'loading' : 'empty';
@@ -257,10 +394,12 @@ function Results({
     setSaid({ kind: now, query: view.query });
   }
 
+  const stepKey = view.step?.value ?? '';
   useListHeight(
     viewport,
-    JSON.stringify([sections.map((s) => [s.label, s.options.map((o) => o.value)]), now]),
+    JSON.stringify([stepKey, sections.map((s) => [s.label, s.options.map((o) => o.value)]), now]),
   );
+  const { list, take } = useStepMotion(stepKey, view.depth);
 
   const message = (
     <div aria-hidden data-command-message="">
@@ -290,6 +429,7 @@ function Results({
 
   return (
     <>
+      <BeforeUpdate take={take} />
       <div
         ref={(element) => {
           viewport.current = element;
@@ -298,42 +438,45 @@ function Results({
         // Reached with the arrows, not with Tab.
         tabIndex={-1}
         // The padding keeps a heading in view above the row scrolled to.
-        className="min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-hidden"
+        className="relative min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-hidden data-stepping:overflow-hidden"
       >
         <FoldRow name="message" present={count === 0} className={listRow} ghost={message}>
           {message}
         </FoldRow>
         <Autocomplete.List
-          aria-label={label}
+          ref={list}
+          aria-label={view.step?.label ?? label}
           aria-busy={view.loading || undefined}
           className="flex flex-col"
         >
+          {/* A step brings a list of its own: its rows do not fold in among the last. */}
           <OptionRows
+            key={stepKey}
             sections={sections}
             shown={() => true}
             headingClassName={heading}
-            render={(option) => {
+            render={(option) => (
+              <CommandRow
+                command={option as CommandPaletteCommand}
+                query={view.query}
+                highlight={highlight}
+                run={run}
+              />
+            )}
+            ghost={(option) => {
               const command = option as CommandPaletteCommand;
+              const blocked = Boolean(command.unavailable);
               return (
-                <Autocomplete.Item
-                  value={command.value}
-                  disabled={command.disabled ?? false}
-                  onClick={() => run(command)}
+                <div
                   className={row}
+                  data-highlighted={highlighted.current === command.value ? '' : undefined}
+                  data-disabled={blocked || command.disabled ? '' : undefined}
+                  data-unavailable={blocked ? '' : undefined}
                 >
-                  <CommandContent command={command} />
-                </Autocomplete.Item>
+                  <CommandContent command={command} query={view.query} highlight={highlight} />
+                </div>
               );
             }}
-            ghost={(option) => (
-              <div
-                className={row}
-                data-highlighted={highlighted.current === option.value ? '' : undefined}
-                data-disabled={option.disabled ? '' : undefined}
-              >
-                <CommandContent command={option as CommandPaletteCommand} />
-              </div>
-            )}
           />
         </Autocomplete.List>
       </div>
@@ -343,7 +486,8 @@ function Results({
             ? emptyTitle(view.query)
             : view.query
               ? resultsMessage(count)
-              : ''
+              : // Says where it has come to, which the chip shows the eye.
+                (view.step?.label ?? '')
           : ''}
       </span>
     </>
@@ -382,6 +526,13 @@ export function CommandPalette({
   moveHint = 'to move',
   openHint = 'to open',
   closeHint = 'to close',
+  steps,
+  path: pathProp,
+  defaultPath = noPath,
+  onPathChange,
+  backLabel = back,
+  backHint = 'to go back',
+  highlightMatches = true,
   container,
   className,
   ref,
@@ -394,6 +545,14 @@ export function CommandPalette({
   const open = openProp ?? ownOpen;
   const [ownQuery, setOwnQuery] = useState(defaultQuery);
   const query = queryProp ?? ownQuery;
+  const [ownPath, setOwnPath] = useState(defaultPath);
+  const path = pathProp ?? ownPath;
+  // How deep it was when it opened: there is no going back past that.
+  const [start, setStart] = useState({ open, depth: path.length });
+  if (start.open !== open) setStart({ open, depth: open ? path.length : start.depth });
+  const depth = open && !start.open ? path.length : start.depth;
+  const step = steps?.find((entry) => entry.value === path.at(-1));
+  const canGoBack = step !== undefined && path.length > depth;
 
   const popup = useRef<HTMLDivElement | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
@@ -423,34 +582,71 @@ export function CommandPalette({
     onQueryChange?.(next);
   };
 
+  const changePath = (next: readonly string[]) => {
+    if (next.length === path.length && next.every((value, index) => value === path[index])) return;
+    setOwnPath(next);
+    onPathChange?.([...next]);
+  };
+
+  const goBack = () => {
+    changePath(path.slice(0, -1));
+    changeQuery('');
+    // The chip goes with the last step.
+    input.current?.focus({ preventScroll: true });
+  };
+
   // A closing palette keeps what it showed: what a command changes does not
   // fold inside the fade.
-  const now: View = { commands, query: query.trim(), loading };
-  const [kept, setKept] = useState(now);
+  const now: View = {
+    commands: step?.commands ?? commands,
+    query: query.trim(),
+    loading,
+    step,
+    depth: step ? path.length : 0,
+  };
+  const [kept, setKept] = useState({ ...now, canGoBack });
   if (
     open &&
-    (kept.commands !== now.commands || kept.query !== now.query || kept.loading !== now.loading)
+    (kept.commands !== now.commands ||
+      kept.query !== now.query ||
+      kept.loading !== now.loading ||
+      kept.step !== now.step ||
+      kept.depth !== now.depth ||
+      kept.canGoBack !== canGoBack)
   ) {
-    setKept(now);
+    setKept({ ...now, canGoBack });
   }
   const view = open ? now : kept;
+  const chipShown = open ? canGoBack : kept.canGoBack;
+  // What the chip said, while it folds away.
+  const [chip, setChip] = useState(view.step?.label);
+  if (chipShown && view.step && chip !== view.step.label) setChip(view.step.label);
+  const hint = view.step?.placeholder ?? placeholder;
+  const name = view.step ? `${view.step.label}, ${hint}` : placeholder;
 
   const { contains } = Autocomplete.useFilter();
+  const search = view.step?.filter === undefined ? filter : view.step.filter;
   const matches = (option: SelectOption) => {
     const command = option as CommandPaletteCommand;
-    if (view.query === '' || filter === null) return true;
-    if (filter) return filter(command, view.query);
+    if (view.query === '' || search === null) return true;
+    if (search) return search(command, view.query);
     return [command.label, ...(command.keywords ?? [])].some((text) => contains(text, view.query));
   };
   const found = toCommandSections(view.commands)
     .map((section) => ({ ...section, options: section.options.filter(matches) }))
     .filter((section) => section.options.length > 0);
 
-  // With nothing new to show yet, the last results stay while it loads.
-  const last = useRef<Section[]>([]);
-  const sections = view.loading && found.length === 0 ? last.current : found;
+  // With nothing new to show yet, the last results of this step stay while it loads.
+  const last = useRef<{ step: string | undefined; sections: Section[] }>({
+    step: undefined,
+    sections: [],
+  });
+  const sections =
+    view.loading && found.length === 0 && last.current.step === view.step?.value
+      ? last.current.sections
+      : found;
   useLayoutEffect(() => {
-    last.current = open ? sections : [];
+    last.current = { step: view.step?.value, sections: open ? sections : [] };
   });
 
   const values = sections.flatMap((section) => section.options.map((option) => option.value));
@@ -460,14 +656,24 @@ export function CommandPalette({
   const items = useMemo(() => values, [signature]);
 
   const run = (command: CommandPaletteCommand) => {
+    if (command.unavailable) return;
     command.onSelect?.();
     onSelect?.(command);
-    if (command.closeOnSelect !== false) changeOpen(false);
+    if (command.step !== undefined) {
+      changePath([...path, command.step]);
+      changeQuery('');
+    } else if (command.closeOnSelect !== false) changeOpen(false);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const base = event as KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void };
     if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Backspace' && event.currentTarget.value === '' && canGoBack) {
+      // Held down to clear the text, it does not go on to leave the step.
+      event.preventDefault();
+      if (!event.repeat) goBack();
+      return;
+    }
     // Base UI takes Home and End for the list, which is right for the keys alone:
     // with Shift they select the text.
     if (event.shiftKey && (event.key === 'Home' || event.key === 'End')) {
@@ -486,6 +692,12 @@ export function CommandPalette({
     <BaseDialog.Root
       open={open}
       onOpenChange={(next, details) => {
+        // Escape leaves a step before it closes the palette.
+        if (!next && details.reason === 'escape-key' && canGoBack) {
+          details.cancel();
+          goBack();
+          return;
+        }
         if (next) opener.current = details.trigger ?? null;
         // The second click of a double-click on the trigger lands outside.
         else if (details.reason === 'outside-press' && (details.event as MouseEvent).detail > 1) {
@@ -495,7 +707,9 @@ export function CommandPalette({
         changeOpen(next);
       }}
       onOpenChangeComplete={(next) => {
-        if (!next) changeQuery(defaultQuery);
+        if (next) return;
+        changeQuery(defaultQuery);
+        changePath(defaultPath);
       }}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
@@ -552,11 +766,36 @@ export function CommandPalette({
               )}
             >
               <Search aria-hidden className="size-4.5 shrink-0 text-text-muted" />
+              <Presence present={chipShown}>
+                <span className="shrink-0 motion-item [--collapse-gap:--spacing(3)]">
+                  <span className="flex">
+                    <button
+                      type="button"
+                      data-command-step=""
+                      aria-label={backLabel(chip ?? '')}
+                      onClick={goBack}
+                      className={cn(
+                        'inline-flex h-7 max-w-40 cursor-pointer items-center gap-1 rounded-full bg-key ps-2.5 pe-2',
+                        'text-label-xs text-text-muted outline-hidden motion-state',
+                        'hover:text-text focus-visible:shadow-focus-accent',
+                        'forced-colors:border forced-colors:border-[CanvasText]',
+                      )}
+                    >
+                      <span className="min-w-0 overflow-hidden whitespace-nowrap">
+                        <Crossfade resize="both" swapKey={chip ?? ''}>
+                          {chip}
+                        </Crossfade>
+                      </span>
+                      <X aria-hidden className="size-3.5 shrink-0" />
+                    </button>
+                  </span>
+                </span>
+              </Presence>
               <Autocomplete.Input
                 ref={input}
-                aria-label={placeholder}
+                aria-label={name}
                 aria-busy={loading || undefined}
-                placeholder={placeholder}
+                placeholder={hint}
                 enterKeyHint="go"
                 onKeyDown={handleKeyDown}
                 className="h-full w-0 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ellipsis text-text outline-none field-text-motion"
@@ -587,6 +826,7 @@ export function CommandPalette({
             emptyDescription={emptyDescription}
             loadingMessage={loadingMessage}
             resultsMessage={resultsMessage}
+            highlight={highlightMatches}
           />
         </Autocomplete.Root>
         {/* Keys for those who can see them; screen readers know a combobox. */}
@@ -609,7 +849,9 @@ export function CommandPalette({
             <kbd className={hintKey}>
               <bdi>{escapeKey}</bdi>
             </kbd>
-            {closeHint}
+            <Crossfade swapKey={chipShown ? 'back' : 'close'}>
+              {chipShown ? backHint : closeHint}
+            </Crossfade>
           </span>
         </div>
       </DialogSurface>

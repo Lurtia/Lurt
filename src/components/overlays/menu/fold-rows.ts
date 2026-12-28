@@ -46,6 +46,8 @@ function frame(row: HTMLElement, gap: number, amount: number): Keyframe {
   const part = (value: string) => `${(parseFloat(value) || 0) * amount}px`;
   return {
     height: `${row.offsetHeight * amount}px`,
+    // An item has a floor of its own, which would hold it open.
+    minHeight: '0px',
     paddingTop: part(style.paddingTop),
     paddingBottom: part(style.paddingBottom),
     marginTop: part(style.marginTop),

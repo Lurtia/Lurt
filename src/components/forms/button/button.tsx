@@ -1,11 +1,13 @@
 'use client';
 
 import { Button as BaseButton } from '@base-ui/react/button';
+import { mergeProps } from '@base-ui/react/merge-props';
 import { LoaderCircle } from 'lucide-react';
 import { useContext, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { useUnavailable } from '../../overlays/tooltip/use-unavailable';
 import { ButtonGroupContext } from './button-group-context';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { buttonVariants } from './button-variants';
@@ -41,6 +43,13 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
    */
   rightIcon?: ReactNode;
   /**
+   * Why the button cannot be used now, such as `Needs a connection`. It then
+   * looks disabled and does nothing, but stays in the Tab order; the reason is
+   * its description, and shows under hover, keyboard focus or a press. Wins
+   * over `disabled`.
+   */
+  unavailable?: string;
+  /**
    * Shows a spinner in place of the left icon and ignores clicks. Stays focusable.
    * @default false
    */
@@ -66,6 +75,7 @@ export function Button({
   loadingLabel = 'Loading',
   disabled,
   focusableWhenDisabled,
+  unavailable,
   children,
   'aria-busy': busy,
   ...props
@@ -74,15 +84,18 @@ export function Button({
   const variant = ownVariant ?? group?.variant ?? 'primary';
   const size = ownSize ?? group?.size ?? 'sm';
   const spinner = useLoadingAnnouncement(loading, loadingLabel);
+  // While it loads, that is what holds it.
+  const reason = loading ? undefined : unavailable;
+  const why = useUnavailable(reason, { describedBy: props['aria-describedby'] });
   const hasLabel = children != null && typeof children !== 'boolean' && children !== '';
   const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
   // Alone in the button, a slot has no gap to close.
   const slotStyle = (hasNeighbour: boolean) =>
     ({ '--collapse-gap': hasNeighbour ? gap[size] : '0px' }) as CSSProperties;
 
-  return (
+  const button = (
     <BaseButton
-      {...props}
+      {...(why.props ? mergeProps<'button'>(props as object, why.props) : props)}
       className={cn(
         buttonVariants({ variant, size }),
         // In a row that is too narrow, the labels of a group wrap.
@@ -90,8 +103,8 @@ export function Button({
         breaks && 'wrap-anywhere',
         className,
       )}
-      disabled={disabled || group?.disabled || loading}
-      focusableWhenDisabled={focusableWhenDisabled ?? loading}
+      disabled={disabled || group?.disabled || loading || Boolean(reason)}
+      focusableWhenDisabled={reason ? true : (focusableWhenDisabled ?? loading)}
       aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}
     >
@@ -121,6 +134,14 @@ export function Button({
           <IconSwap>{rightIcon}</IconSwap>
         </span>
       </Presence>
+      {why.description}
     </BaseButton>
+  );
+  // Always a fragment: becoming unavailable must not mount the button again.
+  return (
+    <>
+      {button}
+      {why.hint}
+    </>
   );
 }

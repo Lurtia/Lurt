@@ -5,15 +5,18 @@ import { Check, ChevronRight } from 'lucide-react';
 import {
   useCallback,
   useContext,
+  useId,
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type HTMLAttributes,
   type ReactNode,
 } from 'react';
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { FocusRescue } from '../modal/focus-rescue';
+import { RowDetail } from '../row-detail';
 import type { OverlayPlacement } from '../types';
 import { foldRows } from './fold-rows';
 import { ContextRequestContext, MenuKindContext } from './menu-context';
@@ -22,8 +25,9 @@ import { ContextRequestContext, MenuKindContext } from './menu-context';
 export type MenuItemVariant = 'default' | 'danger';
 
 const itemBase = [
-  'group/item flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-lg',
-  'px-3.5 text-body-md outline-none motion-state',
+  // One line is 40px high; the reason of an unavailable item adds a second.
+  'group/item flex min-h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-lg',
+  'px-3.5 py-1.5 text-body-md outline-none motion-state',
   'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
   // Forced colours drop the background that marks the highlighted item.
   'forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2',
@@ -52,6 +56,22 @@ interface ItemContentProps {
   icon?: ReactNode;
   /** A key hint at the end, such as `⌘K`, or a row of `KeyboardKey`s. */
   shortcut?: ReactNode;
+  /**
+   * Why the item cannot be used now, such as `Needs a connection`. It then
+   * looks disabled and does nothing, but the keyboard still reaches it; the
+   * reason shows under the label and is read as its description.
+   */
+  unavailable?: string;
+}
+
+/** What an item takes to be described by its reason, besides what describes it already. */
+function useReason(
+  unavailable: string | undefined,
+  describedBy: string | undefined,
+): { id: string; describedBy: string | undefined } {
+  const id = useId();
+  const all = [describedBy, unavailable ? id : undefined].filter(Boolean).join(' ');
+  return { id, describedBy: all || undefined };
 }
 
 const shortcutClass = cn(
@@ -82,7 +102,13 @@ function keepFocus(label: HTMLElement) {
   };
 }
 
-function ItemContent({ icon, shortcut, children }: ItemContentProps & { children: ReactNode }) {
+function ItemContent({
+  icon,
+  shortcut,
+  unavailable,
+  reasonId,
+  children,
+}: ItemContentProps & { reasonId: string; children: ReactNode }) {
   return (
     <>
       {icon ? (
@@ -90,8 +116,11 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
           {icon}
         </span>
       ) : null}
-      <span ref={keepFocus} className="min-w-0 flex-1 truncate">
-        {children}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span ref={keepFocus} className="truncate">
+          {children}
+        </span>
+        <RowDetail id={reasonId} text={unavailable} reason />
       </span>
       {shortcut ? (
         // A key hint keeps its own direction: `⌘N` must not read `N⌘` right to left.
@@ -255,8 +284,7 @@ export function MenuContent({
   );
 }
 
-export interface MenuItemProps
-  extends Omit<BaseMenu.Item.Props, 'className'>, ItemContentProps {
+export interface MenuItemProps extends Omit<BaseMenu.Item.Props, 'className'>, ItemContentProps {
   /** Added to the item's classes. */
   className?: string;
   /** @default 'default' */
@@ -269,12 +297,21 @@ export function MenuItem({
   variant = 'default',
   icon,
   shortcut,
+  unavailable,
+  disabled,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: MenuItemProps) {
+  const reason = useReason(unavailable, describedBy);
   return (
-    <BaseMenu.Item {...props} className={itemClass(variant, className)}>
-      <ItemContent icon={icon} shortcut={shortcut}>
+    <BaseMenu.Item
+      {...props}
+      disabled={disabled || Boolean(unavailable)}
+      aria-describedby={reason.describedBy}
+      className={itemClass(variant, className)}
+    >
+      <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
       </ItemContent>
     </BaseMenu.Item>
@@ -299,16 +336,35 @@ export function MenuLinkItem({
   closeOnClick = true,
   icon,
   shortcut,
+  unavailable,
+  href,
+  render,
+  onClick,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: MenuLinkItemProps) {
+  const reason = useReason(unavailable, describedBy);
+  // A link that cannot be followed has nowhere to go: not the router's link
+  // either, which would want an address.
+  const blocked: HTMLAttributes<HTMLElement> & { 'data-disabled'?: '' } = unavailable
+    ? { 'aria-disabled': true, 'data-disabled': '' }
+    : {};
   return (
     <BaseMenu.LinkItem
       {...props}
-      closeOnClick={closeOnClick}
+      {...blocked}
+      href={unavailable ? undefined : href}
+      render={unavailable ? <a /> : render}
+      closeOnClick={unavailable ? false : closeOnClick}
+      onClick={(event) => {
+        if (unavailable) event.preventDefault();
+        else onClick?.(event);
+      }}
+      aria-describedby={reason.describedBy}
       className={itemClass('default', className)}
     >
-      <ItemContent icon={icon} shortcut={shortcut}>
+      <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
       </ItemContent>
     </BaseMenu.LinkItem>
@@ -326,12 +382,21 @@ export function MenuCheckboxItem({
   className,
   icon,
   shortcut,
+  unavailable,
+  disabled,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: MenuCheckboxItemProps) {
+  const reason = useReason(unavailable, describedBy);
   return (
-    <BaseMenu.CheckboxItem {...props} className={itemClass('default', className)}>
-      <ItemContent icon={icon} shortcut={shortcut}>
+    <BaseMenu.CheckboxItem
+      {...props}
+      disabled={disabled || Boolean(unavailable)}
+      aria-describedby={reason.describedBy}
+      className={itemClass('default', className)}
+    >
+      <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
       </ItemContent>
       <span aria-hidden className={checkClass}>
@@ -340,6 +405,30 @@ export function MenuCheckboxItem({
         </BaseMenu.CheckboxItemIndicator>
       </span>
     </BaseMenu.CheckboxItem>
+  );
+}
+
+export interface MenuGroupProps extends Omit<BaseMenu.Group.Props, 'className'> {
+  /** The heading over the items, which also names the group. */
+  label?: ReactNode;
+  /** Added to the group's classes. */
+  className?: string;
+}
+
+/**
+ * Items that belong together, under a heading. Without `label`, name it with
+ * `aria-label`.
+ */
+export function MenuGroup({ className, label, children, ...props }: MenuGroupProps) {
+  return (
+    <BaseMenu.Group {...props} className={cn('flex shrink-0 flex-col gap-1', className)}>
+      {label ? (
+        <BaseMenu.GroupLabel className="flex min-h-8 shrink-0 items-center px-3.5 pt-2 text-body-xs-semibold wrap-anywhere text-text-muted">
+          {label}
+        </BaseMenu.GroupLabel>
+      ) : null}
+      {children}
+    </BaseMenu.Group>
   );
 }
 
@@ -370,12 +459,21 @@ export function MenuRadioItem({
   className,
   icon,
   shortcut,
+  unavailable,
+  disabled,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: MenuRadioItemProps) {
+  const reason = useReason(unavailable, describedBy);
   return (
-    <BaseMenu.RadioItem {...props} className={itemClass('default', className)}>
-      <ItemContent icon={icon} shortcut={shortcut}>
+    <BaseMenu.RadioItem
+      {...props}
+      disabled={disabled || Boolean(unavailable)}
+      aria-describedby={reason.describedBy}
+      className={itemClass('default', className)}
+    >
+      <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
       </ItemContent>
       <span aria-hidden className={checkClass}>
@@ -407,15 +505,21 @@ export function MenuSubmenuTrigger({
   className,
   icon,
   shortcut,
+  unavailable,
+  disabled,
   children,
+  'aria-describedby': describedBy,
   ...props
 }: MenuSubmenuTriggerProps) {
+  const reason = useReason(unavailable, describedBy);
   return (
     <BaseMenu.SubmenuTrigger
       {...props}
+      disabled={disabled || Boolean(unavailable)}
+      aria-describedby={reason.describedBy}
       className={itemClass('default', cn('data-popup-open:bg-surface-hover', className))}
     >
-      <ItemContent icon={icon} shortcut={shortcut}>
+      <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
       </ItemContent>
       <span aria-hidden className={cn(slot, 'text-text-muted', trailingIcon)}>

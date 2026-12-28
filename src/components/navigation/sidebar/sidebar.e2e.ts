@@ -1296,3 +1296,103 @@ test.describe('docked', () => {
     });
   });
 });
+
+test.describe('unavailable items', () => {
+  const unavailable = 'navigation-sidebar--unavailable';
+  const link = (page: Page, name: string) => nav(page).getByRole('link', { name });
+  const hint = (page: Page) => page.locator('[data-unavailable-hint]');
+
+  /** The bubble stands beside the item: after it, clear of it, level with it. */
+  async function expectBeside(page: Page, control: Locator, side: 'right' | 'left') {
+    await expect(hint(page)).toHaveText('Needs a connection');
+    await expect(async () => {
+      const at = (await control.boundingBox())!;
+      const bubble = (await hint(page).boundingBox())!;
+      if (side === 'right') expect(bubble.x - at.x - at.width).toBeCloseTo(12, 0);
+      else expect(at.x - bubble.x - bubble.width).toBeCloseTo(12, 0);
+      expect(bubble.y + bubble.height / 2).toBeCloseTo(at.y + at.height / 2, 0);
+    }).toPass();
+  }
+
+  test('are walked with Tab, say why beside them and lead nowhere', async ({ page }) => {
+    await openStory(page, unavailable);
+    const inbox = link(page, 'Inbox');
+    await tabTo(page, inbox);
+    await expectFocusVisible(inbox);
+    await expect(inbox).toHaveAttribute('aria-disabled', 'true');
+    await expect(inbox).toHaveAccessibleDescription('Needs a connection');
+    await expectBeside(page, inbox, 'right');
+    const url = page.url();
+    await page.keyboard.press('Enter');
+    // Playwright holds `aria-disabled` to be not clickable.
+    await inbox.click({ force: true });
+    await inbox.click({ button: 'middle', force: true });
+    expect(page.url()).toBe(url);
+    expect(page.context().pages()).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(hint(page)).toHaveCount(0);
+    await pressTab(page);
+    await expect(item(page, 'Projects')).toBeFocused();
+    await expect(hint(page)).toBeVisible();
+  });
+
+  test('keep focus when the connection drops or returns', async ({ page }) => {
+    await openStory(page, unavailable);
+    const inbox = link(page, 'Inbox');
+    await inbox.focus();
+    // Without taking the focus, as a lost connection does not.
+    await page.getByRole('button', { name: 'Go online' }).dispatchEvent('click');
+    await expect(inbox).toBeFocused();
+    await expect(inbox).toHaveAttribute('href', '#inbox');
+    await expect(hint(page)).toHaveCount(0);
+  });
+
+  test('bring the reason in and out smoothly, past the pill of a rail', async ({ page }) => {
+    await openStory(page, unavailable, rail);
+    const inbox = link(page, 'Inbox');
+    const bubble = { bubble: '[data-unavailable-hint]' };
+    await inbox.hover();
+    await expect(hint(page)).toBeVisible();
+    await settle(page);
+    await expectBeside(page, inbox, 'right');
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: bubble,
+        action: async () => {
+          await page.mouse.move(600, 400);
+          await hint(page).waitFor({ state: 'detached' });
+        },
+      }),
+    );
+  });
+
+  test('open the reason on the other side right to left', async ({ page }) => {
+    await openStory(page, unavailable, { dir: 'rtl' });
+    await tabTo(page, link(page, 'Inbox'));
+    await settle(page);
+    await expectBeside(page, link(page, 'Inbox'), 'left');
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+
+    test('are greyed like disabled ones', async ({ page }) => {
+      await openStory(page, unavailable);
+      const colour = (control: Locator) =>
+        control.evaluate((element) => getComputedStyle(element).color);
+      expect(await colour(link(page, 'Inbox'))).toBe(await colour(item(page, 'Projects')));
+      expect(await colour(link(page, 'Inbox'))).not.toBe(await colour(link(page, 'Issues')));
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible with a reason shown (${theme})`, async ({ page }) => {
+      await openStory(page, unavailable, { theme });
+      await tabTo(page, link(page, 'Inbox'));
+      await expect(hint(page)).toBeVisible();
+      await settle(page);
+      await expectNoAxeViolations(page);
+    });
+  }
+});

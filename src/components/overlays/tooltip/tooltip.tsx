@@ -16,6 +16,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
 import type { OverlayPlacement } from '../types';
+import { tooltipBubble } from './tooltip-styles';
 import { useLabelTransition } from './use-label-transition';
 
 /** The Figma "Style" property. */
@@ -55,8 +56,9 @@ export interface TooltipProps extends Omit<BaseTooltip.Popup.Props, 'className' 
    * The element the tooltip describes. It must forward `ref` and props to the
    * DOM, and has its own accessible name: a tooltip does not name it. Nothing
    * opens on touch or on a disabled button, so never put anything only in the
-   * label. Wrap other triggers, such as a `ModalTrigger`, with the tooltip
-   * rather than the other way round.
+   * label. A button that is `unavailable` shows its reason instead. Wrap other
+   * triggers, such as a `ModalTrigger`, with the tooltip rather than the other
+   * way round.
    */
   children: ReactElement;
   /** Whether the tooltip is open, when you control it. */
@@ -159,15 +161,19 @@ export function Tooltip({
     'aria-describedby' in children.props
       ? children
       : undefined;
+  // The reason an unavailable control gives takes the place of its tooltip.
+  const replaced =
+    isValidElement<{ unavailable?: string }>(children) && Boolean(children.props.unavailable);
+  const off = disabled || replaced;
   const describedBy =
-    [describing?.props['aria-describedby'], isOpen && !disabled ? popupId : undefined]
+    [describing?.props['aria-describedby'], isOpen && !off ? popupId : undefined]
       .filter(Boolean)
       .join(' ') || undefined;
 
   return (
     <BaseTooltip.Root
       open={isOpen}
-      disabled={disabled || empty}
+      disabled={off || empty}
       actionsRef={actionsRef}
       onOpenChange={(next, details) => {
         onOpenChange?.(next, details);
@@ -204,17 +210,7 @@ export function Tooltip({
             role="tooltip"
             {...props}
             id={popupId}
-            className={cn(
-              'flex min-h-8.5 max-w-64 items-center rounded-[min(var(--lurt-radius-control,9999px),1.0625rem)] px-3.5 py-2 text-label-sm',
-              'shadow-float-label motion-pop in-data-anchor-hidden:opacity-0',
-              // Another `variant` on an open bubble cross-fades like the rest.
-              '[transition-property:opacity,transform,background-color,color]',
-              'motion-reduce:[transition-property:opacity,background-color,color]',
-              // Forced colours drop the fill and the shadow.
-              'forced-colors:border',
-              variants[variant].popup,
-              className,
-            )}
+            className={cn(tooltipBubble, variants[variant].popup, className)}
           >
             <BaseTooltip.Arrow
               className={cn(
