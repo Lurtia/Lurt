@@ -20,3 +20,4 @@ export * from './combobox';
 export * from './date-picker';
 export * from './time-picker';
 export * from './file-upload';
+export * from './editable-title';
