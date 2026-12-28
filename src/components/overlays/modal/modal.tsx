@@ -134,6 +134,7 @@ export function ModalContent({
   finalFocus,
   children,
   onClickCapture,
+  onKeyDownCapture,
   onSubmitCapture,
   ...props
 }: ModalContentProps) {
@@ -158,6 +159,17 @@ export function ModalContent({
       if (!present && part.current?.contains(document.activeElement)) closeRef.current?.focus();
     }
   }, [hasDescription, hasBody, hasActions]);
+
+  // True from a press made while the dialog is open until what it sets off has
+  // happened: the button that submits a form may close the dialog first.
+  const pressed = useRef(false);
+  const press = () => {
+    pressed.current = true;
+    // Not a microtask, which would run before the browser submits.
+    setTimeout(() => {
+      pressed.current = false;
+    });
+  };
 
   // Skips the hidden inputs behind custom controls, which are not Tab stops.
   const firstField = () =>
@@ -184,10 +196,17 @@ export function ModalContent({
             if (event.currentTarget.hasAttribute('data-closed')) {
               event.preventDefault();
               event.stopPropagation();
-            } else onClickCapture?.(event);
+            } else {
+              press();
+              onClickCapture?.(event);
+            }
+          }}
+          onKeyDownCapture={(event) => {
+            if (!event.currentTarget.hasAttribute('data-closed')) press();
+            onKeyDownCapture?.(event);
           }}
           onSubmitCapture={(event) => {
-            if (event.currentTarget.hasAttribute('data-closed')) {
+            if (event.currentTarget.hasAttribute('data-closed') && !pressed.current) {
               event.preventDefault();
               event.stopPropagation();
             } else onSubmitCapture?.(event);

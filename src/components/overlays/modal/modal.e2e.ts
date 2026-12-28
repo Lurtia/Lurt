@@ -491,6 +491,21 @@ test('runs its action once however often it is pressed', async ({ page }) => {
   await expect(button(page, 'Rename')).toBeFocused();
 });
 
+test('submits a form with a button that also closes it', async ({ page }) => {
+  await openStory(page, 'overlays-modal--submit-and-close');
+  const field = page.getByRole('textbox', { name: 'Name' });
+  for (const [name, submit] of [
+    ['Atlas', () => button(page, 'Save').click()],
+    ['Borealis', () => field.press('Enter')],
+  ] as const) {
+    await button(page, 'Edit').click();
+    await field.fill(name);
+    await submit();
+    await expect(page.locator('output')).toHaveText(name);
+    await expect(dialog(page)).toHaveCount(0);
+  }
+});
+
 test('closes one layer at a time when nested', async ({ page }) => {
   await openStory(page, 'overlays-modal--nested');
   await button(page, 'Edit project').click();

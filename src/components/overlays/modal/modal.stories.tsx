@@ -382,3 +382,36 @@ function Rename() {
 
 /** A form as the dialog itself. It cannot be sent again while it closes. */
 export const Form: Story = { render: () => <Rename /> };
+
+function SaveAndClose() {
+  const [saved, setSaved] = useState('');
+  return (
+    <div className="flex items-center gap-3">
+      <Modal type="form">
+        <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit</ModalTrigger>
+        <ModalContent
+          title="Edit name"
+          actions={
+            <ModalClose render={<Button type="submit" form="edit-name" size="md" />}>
+              Save
+            </ModalClose>
+          }
+        >
+          <form
+            id="edit-name"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSaved(String(new FormData(event.currentTarget).get('name')));
+            }}
+          >
+            <TextField size="md" label="Name" name="name" />
+          </form>
+        </ModalContent>
+      </Modal>
+      <output className="text-body-sm text-text-muted">{saved}</output>
+    </div>
+  );
+}
+
+/** The button both submits the form and closes the modal. */
+export const SubmitAndClose: Story = { render: () => <SaveAndClose /> };
