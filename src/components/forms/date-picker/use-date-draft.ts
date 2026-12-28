@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 
-export type Problem = 'invalid' | 'unavailable' | null;
+/** Why a value that was read cannot be picked. */
+export type Refusal = 'unavailable' | 'unavailableInRange';
+
+export type Problem = 'invalid' | Refusal | null;
 
 /**
  * What is being typed into the field of a date, over the text of its value. It
@@ -14,7 +17,7 @@ export function useDateDraft<Value>({
   emptyKey,
   formatted,
   parse,
-  available,
+  refusal,
   yearOf,
 }: {
   /** Changes when the value does; a draft over another value is dropped. */
@@ -23,7 +26,7 @@ export function useDateDraft<Value>({
   emptyKey: string;
   formatted: string;
   parse: (text: string) => Value | null;
-  available: (value: Value) => boolean;
+  refusal: (value: Value) => Refusal | null;
   /** The year that has to be written for the calendar to follow the typing. */
   yearOf: (value: Value) => number;
 }) {
@@ -35,7 +38,8 @@ export function useDateDraft<Value>({
     if (!text.trim()) return { value: null, problem: null };
     const value = parse(text);
     if (value === null) return { value: null, problem: 'invalid' };
-    return available(value) ? { value, problem: null } : { value: null, problem: 'unavailable' };
+    const problem = refusal(value);
+    return { value: problem ? null : value, problem };
   };
   const now = current ? read(current.text) : null;
   const complete = (text: string, value: Value) => text.includes(String(yearOf(value)));

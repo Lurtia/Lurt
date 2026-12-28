@@ -81,6 +81,8 @@ export interface TimeFieldProps
  * A field for a time of day, which can be typed into or picked from a
  * `TimePicker` that its clock button opens. It submits "HH:mm" under its `name`,
  * which is also what a `Form` and the `validate` of a `Field` get, or `''`.
+ * Once the field is left, what was typed and cannot be taken is said under it,
+ * in the words of `labels`; an `error` of your own goes before that.
  */
 export function TimeField({
   value: controlled,
@@ -113,6 +115,7 @@ export function TimeField({
   onKeyDown,
   onBlur,
   onClick,
+  error,
   ...props
 }: TimeFieldProps) {
   const format = useTimeFormat(locale, hourCycle);
@@ -143,6 +146,12 @@ export function TimeField({
     validate(message);
   }, [message]);
 
+  // The value the field was left with after typing: what is wrong with that is
+  // said under the field, until it is typed in or picked again.
+  const [left, setLeft] = useState<{ value: string | null } | null>(null);
+  if (left && left.value !== value) setLeft(null);
+  const shownProblem = left?.value === value && message ? message : undefined;
+
   // The text is written for the reader: this is what is submitted and validated.
   const submitted = minutes === null ? '' : fromMinutes(minutes);
   const entry = useRef<HTMLInputElement>(null);
@@ -155,15 +164,18 @@ export function TimeField({
   const hidden = useFormReset(entry, () => {
     setOwn(defaultValue);
     setDraft(null);
+    setLeft(null);
   });
 
   const choose = (next: number | null) => {
     setDraft(null);
+    setLeft(null);
     validate(problem('', next));
     setValue(next === null ? null : fromMinutes(next));
   };
 
   const onText = (next: string) => {
+    setLeft(null);
     const time = next.trim() ? read(next) : null;
     validate(problem(next, time ?? minutes));
     // A whole time, or nothing, is taken at once; the rest when the field is left.
@@ -180,9 +192,13 @@ export function TimeField({
   const commit = () => {
     if (!typing) return;
     const time = draft.text.trim() ? read(draft.text) : null;
-    if (time !== null) return choose(time);
+    if (time !== null) {
+      choose(time);
+      return setLeft({ value: fromMinutes(time) });
+    }
     // What cannot be read stays, to be put right, and is no time.
     setDraft(draft.text.trim() ? { text: draft.text, value: null } : null);
+    setLeft({ value: null });
     validate(problem(draft.text, null));
     setValue(null);
   };
@@ -222,6 +238,8 @@ export function TimeField({
       disabled={disabled}
       readOnly={readOnly}
       placeholder={placeholder}
+      error={error ?? shownProblem}
+      aria-invalid={shownProblem ? true : props['aria-invalid']}
       autoComplete="off"
       // A sheet is for a phone, whose keyboard would cover it.
       inputMode={sheet ? 'none' : hourCycle === 'h12' ? 'text' : 'numeric'}

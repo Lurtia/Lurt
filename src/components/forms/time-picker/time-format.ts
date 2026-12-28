@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+
+import { useLocale } from '../../../lib/use-locale';
 
 /** `h23` shows 00:00 to 23:59, `h12` shows 12:00 AM to 11:59 PM. */
 export type HourCycle = 'h23' | 'h12';
@@ -127,18 +129,8 @@ export function createTimeFormat(locale: string | undefined, hourCycle: HourCycl
   };
 }
 
-const noSubscription = () => () => {};
-
-/**
- * The server does not know the visitor's locale, so both sides of hydration
- * write American English, and the visitor's locale follows.
- */
+/** The format in `locale`, or else in the visitor's: see `useLocale`. */
 export function useTimeFormat(locale: string | undefined, hourCycle: HourCycle): TimeFormat {
-  const hydrated = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-  const used = locale ?? (hydrated ? undefined : 'en-US');
+  const used = useLocale(locale);
   return useMemo(() => createTimeFormat(used, hourCycle), [used, hourCycle]);
 }
