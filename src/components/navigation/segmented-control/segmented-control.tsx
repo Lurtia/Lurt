@@ -19,7 +19,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
-import { useIndicator } from '../../../lib/use-indicator';
+import { useSegmentPill } from './use-segment-pill';
 
 /** Segments are 24, 32 or 40px high. */
 export type SegmentedControlSize = 'sm' | 'md' | 'lg';
@@ -43,13 +43,6 @@ export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'c
    * @default false
    */
   fullWidth?: boolean;
-}
-
-/** Moves the pill to where it now belongs without sliding there; its fade stays. */
-function snap(pill: HTMLElement) {
-  pill.style.transitionProperty = 'opacity';
-  void getComputedStyle(pill).translate;
-  pill.style.transitionProperty = '';
 }
 
 /**
@@ -77,33 +70,16 @@ export function SegmentedControl({
   // null, not undefined: nothing selected is still a value the group is given.
   const selected = (controlled ? value : (uncontrolled ?? null)) as string;
 
-  const { ref, style, hidden } = useIndicator<HTMLDivElement>('[data-checked]');
-  useImperativeHandle(forwardedRef, () => ref.current!, [ref]);
+  const ref = useRef<HTMLDivElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
 
-  // A control inside a hidden panel measures as nothing: no pill until it shows,
-  // or it would grow out of the corner.
-  const sliding =
-    style !== undefined &&
-    parseFloat((style as Record<string, string>)['--indicator-width'] ?? '0') > 0;
+  const { pillRef, measured: sliding, hidden } = useSegmentPill(ref);
 
   // A first selection made after mounting fades its pill in.
   const [startedEmpty, setStartedEmpty] = useState(false);
   useLayoutEffect(() => {
     setStartedEmpty(!ref.current?.querySelector('[data-checked]'));
-  }, [ref]);
-
-  // The pill slides from one selection to the next. When the segment itself
-  // moved or resized (a new label, a narrower window, one more segment), its
-  // label is already there, so the pill goes with it at once.
-  const pill = useRef<HTMLSpanElement>(null);
-  const previous = useRef<Element | null>(null);
-  const position = style && Object.values(style).join(' ');
-  useLayoutEffect(() => {
-    const checked = ref.current?.querySelector('[data-checked]') ?? null;
-    const appearing = previous.current === null;
-    if (pill.current && checked && (appearing || checked === previous.current)) snap(pill.current);
-    previous.current = checked;
-  }, [ref, position, hidden]);
+  }, []);
 
   // The inputs reset themselves with their form; the selection has to follow.
   useEffect(() => {
@@ -170,15 +146,16 @@ export function SegmentedControl({
       >
         {sliding ? (
           <span
-            ref={pill}
+            ref={pillRef}
             aria-hidden
             className={cn(
-              'motion-indicator -z-10 rounded-[20px] bg-accent',
+              // Placed by useSegmentPill; only the fade is a transition.
+              'absolute top-0 left-0 -z-10 rounded-[20px] bg-accent',
+              'motion-fade data-hidden:opacity-0',
               // Under reduced motion and in forced colours the segments show it.
               'motion-reduce:hidden forced-colors:hidden',
               startedEmpty && 'starting:opacity-0',
             )}
-            style={style}
             data-hidden={hidden || undefined}
           />
         ) : null}
