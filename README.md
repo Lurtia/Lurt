@@ -102,7 +102,7 @@ The value of both editors is Markdown. A mention is stored as `[@Name](mention:i
 
 **Touch screens.** Where the pointer is a finger (`pointer: coarse`), controls are at least 44px to press: the small ones keep their size and get a larger hit area, fields and list rows grow.
 
-**Phones.** `<SheetOnPhonesProvider>` around the app presents popovers, menus, selects and dialogs as a sheet from the bottom edge on screens under 40rem; `sheetOnPhones` on one of them says yes or no for that one.
+**Phones.** `<SheetOnPhonesProvider>` around the app presents popovers, menus, selects, pickers, the command palette and dialogs as a sheet from the bottom edge on screens under 40rem; `sheetOnPhones` on one of them says yes or no for that one.
 
 **Content Security Policy.** Lurt works under one, with or without a nonce: see [docs/csp.md](docs/csp.md).
 

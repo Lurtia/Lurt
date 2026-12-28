@@ -243,3 +243,27 @@ export const LongContent: Story = {
     </div>
   ),
 };
+
+function OfflineActions() {
+  const [offline, setOffline] = useState(true);
+  const reason = offline ? 'Needs a connection' : undefined;
+  return (
+    <div className="flex min-h-40 flex-wrap items-center justify-center gap-3 rounded-xl bg-surface p-6">
+      <Button variant="ghost" onClick={() => setOffline(!offline)}>
+        {offline ? 'Go online' : 'Go offline'}
+      </Button>
+      <Button size="md" unavailable={reason}>
+        Save changes
+      </Button>
+      <Button size="md" variant="secondary" unavailable={reason}>
+        Invite
+      </Button>
+      <IconButton size="md" variant="outline" aria-label="Add file" unavailable={reason}>
+        <Plus />
+      </IconButton>
+    </div>
+  );
+}
+
+/** Buttons that say why they cannot be used, and keep their place in the Tab order. */
+export const Unavailable: Story = { render: () => <OfflineActions /> };

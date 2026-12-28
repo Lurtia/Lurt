@@ -53,7 +53,7 @@ describe('Menu', () => {
     expect(screen.getByRole('menu', { name: 'Options' })).toHaveClass('motion-pop', 'w-62');
 
     const item = screen.getByRole('menuitem', { name: /New file/ });
-    expect(item).toHaveClass('h-10', 'motion-state', 'text-body-md', 'text-text');
+    expect(item).toHaveClass('min-h-10', 'motion-state', 'text-body-md', 'text-text');
     expect(item).toHaveTextContent('⌘N');
     await userEvent.click(item);
     expect(onClick).toHaveBeenCalledOnce();

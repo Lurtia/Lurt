@@ -1,5 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { File, FileText, Folder, Image, Moon, Plus, Upload, UserPlus } from 'lucide-react';
+import {
+  Archive,
+  File,
+  FileText,
+  Folder,
+  Image,
+  Moon,
+  Plus,
+  Upload,
+  User,
+  UserPlus,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { Button } from '../../forms/button';
@@ -9,6 +20,7 @@ import {
   CommandPalette,
   type CommandPaletteCommands,
   type CommandPaletteProps,
+  type CommandPaletteStep,
 } from './command-palette';
 
 const invite = { value: 'invite', label: 'Invite people', icon: <UserPlus /> };
@@ -283,4 +295,57 @@ export const InModal: Story = {
       </ModalContent>
     </Modal>
   ),
+};
+
+const people = [
+  { value: 'anna', label: 'Anna Kowalska', description: 'anna@example.com', icon: <User /> },
+  { value: 'jan', label: 'Jan Nowak', description: 'jan@example.com', icon: <User /> },
+  {
+    value: 'piotr',
+    label: 'Piotr Zieliński',
+    unavailable: 'Not a member of this team',
+    icon: <User />,
+  },
+];
+
+const stepCommands: CommandPaletteCommands = [
+  {
+    label: 'Issue',
+    commands: [
+      { value: 'assign', label: 'Assign to…', icon: <UserPlus />, step: 'people' },
+      {
+        value: 'move',
+        label: 'Move to project…',
+        icon: <Folder />,
+        step: 'projects',
+      },
+      {
+        value: 'new',
+        label: 'New issue',
+        description: 'In the current team',
+        icon: <Plus />,
+        shortcut: 'C',
+      },
+      {
+        value: 'archive',
+        label: 'Archive issue',
+        icon: <Archive />,
+        unavailable: 'Needs a connection',
+      },
+    ],
+  },
+];
+
+const paletteSteps: CommandPaletteStep[] = [
+  { value: 'people', label: 'Assign', placeholder: 'Find a person…', commands: people },
+  { value: 'projects', label: 'Move', placeholder: 'Find a project…', commands: found },
+];
+
+/**
+ * Commands that lead to a list of their own, with a line under them or the
+ * reason they cannot be run.
+ */
+export const Steps: Story = {
+  args: { commands: stepCommands, steps: paletteSteps },
+  render: (args) => <Page {...args} />,
 };

@@ -19,6 +19,8 @@ const story = 'overlays-sheetonphones--playground';
 const popups = [
   { name: 'menu', trigger: 'Menu', popup: '[role=menu]' },
   { name: 'popover', trigger: 'Popover', popup: '[role=dialog]' },
+  { name: 'picker', trigger: 'Picker', popup: '[data-picker]' },
+  { name: 'command palette', trigger: 'Commands', popup: '[role=dialog]' },
   { name: 'modal', trigger: 'Modal', popup: '[role=dialog]' },
   { name: 'alert dialog', trigger: 'Alert dialog', popup: '[role=alertdialog]' },
 ] as const;

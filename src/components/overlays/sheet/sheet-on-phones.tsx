@@ -14,9 +14,9 @@ export interface SheetOnPhonesProviderProps {
 }
 
 /**
- * Every popover, menu, select and dialog inside it comes up as a sheet from the
- * bottom of the screen on a phone, where the window is narrower than 40rem
- * (640px). On a wider screen nothing changes. `sheetOnPhones` on one of them
+ * Every popover, menu, select, picker, command palette and dialog inside it
+ * comes up as a sheet from the bottom of the screen on a phone, where the
+ * window is narrower than 40rem (640px). On a wider screen nothing changes. `sheetOnPhones` on one of them
  * says otherwise for that one.
  */
 export function SheetOnPhonesProvider({ enabled = true, children }: SheetOnPhonesProviderProps) {

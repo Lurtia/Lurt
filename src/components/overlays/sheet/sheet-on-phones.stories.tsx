@@ -15,7 +15,9 @@ import {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from '../menu';
+import { CommandPalette } from '../command-palette';
 import { Modal, ModalClose, ModalContent, ModalTrigger } from '../modal';
+import { Picker } from '../picker';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover';
 import { SheetOnPhonesProvider } from './sheet-on-phones';
 
@@ -59,6 +61,31 @@ export const Playground: Story = {
             </MenuItem>
           </MenuContent>
         </Menu>
+
+        <Picker
+          label="Priority"
+          options={[
+            { value: 'high', label: 'High' },
+            { value: 'low', label: 'Low' },
+          ]}
+          trigger={
+            <Button variant="secondary" size="md">
+              Picker
+            </Button>
+          }
+        />
+
+        <CommandPalette
+          trigger={
+            <Button variant="secondary" size="md">
+              Commands
+            </Button>
+          }
+          commands={[
+            { id: 'new', label: 'New issue' },
+            { id: 'search', label: 'Search issues' },
+          ]}
+        />
 
         <Popover>
           <PopoverTrigger render={<Button variant="secondary" size="md" />}>Popover</PopoverTrigger>

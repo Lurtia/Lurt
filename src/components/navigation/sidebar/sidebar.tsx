@@ -27,6 +27,7 @@ import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Presence } from '../../../lib/presence';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '../../data/collapsible';
+import { useUnavailable } from '../../overlays/tooltip/use-unavailable';
 import { SidebarActions, SidebarTrailing, type SidebarActionVisibility } from './sidebar-action';
 import {
   closedPanelSelector,
@@ -540,7 +541,7 @@ export function SidebarGroup({
   const focusFirst = useCallback(() => {
     header.current
       ?.closest('[data-sidebar-group]')
-      ?.querySelector<HTMLElement>('[data-sidebar-row] > :is(a[href], button:not(:disabled))')
+      ?.querySelector<HTMLElement>('[data-sidebar-row] > :is(a, button:not(:disabled))')
       ?.focus();
   }, []);
   // The header as a whole goes, with no action left to say so.
@@ -667,6 +668,13 @@ export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'c
    */
   disabled?: boolean;
   /**
+   * Why the item cannot be used now, such as "Needs a connection". It stays in
+   * the Tab order, leads nowhere, and says why: under hover, keyboard focus or a
+   * press, and to screen readers. The button beside a link with nested items
+   * still works. `disabled` takes precedence.
+   */
+  unavailable?: string;
+  /**
    * SidebarItems nested under this one, which it shows and hides. With `href` or
    * `render` the item stays a link and a button beside it opens them; otherwise
    * the item itself does. The rail shows none of them.
@@ -704,6 +712,7 @@ export function SidebarItem({
   actionVisibility = 'always',
   value,
   disabled = false,
+  unavailable,
   items,
   open: openProp,
   defaultOpen = false,
@@ -722,18 +731,27 @@ export function SidebarItem({
   const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = selected === key;
   const tag = href !== undefined && !disabled ? 'a' : 'button';
+  const reason = disabled ? undefined : unavailable;
+  const why = useUnavailable(reason, {
+    placement: 'inline-end',
+    describedBy: props['aria-describedby'],
+  });
+  const blocked = Boolean(reason);
   const hasBadge = badge !== undefined && badge !== null && badge !== false;
 
   const branch = items !== undefined && items !== null && items !== false;
   // A link keeps navigating, so the nested items get a button of their own.
   const ownToggle = branch && (href !== undefined || Boolean(render));
   const rowToggle = branch && !ownToggle;
+  // Where the row itself opens and closes them, that is what cannot be used.
+  const stuck = rowToggle && blocked;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
   // The floating rail shows no nested items; a docked one keeps them.
   const tucked = collapsed && !docked;
   const shown = branch && open && !tucked;
   const setOpen = (next: boolean) => {
+    if (stuck) return;
     // Opening them opens the sidebar.
     if (next && tucked) setCollapsed(false);
     if (next === open) return;
@@ -773,7 +791,7 @@ export function SidebarItem({
       event.preventDefault();
       setOpen(true);
     } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
-      if (shown && !disabled) setOpen(false);
+      if (shown && !disabled && !stuck) setOpen(false);
       else if (parent) parent.focusRow();
       else return;
       event.preventDefault();
@@ -800,7 +818,13 @@ export function SidebarItem({
     defaultTagName: tag,
     props: mergeProps<'a'>(
       {
-        ...(tag === 'a' ? { href } : { type: 'button', disabled }),
+        ...(tag === 'a'
+          ? // Without `href` it leads nowhere, and stays the element that had focus.
+            // A router link keeps its own.
+            blocked && !render
+            ? { role: 'link', tabIndex: 0 }
+            : { href }
+          : { type: 'button', disabled }),
         ...(branch && {
           id: itemId,
           // What focus goes back to when the nested items close around it.
@@ -812,7 +836,7 @@ export function SidebarItem({
           ((event: KeyboardEvent<HTMLAnchorElement>) => void) | undefined,
         onClick: (event: MouseEvent<HTMLAnchorElement>) => {
           // It opens and closes, and is no page of its own.
-          if (rowToggle) return;
+          if (rowToggle || blocked) return;
           // A link opened in another tab leaves this page current.
           const link = event.currentTarget;
           const elsewhere =
@@ -847,6 +871,7 @@ export function SidebarItem({
           // Under the pointer on an action the row is still the one pointed at.
           !filled &&
             !disabled &&
+            !blocked &&
             !collapsed &&
             hasAction && [
               'group-has-[[data-sidebar-actions]:hover]/sidebar-row:bg-surface-hover',
@@ -863,7 +888,7 @@ export function SidebarItem({
               'forced-colors:after:absolute forced-colors:after:inset-0 forced-colors:after:rounded-[inherit]',
               'forced-colors:after:border-[CanvasText] forced-colors:hover:after:border',
             ],
-          disabled && 'cursor-not-allowed',
+          (disabled || blocked) && 'cursor-not-allowed',
           filled
             ? [
                 // The pill of the nav is the fill; this one covers until it is
@@ -880,10 +905,16 @@ export function SidebarItem({
               ]
             : disabled
               ? 'text-disabled-text'
-              : cn(
-                  'text-text-muted hover:bg-surface-hover hover:text-text active:bg-surface-pressed',
-                  collapsed && 'focus-visible:bg-surface-hover focus-visible:text-text',
-                ),
+              : blocked
+                ? cn(
+                    'text-disabled-text forced-colors:text-[GrayText]',
+                    // The pill of the rail lies over the page: it needs a fill.
+                    collapsed && 'hover:bg-surface-hover focus-visible:bg-surface-hover',
+                  )
+                : cn(
+                    'text-text-muted hover:bg-surface-hover hover:text-text active:bg-surface-pressed',
+                    collapsed && 'focus-visible:bg-surface-hover focus-visible:text-text',
+                  ),
           className,
         ),
         ...(depth > 0 && { style: { '--sidebar-depth': depth } as CSSProperties }),
@@ -953,11 +984,15 @@ export function SidebarItem({
                 <BranchChevron open={shown} />
               </span>
             ) : null}
+            {why.description}
           </>
         ),
         ...(!disabled && { 'data-rail-item': '' }),
       },
-      { ...props, ...(disabled && { onClick: undefined }) },
+      mergeProps<'a'>(
+        { ...props, ...((disabled || blocked) && { onClick: undefined }) },
+        (why.props ?? {}) as useRender.ElementProps<'a'>,
+      ),
     ),
   });
 
@@ -1030,6 +1065,7 @@ export function SidebarItem({
       >
         {item}
         {trailing}
+        {why.hint}
       </li>
     );
   }
@@ -1046,6 +1082,7 @@ export function SidebarItem({
           >
             {rowToggle && !disabled ? <CollapsibleTrigger render={item} /> : item}
             {trailing}
+            {why.hint}
           </div>
           <SidebarBranchContext value={branchState}>
             {/* Kept while closed: it says whether the current page is inside. */}
