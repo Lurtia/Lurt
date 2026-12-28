@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '../../../lib/motion-timing';
+import { changesHeight } from '../changes-height';
 import type { OverlayPlacement } from '../types';
 import type { createFade } from './popover-fade';
 
@@ -26,6 +27,7 @@ export function fitPopup(
   const root = popup.getRootNode() as Document;
 
   let previous = 0;
+  let following = false;
 
   // Gives the body the height of its content, so that a change of it eases, and
   // lets it scroll when the popup cannot grow that far.
@@ -60,7 +62,7 @@ export function fitPopup(
     const tooTall = height > limit + 0.5;
     // No taller than can be seen: easing towards more would be over in an instant,
     // and easing back from it would start late and end in a snap.
-    body.style.height = `${tooTall ? limit : height}px`;
+    body.style.height = tooTall ? `${limit}px` : following ? '' : `${height}px`;
     body.toggleAttribute('data-scrollable', tooTall);
     // Clips what has not got its room yet, while the height eases, and what is
     // fading out of a panel that gets shorter.
@@ -78,6 +80,18 @@ export function fitPopup(
       else if (active && content.contains(active)) active.scrollIntoView({ block: 'nearest' });
     }
   };
+
+  // Content that eases its own height, such as a month with another number of
+  // weeks, is followed: an easing of the body's would start over on every frame
+  // and only begin when the content has arrived. These events come before the
+  // content has moved, so the body is not resized under its ResizeObserver.
+  const follows = (event: TransitionEvent) => {
+    if (event.propertyName !== 'height') return;
+    following = changesHeight(content);
+    measure();
+  };
+  const transitions = ['transitionrun', 'transitionend', 'transitioncancel'] as const;
+  for (const type of transitions) content.addEventListener(type, follows);
 
   const findTrigger = () =>
     openTrigger
@@ -179,6 +193,7 @@ export function fitPopup(
 
   return () => {
     popup.removeEventListener('focusin', remember);
+    for (const type of transitions) content.removeEventListener(type, follows);
     hold(undefined);
     move++;
     detach();

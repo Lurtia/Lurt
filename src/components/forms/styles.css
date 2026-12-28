@@ -747,3 +747,83 @@
     opacity: 0;
   }
 }
+
+/* A month of a calendar (31). The one that is left slides out on its side as the
+   new one comes in from the other; one that is asked for again on the way turns
+   round where it is. --calendar-side says where a month that leaves is (-1
+   before, 1 after the one shown), --calendar-from where a new one comes from.
+   Right to left, later months are on the left. Without motion they cross-fade. */
+@utility motion-calendar-month {
+  --calendar-flip: 1;
+  translate: 0px;
+  transition-property: translate, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-enter] {
+    @starting-style {
+      opacity: 0;
+      translate: calc(var(--calendar-from) * var(--calendar-flip) * 100%);
+    }
+  }
+
+  &[data-state='leaving'] {
+    opacity: 0;
+    translate: calc(var(--calendar-side) * var(--calendar-flip) * 100%);
+  }
+
+  @variant rtl {
+    --calendar-flip: -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-enter] {
+      @starting-style {
+        translate: 0px;
+      }
+    }
+
+    &[data-state='leaving'] {
+      translate: 0px;
+    }
+  }
+}
+
+/* The height of a calendar between months of four, five and six weeks. */
+@utility motion-calendar-height {
+  transition-property: height;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The band of a date range along one week. It grows and shrinks from where the
+   range is: an empty one has no width at the side the range is on, --band-rest.
+   Without motion it keeps its place and only fades. */
+@utility motion-range-band {
+  inset-inline-start: var(--band-start);
+  width: var(--band-width);
+  transition-property: inset-inline-start, width, opacity, border-radius;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-empty] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-empty] {
+      inset-inline-start: var(--band-rest);
+      width: 0px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
