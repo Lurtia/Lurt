@@ -197,3 +197,43 @@
     transition-property: opacity;
   }
 }
+
+/* A choice chip: motion-state, plus the padding, which gives way to the tick.
+   Without motion the padding changes at once, but only after the tick has faded
+   when it is going. */
+@utility motion-chip {
+  transition-property: color, background-color, outline-color, box-shadow, padding;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+      var(--lurt-duration-quick), 0s;
+    transition-delay: 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
+
+    &[data-pressed] {
+      transition-delay: 0s;
+    }
+  }
+}
+
+/* The tick of a choice chip: it makes room and fades in as the chip is selected. */
+@utility motion-chip-check {
+  transition-property: opacity, width, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: var(--lurt-duration-quick), 0s, 0s;
+    transition-delay: 0s, var(--lurt-duration-quick), var(--lurt-duration-quick);
+
+    [data-pressed] > & {
+      transition-delay: 0s;
+    }
+  }
+}

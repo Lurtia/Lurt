@@ -56,3 +56,34 @@ export const tagVariants = cva(
     defaultVariants: { tone: 'neutral', size: 'sm' },
   },
 );
+
+/** The classes of a `ChoiceChip`. It is selected with `data-pressed`. */
+export const choiceChipVariants = cva(
+  [
+    'group/chip inline-flex max-w-full shrink-0 cursor-pointer select-none items-center justify-center overflow-clip whitespace-nowrap rounded-full align-middle outline-hidden motion-chip',
+    'pe-3.5 ps-3.5 data-pressed:ps-2.5',
+    'bg-row text-text not-data-disabled:hover:bg-row-hover not-data-disabled:active:bg-neutral-soft',
+    'data-pressed:not-data-disabled:bg-accent data-pressed:not-data-disabled:text-on-accent',
+    'data-pressed:not-data-disabled:hover:bg-accent-hover data-pressed:not-data-disabled:active:bg-accent-pressed',
+    'data-disabled:cursor-not-allowed data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
+    'focus-visible:shadow-focus-accent',
+    // Forced colours drop fills and shadows: an edge, the highlight colours for
+    // a selected chip, and the focus ring clear of them.
+    'forced-colors:outline-solid forced-colors:outline-1 forced-colors:-outline-offset-1',
+    // Important, so that they also hold under the pointer and while pressed.
+    // Unadjusted, or the label gets a backplate of the page's colour behind it.
+    'forced-colors:data-pressed:not-data-disabled:forced-color-adjust-none',
+    'forced-colors:data-pressed:not-data-disabled:bg-[Highlight]! forced-colors:data-pressed:not-data-disabled:text-[HighlightText]!',
+    'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-[Highlight]',
+    'forced-colors:data-disabled:text-[GrayText] forced-colors:data-disabled:outline-[GrayText]',
+  ],
+  {
+    variants: {
+      size: {
+        sm: 'h-7 text-label-sm',
+        md: 'h-8 text-label-md',
+      },
+    },
+    defaultVariants: { size: 'sm' },
+  },
+);
