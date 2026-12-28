@@ -17,7 +17,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { EaseHeight } from './ease-height';
-import { FocusRescue } from './focus-rescue';
+import { FocusRescue, useFocusKeeper } from './focus-rescue';
 
 /** The Figma "Type" property. */
 export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
@@ -142,6 +142,7 @@ export function ModalContent({
   const descriptionRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const focusKeeper = useFocusKeeper();
   const hasDescription = has(description);
   const hasBody = has(children);
   const hasActions = has(actions);
@@ -198,7 +199,7 @@ export function ModalContent({
           )}
         >
           {finalFocus === false ? null : <FocusRescue opener={opener} />}
-          <div className="flex items-center">
+          <div ref={focusKeeper} className="flex items-center">
             <Presence present={type === 'danger' && has(icon)}>
               <span
                 aria-hidden

@@ -13,6 +13,7 @@ import {
   expectSmooth,
   expectTargetSize,
   openStory,
+  pressTab,
   recordMotion,
   settle,
   tabTo,
@@ -253,6 +254,17 @@ test('leaves a picture of a removed row that cannot be used', async ({ page }) =
   ).toEqual({ inert: true, hidden: 'true', ids: 0, inForm: false, value: 'Lurtia' });
   await expect(page.getByRole('textbox', { name: 'Company' })).toHaveCount(0);
   await expect(ghost).toHaveCount(0);
+});
+
+test('keeps focus in the dialog when a button removes itself', async ({ page }) => {
+  await openProfile(page);
+  await box(page, 'Came from the list').click();
+  await button(page, 'Back').focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toBeFocused();
+  await expect(button(page, 'Back')).toHaveCount(0);
+  await pressTab(page);
+  await expect(button(page, 'Close')).toBeFocused();
 });
 
 test('does not jump when a dialog scrolled to its end loses a row', async ({ page }) => {

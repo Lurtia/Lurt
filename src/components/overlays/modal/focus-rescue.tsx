@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, type RefObject } from 'react';
 
 const focusable = 'a[href], button, input, select, textarea, [tabindex]';
 
@@ -12,6 +12,35 @@ function focusWithin(scope: HTMLElement) {
     if (element.ownerDocument.activeElement === element) return true;
   }
   return false;
+}
+
+/**
+ * Keeps focus in the dialog when what had it there is removed, such as a "Back"
+ * button on the first step: Firefox and Safari report nothing then, and it is
+ * left on <body>. Give the returned ref to a direct child of the popup.
+ */
+export function useFocusKeeper() {
+  return useCallback((child: HTMLElement | null) => {
+    const popup = child?.parentElement;
+    if (!popup) return;
+
+    let last: Element | null = null;
+    const remember = (event: Event) => {
+      last = event.target as Element;
+    };
+    popup.addEventListener('focusin', remember);
+    const mutation = new MutationObserver(() => {
+      const { activeElement, body } = popup.ownerDocument;
+      // Without the option, a dialog taller than the screen would scroll.
+      if (last && !last.isConnected && activeElement === body) popup.focus({ preventScroll: true });
+    });
+    mutation.observe(popup, { subtree: true, childList: true });
+
+    return () => {
+      popup.removeEventListener('focusin', remember);
+      mutation.disconnect();
+    };
+  }, []);
 }
 
 /**
@@ -42,8 +71,10 @@ export function FocusRescue({ opener }: { opener: RefObject<Element | null> }) {
         // With none left, the whole view was replaced and focus is not ours.
         const stand = around[0];
         if (!stand) return;
-        stand.setAttribute('tabindex', '-1');
-        stand.addEventListener('blur', () => stand.removeAttribute('tabindex'), { once: true });
+        if (!stand.hasAttribute('tabindex')) {
+          stand.setAttribute('tabindex', '-1');
+          stand.addEventListener('blur', () => stand.removeAttribute('tabindex'), { once: true });
+        }
         stand.focus();
       });
     };
