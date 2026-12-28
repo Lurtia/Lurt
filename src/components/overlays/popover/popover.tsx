@@ -63,7 +63,8 @@ export interface PopoverContentProps extends Omit<
   /** Moves the panel along the side of the trigger. @default 0 */
   alignOffset?: number;
   /**
-   * What the panel stands by, such as the whole field around a trigger in it.
+   * What the panel stands by, where that is not the trigger: such as the whole
+   * field around a button that opens it.
    * @default the trigger
    */
   anchor?: BasePopover.Positioner.Props['anchor'];
@@ -111,8 +112,8 @@ export function PopoverContent({
         // Its trigger scrolled out of sight: what is left of it stays out of the way.
         className="z-modal motion-popover-move data-anchor-hidden:pointer-events-none"
         side={held ?? placement}
-        align={align}
         anchor={anchor}
+        align={align}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         arrowPadding={24}
