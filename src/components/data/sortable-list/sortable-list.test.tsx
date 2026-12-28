@@ -216,6 +216,23 @@ describe('SortableList', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('drops the item when the release never reaches the page', async () => {
+    render(<Example />);
+    const row = handle('Design').closest('li')!;
+    const at = (clientY: number, buttons: number) => ({
+      pointerId: 1,
+      isPrimary: true,
+      button: 0,
+      buttons,
+      clientY,
+    });
+    fireEvent.pointerDown(handle('Design'), at(0, 1));
+    fireEvent.pointerMove(window, at(20, 1));
+    expect(row).toHaveAttribute('data-lifted');
+    fireEvent.pointerMove(window, at(30, 0));
+    await waitFor(() => expect(row).not.toHaveAttribute('data-lifted'));
+  });
+
   it('turns off as a whole, or item by item', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Example disabled />);
@@ -246,7 +263,9 @@ describe('SortableList', () => {
       </Modal>,
     );
     // After the dialog has taken focus in.
-    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement));
+    await waitFor(() =>
+      expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement),
+    );
     handle('Design').focus();
     await user.keyboard(' {Escape}');
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -256,9 +275,7 @@ describe('SortableList', () => {
 
   it('speaks other words', async () => {
     const user = userEvent.setup();
-    render(
-      <Example labels={{ handle: 'Przenieś', pickedUp: (item) => `Podniesiono ${item}` }} />,
-    );
+    render(<Example labels={{ handle: 'Przenieś', pickedUp: (item) => `Podniesiono ${item}` }} />);
     screen.getByRole('button', { name: 'Przenieś Design' }).focus();
     await user.keyboard(' ');
     expect(said()).toBe('Podniesiono Design');
@@ -270,7 +287,13 @@ describe('SortableList', () => {
     const item = createRef<HTMLLIElement>();
     const onClickCapture = vi.fn();
     render(
-      <SortableList ref={list} aria-label="Tasks" className="max-w-sm" data-x="1" onClickCapture={onClickCapture}>
+      <SortableList
+        ref={list}
+        aria-label="Tasks"
+        className="max-w-sm"
+        data-x="1"
+        onClickCapture={onClickCapture}
+      >
         <SortableItem ref={item} value="a" className="min-h-10" data-y="2">
           Design
         </SortableItem>
