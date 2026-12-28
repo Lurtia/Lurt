@@ -1,12 +1,13 @@
 'use client';
 
 import { Field } from '@base-ui/react/field';
-import type { ReactNode, Ref } from 'react';
+import { useContext, type ReactNode, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
+import { InField } from './in-field';
 import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
@@ -38,6 +39,9 @@ const changing = (text: ReactNode) => (
  * Label, control and message of a field. The helper text and the error message
  * cross-fade in one spot; `Field.Error` shows what a `Form` or the browser's
  * validation reports.
+ *
+ * Inside a `Field` the control joins that field instead: its label, description
+ * and message are the field's, and `helper` and `error` are not shown.
  */
 export function FieldFrame({
   helper,
@@ -56,6 +60,15 @@ export function FieldFrame({
   // fade both ways: that message alone would come and go at once.
   const native = usePresence(!invalid);
   const messages = useErrorAnnouncement();
+  const joined = useContext(InField);
+
+  if (joined) {
+    return (
+      <div className={cn('flex w-full flex-col wrap-anywhere', className)}>
+        <InField value={null}>{children}</InField>
+      </div>
+    );
+  }
 
   return (
     <Field.Root
