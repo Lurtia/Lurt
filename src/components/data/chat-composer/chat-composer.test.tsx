@@ -547,6 +547,21 @@ describe('ChatComposer', () => {
       expect(pills()).toEqual([]);
     });
 
+    it('keeps a file off the browser while nothing can be attached', async () => {
+      const user = userEvent.setup();
+      const dataTransfer = { types: ['Files'], files: [file('a.txt')] };
+      const { rerender } = render(<ChatComposer disabled />);
+      expect(fireEvent.dragOver(box(), { dataTransfer })).toBe(false);
+      expect(fireEvent.drop(box(), { dataTransfer })).toBe(false);
+
+      rerender(<ChatComposer onSend={() => new Promise<void>(() => {})} />);
+      await user.type(box(), 'a{Enter}');
+      expect(fireEvent.dragOver(box(), { dataTransfer })).toBe(false);
+      expect(fireEvent.drop(box(), { dataTransfer })).toBe(false);
+      expect(form()).not.toHaveAttribute('data-dragging');
+      expect(pills()).toEqual([]);
+    });
+
     it('sends what it holds while read-only, but changes nothing', async () => {
       const user = userEvent.setup();
       const onSend = vi.fn(() => new Promise<void>(() => {}));

@@ -1,4 +1,4 @@
-import 'lurt/styles.css';
+import '@lurtia/lurt/styles.css';
 
 import type { ReactNode } from 'react';
 
