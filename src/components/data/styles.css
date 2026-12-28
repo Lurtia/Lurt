@@ -38,6 +38,25 @@
   }
 }
 
+/* A badge: motion-state, plus the padding, which is 1px wider with an outline. */
+@utility motion-badge {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, filter, translate, scale, rotate, transform, padding;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow, filter;
+  }
+}
+
 /* A tile in a segmented list (table row, accordion item). motion-state, plus the
    corners: they depend on the position, so sorting and removing change them. */
 @utility motion-tile {
