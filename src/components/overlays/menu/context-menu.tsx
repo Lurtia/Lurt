@@ -45,7 +45,7 @@ export function ContextMenuTrigger({
       tabIndex={0}
       {...props}
       className={cn(
-        'outline-none focus-visible:shadow-focus-accent',
+        'outline-none motion-state focus-visible:shadow-focus-accent',
         'forced-colors:focus-visible:[outline:2px_solid_Highlight]',
         className,
       )}

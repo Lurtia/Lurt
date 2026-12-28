@@ -33,8 +33,10 @@ const itemClass = (variant: MenuItemVariant, className?: string) =>
   cn(itemBase, itemVariants[variant], className);
 
 const slot = 'grid size-4 shrink-0 place-items-center [&_svg]:size-4';
-const trailingIcon =
-  'group-data-disabled/item:text-disabled-text forced-colors:group-data-disabled/item:text-[GrayText]';
+const trailingIcon = [
+  'motion-state group-data-disabled/item:text-disabled-text',
+  'forced-colors:group-data-disabled/item:text-[GrayText]',
+];
 
 interface ItemContentProps {
   /** A 16px icon before the label. */
