@@ -252,3 +252,77 @@
     }
   }
 }
+
+/* The tile of a checkbox (68). Its fill follows the checkbox inside: selected,
+   invalid and disabled, and the hover stays in the family of each. The corners
+   are transitioned too, for a tile that gains or loses a neighbour in a group.
+   Not motion-state, which leaves them out. */
+@utility checkbox-tile {
+  background-color: var(--lurt-row);
+  transition-property: background-color, border-radius;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+  isolation: isolate;
+
+  /* Over the overlay of the label, or it is not what a click on it hits. */
+  & [role='checkbox'] {
+    z-index: 1;
+  }
+
+  &:not(:has([role='checkbox'][data-disabled])) {
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--lurt-row-hover);
+      }
+    }
+
+    &:has([role='checkbox'][data-checked]) {
+      background-color: var(--lurt-row-selected);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--lurt-row-selected-hover);
+          /* The muted colour is under 4.5:1 on this fill: a step towards the
+             text, for the description and the meta. */
+          --lurt-text-muted: color-mix(
+            in srgb,
+            var(--lurt-text) 70%,
+            var(--lurt-row-selected-hover)
+          );
+        }
+      }
+    }
+
+    &:has([role='checkbox'][data-unchecked][data-invalid]) {
+      background-color: var(--lurt-danger-field);
+
+      /* The design has no hover for it: a step towards the red. */
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(in srgb, var(--lurt-danger-field), var(--lurt-danger) 8%);
+        }
+      }
+    }
+  }
+
+  /* Forced colours drop the fill, which is the tile's only edge. An outline
+     takes no room. */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    /* System colours cannot be blended. */
+    transition: none;
+
+    &:has([role='checkbox'][data-checked]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    &:has([role='checkbox'][data-disabled]) {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+  }
+}
