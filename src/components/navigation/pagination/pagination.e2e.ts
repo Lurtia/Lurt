@@ -251,6 +251,15 @@ test.describe('keyboard and focus', () => {
     }
   });
 
+  test('focus leaves a slot that turns into a gap', async ({ page }) => {
+    await openStory(page, motion);
+    await button(page, 'Jump to first').click();
+    await tabTo(page, button(page, 'Page 2'));
+    // A controlled page changed from elsewhere: the focus stays in the pager.
+    await button(page, 'Jump to last').dispatchEvent('click');
+    await expect(button(page, 'Page 12')).toBeFocused();
+  });
+
   test('an arrow that reaches the end keeps focus', async ({ page }) => {
     await openStory(page, playground, { args: { count: 2 } });
     await tabTo(page, button(page, 'Next page'));

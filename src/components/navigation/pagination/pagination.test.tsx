@@ -201,6 +201,13 @@ describe('keyboard', () => {
     expect(page(12)).toHaveFocus();
   });
 
+  it('leaves focus on a number that a new count does not change', () => {
+    const { rerender } = render(<Pagination count={12} page={1} />);
+    page(3).focus();
+    rerender(<Pagination count={30} page={1} />);
+    expect(page(3)).toHaveFocus();
+  });
+
   it('leaves focus alone outside the pager', () => {
     const { rerender } = render(
       <>

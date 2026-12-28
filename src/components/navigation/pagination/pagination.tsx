@@ -292,17 +292,22 @@ export function Pagination({
     });
   }
 
-  // A slot keeps its button, so after a step the focus would be on another
-  // page. It follows the current one instead. That also rescues it from a slot
-  // that a smaller `count` removes.
+  // A slot keeps its button, so after a step the focus may be on another page.
+  // It then follows the current one. That also rescues it from a slot that a
+  // smaller `count` removes.
   const list = useRef<HTMLUListElement>(null);
+  const drawn = useRef(items);
   useLayoutEffect(() => {
+    const before = drawn.current;
+    drawn.current = items;
     const focused = document.activeElement;
-    if (!list.current?.contains(focused) || !focused?.hasAttribute('data-slot')) return;
+    if (!list.current?.contains(focused)) return;
+    const slot = Array.from(list.current.querySelectorAll('[data-slot]')).indexOf(focused!);
+    if (slot === -1 || before[slot] === items[slot]) return;
     list.current
       .querySelector<HTMLElement>('[data-slot][aria-current]')
       ?.focus({ preventScroll: true });
-  }, [shown]);
+  });
 
   // Every item is as wide as the next, 36px unless the numbers need more, and
   // shrinks with the others when there is no room.
