@@ -8,8 +8,43 @@
   initial-value: 0%;
 }
 
+/* The check column of a table as it opens and closes, and how much of its
+   checkboxes shows. Registered, so that they can be transitioned and every row
+   follows. */
+@property --table-check-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --table-check-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 [data-slot='table'] {
   --table-text-muted: var(--lurt-text-muted);
+
+  transition:
+    --table-check-width var(--lurt-duration-base) var(--lurt-ease-standard),
+    --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+}
+
+/* Nothing changes size: the column is there at once, and is gone only after its
+   checkboxes have faded. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='table'] {
+    transition:
+      --table-check-width 0s,
+      --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  [data-slot='table']:not([data-selecting]) {
+    transition:
+      --table-check-width 0s linear var(--lurt-duration-base),
+      --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
 }
 
 /* On a selected row under the pointer, muted text on row-selected-hover is
