@@ -60,10 +60,13 @@ export function FieldFrame({
   helper,
   error,
   disabled,
+  name,
   className,
   children,
 }: Pick<FieldProps, 'helper' | 'error'> & {
   disabled?: boolean | undefined;
+  /** For a control that does not give its input a name itself. */
+  name?: string | undefined;
   className?: string | undefined;
   children: ReactNode;
 }) {
@@ -90,6 +93,7 @@ export function FieldFrame({
       className={cn('group/field flex w-full flex-col wrap-anywhere', className)}
       disabled={disabled ?? false}
       invalid={invalid || undefined}
+      name={name}
     >
       {children}
       <AutoHeight>

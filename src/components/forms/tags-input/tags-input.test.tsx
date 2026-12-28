@@ -645,6 +645,93 @@ describe('TagsInput in a Field', () => {
   });
 });
 
+describe('TagsInput in a Form', () => {
+  const save = () => screen.getByRole('button', { name: 'Save' });
+
+  it('gives onFormSubmit and validate the tags, not the text in the input', async () => {
+    const onFormSubmit = vi.fn();
+    const validate = vi.fn(() => null);
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={onFormSubmit}>
+        <Field label="Topics" name="topics" validate={validate}>
+          <TagsInput defaultValue={['a']} />
+        </Field>
+        <TagsInput label="Own" name="own" defaultValue={['x']} />
+        <Field label="Reviewers">
+          <TagsInput name="reviewers" defaultValue={['y']} suggestions={['z']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Topics' }), 'b{Enter}');
+    await user.click(save());
+    expect(onFormSubmit.mock.lastCall![0]).toEqual({
+      topics: ['a', 'b'],
+      own: ['x'],
+      reviewers: ['y'],
+    });
+    expect(validate).toHaveBeenLastCalledWith(['a', 'b'], expect.objectContaining({ own: ['x'] }));
+  });
+
+  it('shows what the server says of its own name, or of one inside a nameless Field', () => {
+    render(
+      <LurtForm errors={{ own: 'Too few.', reviewers: 'No such person.' }}>
+        <TagsInput label="Own" name="own" />
+        <Field label="Reviewers">
+          <TagsInput name="reviewers" />
+        </Field>
+      </LurtForm>,
+    );
+    expect(screen.getByText('Too few.')).toBeInTheDocument();
+    expect(screen.getByText('No such person.')).toBeInTheDocument();
+    for (const input of screen.getAllByRole('textbox')) {
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(input).not.toHaveAttribute('name');
+    }
+  });
+
+  it('shows a refused tag in a Field, and does not submit without it', async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={onSubmit}>
+        <Field label="Emails" message="Who to invite.">
+          <TagsInput validate={(tag) => (tag.includes('@') ? null : 'Not an email')} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    await user.type(input(), 'bob{Enter}');
+    expect(await screen.findByText('Not an email')).toBeInTheDocument();
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    await user.click(save());
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.type(input(), '@lurt.dev{Enter}');
+    expect(input()).not.toHaveAttribute('aria-invalid');
+    await waitFor(() => expect(screen.queryByText('Not an email')).not.toBeInTheDocument());
+    expect(screen.getByText('Who to invite.')).toBeInTheDocument();
+  });
+
+  it('is not satisfied, when required, by text that is not a tag', async () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const user = userEvent.setup();
+    render(
+      <form onSubmit={onSubmit}>
+        <TagsInput label="Topics" required addOnBlur={false} />
+        <button type="submit">Save</button>
+      </form>,
+    );
+    await user.type(input(), 'bob');
+    await user.click(save());
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.type(input(), '{Enter}');
+    await user.click(save());
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+});
+
 describe('TagsInput stories', () => {
   it('has accessible stories', () => expectStoriesAccessible(stories));
 

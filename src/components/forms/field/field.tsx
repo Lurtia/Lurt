@@ -2,13 +2,21 @@
 
 import { Field as BaseField } from '@base-ui/react/field';
 import { CircleCheck, CircleX, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { useId, type MouseEvent, type ReactNode, type Ref } from 'react';
+import {
+  useContext,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
-import { InField } from './in-field';
+import { FormTags, InField, tagValues, type ControlReport } from './in-field';
 import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
@@ -133,15 +141,24 @@ export function Field({
   layout = 'vertical',
   disabled = false,
   invalid,
+  name,
+  validate,
   className,
   children,
   ...props
 }: FieldProps) {
   const horizontal = layout === 'horizontal';
-  const hasMessage = present(message);
+  // What the control has to say takes the place of the field's own.
+  const [own, report] = useState<ControlReport>({});
+  const value = useRef<unknown>(undefined);
+  const formTags = useContext(FormTags);
+  const refused = present(own.error);
+  const shownState = refused ? 'invalid' : state;
+  const shownMessage = refused ? own.error : message;
+  const hasMessage = present(shownMessage);
   // An error of your own takes over from the browser's message and hands back to
   // it with a fade both ways: that message alone would come and go at once.
-  const takesOver = state === 'invalid' && hasMessage;
+  const takesOver = shownState === 'invalid' && hasMessage;
   const native = usePresence(!takesOver);
   const messages = useErrorAnnouncement();
   const id = useId();
@@ -153,7 +170,12 @@ export function Field({
       data-field=""
       data-layout={layout}
       disabled={disabled}
-      invalid={state === 'invalid' || invalid}
+      invalid={shownState === 'invalid' || invalid}
+      name={name ?? own.name}
+      validate={
+        validate &&
+        ((typed, values) => validate(value.current ?? typed, { ...values, ...tagValues(formTags) }))
+      }
       className={cn(
         // Anywhere, or a word too long for the line widens the page.
         'group/field flex w-full wrap-anywhere',
@@ -225,6 +247,8 @@ export function Field({
               disabled,
               loading: state === 'validating',
               said: state === 'validating' && hasMessage,
+              value,
+              report,
             }}
           >
             {children}
@@ -247,14 +271,14 @@ export function Field({
             ) : null}
             <Presence present={hasMessage}>
               <BaseField.Description
-                data-field-status={state === 'default' ? undefined : ''}
+                data-field-status={shownState === 'default' ? undefined : ''}
                 aria-disabled={disabled || undefined}
                 className={cn(
                   line,
                   !takesOver && 'peer-[:not([data-ending-style]):not(:empty)]/error:opacity-0',
                 )}
               >
-                <Message state={state}>{message}</Message>
+                <Message state={shownState}>{shownMessage}</Message>
               </BaseField.Description>
             </Presence>
           </div>
