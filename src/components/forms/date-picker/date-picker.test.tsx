@@ -1031,4 +1031,65 @@ describe('what a Field and a Form are given', () => {
     expect(validate).toHaveBeenLastCalledWith(period, { period, other: '' });
     expect(data('period')).toEqual(['2026-12-14', '2026-12-18']);
   });
+
+  it('is the date of a Calendar, under the name of its Field, and resets', async () => {
+    const user = userEvent.setup();
+    const validate = vi.fn(() => null);
+    const { values, data } = setup(
+      <>
+        <Field label="Day" name="day" validate={validate}>
+          <Calendar today={today} defaultValue={december(3)} />
+        </Field>
+        <Calendar mode="range" name="stay" today={today} defaultValue={holiday} />
+      </>,
+    );
+    const stay = { start: '2026-12-14', end: '2026-12-18' };
+    await user.click(screen.getAllByRole('gridcell', { name: /\b9 December 2026/ })[0]!);
+    await send();
+    expect(values()).toEqual({ day: '2026-12-09', stay });
+    expect(validate).toHaveBeenLastCalledWith('2026-12-09', expect.anything());
+    expect(data('day')).toEqual(['2026-12-09']);
+    expect(data('stay')).toEqual(['2026-12-14', '2026-12-18']);
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(data('day')).toEqual(['2026-12-03']));
+  });
+
+  it('shows under a Calendar what a Form says and what its Field refuses', async () => {
+    const user = userEvent.setup();
+    const { onFormSubmit } = setup(
+      <>
+        <Calendar name="day" today={today} />
+        <Field label="Other" name="other" validate={(value) => (value ? null : 'Pick a day.')}>
+          <Calendar today={today} />
+        </Field>
+      </>,
+      { day: 'That day is taken.' },
+    );
+    expect(screen.getByText('That day is taken.')).toBeInTheDocument();
+    // Picking answers what the server said.
+    await user.click(screen.getAllByRole('gridcell', { name: /\b9 December 2026/ })[0]!);
+    await waitFor(() => expect(screen.queryByText('That day is taken.')).not.toBeInTheDocument());
+    await send();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(await screen.findByText('Pick a day.')).toBeInTheDocument();
+    expect(screen.getAllByRole('gridcell', { name: /\b27 December 2026/ })[1]).toHaveFocus();
+    await expectNoA11yViolations();
+  });
+
+  it('turns a Calendar off with its Field, which then submits nothing', async () => {
+    const { values, data } = setup(
+      <Field label="Day" name="day" disabled>
+        <Calendar today={today} defaultValue={december(3)} />
+      </Field>,
+    );
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    await send();
+    expect(values()).toEqual({});
+    expect(data('day')).toEqual([]);
+  });
+
+  it('adds nothing to a Calendar with neither a name nor a Field', () => {
+    render(<Calendar today={today} />);
+    expect(document.querySelector('input')).not.toBeInTheDocument();
+  });
 });
