@@ -1,5 +1,6 @@
 // src/index.ts already re-exports this file.
 export * from './button';
+export * from './field';
 export * from './text-field';
 export * from './password-input';
 export * from './textarea';
