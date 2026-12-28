@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Folder, House } from 'lucide-react';
 import { createRef } from 'react';
@@ -176,4 +176,28 @@ describe('DockedDrawer', () => {
     );
     expect(screen.getAllByRole('button')).toHaveLength(300);
   });
+  it.each([
+    ['the next one', 'Team', 'Settings'],
+    ['the one before when it was last', 'Settings', 'Team'],
+  ])('moves focus from a removed item to %s', async (_, removed, next) => {
+    const items = (names: string[]) => (
+      <DockedDrawer aria-label="Main">
+        {names.map((name) => (
+          <DockedDrawerItem key={name} icon={<House />}>
+            {name}
+          </DockedDrawerItem>
+        ))}
+      </DockedDrawer>
+    );
+    const all = ['Home', 'Team', 'Settings'];
+    const { rerender } = render(items(all));
+    item(removed).focus();
+    rerender(items(all.filter((name) => name !== removed)));
+    expect(item(next)).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: removed })).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
 });

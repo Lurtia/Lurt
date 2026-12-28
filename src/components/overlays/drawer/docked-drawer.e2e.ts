@@ -96,6 +96,40 @@ test.describe('motion', () => {
     expect(await width(page, item(2))).toBeGreaterThan(100);
   });
 
+  for (const reducedMotion of [false, true]) {
+    const name = reducedMotion ? ', fading only under reduced motion' : '';
+    test(`folds items in and out${name}`, async ({ page }) => {
+      await openStory(page, 'overlays-docked-drawer--changing-items', { reducedMotion });
+      const targets = { added: 'nav li:has(+ li):nth-child(2)', account: 'nav > .motion-fade' };
+      // Without motion the items below move at once; the one that joins only fades.
+      const options = { reducedMotion };
+      for (const name of ['Toggle team', 'Toggle team', 'Toggle account', 'Toggle account']) {
+        const target = name === 'Toggle team' ? 'added' : 'account';
+        await expectSmooth(
+          await recordMotion(page, {
+            targets: { [target]: targets[target] },
+            action: () => page.getByRole('button', { name }).click(),
+          }),
+          options,
+        );
+      }
+      await expect(nav(page).getByRole('listitem')).toHaveCount(2);
+    });
+  }
+
+  test('keeps a closing rail label off the page', async ({ page }) => {
+    await openStory(page, 'overlays-docked-drawer--playground');
+    const fill = await nav(page).evaluate((node) => getComputedStyle(node).backgroundColor);
+    await projects(page).hover();
+    await settle(page);
+    await away(page);
+    // Its fill stays opaque, on top, for as long as the label takes to close.
+    await expect(projects(page)).toHaveCSS('transition-duration', /^0\.24s/);
+    await settle(page);
+    await expect(projects(page)).toHaveCSS('background-color', fill);
+    await expect(projects(page)).toHaveCSS('z-index', '0');
+  });
+
   test('only fades under reduced motion', async ({ page }) => {
     await openStory(page, 'overlays-docked-drawer--toggle', { reducedMotion: true });
     for (let step = 0; step < 2; step++) {
