@@ -346,6 +346,15 @@ test.describe('motion', () => {
     }
   });
 
+  test('items widen and narrow with the digits of the count', async ({ page }) => {
+    await openStory(page, motion);
+    for (const width of [44, 36]) {
+      await expectSmoothAfter(page, 'Toggle long numbers');
+      expect((await button(page, 'Page 1').boundingBox())!.width).toBe(width);
+      await expectPillOnCurrent(page);
+    }
+  });
+
   test('turns back halfway', async ({ page }) => {
     await openStory(page, motion);
     for (const [forth, back] of [
@@ -449,6 +458,8 @@ test.describe('reduced motion', () => {
     for (const name of ['Page 7', 'Jump to last', 'Toggle count', 'Toggle count', 'Page 9']) {
       await expectSmoothAfter(page, name, { reducedMotion: true });
     }
+    // The items take their new width at once.
+    await expect(page.locator(`${pager} ul`)).toHaveCSS('transition-property', 'none');
     await expectPillOnCurrent(page);
   });
 });

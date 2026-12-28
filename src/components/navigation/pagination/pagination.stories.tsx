@@ -79,6 +79,9 @@ function MotionDemo() {
         <Button size="sm" variant="outline" onClick={() => setCount(count === 12 ? 3 : 12)}>
           Toggle count
         </Button>
+        <Button size="sm" variant="outline" onClick={() => setCount(count === 12 ? 1200 : 12)}>
+          Toggle long numbers
+        </Button>
         <Button size="sm" variant="outline" onClick={() => setDisabled(!disabled)}>
           Toggle disabled
         </Button>

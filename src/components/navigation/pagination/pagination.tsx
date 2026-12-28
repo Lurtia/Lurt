@@ -310,7 +310,8 @@ export function Pagination({
   });
 
   // Every item is as wide as the next, 36px unless the numbers need more, and
-  // shrinks with the others when there is no room.
+  // shrinks with the others when there is no room. A `count` with more or fewer
+  // digits changes the width, which motion-page-size eases.
   const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
   const sizes = {
     '--pagination-item': `${width}rem`,
@@ -331,7 +332,7 @@ export function Pagination({
         ref={list}
         style={sizes}
         // Translations run left to right; in RTL the pager runs the other way.
-        className="relative isolate flex items-center gap-1 rtl:[--pagination-direction:-1]"
+        className="relative isolate flex items-center gap-1 motion-page-size rtl:[--pagination-direction:-1]"
       >
         <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
           {/* Items of one width, so it only needs to know how many are before it. */}
