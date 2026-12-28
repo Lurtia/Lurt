@@ -6,6 +6,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Field } from '../field/field';
 import { InputAddon } from './input-addon';
 import { InputAddonButton, InputAddonIconButton } from './input-addon-button';
 import { InputAddonSelect, type InputAddonSelectProps } from './input-addon-select';
@@ -296,6 +297,34 @@ describe('InputGroup', () => {
     expect(input()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
     expect(screen.getByRole('combobox')).toBeDisabled();
+  });
+
+  it('is named, described and marked by a Field around it', () => {
+    render(
+      <Field label="Price" description="Before tax." state="invalid" message="Too high.">
+        <InputGroup leadingAddon={<InputAddon>$</InputAddon>} trailingAddon={currency()} />
+      </Field>,
+    );
+    const price = screen.getByRole('textbox', { name: 'Price' });
+    expect(price).toHaveAccessibleDescription(/\$/);
+    expect(price).toHaveAccessibleDescription(/Before tax\./);
+    expect(price).toHaveAccessibleDescription(/Too high\./);
+    expect(price).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveTextContent('USD');
+  });
+
+  it('is disabled, addons and all, by a Field around it', () => {
+    render(
+      <Field label="Price" disabled>
+        <InputGroup
+          leadingAddon={<InputAddonButton>Copy</InputAddonButton>}
+          trailingAddon={currency()}
+        />
+      </Field>,
+    );
+    expect(input()).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
+    expect(screen.getByRole('combobox')).toHaveAttribute('data-disabled');
   });
 
   it('disables one addon alone and leaves the input on', () => {

@@ -2,11 +2,12 @@
 
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { CrossFade } from '../../data/internal/cross-fade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
+import { InField } from '../field/in-field';
 import { fieldInput, fieldLabel, type FieldSize } from '../field/field-styles';
 import { useControlPress } from '../field/use-control-press';
 import { useSwapKey } from '../field/use-swap-key';
@@ -20,7 +21,8 @@ import {
 
 /**
  * Besides these, takes every prop of an `<input>` and of Base UI's `Input`. Give
- * it a `label`, or an `aria-label` where there is no room for one.
+ * it a `label`, or an `aria-label` where there is no room for one, or put it in
+ * a `Field`, which then names it.
  */
 export interface InputGroupProps
   extends Omit<Input.Props, 'className' | 'size' | 'children'>, FieldProps {
@@ -102,9 +104,12 @@ export function InputGroup({
   ...props
 }: InputGroupProps) {
   const press = useControlPress(input);
+  const field = useContext(InField);
 
   return (
-    <InputGroupContext.Provider value={{ size, disabled, inField: true }}>
+    <InputGroupContext.Provider
+      value={{ size, disabled: disabled || Boolean(field?.disabled), inField: true }}
+    >
       <FieldFrame
         className={cn('min-w-0', className)}
         helper={helper}
