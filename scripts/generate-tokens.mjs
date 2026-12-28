@@ -16,6 +16,8 @@ const accentRing = { Light: '#496DE8', Dark: '#6388FB' };
 const dangerRing = { Light: '#DA503D', Dark: '#F26D5B' };
 
 // The Figma theme, plus the colours the library adds to it.
+const palette = read('palette.json');
+
 const theme = {
   ...figma,
   'focus-ring': { ...figma['focus-ring'], Light: accentRing.Light },
@@ -27,11 +29,17 @@ const theme = {
   // The accent as text and icons. Lighter in the dark than the fill, which is
   // too dark to read on a tinted surface.
   'accent-text': { Light: '#2F52D6', Dark: '#7292F5' },
+  // The progress fills: the 500 palette steps in Figma, the same in both.
+  ...Object.fromEntries(
+    ['success', 'warning', 'danger'].map((n) => [
+      `progress-${n}`,
+      { Light: palette[`${n}/500`]['Mode 1'], Dark: palette[`${n}/500`]['Mode 1'] },
+    ]),
+  ),
 };
 const shape = read('shape.json');
 const effects = read('effects.json');
 const layout = read('layout.json');
-const palette = read('palette.json');
 const effectStyles = read('styles-effects.json');
 const textStyles = read('styles-texts.json');
 
@@ -46,15 +54,137 @@ const group = (collection, prefix) =>
 
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}\n`;
 
+// ------------------------------------------------------- the colours a project sets
+//
+// A project sets `--lurt-<hue>-color` (and `-dark` for the dark theme); the
+// colours of that family are then worked out from it. The library never sets
+// those inputs. Each family has a `--lurt-source-<hue>`, which is the input of
+// the theme in question, and each derived colour a `--lurt-from-<token>` made
+// from the source. With no input both are invalid at computed-value time, so
+// the token falls back to the value of the export.
+
+const hues = ['primary', 'success', 'warning', 'danger', 'info'];
+
+const from = (hue) => `var(--lurt-source-${hue})`;
+const mix = (color, share, other) => `color-mix(in oklab, ${color} ${share}%, ${other})`;
+const onSurface = (hue, share) => mix(from(hue), share, 'var(--lurt-surface)');
+/** The hue with its lightness kept to the side that stays readable. */
+const readable = (hue, mode, bound) =>
+  `oklch(from ${from(hue)} ${mode === 'Light' ? 'min' : 'max'}(l, ${bound}) c h)`;
+/** White or black, whichever reads better on the hue. */
+const contrasting = (hue) => `oklch(from ${from(hue)} clamp(0, (0.57 - l) * 999, 1) 0 0)`;
+
+// token: [hue, light, dark]. An entry is the CSS of the derived colour; `relative`
+// entries need relative colour syntax and replace the plain one where it works.
+const shade = (hue, lightShare, darkShare) => [
+  hue,
+  mix(from(hue), lightShare, 'black'),
+  mix(from(hue), darkShare, 'white'),
+];
+const tint = (hue, lightShare, darkShare) => [
+  hue,
+  onSurface(hue, lightShare),
+  onSurface(hue, darkShare),
+];
+
+const derived = {
+  'accent-hover': shade('primary', 82, 82),
+  'accent-pressed': shade('primary', 66, 64),
+  'accent-soft': tint('primary', 8, 18),
+  'accent-soft-hover': tint('primary', 15, 26),
+  'accent-soft-pressed': tint('primary', 24, 34),
+  'row-selected': tint('primary', 22, 32),
+  'row-selected-hover': tint('primary', 32, 45),
+  'accent-text': ['primary', from('primary'), from('primary')],
+  'focus-ring': ['primary', from('primary'), from('primary')],
+  'shadow-focus-accent': ['primary', from('primary'), from('primary')],
+  'chart-1': ['primary', from('primary'), from('primary')],
+  'success-soft': tint('success', 20, 16),
+  'alert-success': tint('success', 12, 16),
+  'progress-success': ['success', from('success'), from('success')],
+  'warning-soft': tint('warning', 24, 16),
+  'alert-warning': tint('warning', 14, 16),
+  'progress-warning': ['warning', from('warning'), from('warning')],
+  'danger-hover': shade('danger', 85, 82),
+  'danger-pressed': shade('danger', 70, 66),
+  'danger-soft': tint('danger', 20, 18),
+  'danger-field': tint('danger', 6, 18),
+  'alert-danger': tint('danger', 12, 18),
+  'progress-danger': ['danger', from('danger'), from('danger')],
+  'shadow-focus-danger': ['danger', from('danger'), from('danger')],
+  'info-soft': tint('info', 20, 16),
+  'alert-info': tint('info', 12, 16),
+};
+
+const relative = {
+  'on-accent': ['primary', contrasting('primary'), contrasting('primary')],
+  'accent-text': [
+    'primary',
+    readable('primary', 'Light', 0.5),
+    readable('primary', 'Dark', 0.7),
+  ],
+  'focus-ring': ['primary', readable('primary', 'Light', 0.62), readable('primary', 'Dark', 0.74)],
+  'shadow-focus-accent': [
+    'primary',
+    readable('primary', 'Light', 0.62),
+    readable('primary', 'Dark', 0.7),
+  ],
+  'on-danger': ['danger', contrasting('danger'), contrasting('danger')],
+  'on-success': ['success', contrasting('success'), contrasting('success')],
+  // The status colours are text as well as fills.
+  success: ['success', readable('success', 'Light', 0.46), readable('success', 'Dark', 0.72)],
+  warning: ['warning', readable('warning', 'Light', 0.46), readable('warning', 'Dark', 0.72)],
+  danger: ['danger', readable('danger', 'Light', 0.5), readable('danger', 'Dark', 0.7)],
+  info: ['info', readable('info', 'Light', 0.46), readable('info', 'Dark', 0.72)],
+};
+
+/** The tokens that are a family's own colour: the input, then the export's. */
+const base = { accent: 'primary', success: 'success', warning: 'warning', danger: 'danger', info: 'info' };
+/** Text on a fill: a project may set it too. */
+const on = { 'on-accent': 'primary', 'on-success': 'success', 'on-danger': 'danger' };
+
+const value = (key, mode) => {
+  const name = key.replaceAll('/', '-');
+  const hex = theme[key][mode].toLowerCase();
+  const suffix = mode === 'Dark' ? '-dark' : '';
+  if (name in on) {
+    return `var(--lurt-on-${on[name]}-color${suffix}, var(--lurt-from-${name}, ${hex}))`;
+  }
+  if (name in relative && name in base) return `var(--lurt-from-${name}, var(--lurt-source-${base[name]}, ${hex}))`;
+  if (name in base) return `var(--lurt-source-${base[name]}, ${hex})`;
+  if (name in derived) return `var(--lurt-from-${name}, ${hex})`;
+  return hex;
+};
+
+const sources = (mode) =>
+  hues.map((hue) =>
+    mode === 'Light'
+      ? `--lurt-source-${hue}: var(--lurt-${hue}-color);`
+      : `--lurt-source-${hue}: var(--lurt-${hue}-color-dark, var(--lurt-${hue}-color));`,
+  );
+
+const derivations = (table, mode) =>
+  Object.entries(table).map(
+    ([name, [, light, dark]]) => `--lurt-from-${name}: ${mode === 'Light' ? light : dark};`,
+  );
+
 // ---------------------------------------------------------------- tokens.css
 
-const colorVars = (mode) =>
-  Object.entries(theme).map(([name, modes]) => `--lurt-${slug(name)}: ${modes[mode].toLowerCase()};`);
+const colorVars = (mode) => [
+  ...sources(mode),
+  ...derivations(derived, mode),
+  ...Object.keys(theme).map((name) => `--lurt-${slug(name)}: ${value(name, mode)};`),
+];
+
+const lightSelector = ":root,\n.light,\n[data-theme='light']";
+const darkSelector = ".dark,\n[data-theme='dark']";
 
 const motionVars = [
   ...group(effects, 'duration').map(([n, v]) => `--lurt-duration-${n}: ${v}ms;`),
   ...group(effects, 'easing').map(([n, v]) => `--lurt-ease-${n}: ${v};`),
 ];
+
+const nest = (text) => text.replace(/^(?=.)/gm, '  ');
 
 write(
   'src/styles/tokens.css',
@@ -62,9 +192,17 @@ write(
     '\n' +
     block(':root', motionVars) +
     '\n' +
-    block(":root,\n.light,\n[data-theme='light']", ['color-scheme: light;', ...colorVars('Light')]) +
+    block(lightSelector, ['color-scheme: light;', ...colorVars('Light')]) +
     '\n' +
-    block(".dark,\n[data-theme='dark']", ['color-scheme: dark;', ...colorVars('Dark')]),
+    block(darkSelector, ['color-scheme: dark;', ...colorVars('Dark')]) +
+    '\n/* Where relative colours work, a set colour is also kept readable. */\n' +
+    '@supports (color: oklch(from red l c h)) {\n' +
+    nest(
+      block(lightSelector, derivations(relative, 'Light')) +
+        '\n' +
+        block(darkSelector, derivations(relative, 'Dark')),
+    ) +
+    '}\n',
 );
 
 // ----------------------------------------------------------------- theme.css
@@ -85,6 +223,9 @@ const effectColor = (styleName, effect) => {
     if (effect.boundVariables?.color) return 'var(--lurt-surface)';
     const ring = styleName.replace(/-wide$/, '');
     if (theme[`shadow-${ring}`]) return `var(--lurt-shadow-${slug(ring)})`;
+    const status = ring.slice('focus/'.length);
+    if (theme[status]) return `var(--lurt-${status})`;
+    if (status === 'neutral') return 'var(--lurt-line-input)';
   }
   if (styleName.startsWith('inset/')) return `var(--lurt-shadow-${slug(styleName)})`;
   return effect.color.toLowerCase();
@@ -180,11 +321,6 @@ const plainLines = [
   "--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;",
   '',
   ...swatches.map((n) => `--color-${slug(n)}: ${palette[n]['Mode 1'] ?? Object.values(palette[n])[0]};`),
-  '',
-  // Progress fills are the 500 palette steps in Figma, the same in light and dark.
-  ...['success', 'warning', 'danger'].map(
-    (n) => `--color-progress-${n}: ${palette[`${n}/500`]['Mode 1'].toLowerCase()};`,
-  ),
   '',
   ...blurs.map(([n, v]) => `--blur-${n}: ${v}px;`),
   '',

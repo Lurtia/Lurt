@@ -79,6 +79,9 @@
   --color-accent-soft-hover: var(--lurt-accent-soft-hover);
   --color-accent-soft-pressed: var(--lurt-accent-soft-pressed);
   --color-accent-text: var(--lurt-accent-text);
+  --color-progress-success: var(--lurt-progress-success);
+  --color-progress-warning: var(--lurt-progress-warning);
+  --color-progress-danger: var(--lurt-progress-danger);
 
   --text-color-accent: var(--lurt-accent-text);
 
@@ -103,9 +106,9 @@
   --shadow-focus-accent: 0 0 0 2px var(--lurt-surface), 0 0 0 4px var(--lurt-shadow-focus-accent);
   --shadow-focus-accent-wide: 0 0 0 2px var(--lurt-surface), 0 0 0 6px var(--lurt-shadow-focus-accent);
   --shadow-focus-danger: 0 0 0 2px var(--lurt-surface), 0 0 0 4px var(--lurt-shadow-focus-danger);
-  --shadow-focus-success: 0 0 0 2px var(--lurt-surface), 0 0 0 4px #5ccb7a;
-  --shadow-focus-warning: 0 0 0 2px var(--lurt-surface), 0 0 0 4px #f0b544;
-  --shadow-focus-neutral: 0 0 0 2px var(--lurt-surface), 0 0 0 4px #868d9b;
+  --shadow-focus-success: 0 0 0 2px var(--lurt-surface), 0 0 0 4px var(--lurt-success);
+  --shadow-focus-warning: 0 0 0 2px var(--lurt-surface), 0 0 0 4px var(--lurt-warning);
+  --shadow-focus-neutral: 0 0 0 2px var(--lurt-surface), 0 0 0 4px var(--lurt-line-input);
   --shadow-float-label: 0 5px 16px 0 #0f14241a, 0 18px 52px 0 #0f14242e;
 
   --radius-xs: var(--lurt-radius-mark, 0.375rem);
@@ -153,10 +156,6 @@
   --color-swatch-teal: #1A9C8A;
   --color-swatch-sky: #2389C9;
   --color-swatch-slate: #5B6273;
-
-  --color-progress-success: #3ea260;
-  --color-progress-warning: #c08b22;
-  --color-progress-danger: #da503d;
 
   --blur-1: 1px;
   --blur-2: 2px;
