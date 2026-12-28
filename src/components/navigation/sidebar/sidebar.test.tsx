@@ -22,7 +22,8 @@ import * as stories from './sidebar.stories';
 // Of the definition of done (docs/quality.md), these do not apply: there is no
 // popup, so no Escape, focus trap or return to a trigger; nothing is a form
 // control, loads or has an error; a navigation list is not a composite widget,
-// so Tab moves through it and there are no arrow keys; the design has no swipe;
+// so Tab moves through it and arrows only open and close branches; the design
+// has no swipe;
 // and a badge that changes is not announced, as it is part of its item's name.
 const Example = ({ badge, ...props }: SidebarProps & { badge?: string }) => (
   <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
@@ -476,5 +477,209 @@ describe('Sidebar', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<SidebarTrigger />)).toThrow('inside <Sidebar>');
     vi.restoreAllMocks();
+  });
+});
+
+const Tree = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  extra,
+  ...props
+}: SidebarProps & {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  extra?: boolean;
+}) => (
+  <Sidebar aria-label="Workspace" {...props}>
+    <SidebarHeader mark="L" action={<SidebarTrigger />} />
+    <SidebarNav>
+      <SidebarGroup label="Teams">
+        <SidebarItem
+          icon={<House />}
+          href="#web"
+          open={open}
+          defaultOpen={defaultOpen}
+          onOpenChange={onOpenChange}
+          items={
+            <>
+              <SidebarItem href="#sync">Sync</SidebarItem>
+              {extra ? <SidebarItem href="#api">API</SidebarItem> : null}
+              <SidebarItem items={<SidebarItem href="#c12">Cycle 12</SidebarItem>}>
+                Cycles
+              </SidebarItem>
+            </>
+          }
+        >
+          Web
+        </SidebarItem>
+        <SidebarItem icon={<Mail />} items={<SidebarItem value="brand">Brand</SidebarItem>}>
+          Design
+        </SidebarItem>
+      </SidebarGroup>
+    </SidebarNav>
+  </Sidebar>
+);
+
+const link = (name: string) => screen.queryByRole('link', { name });
+const button = (name: string) => screen.getByRole('button', { name });
+
+describe('Sidebar with nested items', () => {
+  it('opens a link with nested items from a button of its own', async () => {
+    const onValueChange = vi.fn();
+    render(<Tree onValueChange={onValueChange} />);
+    expect(link('Sync')).not.toBeInTheDocument();
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(button('Toggle Web'));
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'true');
+    expect(link('Sync')).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Web' })).toContainElement(link('Sync'));
+    // The button beside the link does not select it.
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await userEvent.click(link('Web')!);
+    expect(onValueChange).toHaveBeenCalledWith('#web');
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('opens an item without a link by itself, and selects nothing', async () => {
+    const onValueChange = vi.fn();
+    render(<Tree onValueChange={onValueChange} />);
+    await userEvent.click(button('Design'));
+    expect(button('Design')).toHaveAttribute('aria-expanded', 'true');
+    expect(button('Brand')).toBeVisible();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(button('Design'));
+    expect(button('Design')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('works from the keyboard, with arrows to open, close and go up', async () => {
+    render(<Tree />);
+    link('Web')!.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(link('Sync')).toBeVisible();
+    await userEvent.tab();
+    expect(button('Toggle Web')).toHaveFocus();
+    await userEvent.tab();
+    expect(link('Sync')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(link('Web')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'false');
+    button('Design').focus();
+    await userEvent.keyboard('{Enter}{ArrowLeft}');
+    expect(button('Design')).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard(' ');
+    expect(button('Design')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('mirrors the arrows right to left', async () => {
+    render(
+      <div style={{ direction: 'rtl' }}>
+        <Tree />
+      </div>,
+    );
+    link('Web')!.style.direction = 'rtl';
+    link('Web')!.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('nests at any depth', async () => {
+    render(<Tree defaultOpen />);
+    await userEvent.click(button('Cycles'));
+    expect(link('Cycle 12')).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Cycles' })).toContainElement(link('Cycle 12'));
+  });
+
+  it('marks the branch that hides the current page', async () => {
+    render(<Tree defaultValue="#c12" />);
+    // Two levels down, both closed.
+    expect(link('Web')).toHaveAttribute('aria-current', 'true');
+    await userEvent.click(button('Toggle Web'));
+    expect(link('Web')).not.toHaveAttribute('aria-current');
+    expect(button('Cycles')).toHaveAttribute('aria-current', 'true');
+    await userEvent.click(button('Cycles'));
+    expect(button('Cycles')).not.toHaveAttribute('aria-current');
+    expect(link('Cycle 12')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('keeps aria-current="page" on a current item with nested items', () => {
+    render(<Tree defaultValue="#web" />);
+    expect(link('Web')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('follows a controlled open, which the parent may refuse to change', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(<Tree open={false} onOpenChange={onOpenChange} />);
+    await userEvent.click(button('Toggle Web'));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(button('Toggle Web')).toHaveAttribute('aria-expanded', 'false');
+    rerender(<Tree open onOpenChange={onOpenChange} />);
+    expect(link('Sync')).toBeVisible();
+    rerender(<Tree open={false} onOpenChange={onOpenChange} />);
+    await waitFor(() => expect(link('Sync')).not.toBeInTheDocument());
+  });
+
+  it('gives focus to the row when its items close around it', async () => {
+    const { rerender } = render(<Tree open />);
+    link('Sync')!.focus();
+    rerender(<Tree open={false} />);
+    expect(link('Web')).toHaveFocus();
+  });
+
+  it('passes focus on from a nested item that is removed', async () => {
+    const { rerender } = render(<Tree open extra />);
+    link('API')!.focus();
+    rerender(<Tree open />);
+    await waitFor(() => expect(link('API')).not.toBeInTheDocument());
+    expect(button('Cycles')).toHaveFocus();
+  });
+
+  it('shows no nested items in the rail, and opens the sidebar for them', async () => {
+    const onCollapsedChange = vi.fn();
+    render(<Tree defaultOpen defaultCollapsed onCollapsedChange={onCollapsedChange} />);
+    expect(link('Sync')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Toggle Web' })).not.toBeInTheDocument();
+    await userEvent.click(button('Design'));
+    expect(onCollapsedChange).toHaveBeenCalledWith(false);
+    expect(button('Brand')).toBeVisible();
+    // What was open stays open.
+    expect(link('Sync')).toBeVisible();
+  });
+
+  it('does not open a disabled item', async () => {
+    render(
+      <Sidebar aria-label="Workspace">
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem icon={<Mail />} disabled items={<SidebarItem>Brand</SidebarItem>}>
+              Design
+            </SidebarItem>
+            <SidebarItem
+              icon={<Mail />}
+              disabled
+              href="#web"
+              items={<SidebarItem>Sync</SidebarItem>}
+            >
+              Web
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>,
+    );
+    expect(button('Design')).toBeDisabled();
+    expect(button('Design')).toHaveAttribute('aria-expanded', 'false');
+    expect(button('Toggle Web')).toBeDisabled();
+    await userEvent.click(button('Design'));
+    expect(screen.queryByRole('button', { name: 'Brand' })).not.toBeInTheDocument();
+  });
+
+  it('is accessible when open', async () => {
+    render(<Tree defaultOpen defaultValue="#c12" />);
+    await userEvent.click(button('Cycles'));
+    await expectNoA11yViolations();
   });
 });

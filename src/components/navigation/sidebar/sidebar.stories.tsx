@@ -247,6 +247,104 @@ export const LongContent: Story = {
   ),
 };
 
+function TreeExample(props: SidebarProps) {
+  const [extra, setExtra] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar aria-label="Workspace" {...props}>
+        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup label="Teams">
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              items={
+                <>
+                  <SidebarItem data-testid="sync" href="#web/sync">
+                    Sync engine
+                  </SidebarItem>
+                  <SidebarItem data-testid="mobile" href="#web/mobile" badge={badge}>
+                    Mobile app
+                  </SidebarItem>
+                  {extra ? (
+                    <SidebarItem data-testid="api" href="#web/api">
+                      Public API
+                    </SidebarItem>
+                  ) : null}
+                  <SidebarItem
+                    data-testid="cycles"
+                    items={
+                      <>
+                        <SidebarItem data-testid="current" href="#web/cycles/current">
+                          Current cycle
+                        </SidebarItem>
+                        <SidebarItem href="#web/cycles/next">Next cycle</SidebarItem>
+                      </>
+                    }
+                  >
+                    Cycles
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem
+              data-testid="design"
+              icon={<Folder />}
+              items={
+                <>
+                  <SidebarItem data-testid="brand" value="brand">
+                    Brand
+                  </SidebarItem>
+                  <SidebarItem value="research">Research</SidebarItem>
+                </>
+              }
+            >
+              Design
+            </SidebarItem>
+            {marketing ? (
+              <SidebarItem
+                data-testid="marketing"
+                icon={<Mail />}
+                href="#marketing"
+                defaultOpen
+                items={<SidebarItem href="#marketing/site">Website</SidebarItem>}
+              >
+                Marketing
+              </SidebarItem>
+            ) : null}
+            <SidebarItem data-testid="settings" icon={<Settings />}>
+              Settings
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setExtra((value) => !value)}>
+          Toggle nested item
+        </Button>
+        <Button variant="outline" onClick={() => setMarketing((value) => !value)}>
+          Toggle nested team
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Items nested under items, at any depth. A closed branch with the current page
+ * in it takes the pill, and so does the rail.
+ */
+export const Tree: Story = {
+  args: { defaultValue: '#web/sync' },
+  render: (args) => <TreeExample {...args} />,
+};
+
 /** With a set height that is too short for the items, they scroll and the rest stays. */
 export const Scrolling: Story = {
   render: (args) => (

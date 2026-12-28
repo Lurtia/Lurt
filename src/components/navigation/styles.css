@@ -215,6 +215,46 @@
   }
 }
 
+/* A sidebar item with nested items joining or leaving: motion-sidebar-entry for
+   a box with no fixed height. Takes one child, clipped only while it moves. */
+@utility motion-sidebar-branch {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+  }
+
+  &[data-moving] > * {
+    overflow-y: clip;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: minmax(0, 0fr);
+    margin-bottom: calc(-1 * var(--entry-gap, 0.25rem));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
+      margin-bottom: 0;
+    }
+  }
+}
+
 /* The label of a sidebar item. In the icon rail (data-collapsed) it has no
    width, and grows and fades in while its own item is hovered or focused. */
 @utility motion-rail-label {

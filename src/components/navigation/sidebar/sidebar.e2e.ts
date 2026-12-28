@@ -679,3 +679,234 @@ test.describe('touch', () => {
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'true');
   });
 });
+
+test.describe('nested items', () => {
+  const tree = 'navigation-sidebar--tree';
+  // A badge is part of the name of its item, after the label.
+  const link = (page: Page, name: string) =>
+    nav(page).getByRole('link', { name: new RegExp(`^${name}( \\d+)?$`) });
+  const branchToggle = (page: Page, name: string) =>
+    nav(page).getByRole('button', { name: `Toggle ${name}`, exact: true });
+  const design = (page: Page) => item(page, 'Design');
+  const cycles = (page: Page) => item(page, 'Cycles');
+
+  const nested: Record<string, string> = {
+    sidebar: '[data-sidebar]',
+    pill: '[data-sidebar] nav > .motion-indicator',
+    web: '[data-testid=web]',
+    webChevron: 'span:has(> [aria-label="Toggle Web"])',
+    webPanel: '[data-sidebar-branch]:has([data-testid=web]) [data-slot=collapsible-panel]',
+    sync: '[data-testid=sync]',
+    api: 'li:has(> [data-testid=api])',
+    cycles: '[data-testid=cycles]',
+    current: '[data-testid=current]',
+    design: '[data-testid=design]',
+    brand: '[data-testid=brand]',
+    marketing: '[data-sidebar-branch]:has([data-testid=marketing])',
+    settings: '[data-testid=settings]',
+  };
+  // The pill is checked against its row by `rowOffset`, as painted.
+  const following = { ...nested };
+  delete following.pill;
+
+  /** How far the pill is from the row it marks. */
+  const rowOffset = (page: Page) =>
+    nav(page).evaluate((element) => {
+      const row = Array.from(element.querySelectorAll('[data-sidebar-row][data-active]')).find(
+        (found) => !found.closest('[data-slot=collapsible-panel][data-closed]'),
+      )!;
+      const under = element.querySelector(':scope > .motion-indicator')!.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      return Math.max(
+        Math.abs(box.x - under.x),
+        Math.abs(box.y - under.y),
+        Math.abs(box.width - under.width),
+        Math.abs(box.height - under.height),
+      );
+    });
+
+  test('opens and closes a branch, and the pill moves between it and the page', async ({
+    page,
+  }) => {
+    await openStory(page, tree);
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    // Closing around the current page: the pill goes up to the branch.
+    await expectSmoothAction(page, () => branchToggle(page, 'Web').click(), {}, nested);
+    await expect(link(page, 'Web')).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    await expectSmoothAction(page, () => branchToggle(page, 'Web').click(), {}, nested);
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    for (let round = 0; round < 2; round++) {
+      await expectSmoothAction(page, () => design(page).click(), {}, nested);
+    }
+    await expectSmoothAction(page, () => cycles(page).click(), {}, nested);
+    await expectSmoothAction(page, () => cycles(page).click(), {}, nested);
+  });
+
+  test('takes a change of mind halfway', async ({ page }) => {
+    await openStory(page, tree);
+    await expectSmoothAction(
+      page,
+      async () => {
+        await branchToggle(page, 'Web').click();
+        await halfway(page, 250);
+        await branchToggle(page, 'Web').click();
+        await halfway(page, 120);
+        await branchToggle(page, 'Web').click();
+      },
+      reversed,
+      following,
+    );
+    await settle(page);
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+  });
+
+  test('keeps the pill on the page while a branch above it changes size', async ({ page }) => {
+    await openStory(page, tree);
+    await item(page, 'Settings').click();
+    await settle(page);
+    for (const what of ['Web', 'Web']) {
+      await expectSmoothAction(page, () => branchToggle(page, what).click(), {}, following);
+      await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('turns into a rail and back with branches open', async ({ page }) => {
+    await openStory(page, tree);
+    await expectSmoothAction(page, () => trigger(page).click(), {}, following);
+    await settle(page);
+    await expect(link(page, 'Sync engine')).toBeHidden();
+    await expect(link(page, 'Web')).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    await expectSmoothAction(page, () => trigger(page).click(), {}, following);
+    await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    await expect(link(page, 'Sync engine')).toBeVisible();
+  });
+
+  test('nested items and teams join and leave smoothly', async ({ page }) => {
+    await openStory(page, tree);
+    for (const what of ['nested item', 'nested item', 'nested team', 'nested team']) {
+      await expectSmoothAction(page, () => toggle(page, what).click(), {}, following);
+      await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('draws guides, indents each level and turns the chevron', async ({ page }) => {
+    await openStory(page, tree);
+    await cycles(page).click();
+    await settle(page);
+    const left = async (locator: Locator) =>
+      (await locator.locator('.motion-rail-label').boundingBox())!.x;
+    const sync = await left(link(page, 'Sync engine'));
+    expect((await left(link(page, 'Current cycle'))) - sync).toBeCloseTo(20, 0);
+    await expect(link(page, 'Current cycle').locator('[data-sidebar-guide]')).toHaveCount(2);
+    // Under the middle of the parent's icon.
+    const icon = (await link(page, 'Web').locator('span[aria-hidden] > svg').boundingBox())!;
+    const guide = (await link(page, 'Mobile app').locator('[data-sidebar-guide]').boundingBox())!;
+    expect(guide.x + guide.width / 2).toBeCloseTo(icon.x + icon.width / 2, 0);
+    // The current row's guide is out of the way of the pill.
+    await expect(link(page, 'Sync engine').locator('[data-sidebar-guide]')).toHaveCSS(
+      'opacity',
+      '0',
+    );
+    await expect(branchToggle(page, 'Web').locator('svg').locator('xpath=..')).toHaveCSS(
+      'rotate',
+      'none',
+    );
+    await expect(design(page).locator('svg').last().locator('xpath=..')).toHaveCSS(
+      'rotate',
+      '-90deg',
+    );
+    await expectTargetSize(branchToggle(page, 'Web'));
+  });
+
+  test('shows focus on nested rows and on the button beside a link', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await openStory(page, tree, { theme });
+      for (const control of [
+        link(page, 'Web'),
+        branchToggle(page, 'Web'),
+        link(page, 'Sync engine'),
+        link(page, 'Mobile app'),
+        cycles(page),
+      ]) {
+        await tabTo(page, control);
+        await expectFocusVisible(control);
+      }
+    }
+  });
+
+  test('leaves the rows to the pill alone while a branch closes and opens', async ({ page }) => {
+    await openStory(page, tree);
+    for (let round = 0; round < 2; round++) {
+      await branchToggle(page, 'Web').click();
+      // Halfway there is still only the pill: no row has a fill of its own.
+      await halfway(page, 60);
+      for (const row of [link(page, 'Web'), link(page, 'Sync engine')]) {
+        if (await row.isVisible()) {
+          expect(await background(row)).toBe('rgba(0, 0, 0, 0)');
+        }
+      }
+      await settle(page);
+    }
+  });
+
+  test('mirrors right to left', async ({ page }) => {
+    await openStory(page, tree, { dir: 'rtl' });
+    await expect(design(page).locator('svg').last().locator('xpath=..')).toHaveCSS(
+      'rotate',
+      '90deg',
+    );
+    const row = (await link(page, 'Sync engine').boundingBox())!;
+    const guide = (await link(page, 'Sync engine').locator('[data-sidebar-guide]').boundingBox())!;
+    expect(row.x + row.width - (guide.x + guide.width)).toBeCloseTo(25, 0);
+    await tabTo(page, design(page));
+    await page.keyboard.press('ArrowLeft');
+    await expect(design(page)).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('ArrowRight');
+    await expect(design(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('opens and closes without moving', async ({ page }) => {
+      await openStory(page, tree);
+      for (const action of [
+        () => branchToggle(page, 'Web').click(),
+        () => branchToggle(page, 'Web').click(),
+        () => design(page).click(),
+        () => design(page).click(),
+        () => toggle(page, 'nested team').click(),
+        () => toggle(page, 'nested team').click(),
+      ]) {
+        await expectSmoothAction(page, action, { reducedMotion: true }, following);
+        await expect.poll(() => rowOffset(page)).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+
+    test('keeps the chevron and the focus ring', async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+      await openStory(page, tree);
+      for (const control of [branchToggle(page, 'Web'), link(page, 'Mobile app'), design(page)]) {
+        await tabTo(page, control);
+        await expectFocusVisible(control);
+      }
+    });
+  });
+
+  test('has no axe violations open, closed and in the dark', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await openStory(page, tree, { theme, reducedMotion: true });
+      await cycles(page).click();
+      await design(page).click();
+      await expectNoAxeViolations(page);
+      await branchToggle(page, 'Web').click();
+      await expectNoAxeViolations(page);
+    }
+  });
+});

@@ -2,18 +2,23 @@
 
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { ChevronLeft, Search } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Search } from 'lucide-react';
 import {
   Children,
+  cloneElement,
   createContext,
+  Fragment,
   isValidElement,
   useCallback,
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   type Ref,
@@ -23,6 +28,13 @@ import {
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Presence } from '../../../lib/presence';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '../../data/collapsible';
+import {
+  closedPanelSelector,
+  SidebarBranchContext,
+  SidebarGuides,
+  type SidebarBranchState,
+} from './sidebar-branch';
 import { SidebarEntries, SidebarEntryContext, SidebarSection } from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
 
@@ -173,7 +185,9 @@ export function SidebarHeader({
         {/* Room for the action, kept in the rail too so the text never jumps. */}
         <span className={cn('flex flex-col gap-0.5', Boolean(action) && 'me-11')}>
           {title ? (
-            <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">{title}</span>
+            <span className="overflow-hidden text-[15px] leading-[18px] font-semibold">
+              {title}
+            </span>
           ) : null}
           {subtitle ? (
             <span className="overflow-hidden text-body-xs text-text-muted">{subtitle}</span>
@@ -287,7 +301,10 @@ export function SidebarSearch({
         ),
         children: (
           <>
-            <span aria-hidden className="grid size-4.5 shrink-0 place-items-center [&_svg]:size-4.5">
+            <span
+              aria-hidden
+              className="grid size-4.5 shrink-0 place-items-center [&_svg]:size-4.5"
+            >
               {icon}
             </span>
             <span className={cn('min-w-0 overflow-hidden motion-state', collapsed && 'opacity-0')}>
@@ -393,8 +410,11 @@ export function SidebarGroup({ label, className, children, ...props }: SidebarGr
 export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'className'> {
   /** Merged with the classes of the link or button. */
   className?: string;
-  /** A 20px icon. */
-  icon: ReactNode;
+  /**
+   * A 20px icon. Give every top-level item one: it is all the rail shows. Nested
+   * items can do without.
+   */
+  icon?: ReactNode;
   /** A badge after the label, shown in the rail while the item is hovered or focused. */
   badge?: ReactNode;
   /** Matches the Sidebar's `value`. @default `href`, else the label */
@@ -404,9 +424,33 @@ export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'c
    * @default false
    */
   disabled?: boolean;
+  /**
+   * SidebarItems nested under this one, which it shows and hides. With `href` or
+   * `render` the item stays a link and a button beside it opens them; otherwise
+   * the item itself does. The rail shows none of them.
+   */
+  items?: ReactNode;
+  /** Whether the nested items are shown, when controlled. */
+  open?: boolean;
+  /**
+   * Starts with the nested items shown, when uncontrolled.
+   * @default false
+   */
+  defaultOpen?: boolean;
+  /** Called when the item asks to show or hide its nested items. */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * The name of the button beside a link with nested items.
+   * @default `Toggle ${label}`
+   */
+  toggleLabel?: string;
 }
 
-/** A link with `href`, otherwise a button. `render` swaps in a router link. */
+/**
+ * A link with `href`, otherwise a button. `render` swaps in a router link. With
+ * `items` it is a branch of a tree: ArrowRight opens it and ArrowLeft closes it,
+ * or goes up from a nested item (mirrored right to left).
+ */
 export function SidebarItem({
   className,
   render,
@@ -416,20 +460,82 @@ export function SidebarItem({
   badge,
   value,
   disabled = false,
+  items,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  toggleLabel,
   children,
   ...props
 }: SidebarItemProps) {
-  const { collapsed, value: selected, select } = useSidebarContext();
+  const { collapsed, setCollapsed, value: selected, select } = useSidebarContext();
   const entry = useContext(SidebarEntryContext);
+  const parent = useContext(SidebarBranchContext);
+  const depth = parent?.depth ?? 0;
   const id = useId();
   const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = selected === key;
   const tag = href !== undefined && !disabled ? 'a' : 'button';
   const hasBadge = badge !== undefined && badge !== null && badge !== false;
+
+  const branch = items !== undefined && items !== null && items !== false;
+  // A link keeps navigating, so the nested items get a button of their own.
+  const ownToggle = branch && (href !== undefined || Boolean(render));
+  const rowToggle = branch && !ownToggle;
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const shown = branch && open && !collapsed;
+  const setOpen = (next: boolean) => {
+    // The rail shows no nested items: opening them opens the sidebar.
+    if (next && collapsed) setCollapsed(false);
+    if (next === open) return;
+    if (openProp === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
+
+  // How many nested items hold the current page, at any depth.
+  const [marks, setMarks] = useState(0);
+  const holdsCurrent = branch && marks > 0;
+  // With the current page out of sight, this row stands for it.
+  const filled = active || (holdsCurrent && !shown);
+  const mark = useCallback(() => {
+    setMarks((count) => count + 1);
+    return () => setMarks((count) => count - 1);
+  }, []);
+  const markParent = parent?.mark;
+  const current = active || holdsCurrent;
+  useLayoutEffect(() => {
+    if (current) return markParent?.();
+  }, [current, markParent]);
+
+  const row = useRef<HTMLDivElement>(null);
+  const focusRow = useCallback(() => {
+    row.current?.querySelector<HTMLElement>(':scope > [data-slot=collapsible-trigger]')?.focus();
+  }, []);
+  const branchState = useMemo<SidebarBranchState>(
+    () => ({ depth: depth + 1, mark, focusRow }),
+    [depth, mark, focusRow],
+  );
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || collapsed) return;
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+      if (!branch || disabled) return;
+      event.preventDefault();
+      setOpen(true);
+    } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+      if (shown && !disabled) setOpen(false);
+      else if (parent) parent.focusRow();
+      else return;
+      event.preventDefault();
+    }
+  };
+
   // On the accent fill forced colours need their own pair, on the text itself or
   // Chromium paints a backplate behind it.
   const onFill =
-    active && 'forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none';
+    filled && 'forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none';
 
   const item = useRender({
     render: disabled ? undefined : render,
@@ -438,8 +544,18 @@ export function SidebarItem({
     props: mergeProps<'a'>(
       {
         ...(tag === 'a' ? { href } : { type: 'button', disabled }),
-        'aria-current': active ? 'page' : undefined,
+        ...(branch && {
+          id: `${id}-item`,
+          // What focus goes back to when the nested items close around it.
+          ...(ownToggle && { 'data-slot': 'collapsible-trigger' }),
+          ...(rowToggle && disabled && { 'aria-expanded': shown }),
+        }),
+        'aria-current': active ? 'page' : filled ? 'true' : undefined,
+        onKeyDown: (branch || parent ? onKeyDown : undefined) as
+          ((event: KeyboardEvent<HTMLAnchorElement>) => void) | undefined,
         onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+          // It opens and closes, and is no page of its own.
+          if (rowToggle) return;
           // A link opened in another tab leaves this page current.
           const link = event.currentTarget;
           const elsewhere =
@@ -460,6 +576,9 @@ export function SidebarItem({
           // to snap to: only the limit changes, and it is transitioned.
           'w-max min-w-full',
           collapsed ? 'max-w-60 ps-3 pe-0' : 'max-w-full ps-4 pe-2.5',
+          !collapsed && depth > 0 && 'ps-[calc(--spacing(4)+var(--sidebar-depth)*--spacing(5))]',
+          // Room for the chevron at the end.
+          !collapsed && branch && 'pe-11',
           // Under reduced motion nothing resizes: the rail takes its width at
           // once, and the fading label must not stay behind over the page.
           collapsed &&
@@ -472,11 +591,13 @@ export function SidebarItem({
               'forced-colors:after:border-[CanvasText] forced-colors:hover:after:border',
             ],
           disabled && 'cursor-not-allowed',
-          active
+          filled
             ? [
                 // The pill of the nav is the fill; this one covers until it is
-                // measured (server rendering), and while the item leaves.
-                'text-on-accent not-in-data-sidebar-pill:bg-accent in-data-ending-style:bg-accent',
+                // measured (server rendering), and while the item or its group leaves.
+                // Not any data-ending-style: a branch that closes has one too.
+                'text-on-accent not-in-data-sidebar-pill:bg-accent',
+                'in-[:is(li,[data-sidebar-section])[data-ending-style]]:bg-accent',
                 'forced-colors:not-in-data-sidebar-pill:bg-[Highlight]',
                 collapsed &&
                   !disabled && [
@@ -492,14 +613,18 @@ export function SidebarItem({
                 ),
           className,
         ),
+        ...(depth > 0 && { style: { '--sidebar-depth': depth } as CSSProperties }),
         children: (
           <>
-            <span
-              aria-hidden
-              className={cn('grid size-5 shrink-0 place-items-center [&_svg]:size-5', onFill)}
-            >
-              {icon}
-            </span>
+            {depth > 0 ? <SidebarGuides depth={depth} hidden={filled || collapsed} /> : null}
+            {depth === 0 || icon ? (
+              <span
+                aria-hidden
+                className={cn('grid size-5 shrink-0 place-items-center [&_svg]:size-5', onFill)}
+              >
+                {icon}
+              </span>
+            ) : null}
             <span
               // Grows in both states: dropping it for the rail would move the
               // badge to the label in one frame.
@@ -512,11 +637,25 @@ export function SidebarItem({
                 <span className="flex-1 overflow-hidden">{children}</span>
                 <Presence present={hasBadge}>
                   <span className="motion-item shrink-0">
-                    <span className="flex ps-3 forced-colors:forced-color-adjust-auto">{badge}</span>
+                    <span className="flex ps-3 forced-colors:forced-color-adjust-auto">
+                      {badge}
+                    </span>
                   </span>
                 </Presence>
               </span>
             </span>
+            {rowToggle ? (
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute end-1.5 top-1.5 grid size-8 place-items-center motion-state',
+                  collapsed && 'opacity-0',
+                  onFill,
+                )}
+              >
+                <BranchChevron open={shown} />
+              </span>
+            ) : null}
           </>
         ),
         ...(!disabled && { 'data-rail-item': '' }),
@@ -525,17 +664,104 @@ export function SidebarItem({
     ),
   });
 
+  const entryProps = {
+    ref: entry?.ref as Ref<HTMLLIElement> | undefined,
+    'data-moving': entry?.moving ? '' : undefined,
+    'data-starting-style': entry?.status === 'starting' ? '' : undefined,
+    'data-ending-style': entry?.status === 'ending' ? '' : undefined,
+  };
+
+  if (!branch) {
+    return (
+      <li
+        {...entryProps}
+        data-sidebar-row=""
+        data-active={active ? '' : undefined}
+        className="relative h-11 shrink-0 motion-sidebar-entry"
+      >
+        {item}
+      </li>
+    );
+  }
+
   return (
-    <li
-      ref={entry?.ref as Ref<HTMLLIElement> | undefined}
-      data-active={active ? '' : undefined}
-      data-moving={entry?.moving ? '' : undefined}
-      data-starting-style={entry?.status === 'starting' ? '' : undefined}
-      data-ending-style={entry?.status === 'ending' ? '' : undefined}
-      className="relative h-11 shrink-0 motion-sidebar-entry"
-    >
-      {item}
+    <li {...entryProps} data-sidebar-branch="" className="shrink-0 motion-sidebar-branch">
+      <div>
+        <Collapsible open={shown} onOpenChange={setOpen} disabled={disabled}>
+          <div
+            ref={row}
+            data-sidebar-row=""
+            data-active={filled ? '' : undefined}
+            className="relative h-11 shrink-0"
+          >
+            {rowToggle && !disabled ? <CollapsibleTrigger render={item} /> : item}
+            {ownToggle ? (
+              <Presence present={!collapsed}>
+                <span className="absolute end-1.5 top-1.5 z-1 flex motion-fade">
+                  <CollapsibleTrigger
+                    render={
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        aria-label={
+                          toggleLabel ??
+                          (typeof children === 'string' ? `Toggle ${children}` : 'Toggle section')
+                        }
+                        onKeyDown={onKeyDown}
+                        className={cn(
+                          'grid size-8 cursor-pointer place-items-center rounded-full outline-hidden',
+                          'motion-state focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
+                          filled
+                            ? 'text-on-accent hover:bg-accent-hover forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
+                            : disabled
+                              ? 'text-disabled-text'
+                              : 'text-text-muted hover:bg-surface-pressed hover:text-text',
+                        )}
+                      >
+                        <BranchChevron open={shown} />
+                      </button>
+                    }
+                  />
+                </span>
+              </Presence>
+            ) : null}
+          </div>
+          <SidebarBranchContext value={branchState}>
+            {/* Kept while closed: it says whether the current page is inside. */}
+            <CollapsiblePanel keepMounted className="pt-1">
+              <ul aria-labelledby={`${id}-item`} className="flex flex-col gap-1">
+                <SidebarEntries>{unwrapFragments(items)}</SidebarEntries>
+              </ul>
+            </CollapsiblePanel>
+          </SidebarBranchContext>
+        </Collapsible>
+      </div>
     </li>
+  );
+}
+
+/**
+ * The children with those of fragments among them, so that each nested item
+ * joins and leaves by itself.
+ */
+function unwrapFragments(children: ReactNode, prefix = ''): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return [child];
+    const key = `${prefix}${child.key}`;
+    return child.type === Fragment
+      ? unwrapFragments(child.props.children, key)
+      : [cloneElement(child, { key })];
+  });
+}
+
+/** Points along the reading direction while closed, and down while open. */
+function BranchChevron({ open }: { open: boolean }) {
+  return (
+    <span
+      className={cn('grid place-items-center motion-state', !open && '-rotate-90 rtl:rotate-90')}
+    >
+      <ChevronDown aria-hidden className="size-3.5" />
+    </span>
   );
 }
 
@@ -573,7 +799,9 @@ export function SidebarAccount({
         .closest('[data-sidebar]')
         ?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? []),
     ].filter(
-      (control) => element.compareDocumentPosition(control) === Node.DOCUMENT_POSITION_PRECEDING,
+      (control) =>
+        element.compareDocumentPosition(control) === Node.DOCUMENT_POSITION_PRECEDING &&
+        !control.closest(closedPanelSelector),
     );
     before.at(-1)?.focus();
   }, [hidden]);
