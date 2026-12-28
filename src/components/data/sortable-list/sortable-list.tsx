@@ -16,6 +16,7 @@ import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactElement,
 } from 'react';
@@ -81,7 +82,7 @@ interface ListState {
   last: string | undefined;
   lifted: string | undefined;
   onHandlePointerDown: (value: string, event: PointerEvent<HTMLButtonElement>) => void;
-  onHandleClick: (value: string, handle: HTMLButtonElement) => void;
+  onHandleClick: (value: string, event: MouseEvent<HTMLButtonElement>) => void;
   onHandleKeyDown: (value: string, event: KeyboardEvent<HTMLButtonElement>) => void;
   onHandleBlur: (value: string) => void;
 }
@@ -372,14 +373,15 @@ export function SortableList({
 
   useEffect(() => () => press.current?.stop(), []);
 
-  const onHandleClick = (key: string, handle: HTMLButtonElement) => {
-    if (clickTaken.current) {
-      clickTaken.current = false;
-      return;
-    }
+  const onHandleClick = (key: string, event: MouseEvent<HTMLButtonElement>) => {
+    const taken = clickTaken.current;
+    clickTaken.current = false;
+    // A key press (no detail) is never the click that ends a drag, which does
+    // not come at all when Escape ended it and the button came up elsewhere.
+    if (taken && event.detail > 0) return;
     // Not every browser focuses a button that is clicked, and the keys and the
     // blur of a pick-up need it.
-    handle.focus({ preventScroll: true });
+    event.currentTarget.focus({ preventScroll: true });
     if (!current.current) begin(key, 'keyboard');
     else if (current.current.value === key) finish(false);
   };
@@ -561,9 +563,10 @@ export function SortableItem({
       className={cn(
         'relative flex min-h-16 items-center gap-3 rounded-[6px] bg-row py-3 ps-3 pe-4 text-body-md-medium text-text sortable-item',
         'data-first:rounded-t-[20px] data-last:rounded-b-[20px]',
-        'data-lifted:z-10 data-lifted:rounded-[16px] data-lifted:bg-surface-raised data-lifted:shadow-float-label data-lifted:ring-2 data-lifted:ring-accent',
+        // The ring is drawn inside, where a scrolling box around the list cannot cut it off.
+        'data-lifted:z-10 data-lifted:rounded-[16px] data-lifted:bg-surface-raised data-lifted:shadow-float-label data-lifted:inset-ring-2 data-lifted:inset-ring-accent',
         // Forced colours drop the ring and the shadow.
-        'forced-colors:data-lifted:outline-2 forced-colors:data-lifted:outline-[Highlight] forced-colors:data-lifted:outline-solid',
+        'forced-colors:data-lifted:outline-2 forced-colors:data-lifted:-outline-offset-2 forced-colors:data-lifted:outline-[Highlight] forced-colors:data-lifted:outline-solid',
         className,
       )}
     >
@@ -578,7 +581,7 @@ export function SortableItem({
         aria-labelledby={label ? undefined : `${handle} ${content}`}
         aria-describedby={list.instructions}
         onPointerDown={(event) => list.onHandlePointerDown(value, event)}
-        onClick={(event) => list.onHandleClick(value, event.currentTarget)}
+        onClick={(event) => list.onHandleClick(value, event)}
         onKeyDown={(event) => list.onHandleKeyDown(value, event)}
         onBlur={() => list.onHandleBlur(value)}
         className={cn(

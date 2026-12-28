@@ -89,6 +89,17 @@ test('a drag that is given up goes back smoothly', async ({ page }) => {
   expect(await order(page)).toEqual(names);
 });
 
+test('keys work right after a drag that is given up', async ({ page }) => {
+  await drag(page, 'design', 120);
+  await page.keyboard.press('Escape');
+  // Over another place than the handle, which has gone back: no click follows.
+  await page.mouse.up();
+  await handle(page, 'design').focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('design')).toHaveAttribute('data-lifted', '');
+  await expect(page.getByRole('status')).toHaveText(/Picked up/);
+});
+
 test('keys move an item, smoothly, and keep focus on it', async ({ page }) => {
   const notes = handle(page, 'notes');
   await tabTo(page, notes);
