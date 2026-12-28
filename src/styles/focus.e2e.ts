@@ -1,5 +1,5 @@
-// The shared focus outline of forced colours (base.css), on the controls that
-// rely on it. Components that draw their own test it themselves.
+// The focus outline of forced colours: the shared one of base.css, and the one
+// that rows of a list draw for themselves (focus-ring.ts).
 import type { Locator, Page } from '@playwright/test';
 
 import {
@@ -21,8 +21,14 @@ const outline = (element: Locator) =>
     };
   });
 
-/** The focused element has the wide outline, in a colour it does not rest in. */
-async function expectOutlinedFocus(element: Locator, line = 'solid 4px 0px') {
+const shared = 'solid 4px 0px';
+const row = 'solid 2px 2px';
+
+/**
+ * The focused element has its outline, in a colour it does not rest in. A
+ * control with an edge of its own rests on the same line in the colour of the page.
+ */
+async function expectOutlinedFocus(element: Locator, line: string) {
   const page = element.page();
   await settle(page);
   await expectFocusVisible(element);
@@ -33,44 +39,56 @@ async function expectOutlinedFocus(element: Locator, line = 'solid 4px 0px') {
   await element.blur();
   await settle(page);
   const resting = await outline(element);
-  expect(resting.line).not.toBe(focused.line);
   expect(resting.color, 'the highlight colour, not only a wider line').not.toBe(focused.color);
   await element.focus();
 }
 
-const tabbed: [name: string, story: string, target: (page: Page) => Locator][] = [
-  ['accordion', 'data-accordion--playground', (page) => page.locator('h3 button').first()],
-  ['radio', 'forms-radiogroup--playground', (page) => page.getByRole('radio', { checked: true })],
-  ['switch', 'forms-switch--playground', (page) => page.getByRole('switch')],
-  ['page', 'navigation-pagination--playground', (page) => page.locator('[aria-current=page]')],
+const tabbed: [name: string, story: string, target: (page: Page) => Locator, line: string][] = [
+  ['accordion', 'data-accordion--playground', (page) => page.locator('h3 button').first(), row],
+  [
+    'radio',
+    'forms-radiogroup--playground',
+    (page) => page.getByRole('radio', { checked: true }),
+    shared,
+  ],
+  ['switch', 'forms-switch--playground', (page) => page.getByRole('switch'), shared],
+  ['page', 'navigation-pagination--playground', (page) => page.locator('[aria-current=page]'), row],
   [
     'bottom navigation',
     'navigation-bottomnavigation--playground',
     (page) => page.locator('nav [aria-current=page]'),
+    row,
   ],
   [
     'sidebar item',
     'navigation-sidebar--playground',
     (page) => page.locator('[aria-current=page]'),
+    row,
   ],
   [
     'docked drawer item',
     'overlays-docked-drawer--playground',
     (page) => page.locator('li button').first(),
+    row,
   ],
-  ['breadcrumb', 'navigation-breadcrumbs--playground', (page) => page.getByRole('link').first()],
+  [
+    'breadcrumb',
+    'navigation-breadcrumbs--playground',
+    (page) => page.getByRole('link').first(),
+    shared,
+  ],
 ];
 
 test.describe('keyboard focus in forced colours', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
   test.use(emulate.forcedColors);
 
-  for (const [name, story, target] of tabbed) {
+  for (const [name, story, target, line] of tabbed) {
     test(name, async ({ page }) => {
       await openStory(page, story, { forcedColors: true });
       const element = target(page);
       await tabTo(page, element);
-      await expectOutlinedFocus(element);
+      await expectOutlinedFocus(element, line);
     });
   }
 
