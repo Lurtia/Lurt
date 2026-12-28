@@ -450,6 +450,63 @@ test.describe('forced colours', () => {
     expect(edges[2]).toBe(edges[1]);
   });
 
+  /** A system colour as the browser paints it here. */
+  const system = (page: Page, name: string) =>
+    page.evaluate((color) => {
+      const probe = document.createElement('i');
+      probe.style.cssText = `forced-color-adjust: none; color: ${color}`;
+      document.body.append(probe);
+      const painted = getComputedStyle(probe).color;
+      probe.remove();
+      return painted;
+    }, name);
+
+  test('a box has one edge at rest, and focus adds a ring without a flash', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--motion', { forcedColors: true });
+    const control = page.getByRole('checkbox');
+    const canvas = await system(page, 'Canvas');
+    const highlight = await system(page, 'Highlight');
+    const ring = () =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`;
+      });
+
+    for (const value of values) {
+      await set(page, value).click();
+      await settle(page);
+      expect(await ring(), value).toBe(`solid 4px ${canvas}`);
+    }
+
+    await tabTo(page, control);
+    await expectFocusVisible(control);
+    await expect.poll(ring).toBe(`solid 4px ${highlight}`);
+
+    // On every frame, leaving and coming back.
+    for (const move of ['blur', 'focus'] as const) {
+      const colors = await control.evaluate(async (element, method) => {
+        const seen = new Set<string>();
+        (element as HTMLElement)[method]();
+        const start = performance.now();
+        while (performance.now() - start < 400) {
+          seen.add(getComputedStyle(element).outlineColor);
+          await new Promise(requestAnimationFrame);
+        }
+        return [...seen];
+      }, move);
+      expect(colors, move).toEqual([move === 'blur' ? canvas : highlight]);
+    }
+  });
+
+  test('the box of a multiple select has one edge too', async ({ page }) => {
+    await openStory(page, 'forms-select--menu-types', { forcedColors: true });
+    await page.getByRole('combobox').last().click();
+    const boxes = page.locator('[role=option] > [aria-hidden]');
+    await boxes.first().waitFor();
+    await settle(page);
+    await expect(boxes.first()).toHaveCSS('outline-color', await system(page, 'Canvas'));
+  });
+
   test('a disabled box and its text are told apart', async ({ page }) => {
     await openStory(page, 'forms-checkbox--motion', { forcedColors: true });
     const control = page.getByRole('checkbox');
