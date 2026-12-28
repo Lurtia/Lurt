@@ -49,8 +49,9 @@ describe('Table selection', () => {
   it('adds a 56px check column', () => {
     render(<Members columns="1fr" />);
     for (const each of screen.getAllByRole('row')) {
-      expect(each.style.gridTemplateColumns).toBe('3.5rem 1fr');
+      expect(each.style.gridTemplateColumns).toBe('var(--table-check-width) 1fr');
     }
+    expect(screen.getByRole('table').style.getPropertyValue('--table-check-width')).toBe('3.5rem');
   });
 
   it('selects a row', async () => {
