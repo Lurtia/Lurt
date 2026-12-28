@@ -32,10 +32,10 @@ jobs:
       - name: Is the package on npm?
         id: npm
         run: |
-          if output=$(npm view lurt version 2>&1); then
+          if output=$(npm view @lurtia/lurt version 2>&1); then
             echo "published=true" >> "$GITHUB_OUTPUT"
           elif grep -q E404 <<< "$output"; then
-            echo "::notice::lurt is not on npm yet, so there is nothing to release. See docs/releasing.md."
+            echo "::notice::@lurtia/lurt is not on npm yet, so there is nothing to release. See docs/releasing.md."
           else
             echo "$output"
             exit 1
