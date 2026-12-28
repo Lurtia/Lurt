@@ -56,4 +56,9 @@ export interface DatePickerLabels {
    * `isDateDisabled`. @default 'This date is not available'
    */
   unavailableDate: string;
+  /**
+   * The error for a range that runs over a date `isDateDisabled` refuses.
+   * @default 'The range includes a date that is not available'
+   */
+  unavailableInRange: string;
 }

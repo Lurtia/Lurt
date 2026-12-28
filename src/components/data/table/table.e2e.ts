@@ -786,3 +786,51 @@ test('a table that opens on an error does not fold its header on screen', async 
   ]);
   expect(heights).toHaveLength(1);
 });
+
+test('gives the columns of a row to its cells, the last fraction whole', async ({ page }) => {
+  await openStory(page, 'data-table--clickable-rows');
+  const rows = await page.getByRole('row').all();
+  expect(rows.length).toBeGreaterThan(1);
+  for (const row of rows) {
+    const laid = await row.evaluate((element) => {
+      const [first, , last] = [...element.children].map((cell) => cell.getBoundingClientRect());
+      const own = element.getBoundingClientRect();
+      return {
+        tracks: getComputedStyle(element).gridTemplateColumns.split(' ').length,
+        cells: element.children.length,
+        short: own.right - last!.right,
+        fraction: own.width - first!.width,
+      };
+    });
+    expect(laid.tracks).toBe(laid.cells);
+    expect(laid.short).toBeCloseTo(0, 1);
+    expect(laid.fraction).toBeCloseTo(160 + 72, 1);
+  }
+});
+
+const firstBodyRow = '[role=table] > div:last-child [role=row]';
+
+test('goes to compact rows and back without a jump', async ({ page }) => {
+  await openStory(page, 'data-table--compact');
+  const row = page.locator(firstBodyRow).first();
+  await expect(row).toHaveCSS('height', '48px');
+  const recording = await recordMotion(page, {
+    targets: { row: firstBodyRow },
+    action: () => click(page, 'Compact rows'),
+  });
+  await expectSmooth(recording);
+  await expect(row).toHaveCSS('height', '68px');
+});
+
+test.describe('compact rows with reduced motion', () => {
+  test.use(emulate.reducedMotion);
+
+  test('take their height at once', async ({ page }) => {
+    await openStory(page, 'data-table--compact');
+    const row = page.locator(firstBodyRow).first();
+    await expect(row).toHaveCSS('height', '48px');
+    await expect(row).not.toHaveCSS('transition-property', /min-height/);
+    await button(page, 'Compact rows').click();
+    await expect(row).toHaveCSS('height', '68px');
+  });
+});

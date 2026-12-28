@@ -1,6 +1,6 @@
 # Releasing
 
-`lurt` is published to npm from `main`. Versions and the changelog come from the commit messages, which follow [Conventional Commits](https://www.conventionalcommits.org).
+Lurt is published to npm as `@lurtia/lurt`, from `main`. Versions and the changelog come from the commit messages, which follow [Conventional Commits](https://www.conventionalcommits.org).
 
 ## Each release
 
@@ -16,7 +16,7 @@ If publishing fails, fix the cause and use **Re-run failed jobs** on that run: t
 
 ## Once: the first release
 
-The workflow does nothing until `lurt` is on npm, because npm can only be set up to trust it for a package that exists. So 0.1.0 is published by hand, from the `v0.1.0` tag:
+The workflow does nothing until `@lurtia/lurt` is on npm, because npm can only be set up to trust it for a package that exists. So 0.1.0 is published by hand, from the `v0.1.0` tag:
 
 ```sh
 git fetch --tags
@@ -26,7 +26,7 @@ npm login
 npm publish   # type-checks, tests, builds and checks the package first
 ```
 
-The account needs two-factor authentication.
+The account needs two-factor authentication and the right to publish in the `@lurtia` organisation.
 
 ## Once: GitHub
 
@@ -36,7 +36,7 @@ In **Settings → Actions → General → Workflow permissions**, turn on **Allo
 
 Do this when the first release pull request is open, not before: npm drops a trusted publisher that has not published successfully within 2 days.
 
-On npmjs.com, open the package's **Settings → Trusted publisher**, choose **GitHub Actions** and enter:
+On npmjs.com, open [the settings of the package](https://www.npmjs.com/package/@lurtia/lurt/access), find **Trusted publisher**, choose **GitHub Actions** and enter:
 
 | Field | Value |
 |---|---|
@@ -50,4 +50,8 @@ npm does not check these when you save them: a mistake shows only when publishin
 
 After the first release published this way, set **Settings → Publishing access** to **Require two-factor authentication and disallow tokens**.
 
-No token is stored anywhere. Releases have no provenance, which npm does not offer for a private repository.
+No token is stored anywhere.
+
+## Provenance
+
+The repository is public, so npm attaches a [provenance statement](https://docs.npmjs.com/generating-provenance-statements) to every release the workflow publishes, with nothing to set up. It ties the package to the commit and the workflow run that built it, and needs `repository.url` in `package.json` to name this repository. 0.1.0, published by hand, has none. Do not set `provenance` in `publishConfig`: publishing by hand would then fail, since provenance can only be made in CI.

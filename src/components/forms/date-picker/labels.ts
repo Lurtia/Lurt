@@ -19,6 +19,7 @@ const defaults: DatePickerLabels = {
   invalidDate: 'Enter a valid date',
   invalidRange: 'Enter a valid date range',
   unavailableDate: 'This date is not available',
+  unavailableInRange: 'The range includes a date that is not available',
 };
 
 export const withDefaults = (labels: Partial<DatePickerLabels> | undefined): DatePickerLabels => ({

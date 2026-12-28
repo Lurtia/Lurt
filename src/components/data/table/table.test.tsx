@@ -65,7 +65,7 @@ describe('Table', () => {
 
   it('is tiled by default', () => {
     render(<Members />);
-    expect(row('Anna')).toHaveClass('bg-row', 'min-h-17', 'motion-tile');
+    expect(row('Anna')).toHaveClass('bg-row', 'min-h-17', 'motion-row');
   });
 
   it('can be simple', () => {
@@ -73,6 +73,17 @@ describe('Table', () => {
     expect(row('Anna')).toHaveClass('min-h-12');
     expect(row('Anna')).not.toHaveClass('bg-row');
     expect(screen.getAllByRole('row')[0]).toHaveClass('bg-table-header');
+  });
+
+  it('has lower rows when compact, and the same header', () => {
+    const { rerender } = render(<Members density="compact" />);
+    expect(row('Anna')).toHaveClass('min-h-12');
+    expect(row('Anna')).not.toHaveClass('min-h-17');
+    expect(screen.getAllByRole('row')[0]).toHaveClass('min-h-11');
+
+    rerender(<Members density="compact" variant="simple" />);
+    expect(row('Anna')).toHaveClass('min-h-10');
+    expect(screen.getAllByRole('row')[0]).toHaveClass('min-h-10');
   });
 
   it('fades out the lines next to a hovered row in the simple table', () => {

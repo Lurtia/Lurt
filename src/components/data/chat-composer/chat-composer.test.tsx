@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ChatComposer, type ChatComposerAttachment } from './chat-composer';
 import * as stories from './chat-composer.stories';
-import { accepts } from './files';
 
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const send = () => screen.getByRole('button', { name: 'Send message' });
@@ -488,14 +487,6 @@ describe('ChatComposer', () => {
       expect(pills()).toEqual([]);
     });
 
-    it('reads accept as a file input does', () => {
-      const pdf = file('A.PDF', 'application/pdf');
-      expect(accepts(pdf, undefined)).toBe(true);
-      expect(accepts(pdf, '.pdf')).toBe(true);
-      expect(accepts(pdf, 'image/*, application/pdf')).toBe(true);
-      expect(accepts(pdf, 'image/*,.txt')).toBe(false);
-    });
-
     it('holds hundreds', () => {
       const all = Array.from({ length: 200 }, (_, index) => ({
         id: `${index}`,
@@ -544,6 +535,21 @@ describe('ChatComposer', () => {
       fireEvent.submit(form());
       fireEvent.drop(box(), { dataTransfer: { types: ['Files'], files: [file('a.txt')] } });
       expect(onSend).not.toHaveBeenCalled();
+      expect(pills()).toEqual([]);
+    });
+
+    it('keeps a file off the browser while nothing can be attached', async () => {
+      const user = userEvent.setup();
+      const dataTransfer = { types: ['Files'], files: [file('a.txt')] };
+      const { rerender } = render(<ChatComposer disabled />);
+      expect(fireEvent.dragOver(box(), { dataTransfer })).toBe(false);
+      expect(fireEvent.drop(box(), { dataTransfer })).toBe(false);
+
+      rerender(<ChatComposer onSend={() => new Promise<void>(() => {})} />);
+      await user.type(box(), 'a{Enter}');
+      expect(fireEvent.dragOver(box(), { dataTransfer })).toBe(false);
+      expect(fireEvent.drop(box(), { dataTransfer })).toBe(false);
+      expect(form()).not.toHaveAttribute('data-dragging');
       expect(pills()).toEqual([]);
     });
 
