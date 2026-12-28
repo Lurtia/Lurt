@@ -47,11 +47,20 @@ function importsOf(file, sources) {
   });
 }
 
+/** Each file is read once: every story and browser test walks the same ones. */
+function importReader(sources) {
+  const known = new Map();
+  return (file) => {
+    if (!known.has(file)) known.set(file, importsOf(file, sources));
+    return known.get(file);
+  };
+}
+
 /** The files and everything they import, however deep. */
-function closure(seeds, sources) {
+function closure(seeds, imports) {
   const seen = new Set(seeds);
   for (const file of seen) {
-    for (const next of importsOf(file, sources)) seen.add(next);
+    for (const next of imports(file)) seen.add(next);
   }
   return seen;
 }
@@ -97,9 +106,10 @@ export function selectTests(changes, sources) {
     .filter((file) => file.endsWith('.stories.tsx'))
     .map((file) => [file, titleOf(sources.get(file))]);
   const folders = new Set(stories.map(([file]) => folderOf(file)).filter(Boolean));
+  const imports = importReader(sources);
   const shown = closure(
     stories.map(([file]) => file),
-    sources,
+    imports,
   );
 
   const reasons = [];
@@ -127,7 +137,7 @@ export function selectTests(changes, sources) {
   for (const [file] of untitled) reasons.push(`${file}: no title to select it by`);
   if (reasons.length > 0) return { full: true, reasons };
 
-  const touches = (seeds) => [...closure(seeds, sources)].some((file) => changed.has(file));
+  const touches = (seeds) => [...closure(seeds, imports)].some((file) => changed.has(file));
 
   const specs = files.filter((spec) => {
     if (!spec.endsWith('.e2e.ts') || spec === storiesSpec) return false;
