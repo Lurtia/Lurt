@@ -82,7 +82,10 @@ function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
 /** A press on the padding or an icon belongs to the input. */
 function focusInput(event: MouseEvent<HTMLDivElement>) {
   const field = event.currentTarget;
-  const own = (event.target as Element).closest('input, button, a, [tabindex]');
+  const target = event.target as Element;
+  // React also sends what is pressed in a popover of a trailing button this way.
+  if (!field.contains(target)) return;
+  const own = target.closest('input, button, a, [tabindex]');
   // Only inside the field: a dialog around it has a tabindex too.
   if (own && field.contains(own)) return;
   event.preventDefault();
@@ -101,6 +104,9 @@ export function TextField({
   disabled,
   ...props
 }: TextFieldProps) {
+  // Whether the input had focus when the pointer went down.
+  const typing = useRef(false);
+
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
       {label ? (
@@ -118,7 +124,20 @@ export function TextField({
           'has-[input:disabled]:cursor-not-allowed',
           fieldSizes[size],
         )}
-        onMouseDown={focusInput}
+        onMouseDown={(event) => {
+          typing.current = document.activeElement === event.currentTarget.querySelector('input');
+          focusInput(event);
+        }}
+        // Safari gives a clicked button no focus and only takes the input's
+        // away: a button that then leaves, such as "clear", leaves it nowhere.
+        onClick={(event) => {
+          const field = event.currentTarget;
+          const focused = document.activeElement;
+          if (typing.current && (!focused || focused.contains(field))) {
+            field.querySelector('input')?.focus();
+          }
+          typing.current = false;
+        }}
       >
         <Adornment icon={leadingIcon} size={size} />
         <Input
