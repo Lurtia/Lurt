@@ -645,6 +645,44 @@ describe('TagsInput in a Field', () => {
   });
 });
 
+describe('TagsInput turned off for a while', () => {
+  it.each([
+    ['by its prop', false],
+    ['by its prop, with suggestions', true],
+  ])('comes back when it is turned on again %s', async (_, suggests) => {
+    const view = (disabled: boolean) => (
+      <TagsInput
+        label="Topics"
+        name="topics"
+        defaultValue={['a']}
+        disabled={disabled}
+        {...(suggests && { suggestions: ['zed'] })}
+      />
+    );
+    const { rerender } = render(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(input()).toBeDisabled());
+    rerender(view(false));
+    await waitFor(() => expect(input()).toBeEnabled());
+    expect(x('a')).toBeEnabled();
+    expect(document.querySelector('input[type=hidden][name=topics]')).toHaveValue('a');
+  });
+
+  it('comes back when the fieldset around it does', async () => {
+    const view = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <TagsInput label="Topics" name="topics" defaultValue={['a']} />
+      </fieldset>
+    );
+    const { rerender } = render(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(document.querySelector('input[type=hidden]')).toBeNull());
+    rerender(view(false));
+    await waitFor(() => expect(input()).toBeEnabled());
+    await waitFor(() => expect(x('a')).toBeEnabled());
+  });
+});
+
 describe('TagsInput in a Form', () => {
   const save = () => screen.getByRole('button', { name: 'Save' });
 
@@ -713,6 +751,162 @@ describe('TagsInput in a Form', () => {
     await waitFor(() => expect(screen.queryByText('Not an email')).not.toBeInTheDocument());
     expect(screen.getByText('Who to invite.')).toBeInTheDocument();
   });
+
+  it.each([
+    ['', 'empty'],
+    ['bo', 'with text in it'],
+  ])('asks a required one with suggestions for a tag, %s (%s)', async (typed) => {
+    const onFormSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={onFormSubmit}>
+        <TagsInput label="Own" name="own" required addOnBlur={false} suggestions={['zed']} />
+        <Field label="Topics" name="topics">
+          <TagsInput required addOnBlur={false} suggestions={['zed']} defaultValue={['a']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    const own = screen.getByRole('combobox', { name: 'Own' });
+    if (typed) await user.type(own, typed);
+    await user.click(save());
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(own).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(own, '{Enter}');
+    await user.clear(own);
+    await user.type(own, 'design{Enter}');
+    await user.keyboard('{Escape}');
+    await user.click(save());
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+  });
+
+  it.each(['onChange', 'onBlur'] as const)(
+    'judges the tags again as they change, validating %s',
+    async (validationMode) => {
+      const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+      const user = userEvent.setup();
+      render(
+        <form onSubmit={onSubmit}>
+          <Field
+            label="Topics"
+            validationMode={validationMode}
+            validate={(tags) => ((tags as string[]).length > 2 ? 'At most 2.' : null)}
+          >
+            <TagsInput defaultValue={['a', 'b']} />
+          </Field>
+          <button type="submit">Save</button>
+        </form>,
+      );
+      await user.type(input(), 'c{Enter}');
+      expect(await screen.findByText('At most 2.')).toBeInTheDocument();
+
+      await user.click(x('c'));
+      await waitFor(() => expect(screen.queryByText('At most 2.')).not.toBeInTheDocument());
+      await user.click(save());
+      expect(onSubmit).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('drops the error of a failed send as soon as the tags are right', async () => {
+    const actionsRef = { current: null as { validate: () => void } | null };
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={() => {}}>
+        <Field
+          label="Topics"
+          actionsRef={actionsRef}
+          validate={(tags) => ((tags as string[]).length ? null : 'Pick one.')}
+        >
+          <TagsInput suggestions={['zed']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    expect(actionsRef.current).not.toBeNull();
+    await user.click(save());
+    expect(await screen.findByText('Pick one.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'zed' }));
+    await waitFor(() => expect(screen.queryByText('Pick one.')).not.toBeInTheDocument());
+  });
+
+  describe('after the server refused the tags', () => {
+    function Server({ inField, onSubmit }: { inField: boolean; onSubmit: () => void }) {
+      const [errors, setErrors] = useState<Record<string, string>>({});
+      const [sends, setSends] = useState(0);
+      const tagsInput = <TagsInput defaultValue={['a', 'b']} suggestions={['zed']} />;
+      return (
+        <LurtForm
+          errors={errors}
+          onFormSubmit={() => {
+            onSubmit();
+            if (!sends) setErrors({ topics: 'Not those.' });
+            setSends(sends + 1);
+          }}
+        >
+          {inField ? (
+            <Field label="Topics" name="topics">
+              {tagsInput}
+            </Field>
+          ) : (
+            <TagsInput
+              label="Topics"
+              name="topics"
+              defaultValue={['a', 'b']}
+              suggestions={['zed']}
+            />
+          )}
+          <button type="submit">Save</button>
+        </LurtForm>
+      );
+    }
+
+    it.each([
+      ['on its own, after the X', false, 'x'],
+      ['on its own, after Backspace', false, 'backspace'],
+      ['on its own, after a suggestion', false, 'suggestion'],
+      ['in a Field, after the X', true, 'x'],
+      ['in a Field, after a suggestion', true, 'suggestion'],
+    ])('takes them again once they change: %s', async (_, inField, how) => {
+      const onSubmit = vi.fn();
+      const user = userEvent.setup();
+      render(<Server inField={inField} onSubmit={onSubmit} />);
+      await user.click(save());
+      expect(await screen.findByText('Not those.')).toBeInTheDocument();
+      // A label of a list that is closed names the input all the same.
+      const combobox = screen.getByRole('combobox', { name: 'Topics' });
+
+      if (how === 'x') await user.click(x('b'));
+      if (how === 'backspace') await user.type(combobox, '{Backspace}{Backspace}');
+      if (how === 'suggestion') {
+        await user.click(combobox);
+        await user.click(await screen.findByRole('option', { name: 'zed' }));
+      }
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(screen.queryByText('Not those.')).not.toBeInTheDocument());
+      expect(combobox).not.toHaveAttribute('aria-invalid');
+      await user.click(save());
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it.each(['onSubmit', 'onBlur'] as const)(
+    'drops an error that was there before any send, validating %s',
+    async (validationMode) => {
+      const errors = { topics: 'Not those.' };
+      const user = userEvent.setup();
+      render(
+        <LurtForm errors={errors} validationMode={validationMode}>
+          <TagsInput label="Topics" name="topics" defaultValue={['a', 'b']} />
+        </LurtForm>,
+      );
+      expect(screen.getByText('Not those.')).toBeInTheDocument();
+      await user.click(x('b'));
+      await waitFor(() => expect(screen.queryByText('Not those.')).not.toBeInTheDocument());
+    },
+  );
 
   it('is not satisfied, when required, by text that is not a tag', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());

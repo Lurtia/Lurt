@@ -16,6 +16,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -23,6 +24,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button';
 import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
+import { sendForm } from '../../forms/field/send-form';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
 import { EaseHeight } from '../modal/ease-height';
 import { useFocusKeeper } from '../modal/focus-rescue';
@@ -47,10 +49,11 @@ interface State {
   /** The `pending` of the content, for the Escape key. */
   pending: RefObject<boolean>;
   opener: RefObject<Element | null>;
-  /** Stays pending until `result` settles, and closes if it succeeds. */
-  run: (result: PromiseLike<unknown>) => void;
-  /** Closes once `form` is sent with nothing left to correct in it. */
-  closeOnSubmit: (form: HTMLFormElement) => void;
+  /**
+   * Stays pending until all of `answers` have settled, then closes, unless one
+   * of them is `false` or was rejected.
+   */
+  run: (answers: unknown[]) => void;
 }
 
 const AlertDialogContext = createContext<State>({
@@ -60,15 +63,7 @@ const AlertDialogContext = createContext<State>({
   pending: { current: false },
   opener: { current: null },
   run: () => {},
-  closeOnSubmit: () => {},
 });
-
-/** Whether the browser, or a `Form` as it was sent, refused something in it. */
-const refusing = (form: HTMLFormElement) =>
-  form.querySelector('[data-invalid]') !== null ||
-  Array.from(form.elements).some(
-    (element) => (element as HTMLInputElement).validity?.valid === false,
-  );
 
 export type AlertDialogProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 
@@ -120,48 +115,24 @@ export function AlertDialog<Payload = unknown>({
     clearTimeout(shows.current);
   }, [isOpen]);
 
-  const run = useCallback((result: PromiseLike<unknown>) => {
+  const run = useCallback((answers: unknown[]) => {
     const asked = session.current;
-    const current = () => session.current === asked && openNow.current;
     running.current = true;
     // Not at once: a promise that has already settled shows no spinner.
     shows.current = setTimeout(() => setWorking(true));
-    const settle = () => {
+    void Promise.allSettled(answers).then((results) => {
+      // The dialog stays for another try; the errors are not swallowed.
+      for (const result of results) if (result.status === 'rejected') reportError(result.reason);
       if (session.current !== asked) return;
       running.current = false;
       clearTimeout(shows.current);
-    };
-    result.then(
-      () => {
-        const close = current();
-        settle();
-        if (!close) return;
-        setWorking(false);
-        actions.current?.close();
-      },
-      (error: unknown) => {
-        const here = current();
-        settle();
-        if (here) setWorking(false);
-        // The dialog stays for another try; the error is not swallowed.
-        reportError(error);
-      },
-    );
-  }, []);
-
-  const awaited = useRef<() => void>(undefined);
-  const closeOnSubmit = useCallback((form: HTMLFormElement) => {
-    awaited.current?.();
-    const asked = session.current;
-    const sent = () =>
-      // Once the form's own handlers have run and what they found is drawn.
-      setTimeout(() => {
-        if (session.current !== asked || !openNow.current || refusing(form)) return;
-        awaited.current?.();
-        actions.current?.close();
-      });
-    form.addEventListener('submit', sent, true);
-    awaited.current = () => form.removeEventListener('submit', sent, true);
+      if (!openNow.current) return;
+      setWorking(false);
+      const refused = results.some(
+        (result) => result.status === 'rejected' || result.value === false,
+      );
+      if (!refused) actions.current?.close();
+    });
   }, []);
 
   const change: AlertDialogProps<Payload>['onOpenChange'] = (next, details) => {
@@ -176,9 +147,7 @@ export function AlertDialog<Payload = unknown>({
   };
 
   return (
-    <AlertDialogContext
-      value={{ open: isOpen, working, running, pending, opener, run, closeOnSubmit }}
-    >
+    <AlertDialogContext value={{ open: isOpen, working, running, pending, opener, run }}>
       <BaseAlertDialog.Root
         {...props}
         open={open}
@@ -233,12 +202,23 @@ export interface AlertDialogContentProps extends Omit<
   /** Say what happens, such as "Delete project". @default 'Continue' */
   confirmLabel?: ReactNode;
   /**
-   * Runs on the confirm button; the dialog then closes. Return a promise to keep
-   * it open and pending until the promise resolves: if it rejects, the dialog
-   * stays for another try and the error is reported as uncaught. Call
-   * `event.preventDefault()` to keep it open and close it yourself with `open`.
-   * A confirm button that submits a form does not run it, nor close the dialog,
-   * while the form is invalid.
+   * Runs on the confirm button, and what it returns answers for the dialog:
+   *
+   * - nothing, or any other value: the dialog closes;
+   * - a promise: it stays open and pending until the promise settles, which then
+   *   answers in its place;
+   * - `false`, or a promise that rejects: it stays open, for another try. The
+   *   error is reported as uncaught.
+   *
+   * `event.preventDefault()` keeps it open too, and submits nothing.
+   *
+   * A confirm button that submits a form (`confirmProps`) runs this once the form
+   * is really sent, just before the form's own handlers, and not at all while a
+   * field is refused. The `onFormSubmit` of a `Form` answers in the same way; with
+   * both, the dialog closes only if neither keeps it open. Errors shown in the
+   * form are no answer: return `false` along with them. Nothing is heard from a
+   * plain form's `onSubmit` or from an `action`: with neither of the two handlers
+   * the dialog stays, and you close it with `open`.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -344,18 +324,37 @@ export function AlertDialogContent({
     if (event.detail > 1 || running.current) return ignore(event);
     const button = event.currentTarget;
     const form = button.type === 'submit' ? button.form : null;
-    // The browser will not send it: the dialog stays, for it to say why.
-    if (form && !form.noValidate && !button.formNoValidate && !form.checkValidity()) {
-      return event.preventBaseUIHandler();
+    let answers: unknown[] | null = [];
+    if (!form) {
+      answers.push(onConfirm?.(event));
+      if (event.defaultPrevented) answers = null;
+    } else if (event.defaultPrevented) {
+      answers = null;
+    } else {
+      // What the press has changed so far is drawn before the form is checked.
+      flushSync(() => {});
+      let own: unknown[] = [];
+      const theirs = sendForm(form, button, () => {
+        if (!onConfirm) return true;
+        try {
+          own = [onConfirm(event)];
+        } catch (error) {
+          reportError(error);
+          return false;
+        }
+        return !event.defaultPrevented;
+      });
+      // It has been submitted here, so that what came of it is known by now.
+      event.preventDefault();
+      answers = theirs && [...own, ...theirs];
+      // Sent, with nobody to say how it went.
+      if (!answers?.length) answers = null;
     }
-    const result = onConfirm?.(event);
-    if (event.defaultPrevented) event.preventBaseUIHandler();
-    else if (isThenable(result)) {
+    // Left to Base UI, the press closes the dialog.
+    if (!answers || answers.includes(false)) event.preventBaseUIHandler();
+    if (answers?.some(isThenable)) {
       event.preventBaseUIHandler();
-      state.run(result);
-    } else if (form) {
-      event.preventBaseUIHandler();
-      state.closeOnSubmit(form);
+      state.run(answers);
     }
   };
 

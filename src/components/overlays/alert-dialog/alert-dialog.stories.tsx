@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Presence } from '../../../lib/presence';
 import { Button, IconButton } from '../../forms/button';
+import { Form } from '../../forms/field';
 import { TextField } from '../../forms/text-field';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
@@ -243,6 +244,60 @@ export const TypeToConfirm: Story = {
               onValueChange={setTyped}
             />
           </form>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+  },
+};
+
+/**
+ * The confirm button submits a `Form`, whose `onFormSubmit` answers for the
+ * dialog: `false` keeps it open, over what the server said. Any password but
+ * `atlas` is refused.
+ */
+export const PasswordToConfirm: Story = {
+  render: function Render() {
+    const [password, setPassword] = useState('');
+    const [errors, setErrors] = useState({});
+    return (
+      <AlertDialog
+        onOpenChangeComplete={(open) => {
+          if (open) return;
+          setPassword('');
+          setErrors({});
+        }}
+      >
+        <AlertDialogTrigger render={<Button variant="danger" size="md" />}>
+          Close account
+        </AlertDialogTrigger>
+        <AlertDialogContent
+          tone="danger"
+          title="Close your account?"
+          description="Your projects are removed for good."
+          confirmLabel="Close account"
+          confirmProps={{ type: 'submit', form: 'close-account' }}
+        >
+          <Form
+            id="close-account"
+            errors={errors}
+            onFormSubmit={async () => {
+              await later(600);
+              if (password === 'atlas') return true;
+              setPassword('');
+              setErrors({ password: 'Wrong password.' });
+              return false;
+            }}
+          >
+            <TextField
+              size="md"
+              type="password"
+              name="password"
+              label="Password"
+              required
+              value={password}
+              onValueChange={setPassword}
+            />
+          </Form>
         </AlertDialogContent>
       </AlertDialog>
     );

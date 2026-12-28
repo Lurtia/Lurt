@@ -88,6 +88,8 @@ describe('a loading field', () => {
     );
     const { rerender } = render(select(false));
     await user.click(screen.getByRole('combobox', { name: 'City' }));
+    // The popup opens a frame after the click.
+    await screen.findByRole('searchbox');
     rerender(select(true));
     expect(screen.getByRole('searchbox')).toHaveAttribute('aria-busy', 'true');
     expect(document.querySelectorAll('[data-field-loading]')).toHaveLength(2);

@@ -257,6 +257,24 @@ describe('CheckboxGroup', () => {
       expect(sent(screen.getByTestId('form'))).toBe('channel=push');
     });
 
+    it('sends what a controlled one shows when onReset changes it', async () => {
+      function Restored() {
+        const [value, setValue] = useState(['push']);
+        return (
+          <form data-testid="form" onReset={() => setValue(['email'])}>
+            <Channels name="channel" value={value} onValueChange={setValue} />
+            <button type="reset">Reset</button>
+          </form>
+        );
+      }
+      render(<Restored />);
+      await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(box('Email')).toBeChecked();
+      expect(box('Push')).not.toBeChecked();
+      expect(sent(screen.getByTestId('form'))).toBe('channel=email');
+    });
+
     it('shows the error a `Form` reports for its name, until it changes', async () => {
       render(
         <Form errors={{ channel: 'Pick at least one.' }}>

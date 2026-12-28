@@ -157,6 +157,23 @@ const nameless = ({ name, ...props }: ComponentProps<'input'>) => (
 );
 
 /**
+ * Base UI drops what a `Form` said of a name once the value of its control
+ * changes, and to it that is the text in the input. This stands for the tags: a
+ * control of the same name, disabled, so it is neither sent nor judged.
+ */
+const Drops = ({ name, tags }: { name: string; tags: string }) => (
+  <Field.Root name={name} disabled render={<span hidden />}>
+    {/* Without `autoFocus`, which means nothing here and does not survive hydration. */}
+    {/* An `output`: Base UI reads its `validity`, and no selector takes it for an input. */}
+    <Field.Control
+      value={tags}
+      onValueChange={() => {}}
+      render={({ autoFocus, ...props }) => <output {...props} />}
+    />
+  </Field.Root>
+);
+
+/**
  * A field that turns what you type into removable tags, on Enter or a separator.
  * It is a pill on one line and grows, with a smaller radius, as the tags wrap.
  *
@@ -235,7 +252,9 @@ export function TagsInput({
 
   // The input holds what is being typed. The tags are what a Field validates and
   // a Form reads, and a refusal is for the Field to show.
-  useFieldValue(tags, () => (disabled ? undefined : fieldName));
+  useFieldValue(tags, () => (disabled ? undefined : fieldName), { control: input });
+  // For `Drops`: what the input holds says nothing of the tags.
+  const listed = JSON.stringify(tags);
   const report = field?.report;
   useLayoutEffect(() => {
     if (!report) return;
@@ -244,14 +263,18 @@ export function TagsInput({
   }, [report, name, refusal]);
 
   // `required` is the browser's and looks at the input only: with text in it but
-  // no tag, that has to be said.
+  // no tag, that has to be said. With suggestions a `Form` judges the hidden
+  // input of the autocomplete, so both are told.
   const unmet = required && !locked && tags.length === 0 && text !== '';
+  const judged = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
-    const element = input.current;
-    if (!unmet || !element) return;
-    element.setCustomValidity(requiredMessage());
-    return () => element.setCustomValidity('');
-  }, [unmet]);
+    const elements = [input.current, judged.current].filter((element) => element !== null);
+    if (!unmet) return;
+    for (const element of elements) element.setCustomValidity(requiredMessage());
+    return () => {
+      for (const element of elements) element.setCustomValidity('');
+    };
+  }, [unmet, suggestions !== undefined]);
 
   const resetRef = useFormReset(ref, () => {
     setOwnValue(defaultValue ?? none);
@@ -499,7 +522,8 @@ export function TagsInput({
       name={name}
       helper={helper}
       error={refused(refusal) ? refusal : error}
-      disabled={disabled}
+      // Its own only: what is read back from the input would keep it off for good.
+      disabled={disabledProp}
     >
       {label ? (
         <Field.Label
@@ -532,6 +556,9 @@ export function TagsInput({
           openOnInputClick
           disabled={disabledProp}
           readOnly={readOnly}
+          required={required && tags.length === 0}
+          form={form}
+          inputRef={judged}
         >
           {row}
           <Suggestions
@@ -553,6 +580,7 @@ export function TagsInput({
           {tags.join(', ')}
         </span>
       ) : null}
+      {fieldName ? <Drops name={fieldName} tags={listed} /> : null}
       <span role="status" data-tags-announcement="" className="sr-only">
         {announcement}
       </span>
