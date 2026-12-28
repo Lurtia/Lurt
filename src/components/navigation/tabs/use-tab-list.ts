@@ -27,11 +27,19 @@ function reveal(list: HTMLElement, smooth: boolean) {
   const room = Math.max(0, Math.min(peek, (box.width - target.width) / 2));
   const before = target.left - room - box.left;
   const after = target.right + room - box.right;
-  const by = before < 0 ? before : after > 0 ? after : 0;
+  const { direction, paddingLeft, paddingRight } = getComputedStyle(list);
+  const rtl = direction === 'rtl';
+  let by = before < 0 ? before : after > 0 ? after : 0;
+  // A tab wider than the list shows its start, where its label begins.
+  if (target.width > box.width) {
+    by = rtl
+      ? target.right + (parseFloat(paddingRight) || 0) - box.right
+      : target.left - (parseFloat(paddingLeft) || 0) - box.left;
+  }
 
   const from = list.scrollLeft;
   // scrollLeft runs from 0 down to -max from right to left.
-  const [min, limit] = getComputedStyle(list).direction === 'rtl' ? [-max, 0] : [0, max];
+  const [min, limit] = rtl ? [-max, 0] : [0, max];
   const to = Math.min(limit, Math.max(min, from + by));
   if (to === from) return;
   const scroll = (left: number) => list.scrollTo?.({ left, behavior: 'instant' });
@@ -151,8 +159,16 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
       reveal(list, false);
     });
     resize.observe(list);
+    // Base UI scrolls too, once the tabs are registered, and to the end of a tab
+    // wider than the list: its start wins.
+    const showStart = () => {
+      const tab = selectedTab(list);
+      if (tab && tab.offsetWidth > list.clientWidth) reveal(list, false);
+    };
+    list.addEventListener('scroll', showStart, { once: true });
 
     return () => {
+      list.removeEventListener('scroll', showStart);
       list.removeEventListener('focusin', onFocusIn);
       list.removeEventListener('focusout', onFocusOut);
       mutation.disconnect();
