@@ -775,7 +775,7 @@ export function CommandPalette({
                       aria-label={backLabel(chip ?? '')}
                       onClick={goBack}
                       className={cn(
-                        'inline-flex h-7 max-w-40 cursor-pointer items-center gap-1 rounded-full bg-key ps-2.5 pe-2',
+                        'inline-flex h-7 max-w-40 cursor-pointer items-center gap-1 rounded-control bg-key ps-2.5 pe-2',
                         'text-label-xs text-text-muted outline-hidden motion-state',
                         'hover:text-text focus-visible:shadow-focus-accent',
                         'forced-colors:border forced-colors:border-[CanvasText]',
