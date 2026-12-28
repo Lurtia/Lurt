@@ -89,6 +89,54 @@ test.describe('motion recorder', () => {
     expect(widths.size).toBeGreaterThan(10);
   });
 
+  test('turns a transition around from where the recorder put it', async ({ page }) => {
+    await page.setContent(
+      fixture(`#box { transition: translate 2s linear; } #box.go { translate: 200px 0; }`),
+    );
+    const recording = await recordMotion(page, {
+      targets: { box: '#box' },
+      // In the page, an eighth of the way on the recorder's clock and halfway on
+      // the real one.
+      action: () =>
+        page.evaluate(async () => {
+          const box = document.getElementById('box')!;
+          const frame = () => new Promise(requestAnimationFrame);
+          // Started from a frame callback, which is when Firefox goes by it.
+          await frame();
+          box.classList.add('go');
+          const from = performance.now();
+          while (performance.now() - from < 1000) await frame();
+          box.classList.remove('go');
+        }),
+    });
+    await expectSmooth(recording, { allowReturn: true });
+    const xs = recording.frames.map((frame) => frame.targets.box!.x);
+    const steps = xs.slice(1).map((x, index) => Math.abs(x - xs[index]!));
+    expect(Math.max(...steps)).toBeLessThan(10);
+  });
+
+  test('records no two frames closer than a millisecond of animation', async ({ page }) => {
+    await page.setContent(fixture(slide));
+    // Extra frames straight after one another, as WebKit now and then runs them.
+    await page.evaluate(() => {
+      const real = window.requestAnimationFrame.bind(window);
+      let extra = false;
+      window.requestAnimationFrame = (callback) => {
+        extra = !extra;
+        return extra
+          ? real(callback)
+          : (setTimeout(() => callback(performance.now()), 0) as unknown as number);
+      };
+    });
+    const recording = await recordMotion(page, {
+      targets: { box: '#box' },
+      action: () => page.evaluate(() => document.getElementById('box')!.classList.add('go')),
+    });
+    await expectSmooth(recording);
+    const gaps = recording.frames.slice(1).map((f, i) => f.time - recording.frames[i]!.time);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(1);
+  });
+
   const broken: [string, ProblemKind, string][] = [
     ['a change without a transition', 'jump', '#box.go { translate: 200px 0; }'],
     [

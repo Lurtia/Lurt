@@ -1,10 +1,14 @@
 // Records chosen elements on every frame while an action runs, then hands the
 // recording to motion-analysis.
 //
-// The recorder is the animations' clock: it pauses each finite CSS animation
-// and transition and moves it on itself, by the real time since the last frame
-// but never by more than one 60Hz frame's worth. A slow or busy machine then
-// runs the animation slower instead of skipping frames.
+// The recorder is the animations' clock: it all but stops each finite CSS
+// animation and transition and moves it on itself, by the real time since the
+// last frame but never by more than one 60Hz frame's worth. A slow or busy
+// machine then runs the animation slower instead of skipping frames.
+//
+// They are not paused: Firefox turns a transition around from where its clock
+// says it is, which for a paused one is not where the recorder put it, so an
+// interrupted transition would jump.
 import { expect, test, type Page } from '@playwright/test';
 
 import {
@@ -75,7 +79,10 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
   // their start yet, `ended` ones have been recorded at their end.
   const driven = new Map<Animation, { fresh: boolean; ended: boolean }>();
 
-  /** Pauses every new finite animation at its start. */
+  // Slow enough to stand still between frames, and still a running clock.
+  const crawl = 1e-4;
+
+  /** Takes every new finite animation back to its start and all but stops it. */
   const takeOver = () => {
     // Asking for the animations also creates those of styles changed just now.
     for (const animation of document.getAnimations()) {
@@ -83,7 +90,7 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
       const end = Number(animation.effect?.getComputedTiming().endTime);
       // Loops and scroll-driven animations keep their own clock.
       if (!Number.isFinite(end) || !(animation.timeline instanceof DocumentTimeline)) continue;
-      animation.pause();
+      animation.playbackRate = crawl;
       animation.currentTime = 0;
       driven.set(animation, { fresh: true, ended: false });
     }
@@ -115,7 +122,7 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
     let moving = false;
     for (const [animation, state] of driven) {
       // Cancelled by a newer style, or finished.
-      if (animation.playState !== 'paused') continue;
+      if (animation.playState !== 'running') continue;
       if (state.fresh) {
         state.fresh = false;
         moving = true;
@@ -142,8 +149,17 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
   const frames: Frame[] = [{ time: 0, animating: false, targets: sample() }];
   let armed: { quiet: number; need: number; deadline: number; done: (timedOut: boolean) => void };
 
+  // WebKit can run two frames a fraction of a millisecond apart. The analysis
+  // counts such a step as a whole millisecond of animation, so the ordinary
+  // steps around it would read as jumps: take the next frame instead.
+  const shortest = Math.max(slowDown, 4);
+
   const tick = (now: number) => {
-    const passed = Math.max(now - previous, 0);
+    const passed = now - previous;
+    if (passed < shortest) {
+      requestAnimationFrame(tick);
+      return;
+    }
     previous = now;
     const step = Math.min(passed, 1000 / 60) / slowDown;
     const animating = advance(step);
@@ -175,7 +191,7 @@ function install({ targets, slowDown }: { targets: Record<string, string>; slowD
             Element.prototype.animate = animate;
             // Give what is unfinished back its own clock.
             for (const animation of driven.keys()) {
-              if (animation.playState === 'paused') animation.play();
+              if (animation.playState === 'running') animation.playbackRate = 1;
             }
             resolve({
               frames,
