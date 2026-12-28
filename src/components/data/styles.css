@@ -158,3 +158,18 @@
     }
   }
 }
+
+/* A collapsible's panel: motion-collapse, which stops clipping while it rests
+   open, or the focus rings of the controls at its edges would be cut off. Base
+   UI and the resize easing set the height to `auto` only then; a server render
+   writes it without the space. */
+@utility motion-collapse-rest {
+  @apply motion-collapse;
+
+  &:is(
+      [style*='--collapsible-panel-height: auto'],
+      [style*='--collapsible-panel-height:auto']
+    ):not([data-starting-style], [data-ending-style]) {
+    overflow: visible;
+  }
+}
