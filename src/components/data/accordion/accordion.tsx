@@ -247,7 +247,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
           className={cn(
             // A flow root, so that no child's margin is left out of the height.
             'flow-root text-body-md wrap-anywhere motion-state empty:hidden',
-            variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-3.5',
+            variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-4',
           )}
         >
           {children}
