@@ -125,8 +125,22 @@ function focusInput(event: MouseEvent<HTMLDivElement>) {
   field.querySelector('input')?.focus();
 }
 
+/** What a field built on this one, such as PasswordInput, swaps out. Not public. */
+export interface TextFieldBaseProps extends TextFieldProps {
+  /** For an input that is not Base UI's `Input`. It gets the same props. */
+  renderInput?: (props: Input.Props) => ReactNode;
+  /** Goes after the input as it is, in place of `trailingIcon`. */
+  end?: ReactNode;
+  /** Added to the control, the pill around the input. */
+  controlClassName?: string;
+}
+
 /** A single line of text with a label, helper text and an error message. */
-export function TextField({
+export function TextField(props: TextFieldProps) {
+  return <TextFieldBase {...props} />;
+}
+
+export function TextFieldBase({
   className,
   size = 'sm',
   label,
@@ -135,8 +149,11 @@ export function TextField({
   leadingIcon,
   trailingIcon,
   disabled,
+  renderInput = (inputProps) => <Input {...inputProps} />,
+  end,
+  controlClassName,
   ...props
-}: TextFieldProps) {
+}: TextFieldBaseProps) {
   // Whether the input had focus when the pointer went down.
   const typing = useRef(false);
 
@@ -162,6 +179,7 @@ export function TextField({
           'field-border flex w-full cursor-text items-center rounded-full motion-state',
           'has-[input:disabled]:cursor-not-allowed',
           fieldSizes[size],
+          controlClassName,
         )}
         onMouseDown={(event) => {
           typing.current = document.activeElement === event.currentTarget.querySelector('input');
@@ -179,10 +197,10 @@ export function TextField({
         }}
       >
         <Adornment icon={leadingIcon} size={size} />
-        <Input
-          {...props}
-          disabled={disabled}
-          className={cn(
+        {renderInput({
+          ...props,
+          disabled,
+          className: cn(
             // outline-none, not outline-hidden: the border shows focus, and a
             // transparent outline would box the input in forced colours.
             'min-w-0 flex-1 self-stretch bg-transparent text-text outline-none field-text-motion',
@@ -192,9 +210,9 @@ export function TextField({
             '[&::-webkit-search-cancel-button]:appearance-none',
             '[&::-webkit-inner-spin-button]:appearance-none [&[type=number]]:[appearance:textfield]',
             '[&::-webkit-outer-spin-button]:appearance-none',
-          )}
-        />
-        <Adornment icon={trailingIcon} size={size} />
+          ),
+        })}
+        {end ?? <Adornment icon={trailingIcon} size={size} />}
       </div>
     </FieldFrame>
   );
