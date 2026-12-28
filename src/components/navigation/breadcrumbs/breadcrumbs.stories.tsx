@@ -177,6 +177,36 @@ export const Buttons: Story = {
   },
 };
 
+/** A crumb may be there before its title and icon are. */
+export const LateContent: Story = {
+  render: function Render() {
+    const [loaded, setLoaded] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Breadcrumbs>
+          <Breadcrumb href="#">Home</Breadcrumb>
+          <Breadcrumb
+            href="#"
+            data-crumb="project"
+            aria-label={loaded ? undefined : 'Loading'}
+            icon={loaded ? <House /> : undefined}
+          >
+            {loaded ? 'Atlas roadmap' : ''}
+          </Breadcrumb>
+          <Breadcrumb current>Settings</Breadcrumb>
+        </Breadcrumbs>
+        <button
+          type="button"
+          className="min-h-6 cursor-pointer text-label-sm text-accent"
+          onClick={() => setLoaded((value) => !value)}
+        >
+          Load
+        </button>
+      </div>
+    );
+  },
+};
+
 /** A trail wraps where it does not fit, and a long name wraps inside its crumb. */
 export const LongContent: Story = {
   render: () => (
