@@ -16,6 +16,21 @@
     border-color: var(--lurt-text-muted);
   }
 
+  /* The filled search input (72): a fill and no edge at rest. Focus puts it on
+     the surface; an error looks as in any field. */
+  &[data-variant='filled'] {
+    border-color: transparent;
+    background-color: var(--lurt-row);
+  }
+
+  &[data-variant='filled']:where(:hover) {
+    background-color: var(--lurt-row-hover);
+  }
+
+  &[data-variant='filled']:where(:has(input:focus)) {
+    background-color: var(--lurt-surface);
+  }
+
   &[data-invalid],
   &:has(input[data-invalid]) {
     border-color: var(--lurt-danger);
@@ -39,6 +54,11 @@
   &:has(input:disabled:not(:where([data-field-addon] *))) {
     border-color: var(--lurt-line);
     outline-color: transparent;
+    background-color: var(--lurt-disabled-bg);
+  }
+
+  &[data-variant='filled']:has(input:disabled) {
+    border-color: transparent;
     background-color: var(--lurt-disabled-bg);
   }
 

@@ -109,6 +109,8 @@ export interface TextFieldBaseProps extends TextFieldProps {
   end?: ReactNode;
   /** Added to the control, the pill around the input. */
   controlClassName?: string;
+  /** A control on a fill, with no border at rest. */
+  filled?: boolean;
 }
 
 /** A single line of text with a label, helper text and an error message. */
@@ -128,6 +130,7 @@ export function TextFieldBase({
   renderInput = (inputProps) => <Input {...inputProps} />,
   end,
   controlClassName,
+  filled = false,
   loading: loadingProp,
   loadingLabel,
   ...props
@@ -150,6 +153,7 @@ export function TextFieldBase({
       ) : null}
       <div
         data-field-control=""
+        data-variant={filled ? 'filled' : undefined}
         className={cn(
           'field-border relative flex w-full cursor-text items-center rounded-full motion-state',
           'has-[input:disabled]:cursor-not-allowed',

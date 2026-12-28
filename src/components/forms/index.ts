@@ -2,6 +2,7 @@
 export * from './button';
 export * from './field';
 export * from './text-field';
+export * from './search-input';
 export * from './password-input';
 export * from './textarea';
 export * from './select';
