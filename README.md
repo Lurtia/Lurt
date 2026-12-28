@@ -82,6 +82,8 @@ export function App() {
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
 
+**Languages.** Dates, times and the figure of a `ProgressCircle` are written in the visitor's language unless you pass `locale`. A server does not know it, so it writes `en-US`, and the visitor's follows once the page has hydrated. Pass `locale` for text that never changes like this. The words of the components themselves are English; replace them with their `labels` and label props.
+
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 
 ## Develop

@@ -17,6 +17,10 @@ import {
   test,
 } from '../../../test/browser';
 
+// What a picker without a `locale` writes is the browser's: most tests here
+// read British dates.
+test.use({ locale: 'en-GB' });
+
 const field = (page: Page) => page.getByRole('combobox').first();
 const popup = (page: Page) => page.getByRole('dialog');
 const trigger = (page: Page) => page.getByRole('button', { name: /^(Choose|Change) date/ }).first();
@@ -346,6 +350,17 @@ test('takes a range and its presets in the popup', async ({ page }) => {
   await expect(popup(page)).toBeHidden();
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue('26 December 2026');
+});
+
+test.describe('a German browser', () => {
+  test.use({ locale: 'de-DE' });
+
+  test('writes dates in its language, as it does times', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--range-in-field');
+    await expect(field(page)).toHaveValue(/^14\.\s?–\s?18\. Dezember 2026$/);
+    await field(page).click();
+    await expect(title(popup(page))).toHaveText('Dezember 2026');
+  });
 });
 
 test('shows an error for text that is no date, and takes it back', async ({ page }) => {

@@ -14,6 +14,12 @@ import { DateRangePicker } from './date-range-picker';
 import { isoDay, toDay } from './dates';
 import { datePresets } from './presets';
 
+// A British visitor, whatever the machine is set to. What a picker without a
+// `locale` writes is in date-locale.test.tsx.
+vi.mock('../../../lib/use-locale', () => ({
+  useLocale: (locale?: string) => locale ?? 'en-GB',
+}));
+
 const today = new Date(2026, 11, 27);
 const december = (day: number) => new Date(2026, 11, day);
 const holiday = { start: december(14), end: december(18) };

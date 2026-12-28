@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useLocale } from '../../../lib/use-locale';
 import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { FieldFrame } from '../field/field-frame';
 import { InField } from '../field/in-field';
@@ -42,7 +43,11 @@ export interface CalendarOptions {
   isDateDisabled?: (date: Date) => boolean;
   /** The first day of a week: 0 for Sunday to 6 for Saturday. @default 1 */
   weekStartsOn?: Weekday;
-  /** A BCP 47 tag, for names, digits and typed dates. @default 'en-GB' */
+  /**
+   * A BCP 47 tag, for names, digits and typed dates. A server does not know the
+   * visitor's, so without one it writes `en-US` until the page has hydrated.
+   * @default the visitor's
+   */
   locale?: string;
   /** Replaces the built-in words, for translation. */
   labels?: Partial<DatePickerLabels>;
@@ -153,6 +158,7 @@ export function Calendar({
   const disabled = disabledProp || inFieldset || (field?.disabled ?? false);
   const range = mode === 'range';
   const labels = withDefaults(ownLabels);
+  const used = useLocale(locale);
   const today = useToday(todayDate);
   const min = toDay(minDate);
   const max = toDay(maxDate);
@@ -267,7 +273,7 @@ export function Calendar({
         max={max}
         isDisabledDay={isDateDisabled && ((day) => isDateDisabled(fromDay(day)))}
         weekStartsOn={weekStartsOn}
-        format={dateFormat(locale)}
+        format={dateFormat(used)}
         labels={labels}
         disabled={disabled}
         readOnly={readOnly}

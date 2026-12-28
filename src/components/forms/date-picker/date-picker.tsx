@@ -3,6 +3,7 @@
 import { useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useLocale } from '../../../lib/use-locale';
 import { useFormReset } from '../select/use-form-reset';
 import { CalendarView } from './calendar-view';
 import { DateField } from './date-field';
@@ -64,7 +65,8 @@ export function DatePicker({
   ...props
 }: DatePickerProps) {
   const labels = withDefaults(ownLabels);
-  const format = dateFormat(locale, formatOptions);
+  const used = useLocale(locale);
+  const format = dateFormat(used, formatOptions);
   const today = useToday(todayDate);
   const min = toDay(minDate);
   const max = toDay(maxDate);
@@ -174,7 +176,7 @@ export function DatePicker({
           max={max}
           isDisabledDay={isDisabledDay}
           weekStartsOn={weekStartsOn}
-          format={dateFormat(locale)}
+          format={dateFormat(used)}
           labels={labels}
           disabled={false}
           readOnly={false}
