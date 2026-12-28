@@ -5,6 +5,7 @@ import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
 import {
   useCallback,
+  useContext,
   useId,
   useLayoutEffect,
   useMemo,
@@ -23,17 +24,18 @@ import { cn } from '../../../lib/cn';
 import { useListEntries } from '../../data/internal/list-motion';
 import { Tag } from '../../data/tag/tag';
 import { useWrapMotion } from '../../data/tag/use-wrap-motion';
-import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
+import { InField } from '../field/in-field';
 import { useFormReset } from '../select/use-form-reset';
 import { Suggestions } from './suggestions';
+import { useInputState } from './use-input-state';
 import { useWrapped } from './use-wrapped';
 
 /**
  * Besides these, takes every prop of an `<input>` and of Base UI's `Input`; they
  * go on the input you type in. Give it a `label`, or an `aria-label` where there
- * is no room for one.
+ * is no room for one; inside a `Field` it takes no `label`, `helper` or `error`.
  */
 export interface TagsInputProps
   extends
@@ -203,11 +205,14 @@ export function TagsInput({
   const [announcement, setAnnouncement] = useState('');
 
   const control = useRef<HTMLDivElement>(null);
-  const fieldsetDisabled = useFieldsetDisabled(control);
-  const disabled = disabledProp || fieldsetDisabled;
-  const locked = disabled || readOnly;
-
+  const fieldLabelId = useContext(InField)?.labelId;
   const input = useRef<HTMLInputElement | null>(null);
+  const around = useInputState(input, Boolean(suggestions));
+  const disabled = disabledProp || around.disabled;
+  const locked = disabled || readOnly;
+  // As Base UI has it, the name of a Field wins.
+  const fieldName = around.name ?? name;
+
   const resetRef = useFormReset(ref, () => {
     setOwnValue(defaultValue ?? none);
     setOwnText(defaultInputValue ?? '');
@@ -435,7 +440,8 @@ export function TagsInput({
   const fieldProps = {
     ...inputProps,
     ref: inputRef,
-    disabled,
+    // Only its own: what is around the input turns it off itself, and is read back.
+    disabled: disabledProp,
     readOnly,
     form,
     autoComplete,
@@ -467,7 +473,7 @@ export function TagsInput({
       ref={control}
       data-field-control=""
       role="group"
-      aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
+      aria-labelledby={ariaLabelledBy ?? (label ? labelId : ariaLabel ? undefined : fieldLabelId)}
       aria-label={label ? undefined : ariaLabel}
       className={cn(
         'field-border relative flex w-full cursor-text flex-wrap content-start items-center gap-1 motion-tags-input',
@@ -564,7 +570,7 @@ export function TagsInput({
             highlighted.current = item;
           }}
           openOnInputClick
-          disabled={disabled}
+          disabled={disabledProp}
           readOnly={readOnly}
         >
           {row}
@@ -590,9 +596,9 @@ export function TagsInput({
       <span role="status" data-tags-announcement="" className="sr-only">
         {announcement}
       </span>
-      {name && !disabled
+      {fieldName && !disabled
         ? tags.map((tag, index) => (
-            <input key={index} type="hidden" name={name} form={form} value={tag} />
+            <input key={index} type="hidden" name={fieldName} form={form} value={tag} />
           ))
         : null}
     </FieldFrame>
