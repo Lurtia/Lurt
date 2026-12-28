@@ -10,3 +10,4 @@ export * from './keyboard-key';
 export * from './scroll-area';
 export * from './table';
 export * from './tag';
+export * from './virtual-list';
