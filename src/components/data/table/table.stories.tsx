@@ -8,6 +8,8 @@ import { Checkbox } from '../../forms/checkbox';
 import { TextField } from '../../forms/text-field';
 import { Skeleton } from '../../feedback/skeleton';
 import { Pagination } from '../../navigation/pagination';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
+import { Modal, ModalClose, ModalContent } from '../../overlays/modal';
 import { Avatar, type AvatarColor } from '../avatar/avatar';
 import { Badge, type BadgeTone } from '../badge/badge';
 import { Table, TableBody, TableHeader } from './table';
@@ -524,6 +526,88 @@ export const ClickableRows: Story = {
         </TableContainer>
         <p className="text-body-sm text-text-muted">Opened: {opened}</p>
       </div>
+    );
+  },
+};
+
+/** A column of numbers, its header at the end too. */
+export const EndAligned: Story = {
+  render: () => (
+    <TableContainer className="w-120 max-w-full">
+      <Table aria-label="Plans">
+        <TableHeader>
+          <TableRow>
+            <TableHead column="plan">Plan</TableHead>
+            <TableHead column="seats" align="end">
+              Seats
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow key="team">
+            <TableCell>Team</TableCell>
+            <TableCell align="end">12</TableCell>
+          </TableRow>
+          <TableRow key="company">
+            <TableCell>Company</TableCell>
+            <TableCell align="end">140</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </TableContainer>
+  ),
+};
+
+/** Rows removed from their own menu or after a question: focus moves to the next one. */
+export const RowActions: Story = {
+  render: function Render() {
+    const [list, setList] = useState(members);
+    const [asked, setAsked] = useState<Member | null>(null);
+    const remove = (id: string) => setList((all) => all.filter((member) => member.id !== id));
+    return (
+      <TableContainer className="w-230.5 max-w-full">
+        <Table aria-label="Members" columns="minmax(0,1fr) 72px">
+          <TableBody empty={<TableEmpty title="No members left" />}>
+            {list.map((member) => (
+              <TableRow key={member.id} data-member={member.id}>
+                <TableCell>{person(member)}</TableCell>
+                <TableCell align="end">
+                  <Menu>
+                    <MenuTrigger
+                      render={
+                        <IconButton
+                          variant="ghost"
+                          aria-label={`Actions for ${member.name}`}
+                          className="text-text"
+                        >
+                          <Ellipsis />
+                        </IconButton>
+                      }
+                    />
+                    <MenuContent align="end">
+                      <MenuItem onClick={() => remove(member.id)}>Remove</MenuItem>
+                      <MenuItem onClick={() => setAsked(member)}>Remove, but ask</MenuItem>
+                    </MenuContent>
+                  </Menu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Modal type="danger" open={asked !== null} onOpenChange={() => setAsked(null)}>
+          <ModalContent
+            title={`Remove ${asked?.name ?? 'member'}?`}
+            actions={
+              <ModalClose
+                render={<Button variant="danger" size="md" />}
+                onClick={() => asked && remove(asked.id)}
+              >
+                Remove
+              </ModalClose>
+            }
+          />
+        </Modal>
+      </TableContainer>
     );
   },
 };
