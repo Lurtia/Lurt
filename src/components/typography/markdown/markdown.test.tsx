@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectStoriesAccessible } from '../../../test/a11y';
@@ -125,6 +126,21 @@ describe('Markdown', () => {
     draw('- [ ] one [ ]\n- [ ] two\n\n```\n- [ ] code\n```', { onTaskToggle });
     await user.click(screen.getByRole('checkbox', { name: 'two' }));
     expect(onTaskToggle).toHaveBeenCalledWith('- [ ] one [ ]\n- [x] two\n\n```\n- [ ] code\n```');
+  });
+
+  it('keeps its elements, and the focus, when the text changes', async () => {
+    const user = userEvent.setup();
+    function Tickable() {
+      const [value, setValue] = useState('- [ ] one\n\n```ts\na\n```');
+      return <Markdown onTaskToggle={setValue}>{value}</Markdown>;
+    }
+    const { container } = render(<Tickable />);
+    const code = container.querySelector('[data-code-block]');
+    const box = screen.getByRole('checkbox', { name: 'one' });
+    await user.click(box);
+    expect(box).toBeChecked();
+    expect(box).toHaveFocus();
+    expect(container.querySelector('[data-code-block]')).toBe(code);
   });
 
   it('has accessible stories', () => expectStoriesAccessible(stories), 20_000);
