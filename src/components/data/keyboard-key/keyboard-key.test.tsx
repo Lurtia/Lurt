@@ -85,6 +85,18 @@ describe('KeyboardKey', () => {
     expect(key.children).toHaveLength(1);
   });
 
+  it('gives it to text beside parts that render nothing', () => {
+    const modifier: string | undefined = undefined;
+    render(
+      <KeyboardKey>
+        {modifier}
+        {false}
+        {null}[
+      </KeyboardKey>,
+    );
+    expect(screen.getByText('[').tagName).toBe('BDI');
+  });
+
   it('leaves elements as they are', () => {
     render(
       <KeyboardKey>

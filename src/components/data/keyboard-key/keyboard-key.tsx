@@ -21,7 +21,10 @@ export interface KeyboardKeyProps extends ComponentProps<'kbd'> {
 }
 
 function isText(node: ReactNode): boolean {
-  if (Array.isArray(node)) return node.every(isText);
+  // Among the parts of a label, what renders nothing does not make it less text.
+  if (Array.isArray(node)) {
+    return node.every((part) => part == null || typeof part === 'boolean' || isText(part));
+  }
   return typeof node === 'string' || typeof node === 'number';
 }
 
