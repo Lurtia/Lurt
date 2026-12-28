@@ -338,6 +338,36 @@ test('moves focus on to a toast that there was no room for', async ({ page }) =>
   await expect(toast(page, 1)).toBeFocused();
 });
 
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`scrolls a message that is taller than the window, ${dir}`, async ({ page }) => {
+    await open(page, 'tall-message', { dir });
+    await page.setViewportSize({ width: 320, height: 256 });
+    await button(page, 'Show a long report').click();
+    await settle(page);
+    const card = (await toast(page, 1).boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(256);
+    await expectTargetSize(x(page, 1));
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+
+    const message = toast(page, 1).locator('[data-scrolls]');
+    await expect(message).toHaveAttribute('data-base-ui-swipe-ignore', '');
+    await button(page, 'Show a long report').focus();
+    await page.keyboard.press('F6');
+    await pressTab(page);
+    await pressTab(page);
+    await expectFocusVisible(message);
+    // Again if need be: WebKit drops a key that follows focus at once.
+    await expect(async () => {
+      await page.keyboard.press('ArrowDown');
+      expect(await message.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    }).toPass();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
+
 test.describe('swipe', () => {
   const drag = async (page: Page, dx: number, dy: number) => {
     const box = (await toast(page, 1).boundingBox())!;
