@@ -274,6 +274,20 @@ test('new content fades over the old', async ({ page }) => {
   );
 });
 
+test('a count reads left to right in a right-to-left row', async ({ page }) => {
+  await openStory(page, 'data-avatar--examples', { dir: 'rtl' });
+  // Where the plus is drawn, against the digit.
+  const [plus, digit] = await page.getByText('+5', { exact: true }).evaluate((element) =>
+    [0, 1].map((index) => {
+      const range = document.createRange();
+      range.setStart(element.firstChild!, index);
+      range.setEnd(element.firstChild!, index + 1);
+      return range.getBoundingClientRect().x;
+    }),
+  );
+  expect(plus).toBeLessThan(digit!);
+});
+
 test('a count that changes again before it has faded in', async ({ page }) => {
   await openMotion(page);
   await press(page, 'Count up');

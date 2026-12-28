@@ -118,7 +118,13 @@ export function Avatar({
         )}
         aria-hidden={unread || undefined}
       >
-        <Layers id={content} marked className="motion-fade [grid-area:1/1]">
+        <Layers
+          id={content}
+          marked
+          // Or "+5" reads "5+" in a right-to-left page.
+          dir={initials ? 'auto' : undefined}
+          className="motion-fade [grid-area:1/1]"
+        >
           {initials || icon || (picture ? <ImageIcon /> : <User />)}
         </Layers>
       </span>

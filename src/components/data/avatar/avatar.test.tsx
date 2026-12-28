@@ -110,6 +110,16 @@ describe('Avatar', () => {
     expect(screen.getByText('AK').closest('[aria-hidden]')).toBeNull();
   });
 
+  it('reads initials and a count left to right in a right-to-left page', () => {
+    render(<Avatar initials="+5" />);
+    expect(screen.getByText('+5')).toHaveAttribute('dir', 'auto');
+  });
+
+  it('gives an icon no direction of its own', () => {
+    const { container } = render(<Avatar />);
+    expect(container.querySelector('[data-layer]')).not.toHaveAttribute('dir');
+  });
+
   it('shows the icon for empty initials', () => {
     const { container } = render(<Avatar initials="" data-testid="avatar" />);
     expect(container.querySelector('.lucide-user')).toBeInTheDocument();
