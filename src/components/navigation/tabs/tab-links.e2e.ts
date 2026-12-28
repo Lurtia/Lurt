@@ -90,6 +90,22 @@ test('an added link folds open and shut', async ({ page }) => {
   );
 });
 
+test('the open link is still the open one when it comes back before it has gone', async ({ page }) => {
+  await open(page, 'changes');
+  const toggle = root(page).getByRole('button', { name: 'Toggle billing' });
+  await toggle.click();
+  await link(page, 'Billing').click();
+  await settle(page);
+  await toggle.evaluate(async (button: HTMLElement) => {
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    button.click();
+  });
+  await settle(page);
+  await expect(link(page, 'Billing')).toHaveAttribute('aria-current', 'page');
+  await expectUnder(page, 'Billing');
+});
+
 test('a narrow list scrolls to the open link', async ({ page }) => {
   await open(page, 'narrow');
   await settle(page);

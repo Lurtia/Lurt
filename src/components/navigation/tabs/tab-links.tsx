@@ -22,8 +22,8 @@ import { reveal } from './use-tab-list';
 
 const VariantContext = createContext<TabsVariant>('underline');
 
-/** The link of the page that is open. */
-const current = '[aria-current]:not([aria-current="false"])';
+/** The link of the page that is open. The indicator leaves one that is going at once. */
+const current = '[aria-current]:not([aria-current="false"], [data-exiting])';
 
 export interface TabLinksProps extends ComponentProps<'nav'> {
   /** The look of `Tabs`. @default 'underline' */
@@ -90,7 +90,7 @@ export function TabLinks({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['aria-current'],
+      attributeFilter: ['aria-current', 'data-exiting'],
     });
     let width = element.clientWidth;
     const resize = new ResizeObserver(() => {
@@ -193,8 +193,6 @@ function useLinkMotion(
         link.inert = true;
         link.setAttribute('aria-hidden', 'true');
         link.setAttribute('data-exiting', '');
-        // The indicator leaves a link that is going at once.
-        link.removeAttribute('aria-current');
         const [shut, open] = folded(link);
         animation?.cancel();
         const exit = link.animate([open, shut], {
@@ -236,16 +234,16 @@ const link = cn(
 
 const look: Record<TabsVariant, string> = {
   pill: cn(
-    'h-9 items-center rounded-full px-4 aria-[current]:text-on-accent',
+    'h-9 items-center rounded-full px-4 not-data-exiting:aria-[current]:text-on-accent',
     'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
     'hover:before:bg-surface-pressed',
     // The label sits on the indicator, without the backplate that would hide it.
-    'forced-colors:aria-[current]:text-[HighlightText]',
-    'forced-colors:aria-[current]:forced-color-adjust-none',
+    'forced-colors:not-data-exiting:aria-[current]:text-[HighlightText]',
+    'forced-colors:not-data-exiting:aria-[current]:forced-color-adjust-none',
     '[:not([data-measured])>&]:aria-[current]:bg-accent',
     'forced-colors:[:not([data-measured])>&]:aria-[current]:bg-[Highlight]',
   ),
-  underline: 'h-[37px] items-start rounded-sm px-2 pt-2.5 aria-[current]:text-accent',
+  underline: 'h-[37px] items-start rounded-sm px-2 pt-2.5 not-data-exiting:aria-[current]:text-accent',
 };
 
 export interface TabLinkProps extends useRender.ComponentProps<'a'> {
