@@ -213,6 +213,29 @@ test('survives being added to and closed over and over', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+for (const slowDown of [1, 4]) {
+  test(`slides the others when an id comes back mid-exit, slowed ${slowDown} times`, async ({
+    page,
+  }) => {
+    await open(page, 'motion');
+    await add(page, 2);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: targets(1, 2),
+        action: async () => {
+          await button(page, 'Close oldest').click();
+          await page.waitForTimeout(100);
+          await button(page, 'Add it again').click();
+        },
+        slowDown,
+      }),
+      // The one coming back turns round half-way out.
+      { ignore: ['jitter', 'backward', 'overshoot'] },
+    );
+    await expect(page.getByRole('dialog')).toHaveCount(2);
+  });
+}
+
 test('closes while it is still arriving', async ({ page }) => {
   await open(page, 'motion');
   await expectSmooth(
