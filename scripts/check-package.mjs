@@ -182,7 +182,11 @@ async function bundled(name) {
 
 for (const [name, allowed] of [
   ['cn', /^lib\//],
-  ['Button', /^(lib|components\/forms\/button)\//],
+  // With the reason of an unavailable button, which needs no more of the overlays.
+  [
+    'Button',
+    /^(lib|components\/forms\/button)\/|^components\/overlays\/(popup-arrow|tooltip\/(use-unavailable|tooltip-styles))\.js$/,
+  ],
   ['Badge', /^(lib|components\/data\/(badge|internal))\//],
   ['Spinner', /^(lib|components\/feedback\/(spinner|shared))\//],
 ]) {
