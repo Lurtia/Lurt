@@ -283,6 +283,21 @@ describe('InputGroup', () => {
     expect(screen.getByRole('combobox')).toHaveAttribute('data-disabled');
   });
 
+  it('is disabled, addons and all, by a fieldset around it', () => {
+    render(
+      <fieldset disabled>
+        <InputGroup
+          label="Price"
+          leadingAddon={<InputAddonButton>Copy</InputAddonButton>}
+          trailingAddon={currency()}
+        />
+      </fieldset>,
+    );
+    expect(input()).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
+    expect(screen.getByRole('combobox')).toBeDisabled();
+  });
+
   it('disables one addon alone and leaves the input on', () => {
     render(<InputGroup aria-label="Price" trailingAddon={currency({ disabled: true })} />);
     expect(input()).toBeEnabled();
