@@ -1,0 +1,365 @@
+# 82 Layout primitives
+
+## Component API
+
+### Stack
+```json
+{"name":"Stack","type":"COMPONENT_SET","properties":{"Direction":{"type":"VARIANT","defaultValue":"Vertical","variantOptions":["Vertical","Horizontal"]},"Gap":{"type":"VARIANT","defaultValue":"4","variantOptions":["4","8","12","16","24","32"]}}}
+```
+
+### Grid
+```json
+{"name":"Grid","type":"COMPONENT_SET","properties":{"Columns":{"type":"VARIANT","defaultValue":"1","variantOptions":["1","2","3","4","6","12"]},"Gap":{"type":"VARIANT","defaultValue":"8","variantOptions":["8","16","24"]}}}
+```
+
+### Container
+```json
+{"name":"Container","type":"COMPONENT_SET","properties":{"Size":{"type":"VARIANT","defaultValue":"XS","variantOptions":["XS","SM","MD","LG","XL","2XL"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Layout primitives / Light" | 1648x3240 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Layout primitives" | 256x40 | w=hug h=hug | color=text | "Layout primitives" | text=display/xs
+  - TEXT "Stack places items in one direction, Grid in equal columns, " | 681x20 | w=hug h=hug | color=text-muted | "Stack places items in one direction, Grid in equal columns, Container keeps a page to a readable width." | text=body/md/regular
+  - FRAME "Stack" | 1552x412 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Stack" | 44x24 | w=hug h=hug | color=text | "Stack" | text=heading/h5
+    - FRAME "stage" | 1504x320 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1440x320 | w=fixed h=fixed
+        - COMPONENT_SET "Stack" | 1344x288 | at 96,32 | radius=4
+          - COMPONENT "Direction=Vertical, Gap=4" | 120x104 | column gap=4 justify=MIN align=MIN | at 40,48
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Vertical, Gap=8" | 120x112 | column gap=8 justify=MIN align=MIN | at 244,44
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Vertical, Gap=12" | 120x120 | column gap=12 justify=MIN align=MIN | at 456,40
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Vertical, Gap=16" | 120x128 | column gap=16 justify=MIN align=MIN | at 676,36
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Vertical, Gap=24" | 120x144 | column gap=24 justify=MIN align=MIN | at 908,28
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Vertical, Gap=32" | 120x160 | column gap=32 justify=MIN align=MIN | at 1156,20
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 120x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=4" | 152x48 | row gap=4 justify=MIN align=MIN | at 24,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=8" | 160x48 | row gap=8 justify=MIN align=MIN | at 224,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=12" | 168x48 | row gap=12 justify=MIN align=MIN | at 432,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=16" | 176x48 | row gap=16 justify=MIN align=MIN | at 648,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=24" | 192x48 | row gap=24 justify=MIN align=MIN | at 872,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - COMPONENT "Direction=Horizontal, Gap=32" | 208x48 | row gap=32 justify=MIN align=MIN | at 1112,220
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 48x48 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+  - FRAME "Grid" | 1552x940 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Grid" | 33x24 | w=hug h=hug | color=text | "Grid" | text=heading/h5
+    - FRAME "stage" | 1504x848 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1280x848 | w=fixed h=fixed
+        - COMPONENT_SET "Grid" | 1200x816 | at 80,32 | radius=4
+          - COMPONENT "Columns=1, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,24
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=1, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,20
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=1, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,16
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 360x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=2, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,160
+            - RECTANGLE "cell" | 176x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 176x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 176x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 176x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=2, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,156
+            - RECTANGLE "cell" | 172x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 172x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 172x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 172x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=2, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,152
+            - RECTANGLE "cell" | 168x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 168x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 168x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 168x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=3, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,296
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 114.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=3, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,292
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 109.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=3, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,288
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 104x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=4, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,432
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 84x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=4, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,428
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 78x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=4, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,424
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 72x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=6, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,568
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 53.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=6, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,564
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 46.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=6, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,560
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 40x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=12, Gap=8" | 360x88 | row gap=8 justify=MIN align=MIN wrap | at 20,704
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 22.66x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=12, Gap=16" | 360x96 | row gap=16 justify=MIN align=MIN wrap | at 420,700
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 15.33x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - COMPONENT "Columns=12, Gap=24" | 360x104 | row gap=24 justify=MIN align=MIN wrap | at 820,696
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+            - RECTANGLE "cell" | 8x40 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+  - FRAME "Container" | 1552x748 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Container" | 77x24 | w=hug h=hug | color=text | "Container" | text=heading/h5
+    - FRAME "stage" | 1504x656 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1504x656 | w=fixed h=fixed
+        - COMPONENT_SET "Container" | 1440x624 | at 64,32 | radius=4
+          - COMPONENT "Size=XS" | 480x80 | row gap=0 pad=12 16 12 16 justify=MIN align=MIN | at 480,12 | radius=24 | fill=row
+            - FRAME "content" | 448x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "XS · 480px" | 68x16 | w=hug h=hug | color=accent | "XS · 480px" | text=label/sm
+          - COMPONENT "Size=SM" | 640x80 | row gap=0 pad=12 16 12 16 justify=MIN align=MIN | at 400,116 | radius=24 | fill=row
+            - FRAME "content" | 608x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "SM · 640px" | 71x16 | w=hug h=hug | color=accent | "SM · 640px" | text=label/sm
+          - COMPONENT "Size=MD" | 768x80 | row gap=0 pad=12 24 12 24 justify=MIN align=MIN | at 336,220 | radius=24 | fill=row
+            - FRAME "content" | 720x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "MD · 768px" | 71x16 | w=hug h=hug | color=accent | "MD · 768px" | text=label/sm
+          - COMPONENT "Size=LG" | 960x80 | row gap=0 pad=12 24 12 24 justify=MIN align=MIN | at 240,324 | radius=24 | fill=row
+            - FRAME "content" | 912x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "LG · 960px" | 68x16 | w=hug h=hug | color=accent | "LG · 960px" | text=label/sm
+          - COMPONENT "Size=XL" | 1200x80 | row gap=0 pad=12 24 12 24 justify=MIN align=MIN | at 120,428 | radius=24 | fill=row
+            - FRAME "content" | 1152x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "XL · 1200px" | 73x16 | w=hug h=hug | color=accent | "XL · 1200px" | text=label/sm
+          - COMPONENT "Size=2XL" | 1440x80 | row gap=0 pad=12 24 12 24 justify=MIN align=MIN | at 0,532 | radius=24 | fill=row
+            - FRAME "content" | 1392x56 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=12 | fill=surface
+              - TEXT "2XL · 1440px" | 81x16 | w=hug h=hug | color=accent | "2XL · 1440px" | text=label/sm
+  - FRAME "Alignment" | 1552x236 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Alignment" | 80x24 | w=hug h=hug | color=text | "Alignment" | text=heading/h5
+    - FRAME "stage" | 1504x144 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "alignment" | 1096x144 | row gap=24 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "Align start" | 200x144 | column gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "stack" | 200x120 | row gap=8 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=fixed | radius=24 | fill=bg
+            - RECTANGLE "slot" | 32x24 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x40 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - TEXT "Align start" | 60x16 | w=hug h=hug | color=text-muted | "Align start" | text=body/xs/medium
+        - FRAME "Align center" | 200x144 | column gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "stack" | 200x120 | row gap=8 pad=12 12 12 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=24 | fill=bg
+            - RECTANGLE "slot" | 32x24 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x40 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - TEXT "Align center" | 70x16 | w=hug h=hug | color=text-muted | "Align center" | text=body/xs/medium
+        - FRAME "Align end" | 200x144 | column gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "stack" | 200x120 | row gap=8 pad=12 12 12 12 justify=MIN align=MAX | w=fixed h=fixed | radius=24 | fill=bg
+            - RECTANGLE "slot" | 32x24 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x40 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - TEXT "Align end" | 54x16 | w=hug h=hug | color=text-muted | "Align end" | text=body/xs/medium
+        - FRAME "Justify center" | 200x144 | column gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "stack" | 200x120 | row gap=8 pad=12 12 12 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=24 | fill=bg
+            - RECTANGLE "slot" | 32x24 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x40 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - TEXT "Justify center" | 80x16 | w=hug h=hug | color=text-muted | "Justify center" | text=body/xs/medium
+        - FRAME "Space between" | 200x144 | column gap=8 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "stack" | 200x120 | row gap=8 pad=12 12 12 12 justify=SPACE_BETWEEN align=CENTER | w=fixed h=fixed | radius=24 | fill=bg
+            - RECTANGLE "slot" | 32x24 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x40 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+            - RECTANGLE "slot" | 32x32 | w=fixed h=fixed | radius=12 | fill=neutral-soft
+          - TEXT "Space between" | 89x16 | w=hug h=hug | color=text-muted | "Space between" | text=body/xs/medium
+  - FRAME "Examples" | 1552x604 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1504x512 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "dashboard" | 1008x512 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=32 | fill=bg
+        - FRAME "header" | 960x32 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+          - TEXT "Overview" | 93x28 | w=hug h=hug | color=text | "Overview" | text=heading/h3
+          - FRAME "actions" | 190x32 | row gap=8 justify=MIN align=MIN | w=hug h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Export", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": true, "Right icon": false, "Label": "New report", "Variant": "Primary", "Size": "SM", "State": "Default"}> 116x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "grid of four" | 960x152 | row gap=16 justify=MIN align=MIN | w=fill h=hug
+          - <Stat tile {"Value": "12,480", "Label": "Active users", "Trend": "Up"}> 228x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - <Stat tile {"Value": "€ 48.2k", "Label": "Revenue", "Trend": "Up"}> 228x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - <Stat tile {"Value": "2.1%", "Label": "Churn", "Trend": "Down"}> 228x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+          - <Stat tile {"Value": "36", "Label": "Open tickets", "Trend": "Flat"}> 228x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "two columns" | 960x248 | row gap=16 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "chart" | 632x248 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+            - TEXT "Signups per week" | 138x24 | w=hug h=hug | color=text | "Signups per week" | text=heading/h5
+            - FRAME "bars" | 584x160 | row gap=12 justify=SPACE_BETWEEN align=MAX | w=fill h=fixed
+              - RECTANGLE "bar" | 36x56 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x80 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x72 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x104 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x96 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x128 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x152 | w=fixed h=fixed | radius=8 | fill=accent
+              - RECTANGLE "bar" | 36x120 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x88 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+              - RECTANGLE "bar" | 36x112 | w=fixed h=fixed | radius=8 | fill=neutral-soft
+          - FRAME "side" | 312x248 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=fill | radius=24 | fill=surface-raised | shadow=elevation/1
+            - TEXT "Activity" | 60x24 | w=hug h=hug | color=text | "Activity" | text=heading/h5
+            - FRAME "list" | 264x124 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "event" | 264x40 | row gap=10 pad=0 12 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "Anna invited Piotr" | 109x18 | w=hug h=hug | color=text | "Anna invited Piotr" | text=body/sm/regular
+              - FRAME "event" | 264x40 | row gap=10 pad=0 12 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+                - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "Marek closed 4 tickets" | 139x18 | w=hug h=hug | color=text | "Marek closed 4 tickets" | text=body/sm/regular
+              - FRAME "event" | 264x40 | row gap=10 pad=0 12 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+                - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "Julia shipped 2.4" | 105x18 | w=hug h=hug | color=text | "Julia shipped 2.4" | text=body/sm/regular

@@ -1,0 +1,374 @@
+# 25 Table
+
+## Component API
+
+### Cell
+```json
+{"name":"Cell","type":"COMPONENT_SET","properties":{"Label#8:1606":{"type":"TEXT","defaultValue":"Column"},"Value#8:1625":{"type":"TEXT","defaultValue":"Value"},"Name#8:1644":{"type":"TEXT","defaultValue":"Anna Kowalska"},"Email#8:1663":{"type":"TEXT","defaultValue":"anna@lurt.dev"},"Type":{"type":"VARIANT","defaultValue":"Check","variantOptions":["Check","Header","Text","Person","Status","Actions"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Selected"]}}}
+```
+
+### Sort header
+```json
+{"name":"Sort header","type":"COMPONENT_SET","properties":{"Label#11:1693":{"type":"TEXT","defaultValue":"Column"},"Sort":{"type":"VARIANT","defaultValue":"None","variantOptions":["None","Ascending","Descending"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus"]}}}
+```
+
+### Table row
+```json
+{"name":"Table row","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Selected","Selected hover","Focus","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Table / Light" | 1342x4189 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Table" | 85x39 | w=hug h=hug | color=text | "Table" | font=Inter Semi Bold 32
+  - TEXT "A full data table: toolbar, header, rows and footer. Cells are components." | 477x17 | w=hug h=hug | color=text-muted | "A full data table: toolbar, header, rows and footer. Cells are components." | font=Inter Regular 14
+  - FRAME "Cell" | 1246x725 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Cell" | 32x21 | w=hug h=hug | color=text | "Cell" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1198x636 | w=fixed h=fixed
+      - COMPONENT_SET "Cell" | 1028x608 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=Check, State=Default" | 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 16,16
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - COMPONENT "Type=Check, State=Hover" | 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 348,16 | fill=row-hover
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - COMPONENT "Type=Check, State=Selected" | 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 680,16 | fill=row-selected
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - COMPONENT "Type=Header, State=Default" | 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 16,112
+          - TEXT "label" | 128x15 | w=fill h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - COMPONENT "Type=Header, State=Hover" | 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 348,112 | fill=surface-hover
+          - TEXT "label" | 128x15 | w=fill h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - COMPONENT "Type=Header, State=Selected" | 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 680,112 | fill=accent-soft
+          - TEXT "label" | 128x15 | w=fill h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - COMPONENT "Type=Text, State=Default" | 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 16,208
+          - TEXT "value" | 128x17 | w=fill h=hug | color=text-muted | "Value" | font=Inter Regular 14
+        - COMPONENT "Type=Text, State=Hover" | 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 348,208 | fill=row-hover
+          - TEXT "value" | 128x17 | w=fill h=hug | color=text-muted | "Value" | font=Inter Regular 14
+        - COMPONENT "Type=Text, State=Selected" | 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 680,208 | fill=row-selected
+          - TEXT "value" | 128x17 | w=fill h=hug | color=text-muted | "Value" | font=Inter Regular 14
+        - COMPONENT "Type=Person, State=Default" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 16,304
+          - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "who" | 216x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "name" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+            - TEXT "email" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+        - COMPONENT "Type=Person, State=Hover" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 348,304 | fill=row-hover
+          - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "who" | 216x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "name" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+            - TEXT "email" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+        - COMPONENT "Type=Person, State=Selected" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 680,304 | fill=row-selected
+          - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+          - FRAME "who" | 216x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "name" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+            - TEXT "email" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+        - COMPONENT "Type=Status, State=Default" | 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 16,400
+          - <Badge {"Dot": true, "Label": "Active", "Style": "Soft", "Tone": "Success"}> 69x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+        - COMPONENT "Type=Status, State=Hover" | 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 348,400 | fill=row-hover
+          - <Badge {"Dot": true, "Label": "Active", "Style": "Soft", "Tone": "Success"}> 69x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+        - COMPONENT "Type=Status, State=Selected" | 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | at 680,400 | fill=row-selected
+          - <Badge {"Dot": true, "Label": "Active", "Style": "Soft", "Tone": "Success"}> 69x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+        - COMPONENT "Type=Actions, State=Default" | 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | at 16,496
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - COMPONENT "Type=Actions, State=Hover" | 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | at 348,496 | fill=row-hover
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - COMPONENT "Type=Actions, State=Selected" | 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | at 680,496 | fill=row-selected
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+  - FRAME "Sort header" | 1246x229 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Sort header" | 98x21 | w=hug h=hug | color=text | "Sort header" | font=Inter Semi Bold 17
+    - COMPONENT_SET "Sort header" | 512x144 | w=fixed h=fixed | radius=5
+      - COMPONENT "Sort=None, State=Default" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 0,0 | radius=8
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - FRAME "sort" | 14x14 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,8.75 | stroke=text-muted 1.17 center
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,2.33 | stroke=text-muted 1.17 center
+      - COMPONENT "Sort=None, State=Hover" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 176,0 | radius=8 | fill=row-hover
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - FRAME "sort" | 14x14 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,8.75 | stroke=text-muted 1.17 center
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,2.33 | stroke=text-muted 1.17 center
+      - COMPONENT "Sort=None, State=Focus" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 352,0 | radius=8 | fill=surface | shadow=focus/accent | clip
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text-muted | "Column" | font=Inter Semi Bold 12
+        - FRAME "sort" | 14x14 | w=fixed h=fixed | clip
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,8.75 | stroke=text-muted 1.17 center
+          - VECTOR "Vector" | 5.83x2.92 | at 4.08,2.33 | stroke=text-muted 1.17 center
+      - COMPONENT "Sort=Ascending, State=Default" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 0,52 | radius=8
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-up 14px color=text
+      - COMPONENT "Sort=Ascending, State=Hover" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 176,52 | radius=8 | fill=row-hover
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-up 14px color=text
+      - COMPONENT "Sort=Ascending, State=Focus" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 352,52 | radius=8 | fill=surface | shadow=focus/accent | clip
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-up 14px color=text
+      - COMPONENT "Sort=Descending, State=Default" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 0,104 | radius=8
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-down 14px color=text
+      - COMPONENT "Sort=Descending, State=Hover" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 176,104 | radius=8 | fill=row-hover
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-down 14px color=text
+      - COMPONENT "Sort=Descending, State=Focus" | 160x40 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | at 352,104 | radius=8 | fill=surface | shadow=focus/accent | clip
+        - TEXT "label" | 45x15 | w=hug h=hug | color=text | "Column" | font=Inter Semi Bold 12
+        - icon/arrow-down 14px color=text
+  - FRAME "Table row" | 1246x553 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Table row" | 80x21 | w=hug h=hug | color=text | "Table row" | font=Inter Semi Bold 17
+    - COMPONENT_SET "Table row" | 738x468 | column gap=12 justify=MIN align=MIN | w=fixed h=hug | radius=5
+      - COMPONENT "State=Default" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - COMPONENT "State=Hover" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row-hover
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - COMPONENT "State=Selected" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row-selected
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - COMPONENT "State=Selected hover" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row-selected-hover
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - COMPONENT "State=Focus" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row | shadow=focus/accent | clip
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - COMPONENT "State=Disabled" | 738x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row | opacity=0.45
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+  - FRAME "Examples" | 1246x2410 | column gap=32 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "table" | 922x512 | column gap=2 pad=12 12 12 12 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "toolbar" | 898x62 | row gap=12 pad=4 0 16 16 justify=MIN align=CENTER | w=fixed h=hug
+        - FRAME "title" | 485x42 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+          - TEXT "Members" | 83x22 | w=hug h=hug | color=text | "Members" | font=Inter Semi Bold 18
+          - TEXT "People with access to this workspace." | 235x16 | w=hug h=hug | color=text-muted | "People with access to this workspace." | font=Inter Regular 13
+        - <Text field {"Show helper": false, "Trailing icon": false, "Show label": false, "Leading icon": true, "Label": "Label", "Size": "MD", "State": "Default"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
+        - <Button {"Left icon": true, "Right icon": false, "Label": "Invite", "Variant": "Primary", "Size": "MD", "State": "Default"}> 93x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - FRAME "selection bar" | 898x48 | row gap=8 pad=0 8 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=row-selected
+        - TEXT "1 selected on this page" | 619x16 | w=fill h=hug | color=text | "1 selected on this page" | font=Inter Semi Bold 13
+        - <Button {"Right icon": false, "Left icon": false, "Label": "Clear", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+        - <Button {"Left icon": false, "Right icon": false, "Label": "Change role", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 100x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+        - <Button {"Right icon": false, "Left icon": false, "Label": "Remove", "Variant": "Danger", "Size": "SM", "State": "Default"}> 74x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+      - FRAME "header" | 898x44 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | clip
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Sort header {"Label": "Member", "Sort": "Ascending", "State": "Default"}> 300x44 | row gap=6 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=8
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Role", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Last active", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Status", "Type": "Header", "State": "Default"}> 150x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": " ", "Type": "Header", "State": "Default"}> 72x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=20 20 6 6 | fill=row | clip
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Admin", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Just now", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row-selected | clip
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Check", "State": "Selected"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-selected
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "marek@lurt.dev", "Name": "Marek Nowak", "Type": "Person", "State": "Selected"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-selected
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Developer", "Type": "Text", "State": "Selected"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-selected
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "2 hours ago", "Type": "Text", "State": "Selected"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-selected
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Status", "State": "Selected"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-selected
+        - <Cell {"Value": "Value", "Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Label": "Column", "Type": "Actions", "State": "Selected"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed | fill=row-selected
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius=6 | fill=row-hover | clip
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Hover"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-hover
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "julia@lurt.dev", "Name": "Julia Sikora", "Type": "Person", "State": "Hover"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-hover
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Label": "Column", "Value": "Designer", "Type": "Text", "State": "Hover"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-hover
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Label": "Column", "Value": "Yesterday", "Type": "Text", "State": "Hover"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-hover
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Column", "Type": "Status", "State": "Hover"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | fill=row-hover
+        - <Cell {"Email": "anna@lurt.dev", "Value": "Value", "Name": "Anna Kowalska", "Label": "Column", "Type": "Actions", "State": "Hover"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed | fill=row-hover
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=hug h=hug | radius(tl tr br bl)=6 6 20 20 | fill=row | clip
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Value": "Value", "Label": "Column", "Email": "piotr@lurt.dev", "Name": "Piotr Wilk", "Type": "Person", "State": "Default"}> 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Viewer", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "3 weeks ago", "Type": "Text", "State": "Default"}> 160x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Value": "Value", "Email": "anna@lurt.dev", "Label": "Column", "Type": "Status", "State": "Default"}> 150x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Actions", "State": "Default"}> 72x68 | row gap=12 pad=0 16 0 16 justify=MAX align=CENTER | w=fixed h=fixed
+      - FRAME "footer" | 898x48 | row gap=4 pad=12 0 0 16 justify=MIN align=CENTER | w=fixed h=hug
+        - TEXT "Showing 4 of 24 members" | 602x16 | w=fill h=hug | color=text-muted | "Showing 4 of 24 members" | font=Inter Regular 13
+        - <Page item {"Number": "1", "Type": "Previous", "State": "Disabled"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "1", "Type": "Number", "State": "Current"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+        - <Page item {"Number": "2", "Type": "Number", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "3", "Type": "Number", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "…", "Type": "Number", "State": "Disabled"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "6", "Type": "Number", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "1", "Type": "Next", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+    - FRAME "table simple" | 922x249 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "header" | 922x40 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=16 | fill=table-header
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Name", "Type": "Header", "State": "Default"}> 300x40 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Role", "Type": "Header", "State": "Default"}> 150x40 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Status", "Type": "Header", "State": "Default"}> 150x40 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Email", "Type": "Header", "State": "Default"}> 322x40 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - FRAME "row" | 922x48 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=6 | clip
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Kate Moore", "Type": "Text", "State": "Default"}> 300x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "CEO", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Active", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "kate@lurt.dev", "Type": "Text", "State": "Default"}> 322x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - RECTANGLE "divider" | 922x1 | w=fixed h=fixed
+      - FRAME "row" | 922x48 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=6 | fill=row-hover | clip
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "John Smith", "Type": "Text", "State": "Default"}> 300x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "CTO", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Active", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "john@lurt.dev", "Type": "Text", "State": "Default"}> 322x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - RECTANGLE "divider" | 922x1 | w=fixed h=fixed
+      - FRAME "row" | 922x48 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=6 | clip
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Sara Johnson", "Type": "Text", "State": "Default"}> 300x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "CMO", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "On leave", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "sara@lurt.dev", "Type": "Text", "State": "Default"}> 322x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - RECTANGLE "divider" | 922x1 | w=fixed h=fixed | fill=table-line
+      - FRAME "row" | 922x48 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed | radius=6 | clip
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Michael Brown", "Type": "Text", "State": "Default"}> 300x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "CFO", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "Active", "Type": "Text", "State": "Default"}> 150x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Label": "Column", "Email": "anna@lurt.dev", "Value": "michael@lurt.dev", "Type": "Text", "State": "Default"}> 322x48 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+    - FRAME "table empty" | 922x309 | column gap=2 pad=12 12 12 12 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "header" | 898x44 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Member", "Type": "Header", "State": "Default"}> 300x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Role", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Last active", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Status", "Type": "Header", "State": "Default"}> 150x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": " ", "Type": "Header", "State": "Default"}> 72x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - FRAME "empty" | 898x239 | column gap=8 pad=40 0 40 0 justify=MIN align=CENTER | w=fixed h=hug | radius=20 | fill=row
+        - FRAME "mark" | 48x48 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+          - icon/search 20px color=text-muted
+        - TEXT "No members found" | 148x19 | w=hug h=hug | color=text | "No members found" | font=Inter Semi Bold 16
+        - TEXT "Try a different name or clear the search." | 247x16 | w=hug h=hug | color=text-muted | "Try a different name or clear the search." | font=Inter Regular 13
+        - FRAME "action" | 117x52 | column gap=0 pad=12 0 0 0 justify=MIN align=MIN | w=hug h=hug
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Clear search", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 117x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=neutral-soft | shadow=elevation/1 | clip
+    - FRAME "table loading" | 922x348 | column gap=2 pad=12 12 12 12 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "header" | 898x44 | row gap=0 justify=MIN align=CENTER | w=hug h=fixed
+        - <Cell {"Email": "anna@lurt.dev", "Name": "Anna Kowalska", "Value": "Value", "Label": "Column", "Type": "Check", "State": "Default"}> 56x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Member", "Type": "Header", "State": "Default"}> 300x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Role", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Last active", "Type": "Header", "State": "Default"}> 160x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": "Status", "Type": "Header", "State": "Default"}> 150x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+        - <Cell {"Name": "Anna Kowalska", "Email": "anna@lurt.dev", "Value": "Value", "Label": " ", "Type": "Header", "State": "Default"}> 72x44 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=row
+        - FRAME "c" | 56x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 20x20 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=6 | fill=row-hover
+        - FRAME "c" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 40x40 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "who" | 140x32 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "skeleton" | 140x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "skeleton" | 100x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 72x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 88x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 150x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 64x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 72x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 24x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+        - FRAME "c" | 56x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 20x20 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=6 | fill=row-hover
+        - FRAME "c" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 40x40 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "who" | 128x32 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "skeleton" | 128x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "skeleton" | 108x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 72x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 88x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 150x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 64x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 72x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 24x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+        - FRAME "c" | 56x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 20x20 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=6 | fill=row-hover
+        - FRAME "c" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 40x40 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "who" | 116x32 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "skeleton" | 116x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "skeleton" | 116x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 72x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 88x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 150x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 64x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 72x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 24x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+      - FRAME "row" | 898x68 | row gap=0 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=row
+        - FRAME "c" | 56x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 20x20 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=6 | fill=row-hover
+        - FRAME "c" | 300x68 | row gap=12 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 40x40 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+          - FRAME "who" | 124x32 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "skeleton" | 104x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+            - FRAME "skeleton" | 124x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 72x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 160x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 88x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 150x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 64x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+        - FRAME "c" | 72x68 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed
+          - FRAME "skeleton" | 24x12 | column gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=row-hover
+    - FRAME "table error" | 922x263 | column gap=2 pad=12 12 12 12 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "error" | 898x239 | column gap=8 pad=40 0 40 0 justify=MIN align=CENTER | w=fixed h=hug | radius=20 | fill=row
+        - FRAME "mark" | 48x48 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+          - icon/triangle-alert 20px color=danger
+        - TEXT "Couldn't load members" | 179x19 | w=hug h=hug | color=text | "Couldn't load members" | font=Inter Semi Bold 16
+        - TEXT "Check your connection and try again." | 230x16 | w=hug h=hug | color=text-muted | "Check your connection and try again." | font=Inter Regular 13
+        - FRAME "action" | 95x52 | column gap=0 pad=12 0 0 0 justify=MIN align=MIN | w=hug h=hug
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Try again", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 95x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=neutral-soft | shadow=elevation/1 | clip
+    - FRAME "table narrow" | 360x468 | column gap=2 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=32 | fill=surface-raised | shadow=soft/4 | clip
+      - FRAME "toolbar" | 336x100 | column gap=12 pad=4 4 12 4 justify=MIN align=MIN | w=fill h=hug
+        - TEXT "Members" | 83x22 | w=hug h=hug | color=text | "Members" | font=Inter Semi Bold 18
+        - <Text field {"Show helper": false, "Trailing icon": false, "Show label": false, "Leading icon": true, "Label": "Label", "Size": "MD", "State": "Default"}> 328x50 | column gap=6 justify=MIN align=MIN | w=fill h=fill
+      - FRAME "row" | 336x96 | column gap=8 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=20 20 6 6 | fill=row
+        - FRAME "top" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fixed h=hug
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "who" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+            - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "meta" | 148x24 | row gap=8 pad=0 0 0 32 justify=MIN align=CENTER | w=hug h=hug
+          - <Badge {"Dot": true, "Label": "Active", "Style": "Soft", "Tone": "Success"}> 69x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+          - TEXT "Admin" | 39x16 | w=hug h=hug | color=text-muted | "Admin" | font=Inter Regular 13
+      - FRAME "row" | 336x96 | column gap=8 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=6 | fill=row-selected
+        - FRAME "top" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fixed h=hug
+          - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - FRAME "who" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Marek Nowak" | 93x17 | w=hug h=hug | color=text | "Marek Nowak" | font=Inter Semi Bold 14
+            - TEXT "marek@lurt.dev" | 90x15 | w=hug h=hug | color=text-muted | "marek@lurt.dev" | font=Inter Regular 12
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "meta" | 172x24 | row gap=8 pad=0 0 0 32 justify=MIN align=CENTER | w=hug h=hug
+          - <Badge {"Dot": true, "Label": "Active", "Style": "Soft", "Tone": "Success"}> 69x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+          - TEXT "Developer" | 63x16 | w=hug h=hug | color=text-muted | "Developer" | font=Inter Regular 13
+      - FRAME "row" | 336x96 | column gap=8 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=6 6 20 20 | fill=row
+        - FRAME "top" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fixed h=hug
+          - <Checkbox {"Show label": false, "Description": "Short description of what this changes.", "Show description": false, "Label": "Checkbox label", "Size": "MD", "Checked": "Off", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+          - FRAME "who" | 184x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Julia Sikora" | 78x17 | w=hug h=hug | color=text | "Julia Sikora" | font=Inter Semi Bold 14
+            - TEXT "julia@lurt.dev" | 77x15 | w=hug h=hug | color=text-muted | "julia@lurt.dev" | font=Inter Regular 12
+          - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - FRAME "meta" | 166x24 | row gap=8 pad=0 0 0 32 justify=MIN align=CENTER | w=hug h=hug
+          - <Badge {"Dot": true, "Label": "Invited", "Style": "Soft", "Tone": "Warning"}> 71x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=warning-soft
+          - TEXT "Designer" | 55x16 | w=hug h=hug | color=text-muted | "Designer" | font=Inter Regular 13
+      - FRAME "footer" | 336x48 | row gap=4 pad=12 0 0 0 justify=CENTER align=CENTER | w=fixed h=hug
+        - <Page item {"Number": "1", "Type": "Previous", "State": "Disabled"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "1", "Type": "Number", "State": "Current"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+        - <Page item {"Number": "2", "Type": "Number", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "…", "Type": "Number", "State": "Disabled"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "6", "Type": "Number", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Page item {"Number": "1", "Type": "Next", "State": "Default"}> 36x36 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999

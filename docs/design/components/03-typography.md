@@ -1,0 +1,130 @@
+# 03 Typography
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Typography / Light" | 1200x2272 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Typography" | 186x39 | w=hug h=hug | color=text | "Typography" | font=Inter Semi Bold 32
+  - TEXT "Inter for interface, JetBrains Mono for code. Every sample is a Figma text style." | 1104x17 | w=fixed h=hug | color=text-muted | "Inter for interface, JetBrains Mono for code. Every sample is a Figma text style." | font=Inter Regular 14
+  - FRAME "Display" | 1104x513 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Display" | 61x21 | w=hug h=hug | color=text | "Display" | font=Inter Semi Bold 17
+    - FRAME "display/2xl" | 1056x72 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/2xl 64/72" | 150x13 | w=fixed h=hug | color=text-muted | "display/2xl  64/72" | font=Inter Regular 11
+      - TEXT "Display" | 220x72 | w=hug h=hug | color=text | "Display" | text=display/2xl
+    - FRAME "display/xl" | 1056x64 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/xl 56/64" | 150x13 | w=fixed h=hug | color=text-muted | "display/xl  56/64" | font=Inter Regular 11
+      - TEXT "Display" | 193x64 | w=hug h=hug | color=text | "Display" | text=display/xl
+    - FRAME "display/lg" | 1056x56 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/lg 48/56" | 150x13 | w=fixed h=hug | color=text-muted | "display/lg  48/56" | font=Inter Regular 11
+      - TEXT "Display" | 165x56 | w=hug h=hug | color=text | "Display" | text=display/lg
+    - FRAME "display/md" | 1056x48 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/md 40/48" | 150x13 | w=fixed h=hug | color=text-muted | "display/md  40/48" | font=Inter Regular 11
+      - TEXT "Display" | 138x48 | w=hug h=hug | color=text | "Display" | text=display/md
+    - FRAME "display/sm" | 1056x44 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/sm 36/44" | 150x13 | w=fixed h=hug | color=text-muted | "display/sm  36/44" | font=Inter Regular 11
+      - TEXT "Display" | 124x44 | w=hug h=hug | color=text | "Display" | text=display/sm
+    - FRAME "display/xs" | 1056x40 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "display/xs 32/40" | 150x13 | w=fixed h=hug | color=text-muted | "display/xs  32/40" | font=Inter Regular 11
+      - TEXT "Display" | 110x40 | w=hug h=hug | color=text | "Display" | text=display/xs
+  - FRAME "Heading" | 1104x357 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Heading" | 69x21 | w=hug h=hug | color=text | "Heading" | font=Inter Semi Bold 17
+    - FRAME "heading/h1" | 1056x38 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h1 30/38" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h1  30/38" | font=Inter Regular 11
+      - TEXT "Heading" | 118x38 | w=hug h=hug | color=text | "Heading" | text=heading/h1
+    - FRAME "heading/h2" | 1056x32 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h2 24/32" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h2  24/32" | font=Inter Regular 11
+      - TEXT "Heading" | 97x32 | w=hug h=hug | color=text | "Heading" | text=heading/h2
+    - FRAME "heading/h3" | 1056x28 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h3 20/28" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h3  20/28" | font=Inter Regular 11
+      - TEXT "Heading" | 81x28 | w=hug h=hug | color=text | "Heading" | text=heading/h3
+    - FRAME "heading/h4" | 1056x26 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h4 18/26" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h4  18/26" | font=Inter Regular 11
+      - TEXT "Heading" | 73x26 | w=hug h=hug | color=text | "Heading" | text=heading/h4
+    - FRAME "heading/h5" | 1056x24 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h5 16/24" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h5  16/24" | font=Inter Regular 11
+      - TEXT "Heading" | 65x24 | w=hug h=hug | color=text | "Heading" | text=heading/h5
+    - FRAME "heading/h6" | 1056x20 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "heading/h6 14/20" | 150x13 | w=fixed h=hug | color=text-muted | "heading/h6  14/20" | font=Inter Regular 11
+      - TEXT "Heading" | 57x20 | w=hug h=hug | color=text | "Heading" | text=heading/h6
+  - FRAME "Body" | 1104x311 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Body" | 43x21 | w=hug h=hug | color=text | "Body" | font=Inter Semi Bold 17
+    - FRAME "body/xl" | 1056x30 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/xl 20/30" | 150x13 | w=fixed h=hug | color=text-muted | "body/xl  20/30" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 253x30 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/xl/regular
+      - TEXT "Medium — quick brown fox" | 260x30 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/xl/medium
+      - TEXT "Semi Bold — quick brown fox" | 280x30 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/xl/semibold
+    - FRAME "body/lg" | 1056x24 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/lg 16/24" | 150x13 | w=fixed h=hug | color=text-muted | "body/lg  16/24" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 203x24 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/lg/regular
+      - TEXT "Medium — quick brown fox" | 208x24 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/lg/medium
+      - TEXT "Semi Bold — quick brown fox" | 224x24 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/lg/semibold
+    - FRAME "body/md" | 1056x20 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/md 14/20" | 150x13 | w=fixed h=hug | color=text-muted | "body/md  14/20" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 177x20 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/md/regular
+      - TEXT "Medium — quick brown fox" | 182x20 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/md/medium
+      - TEXT "Semi Bold — quick brown fox" | 196x20 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/md/semibold
+    - FRAME "body/sm" | 1056x18 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/sm 13/18" | 150x13 | w=fixed h=hug | color=text-muted | "body/sm  13/18" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 165x18 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/sm/regular
+      - TEXT "Medium — quick brown fox" | 169x18 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/sm/medium
+      - TEXT "Semi Bold — quick brown fox" | 182x18 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/sm/semibold
+    - FRAME "body/xs" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/xs 12/16" | 150x13 | w=fixed h=hug | color=text-muted | "body/xs  12/16" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 152x16 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/xs/regular
+      - TEXT "Medium — quick brown fox" | 156x16 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/xs/medium
+      - TEXT "Semi Bold — quick brown fox" | 168x16 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/xs/semibold
+    - FRAME "body/2xs" | 1056x14 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "body/2xs 11/14" | 150x13 | w=fixed h=hug | color=text-muted | "body/2xs  11/14" | font=Inter Regular 11
+      - TEXT "Regular — quick brown fox" | 140x14 | w=hug h=hug | color=text | "Regular — quick brown fox" | text=body/2xs/regular
+      - TEXT "Medium — quick brown fox" | 143x14 | w=hug h=hug | color=text | "Medium — quick brown fox" | text=body/2xs/medium
+      - TEXT "Semi Bold — quick brown fox" | 154x14 | w=hug h=hug | color=text | "Semi Bold — quick brown fox" | text=body/2xs/semibold
+  - FRAME "Label" | 1104x293 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Label" | 45x21 | w=hug h=hug | color=text | "Label" | font=Inter Semi Bold 17
+    - FRAME "label/xl" | 1056x20 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/xl 16/20" | 150x13 | w=fixed h=hug | color=text-muted | "label/xl  16/20" | font=Inter Regular 11
+      - TEXT "Button label" | 92x20 | w=hug h=hug | color=text | "Button label" | text=label/xl
+    - FRAME "label/lg" | 1056x20 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/lg 15/20" | 150x13 | w=fixed h=hug | color=text-muted | "label/lg  15/20" | font=Inter Regular 11
+      - TEXT "Button label" | 86x20 | w=hug h=hug | color=text | "Button label" | text=label/lg
+    - FRAME "label/md" | 1056x18 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/md 14/18" | 150x13 | w=fixed h=hug | color=text-muted | "label/md  14/18" | font=Inter Regular 11
+      - TEXT "Button label" | 81x18 | w=hug h=hug | color=text | "Button label" | text=label/md
+    - FRAME "label/sm" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/sm 13/16" | 150x13 | w=fixed h=hug | color=text-muted | "label/sm  13/16" | font=Inter Regular 11
+      - TEXT "Button label" | 75x16 | w=hug h=hug | color=text | "Button label" | text=label/sm
+    - FRAME "label/xs" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/xs 12/16" | 150x13 | w=fixed h=hug | color=text-muted | "label/xs  12/16" | font=Inter Regular 11
+      - TEXT "Button label" | 69x16 | w=hug h=hug | color=text | "Button label" | text=label/xs
+    - FRAME "label/2xs" | 1056x14 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "label/2xs 11/14" | 150x13 | w=fixed h=hug | color=text-muted | "label/2xs  11/14" | font=Inter Regular 11
+      - TEXT "Button label" | 64x14 | w=hug h=hug | color=text | "Button label" | text=label/2xs
+  - FRAME "Overline" | 1104x175 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Overline" | 69x21 | w=hug h=hug | color=text | "Overline" | font=Inter Semi Bold 17
+    - FRAME "overline/lg" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "overline/lg 13/16" | 150x13 | w=fixed h=hug | color=text-muted | "overline/lg  13/16" | font=Inter Regular 11
+      - TEXT "SECTION LABEL" | 112x16 | w=hug h=hug | color=text | "SECTION LABEL" | text=overline/lg
+    - FRAME "overline/md" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "overline/md 12/16" | 150x13 | w=fixed h=hug | color=text-muted | "overline/md  12/16" | font=Inter Regular 11
+      - TEXT "SECTION LABEL" | 103x16 | w=hug h=hug | color=text | "SECTION LABEL" | text=overline/md
+    - FRAME "overline/sm" | 1056x14 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "overline/sm 11/14" | 150x13 | w=fixed h=hug | color=text-muted | "overline/sm  11/14" | font=Inter Regular 11
+      - TEXT "SECTION LABEL" | 95x14 | w=hug h=hug | color=text | "SECTION LABEL" | text=overline/sm
+  - FRAME "Code" | 1104x303 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Code" | 44x21 | w=hug h=hug | color=text | "Code" | font=Inter Semi Bold 17
+    - FRAME "code/xl" | 1056x24 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/xl 16/24" | 150x13 | w=fixed h=hug | color=text-muted | "code/xl  16/24" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 307x24 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/xl
+    - FRAME "code/lg" | 1056x22 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/lg 15/22" | 150x13 | w=fixed h=hug | color=text-muted | "code/lg  15/22" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 288x22 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/lg
+    - FRAME "code/md" | 1056x20 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/md 14/20" | 150x13 | w=fixed h=hug | color=text-muted | "code/md  14/20" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 269x20 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/md
+    - FRAME "code/sm" | 1056x18 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/sm 13/18" | 150x13 | w=fixed h=hug | color=text-muted | "code/sm  13/18" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 250x18 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/sm
+    - FRAME "code/xs" | 1056x16 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/xs 12/16" | 150x13 | w=fixed h=hug | color=text-muted | "code/xs  12/16" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 231x16 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/xs
+    - FRAME "code/2xs" | 1056x14 | row gap=24 justify=MIN align=CENTER | w=fill h=hug
+      - TEXT "code/2xs 11/14" | 150x13 | w=fixed h=hug | color=text-muted | "code/2xs  11/14" | font=Inter Regular 11
+      - TEXT "const lurt = { radius: 'full' };" | 212x14 | w=hug h=hug | color=text | "const lurt = { radius: 'full' };" | text=code/2xs

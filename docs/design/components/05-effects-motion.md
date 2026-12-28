@@ -1,0 +1,240 @@
+# 05 Effects & Motion
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Effects & Motion / Light" | 1200x1851 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Effects & Motion" | 255x39 | w=hug h=hug | color=text | "Effects & Motion" | font=Inter Semi Bold 32
+  - TEXT "Opacity, blur, focus rings, motion and stacking order. Shadows live on 01 Foundations." | 1104x17 | w=fixed h=hug | color=text-muted | "Opacity, blur, focus rings, motion and stacking order. Shadows live on 01 Foundations." | font=Inter Regular 14
+  - FRAME "Opacity" | 1104x184 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Opacity" | 65x21 | w=hug h=hug | color=text | "Opacity" | font=Inter Semi Bold 17
+    - FRAME "Opacity" | 1056x95 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "opacity/4" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.04
+        - TEXT "opacity/4" | 55x15 | w=hug h=hug | color=text | "opacity/4" | font=Inter Medium 12
+      - FRAME "opacity/8" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.08
+        - TEXT "opacity/8" | 54x15 | w=hug h=hug | color=text | "opacity/8" | font=Inter Medium 12
+      - FRAME "opacity/12" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.12
+        - TEXT "opacity/12" | 60x15 | w=hug h=hug | color=text | "opacity/12" | font=Inter Medium 12
+      - FRAME "opacity/24" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.24
+        - TEXT "opacity/24" | 62x15 | w=hug h=hug | color=text | "opacity/24" | font=Inter Medium 12
+      - FRAME "opacity/48" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.48
+        - TEXT "opacity/48" | 62x15 | w=hug h=hug | color=text | "opacity/48" | font=Inter Medium 12
+      - FRAME "opacity/72" | 150x95 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 150x72 | w=fixed h=fixed | radius=12 | fill=accent | opacity=0.72
+        - TEXT "opacity/72" | 61x15 | w=hug h=hug | color=text | "opacity/72" | font=Inter Medium 12
+  - FRAME "Layer blur" | 1104x221 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Layer blur" | 82x21 | w=hug h=hug | color=text | "Layer blur" | font=Inter Semi Bold 17
+    - FRAME "blur" | 1056x132 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "blur/1" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/1 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/1" | 32x15 | w=hug h=hug | color=text | "blur/1" | font=Inter Medium 12
+        - TEXT "2 px" | 23x13 | w=hug h=hug | color=text-muted | "2 px" | font=Inter Regular 11
+      - FRAME "blur/2" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/2 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/2" | 34x15 | w=hug h=hug | color=text | "blur/2" | font=Inter Medium 12
+        - TEXT "4 px" | 23x13 | w=hug h=hug | color=text-muted | "4 px" | font=Inter Regular 11
+      - FRAME "blur/3" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/3 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/3" | 34x15 | w=hug h=hug | color=text | "blur/3" | font=Inter Medium 12
+        - TEXT "8 px" | 23x13 | w=hug h=hug | color=text-muted | "8 px" | font=Inter Regular 11
+      - FRAME "blur/4" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/4 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/4" | 35x15 | w=hug h=hug | color=text | "blur/4" | font=Inter Medium 12
+        - TEXT "16 px" | 28x13 | w=hug h=hug | color=text-muted | "16 px" | font=Inter Regular 11
+      - FRAME "blur/5" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/5 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/5" | 34x15 | w=hug h=hug | color=text | "blur/5" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "blur/6" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | shadow=blur/6 | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+        - TEXT "blur/6" | 34x15 | w=hug h=hug | color=text | "blur/6" | font=Inter Medium 12
+        - TEXT "40 px" | 30x13 | w=hug h=hug | color=text-muted | "40 px" | font=Inter Regular 11
+  - FRAME "Backdrop blur" | 1104x221 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Backdrop blur" | 115x21 | w=hug h=hug | color=text | "Backdrop blur" | font=Inter Semi Bold 17
+    - FRAME "backdrop" | 1056x132 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "backdrop/1" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/1
+        - TEXT "backdrop/1" | 65x15 | w=hug h=hug | color=text | "backdrop/1" | font=Inter Medium 12
+        - TEXT "2 px" | 23x13 | w=hug h=hug | color=text-muted | "2 px" | font=Inter Regular 11
+      - FRAME "backdrop/2" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/2
+        - TEXT "backdrop/2" | 66x15 | w=hug h=hug | color=text | "backdrop/2" | font=Inter Medium 12
+        - TEXT "4 px" | 23x13 | w=hug h=hug | color=text-muted | "4 px" | font=Inter Regular 11
+      - FRAME "backdrop/3" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/3
+        - TEXT "backdrop/3" | 67x15 | w=hug h=hug | color=text | "backdrop/3" | font=Inter Medium 12
+        - TEXT "8 px" | 23x13 | w=hug h=hug | color=text-muted | "8 px" | font=Inter Regular 11
+      - FRAME "backdrop/4" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/4
+        - TEXT "backdrop/4" | 67x15 | w=hug h=hug | color=text | "backdrop/4" | font=Inter Medium 12
+        - TEXT "16 px" | 28x13 | w=hug h=hug | color=text-muted | "16 px" | font=Inter Regular 11
+      - FRAME "backdrop/5" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/5
+        - TEXT "backdrop/5" | 66x15 | w=hug h=hug | color=text | "backdrop/5" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "backdrop/6" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stage" | 150x88 | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+          - ELLIPSE "Ellipse" | 52x52 | at 18,18 | fill=accent
+          - ELLIPSE "Ellipse" | 52x52 | at 80,26 | fill=danger
+          - RECTANGLE "Rectangle" | 90x68 | at 30,10 | radius=10 | fill=#FFFFFF4D | shadow=backdrop/6
+        - TEXT "backdrop/6" | 67x15 | w=hug h=hug | color=text | "backdrop/6" | font=Inter Medium 12
+        - TEXT "40 px" | 30x13 | w=hug h=hug | color=text-muted | "40 px" | font=Inter Regular 11
+  - FRAME "Focus rings" | 1104x188 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Focus rings" | 95x21 | w=hug h=hug | color=text | "Focus rings" | font=Inter Semi Bold 17
+    - TEXT "Two layers: a gap in the surface color, then the ring." | 1056x16 | w=fixed h=hug | color=text-muted | "Two layers: a gap in the surface color, then the ring." | font=Inter Regular 13
+    - FRAME "Focus" | 1056x63 | row gap=28 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "focus/accent" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/accent | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/accent" | 76x15 | w=hug h=hug | color=text | "focus/accent" | font=Inter Medium 12
+      - FRAME "focus/accent-wide" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/accent-wide | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/accent-wide" | 109x15 | w=hug h=hug | color=text | "focus/accent-wide" | font=Inter Medium 12
+      - FRAME "focus/danger" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/danger | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/danger" | 77x15 | w=hug h=hug | color=text | "focus/danger" | font=Inter Medium 12
+      - FRAME "focus/success" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/success | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/success" | 84x15 | w=hug h=hug | color=text | "focus/success" | font=Inter Medium 12
+      - FRAME "focus/warning" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/warning | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/warning" | 83x15 | w=hug h=hug | color=text | "focus/warning" | font=Inter Medium 12
+      - FRAME "focus/neutral" | 140x63 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "control" | 140x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | shadow=focus/neutral | clip
+          - TEXT "Focused" | 53x16 | w=hug h=hug | color=text | "Focused" | font=Inter Medium 13
+        - TEXT "focus/neutral" | 77x15 | w=hug h=hug | color=text | "focus/neutral" | font=Inter Medium 12
+  - FRAME "Duration" | 1104x141 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Duration" | 71x21 | w=hug h=hug | color=text | "Duration" | font=Inter Semi Bold 17
+    - FRAME "Duration" | 1056x52 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "duration/instant" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 25x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/instant" | 92x15 | w=hug h=hug | color=text | "duration/instant" | font=Inter Medium 12
+        - TEXT "80 ms" | 33x13 | w=hug h=hug | color=text-muted | "80 ms" | font=Inter Regular 11
+      - FRAME "duration/fast" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 38x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/fast" | 75x15 | w=hug h=hug | color=text | "duration/fast" | font=Inter Medium 12
+        - TEXT "120 ms" | 38x13 | w=hug h=hug | color=text-muted | "120 ms" | font=Inter Regular 11
+      - FRAME "duration/quick" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 56x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/quick" | 84x15 | w=hug h=hug | color=text | "duration/quick" | font=Inter Medium 12
+        - TEXT "180 ms" | 38x13 | w=hug h=hug | color=text-muted | "180 ms" | font=Inter Regular 11
+      - FRAME "duration/base" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 75x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/base" | 81x15 | w=hug h=hug | color=text | "duration/base" | font=Inter Medium 12
+        - TEXT "240 ms" | 39x13 | w=hug h=hug | color=text-muted | "240 ms" | font=Inter Regular 11
+      - FRAME "duration/slow" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 100x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/slow" | 79x15 | w=hug h=hug | color=text | "duration/slow" | font=Inter Medium 12
+        - TEXT "320 ms" | 39x13 | w=hug h=hug | color=text-muted | "320 ms" | font=Inter Regular 11
+      - FRAME "duration/slower" | 150x52 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "track" | 150x8 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 150x8 | w=fixed h=fixed | radius=999 | fill=accent
+        - TEXT "duration/slower" | 91x15 | w=hug h=hug | color=text | "duration/slower" | font=Inter Medium 12
+        - TEXT "480 ms" | 40x13 | w=hug h=hug | color=text-muted | "480 ms" | font=Inter Regular 11
+  - FRAME "Easing" | 1104x263 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Easing" | 55x21 | w=hug h=hug | color=text | "Easing" | font=Inter Semi Bold 17
+    - FRAME "Easing" | 1056x174 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "easing/linear" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x80 | at 25,30 | stroke=accent/400 3 center
+        - TEXT "easing/linear" | 74x15 | w=hug h=hug | color=text | "easing/linear" | font=Inter Medium 12
+        - TEXT "0, 0, 1, 1" | 42x13 | w=hug h=hug | color=text-muted | "0, 0, 1, 1" | font=Inter Regular 11
+      - FRAME "easing/standard" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x80 | at 25,30 | stroke=accent/400 3 center
+        - TEXT "easing/standard" | 94x15 | w=hug h=hug | color=text | "easing/standard" | font=Inter Medium 12
+        - TEXT "0.2, 0, 0, 1" | 54x13 | w=hug h=hug | color=text-muted | "0.2, 0, 0, 1" | font=Inter Regular 11
+      - FRAME "easing/enter" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x80 | at 25,30 | stroke=accent/400 3 center
+        - TEXT "easing/enter" | 73x15 | w=hug h=hug | color=text | "easing/enter" | font=Inter Medium 12
+        - TEXT "0, 0, 0, 1" | 44x13 | w=hug h=hug | color=text-muted | "0, 0, 0, 1" | font=Inter Regular 11
+      - FRAME "easing/exit" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x80 | at 25,30 | stroke=accent/400 3 center
+        - TEXT "easing/exit" | 64x15 | w=hug h=hug | color=text | "easing/exit" | font=Inter Medium 12
+        - TEXT "0.3, 0, 1, 1" | 51x13 | w=hug h=hug | color=text-muted | "0.3, 0, 1, 1" | font=Inter Regular 11
+      - FRAME "easing/emphasized" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x80 | at 25,30 | stroke=accent/400 3 center
+        - TEXT "easing/emphasized" | 112x15 | w=hug h=hug | color=text | "easing/emphasized" | font=Inter Medium 12
+        - TEXT "0.05, 0.7, 0.1, 1" | 74x13 | w=hug h=hug | color=text-muted | "0.05, 0.7, 0.1, 1" | font=Inter Regular 11
+      - FRAME "easing/spring" | 150x174 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x130 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=12 | fill=surface-hover
+          - FRAME "curve" | 150x130 | w=fixed h=fixed | clip
+            - VECTOR "Vector" | 100x87.82 | at 25,22.18 | stroke=accent/400 3 center
+        - TEXT "easing/spring" | 79x15 | w=hug h=hug | color=text | "easing/spring" | font=Inter Medium 12
+        - TEXT "0.34, 1.56, 0.64, 1" | 91x13 | w=hug h=hug | color=text-muted | "0.34, 1.56, 0.64, 1" | font=Inter Regular 11
+  - FRAME "Stacking order" | 1104x289 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Stacking order" | 121x21 | w=hug h=hug | color=text | "Stacking order" | font=Inter Semi Bold 17
+    - TEXT "Higher layers sit above lower ones." | 1056x16 | w=fixed h=hug | color=text-muted | "Higher layers sit above lower ones." | font=Inter Regular 13
+    - FRAME "Z" | 1056x164 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "z/base" | 150x84 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x40 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/1 | shadow=elevation/1
+        - TEXT "z/base" | 39x15 | w=hug h=hug | color=text | "z/base" | font=Inter Medium 12
+        - TEXT "0" | 7x13 | w=hug h=hug | color=text-muted | "0" | font=Inter Regular 11
+      - FRAME "z/dropdown" | 150x100 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x56 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/2 | shadow=elevation/2
+        - TEXT "z/dropdown" | 70x15 | w=hug h=hug | color=text | "z/dropdown" | font=Inter Medium 12
+        - TEXT "100" | 19x13 | w=hug h=hug | color=text-muted | "100" | font=Inter Regular 11
+      - FRAME "z/sticky" | 150x116 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x72 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/3 | shadow=elevation/3
+        - TEXT "z/sticky" | 46x15 | w=hug h=hug | color=text | "z/sticky" | font=Inter Medium 12
+        - TEXT "200" | 21x13 | w=hug h=hug | color=text-muted | "200" | font=Inter Regular 11
+      - FRAME "z/overlay" | 150x132 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x88 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/4 | shadow=elevation/4
+        - TEXT "z/overlay" | 53x15 | w=hug h=hug | color=text | "z/overlay" | font=Inter Medium 12
+        - TEXT "300" | 21x13 | w=hug h=hug | color=text-muted | "300" | font=Inter Regular 11
+      - FRAME "z/modal" | 150x148 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x104 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/5 | shadow=elevation/5
+        - TEXT "z/modal" | 47x15 | w=hug h=hug | color=text | "z/modal" | font=Inter Medium 12
+        - TEXT "400" | 21x13 | w=hug h=hug | color=text-muted | "400" | font=Inter Regular 11
+      - FRAME "z/toast" | 150x164 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "tile" | 150x120 | column gap=12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-elevation/6 | shadow=elevation/6
+        - TEXT "z/toast" | 41x15 | w=hug h=hug | color=text | "z/toast" | font=Inter Medium 12
+        - TEXT "500" | 21x13 | w=hug h=hug | color=text-muted | "500" | font=Inter Regular 11

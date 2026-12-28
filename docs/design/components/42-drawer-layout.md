@@ -1,0 +1,323 @@
+# 42 Drawer layout
+
+## Component API
+
+### Drawer layout
+```json
+{"name":"Drawer layout","type":"COMPONENT_SET","properties":{"Style":{"type":"VARIANT","defaultValue":"Push","variantOptions":["Push","Scale","Right"]},"State":{"type":"VARIANT","defaultValue":"Closed","variantOptions":["Closed","Open"]}}}
+```
+
+### Docked layout
+```json
+{"name":"Docked layout","type":"COMPONENT_SET","properties":{"Screen":{"type":"VARIANT","defaultValue":"Desktop","variantOptions":["Desktop","Tablet","Tablet hover"]},"Nav":{"type":"VARIANT","defaultValue":"Docked","variantOptions":["Docked"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Drawer layout / Light" | 1338x5149 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Drawer layout" | 215x39 | w=hug h=hug | color=text | "Drawer layout" | font=Inter Semi Bold 32
+  - TEXT "The app sits in a container. The menu is revealed underneath, or stays docked beside it." | 581x17 | w=hug h=hug | color=text-muted | "The app sits in a container. The menu is revealed underneath, or stays docked beside it." | font=Inter Regular 14
+  - FRAME "Drawer layout" | 1242x2153 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Drawer layout" | 115x21 | w=hug h=hug | color=text | "Drawer layout" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 906x2064 | w=fixed h=fixed
+      - COMPONENT_SET "Drawer layout" | 736x2036 | at 170,28 | radius=5 | clip
+        - COMPONENT "Style=Push, State=Closed" | 320x640 | at 16,16 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 0,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 320x640 | at 0,0 | fill=surface-raised | clip
+            - FRAME "menu button" | 36x36 | at 20,24 | radius=999 | fill=row
+            - FRAME "title" | 120x20 | at 100,32 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 36x36 | at 264,24 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 280x140 | at 20,84 | radius=24 | fill=accent
+            - FRAME "row" | 280x72 | at 20,244 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,328 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,412 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,496 | radius=20 | fill=row
+        - COMPONENT "Style=Push, State=Open" | 320x640 | at 368,16 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 0,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 320x640 | at 240,0 | radius=40 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "menu button" | 36x36 | at 20,24 | radius=999 | fill=row
+            - FRAME "title" | 120x20 | at 100,32 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 36x36 | at 264,24 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 280x140 | at 20,84 | radius=24 | fill=accent
+            - FRAME "row" | 280x72 | at 20,244 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,328 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,412 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,496 | radius=20 | fill=row
+        - COMPONENT "Style=Scale, State=Closed" | 320x640 | at 16,684 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 0,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 320x640 | at 0,0 | fill=surface-raised | clip
+            - FRAME "menu button" | 36x36 | at 20,24 | radius=999 | fill=row
+            - FRAME "title" | 120x20 | at 100,32 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 36x36 | at 264,24 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 280x140 | at 20,84 | radius=24 | fill=accent
+            - FRAME "row" | 280x72 | at 20,244 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,328 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,412 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,496 | radius=20 | fill=row
+        - COMPONENT "Style=Scale, State=Open" | 320x640 | at 368,684 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 0,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 264x528 | at 244,56 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "menu button" | 30x30 | at 16,20 | radius=999 | fill=row
+            - FRAME "title" | 99x16 | at 82,26 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 30x30 | at 218,20 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 231x116 | at 16,69 | radius=24 | fill=accent
+            - FRAME "row" | 231x59 | at 16,201 | radius=20 | fill=row
+            - FRAME "row" | 231x59 | at 16,271 | radius=20 | fill=row
+            - FRAME "row" | 231x59 | at 16,340 | radius=20 | fill=row
+            - FRAME "row" | 231x59 | at 16,409 | radius=20 | fill=row
+        - COMPONENT "Style=Right, State=Closed" | 320x640 | at 16,1352 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 80,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 320x640 | at 0,0 | fill=surface-raised | clip
+            - FRAME "menu button" | 36x36 | at 20,24 | radius=999 | fill=row
+            - FRAME "title" | 120x20 | at 100,32 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 36x36 | at 264,24 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 280x140 | at 20,84 | radius=24 | fill=accent
+            - FRAME "row" | 280x72 | at 20,244 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,328 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,412 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,496 | radius=20 | fill=row
+        - COMPONENT "Style=Right, State=Open" | 320x640 | at 368,1352 | radius=40 | fill=bg | clip
+          - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 80,24
+            - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+                - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+            - FRAME "space" | 10x16 | w=fixed h=fixed
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - icon/house 18px color=on-accent
+              - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/folder 18px color=text-muted
+              - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/users 18px color=text-muted
+              - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/bell 18px color=text-muted
+              - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+            - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+              - icon/settings 18px color=text-muted
+              - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+          - FRAME "app" | 320x640 | at -240,0 | radius=40 | fill=surface-raised | shadow=soft/6 | clip
+            - FRAME "menu button" | 36x36 | at 20,24 | radius=999 | fill=row
+            - FRAME "title" | 120x20 | at 100,32 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 36x36 | at 264,24 | radius=999 | fill=accent-soft
+            - FRAME "hero" | 280x140 | at 20,84 | radius=24 | fill=accent
+            - FRAME "row" | 280x72 | at 20,244 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,328 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,412 | radius=20 | fill=row
+            - FRAME "row" | 280x72 | at 20,496 | radius=20 | fill=row
+  - FRAME "Docked layout" | 1242x2033 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Docked layout" | 118x21 | w=hug h=hug | color=text | "Docked layout" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1194x1944 | w=fixed h=fixed
+      - COMPONENT_SET "Docked layout" | 1024x1916 | at 170,28 | radius=5 | clip
+        - COMPONENT "Screen=Desktop, Nav=Docked" | 960x600 | at 16,16 | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "docked nav" | 240x600 | column gap=16 pad=12 12 12 12 justify=MIN align=MIN | at 0,0 | radius=32
+            - FRAME "brand" | 84x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+              - TEXT "Lurt" | 34x21 | w=hug h=hug | color=text | "Lurt" | font=Inter Semi Bold 17
+            - FRAME "items" | 216x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Badge": false, "Label": "Home", "Collapsed": "No", "State": "Active"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Nav item {"Badge": false, "Label": "Projects", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Team", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Alerts", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Settings", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "space" | 10x212 | w=fixed h=fill
+            - FRAME "account" | 146x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "who" | 96x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 96x16 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 13
+                - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+          - FRAME "app" | 696x568 | at 248,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+            - FRAME "title" | 180x22 | at 24,28 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 32x32 | at 640,24 | radius=999 | fill=accent-soft
+            - FRAME "stat" | 208x112 | at 24,76 | radius=20 | fill=row
+            - FRAME "stat" | 208x112 | at 244,76 | radius=20 | fill=row
+            - FRAME "stat" | 208x112 | at 464,76 | radius=20 | fill=row
+            - FRAME "panel" | 648x344 | at 24,200 | radius=20 | fill=row
+        - COMPONENT "Screen=Tablet, Nav=Docked" | 768x600 | at 16,644 | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "docked nav" | 68x600 | column gap=16 pad=12 12 12 12 justify=MIN align=CENTER | at 4,0 | radius=32
+            - FRAME "brand" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+            - FRAME "items" | 44x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Label": "Item", "Badge": false, "Collapsed": "Yes", "State": "Active"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "space" | 10x212 | w=fixed h=fill
+            - FRAME "account" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "app" | 672x568 | at 80,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+            - FRAME "title" | 180x22 | at 24,28 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 32x32 | at 616,24 | radius=999 | fill=accent-soft
+            - FRAME "stat" | 200x112 | at 24,76 | radius=20 | fill=row
+            - FRAME "stat" | 200x112 | at 236,76 | radius=20 | fill=row
+            - FRAME "stat" | 200x112 | at 448,76 | radius=20 | fill=row
+            - FRAME "panel" | 624x344 | at 24,200 | radius=20 | fill=row
+        - COMPONENT "Screen=Tablet hover, Nav=Docked" | 768x600 | at 16,1272 | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "docked nav" | 68x600 | column gap=16 pad=12 12 12 12 justify=MIN align=CENTER | at 4,0 | radius=32
+            - FRAME "brand" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+            - FRAME "items" | 44x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Label": "Item", "Badge": false, "Collapsed": "Yes", "State": "Active"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Item", "Collapsed": "Yes", "State": "Default"}> 44x44 | row gap=12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "space" | 10x212 | w=fixed h=fill
+            - FRAME "account" | 40x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "app" | 672x568 | at 80,16 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+            - FRAME "title" | 180x22 | at 24,28 | radius=999 | fill=row-hover
+            - FRAME "avatar" | 32x32 | at 616,24 | radius=999 | fill=accent-soft
+            - FRAME "stat" | 200x112 | at 24,76 | radius=20 | fill=row
+            - FRAME "stat" | 200x112 | at 236,76 | radius=20 | fill=row
+            - FRAME "stat" | 200x112 | at 448,76 | radius=20 | fill=row
+            - FRAME "panel" | 624x344 | at 24,200 | radius=20 | fill=row
+          - FRAME "hover label" | 115x44 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 16,116 | radius=999 | fill=surface-hover | shadow=float/label
+            - icon/folder 20px color=text
+            - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+  - FRAME "Examples" | 1242x715 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "desktop" | 960x626 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+      - TEXT "Desktop: the app slides over to reveal the menu" | 296x16 | w=hug h=hug | color=text-muted | "Desktop: the app slides over to reveal the menu" | font=Inter Medium 13
+      - FRAME "window" | 960x600 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+        - FRAME "menu" | 240x326 | column gap=4 pad=16 16 16 16 justify=MIN align=MIN | at 0,24
+          - FRAME "user" | 146x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "t" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+              - TEXT "Lurt team" | 55x15 | w=hug h=hug | color=text-muted | "Lurt team" | font=Inter Regular 12
+          - FRAME "space" | 10x16 | w=fixed h=fixed
+          - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - icon/house 18px color=on-accent
+            - TEXT "Home" | 40x17 | w=hug h=hug | color=on-accent | "Home" | font=Inter Medium 14
+          - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+            - icon/folder 18px color=text-muted
+            - TEXT "Projects" | 55x17 | w=hug h=hug | color=text | "Projects" | font=Inter Medium 14
+          - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+            - icon/users 18px color=text-muted
+            - TEXT "Team" | 37x17 | w=hug h=hug | color=text | "Team" | font=Inter Medium 14
+          - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+            - icon/bell 18px color=text-muted
+            - TEXT "Alerts" | 40x17 | w=hug h=hug | color=text | "Alerts" | font=Inter Medium 14
+          - FRAME "row" | 208x44 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=999
+            - icon/settings 18px color=text-muted
+            - TEXT "Settings" | 56x17 | w=hug h=hug | color=text | "Settings" | font=Inter Medium 14
+        - FRAME "app" | 960x568 | at 256,16 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "menu button" | 36x36 | at 24,24 | radius=999 | fill=row
+          - FRAME "title" | 180x22 | at 76,31 | radius=999 | fill=row-hover
+          - FRAME "stat" | 208x120 | at 24,84 | radius=24 | fill=row
+          - FRAME "stat" | 208x120 | at 248,84 | radius=24 | fill=row
+          - FRAME "stat" | 208x120 | at 472,84 | radius=24 | fill=row
+          - FRAME "panel" | 656x328 | at 24,220 | radius=24 | fill=row

@@ -1,0 +1,157 @@
+# 53 Notification center
+
+## Component API
+
+### Notification
+```json
+{"name":"Notification","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Mention","variantOptions":["Mention","Invite","System"]},"Read":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Notification center / Light" | 1280x1572 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Notification center" | 289x39 | w=hug h=hug | color=text | "Notification center" | font=Inter Semi Bold 32
+  - TEXT "Everything that needs attention, in one panel." | 301x17 | w=hug h=hug | color=text-muted | "Everything that needs attention, in one panel." | font=Inter Regular 14
+  - FRAME "Notification" | 1184x539 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Notification" | 96x21 | w=hug h=hug | color=text | "Notification" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 986x450 | w=fixed h=fixed
+      - COMPONENT_SET "Notification" | 816x422 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=Mention, Read=No" | 360x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 16,16 | radius=8 | fill=row
+          - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - FRAME "text" | 260x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Ola mentioned you" | 127x17 | w=hug h=hug | color=text | "Ola mentioned you" | font=Inter Semi Bold 14
+            - TEXT "Design review · 5 min" | 121x15 | w=hug h=hug | color=text-muted | "Design review · 5 min" | font=Inter Regular 12
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+        - COMPONENT "Type=Mention, Read=Yes" | 360x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 408,16 | radius=8
+          - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - FRAME "text" | 260x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Ola mentioned you" | 126x17 | w=hug h=hug | color=text | "Ola mentioned you" | font=Inter Medium 14
+            - TEXT "Design review · 5 min" | 121x15 | w=hug h=hug | color=text-muted | "Design review · 5 min" | font=Inter Regular 12
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+        - COMPONENT "Type=Invite, Read=No" | 360x102 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 16,146 | radius=8 | fill=row
+          - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - FRAME "text" | 260x78 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Piotr invited you" | 110x17 | w=hug h=hug | color=text | "Piotr invited you" | font=Inter Semi Bold 14
+            - TEXT "Workspace Lurt · 1 h" | 116x15 | w=hug h=hug | color=text-muted | "Workspace Lurt · 1 h" | font=Inter Regular 12
+            - FRAME "actions" | 148x38 | row gap=8 pad=6 0 0 0 justify=MIN align=CENTER | w=hug h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Accept", "Variant": "Primary", "Size": "SM", "State": "Default"}> 69x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Decline", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 71x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+        - COMPONENT "Type=Invite, Read=Yes" | 360x102 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 408,146 | radius=8
+          - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+          - FRAME "text" | 260x78 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Piotr invited you" | 109x17 | w=hug h=hug | color=text | "Piotr invited you" | font=Inter Medium 14
+            - TEXT "Workspace Lurt · 1 h" | 116x15 | w=hug h=hug | color=text-muted | "Workspace Lurt · 1 h" | font=Inter Regular 12
+            - FRAME "actions" | 148x38 | row gap=8 pad=6 0 0 0 justify=MIN align=CENTER | w=hug h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Accept", "Variant": "Primary", "Size": "SM", "State": "Default"}> 69x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Decline", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 71x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+        - COMPONENT "Type=System, Read=No" | 360x60 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 16,276 | radius=8 | fill=row
+          - FRAME "icon circle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=success-soft
+            - icon/circle-check 16px color=success
+          - FRAME "text" | 268x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Export is ready" | 102x17 | w=hug h=hug | color=text | "Export is ready" | font=Inter Semi Bold 14
+            - TEXT "report.pdf · 3 h" | 86x15 | w=hug h=hug | color=text-muted | "report.pdf · 3 h" | font=Inter Regular 12
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+        - COMPONENT "Type=System, Read=Yes" | 360x60 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | at 408,276 | radius=8
+          - FRAME "icon circle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=success-soft
+            - icon/circle-check 16px color=success
+          - FRAME "text" | 268x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Export is ready" | 101x17 | w=hug h=hug | color=text | "Export is ready" | font=Inter Medium 14
+            - TEXT "report.pdf · 3 h" | 86x15 | w=hug h=hug | color=text-muted | "report.pdf · 3 h" | font=Inter Regular 12
+          - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+  - FRAME "Examples" | 1184x809 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 1136x720 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "popover" | 392x482 | column gap=8 justify=MIN align=MAX | w=hug h=hug
+        - FRAME "trigger" | 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=soft/4
+          - icon/bell 20px color=text
+        - FRAME "notification center" | 392x430 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/5
+          - FRAME "head" | 360x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - TEXT "Notifications" | 280x22 | w=fill h=hug | color=text | "Notifications" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "filter" | 237x40 | row gap=2 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=hug | radius=20 | fill=row
+            - <Segment {"Label": "All", "State": "Active"}> 49x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Segment {"Label": "Unread", "State": "Default"}> 81x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Segment {"Label": "Mentions", "State": "Default"}> 95x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - FRAME "list" | 360x302 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "notification" | 360x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=16 16 8 8 | fill=row
+              - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+              - FRAME "text" | 260x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Ola mentioned you" | 127x17 | w=hug h=hug | color=text | "Ola mentioned you" | font=Inter Semi Bold 14
+                - TEXT "Design review · 5 min" | 121x15 | w=hug h=hug | color=text-muted | "Design review · 5 min" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "notification" | 360x102 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=8 | fill=row
+              - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+              - FRAME "text" | 260x78 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Piotr invited you" | 110x17 | w=hug h=hug | color=text | "Piotr invited you" | font=Inter Semi Bold 14
+                - TEXT "Workspace Lurt · 1 h" | 116x15 | w=hug h=hug | color=text-muted | "Workspace Lurt · 1 h" | font=Inter Regular 12
+                - FRAME "actions" | 148x38 | row gap=8 pad=6 0 0 0 justify=MIN align=CENTER | w=hug h=hug
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Accept", "Variant": "Primary", "Size": "SM", "State": "Default"}> 69x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Decline", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 71x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "notification" | 360x60 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=8
+              - FRAME "icon circle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=success-soft
+                - icon/circle-check 16px color=success
+              - FRAME "text" | 268x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Export is ready" | 101x17 | w=hug h=hug | color=text | "Export is ready" | font=Inter Medium 14
+                - TEXT "report.pdf · 3 h" | 86x15 | w=hug h=hug | color=text-muted | "report.pdf · 3 h" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "notification" | 360x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=8 8 16 16
+              - <Avatar color {"Initials": "KZ", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+              - FRAME "text" | 260x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Kasia replied" | 86x17 | w=hug h=hug | color=text | "Kasia replied" | font=Inter Medium 14
+                - TEXT "Sprint plan · yesterday" | 127x15 | w=hug h=hug | color=text-muted | "Sprint plan · yesterday" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+      - FRAME "phone" | 360x720 | w=fixed h=fixed | radius=40 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "notification center" | 360x430 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | at 0,16 | radius=24
+          - FRAME "head" | 328x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+            - TEXT "Notifications" | 248x22 | w=fill h=hug | color=text | "Notifications" | font=Inter Semi Bold 18
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "filter" | 237x40 | row gap=2 pad=4 4 4 4 justify=MIN align=CENTER | w=hug h=hug | radius=20 | fill=row
+            - <Segment {"Label": "All", "State": "Active"}> 49x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Segment {"Label": "Unread", "State": "Default"}> 81x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Segment {"Label": "Mentions", "State": "Default"}> 95x32 | row gap=6 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - FRAME "list" | 328x302 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - FRAME "notification" | 328x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=16 16 8 8 | fill=row
+              - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+              - FRAME "text" | 228x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Ola mentioned you" | 127x17 | w=hug h=hug | color=text | "Ola mentioned you" | font=Inter Semi Bold 14
+                - TEXT "Design review · 5 min" | 121x15 | w=hug h=hug | color=text-muted | "Design review · 5 min" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "notification" | 328x102 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=8 | fill=row
+              - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+              - FRAME "text" | 228x78 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Piotr invited you" | 110x17 | w=hug h=hug | color=text | "Piotr invited you" | font=Inter Semi Bold 14
+                - TEXT "Workspace Lurt · 1 h" | 116x15 | w=hug h=hug | color=text-muted | "Workspace Lurt · 1 h" | font=Inter Regular 12
+                - FRAME "actions" | 148x38 | row gap=8 pad=6 0 0 0 justify=MIN align=CENTER | w=hug h=hug
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Accept", "Variant": "Primary", "Size": "SM", "State": "Default"}> 69x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+                  - <Button {"Left icon": false, "Right icon": false, "Label": "Decline", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 71x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+                - FRAME "dot" | 10x10 | w=fixed h=fixed | radius=999 | fill=accent
+            - FRAME "notification" | 328x60 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=8
+              - FRAME "icon circle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=success-soft
+                - icon/circle-check 16px color=success
+              - FRAME "text" | 236x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Export is ready" | 101x17 | w=hug h=hug | color=text | "Export is ready" | font=Inter Medium 14
+                - TEXT "report.pdf · 3 h" | 86x15 | w=hug h=hug | color=text-muted | "report.pdf · 3 h" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+            - FRAME "notification" | 328x64 | row gap=12 pad=12 14 12 12 justify=MIN align=MIN | w=fixed h=hug | radius(tl tr br bl)=8 8 16 16
+              - <Avatar color {"Initials": "KZ", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+              - FRAME "text" | 228x36 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Kasia replied" | 86x17 | w=hug h=hug | color=text | "Kasia replied" | font=Inter Medium 14
+                - TEXT "Sprint plan · yesterday" | 127x15 | w=hug h=hug | color=text-muted | "Sprint plan · yesterday" | font=Inter Regular 12
+              - FRAME "dot box" | 10x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed
+      - FRAME "empty" | 320x179 | column gap=8 pad=32 32 32 32 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - FRAME "icon circle" | 64x64 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+          - icon/bell 26px color=text-muted
+        - TEXT "You're all caught up" | 152x19 | w=hug h=hug | color=text | "You're all caught up" | font=Inter Semi Bold 16
+        - TEXT "New activity will show up here." | 190x16 | w=hug h=hug | color=text-muted | "New activity will show up here." | font=Inter Regular 13

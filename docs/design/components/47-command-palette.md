@@ -1,0 +1,145 @@
+# 47 Command palette
+
+## Component API
+
+### Command palette
+```json
+{"name":"Command palette","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Search","No results","Loading"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Command palette / Light" | 2234x1576 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Command palette" | 276x39 | w=hug h=hug | color=text | "Command palette" | font=Inter Semi Bold 32
+  - TEXT "Press ⌘K to search and run anything without leaving the keyboard." | 445x17 | w=hug h=hug | color=text-muted | "Press ⌘K to search and run anything without leaving the keyboard." | font=Inter Regular 14
+  - FRAME "Command palette" | 2138x597 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Command palette" | 147x21 | w=hug h=hug | color=text | "Command palette" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 2090x508 | w=fixed h=fixed
+      - COMPONENT_SET "Command palette" | 1920x480 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 440x420 | column gap=0 justify=MIN align=MIN | at 16,16 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "search wrap" | 440x72 | column gap=0 pad=12 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "search" | 416x48 | row gap=12 pad=0 10 0 18 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+              - icon/search 18px color=text-muted
+              - TEXT "query" | 305x18 | w=fill h=hug | color=text-muted | "Type a command or search…" | font=Inter Regular 15
+              - FRAME "key" | 41x28 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key
+                - TEXT "esc" | 21x15 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 12
+          - FRAME "results" | 440x300 | column gap=4 pad=0 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Recent" | 41x15 | w=hug h=hug | color=text-muted | "Recent" | font=Inter Semi Bold 12
+            - <Menu item {"Shortcut": true, "Icon visible": true, "Label": "Design system", "Type": "Action", "State": "Hover"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Invite people", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Actions" | 45x15 | w=hug h=hug | color=text-muted | "Actions" | font=Inter Semi Bold 12
+            - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "New project", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "Upload file", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "Toggle dark mode", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - FRAME "footer" | 440x48 | row gap=16 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed
+            - FRAME "hint" | 89x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 37x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↑↓" | 21x13 | w=hug h=hug | color=text-muted | "↑↓" | font=Inter Medium 11
+              - TEXT "to move" | 46x15 | w=hug h=hug | color=text-muted | "to move" | font=Inter Regular 12
+            - FRAME "hint" | 77x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 27x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↵" | 11x13 | w=hug h=hug | color=text-muted | "↵" | font=Inter Medium 11
+              - TEXT "to open" | 44x15 | w=hug h=hug | color=text-muted | "to open" | font=Inter Regular 12
+            - FRAME "hint" | 86x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 35x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "esc" | 19x13 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 11
+              - TEXT "to close" | 45x15 | w=hug h=hug | color=text-muted | "to close" | font=Inter Regular 12
+        - COMPONENT "State=Search" | 440x376 | column gap=0 justify=MIN align=MIN | at 488,38 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "search wrap" | 440x72 | column gap=0 pad=12 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "search" | 416x48 | row gap=12 pad=0 10 0 18 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+              - icon/search 18px color=text-muted
+              - TEXT "query" | 305x18 | w=fill h=hug | color=text | "road|" | font=Inter Regular 15
+              - FRAME "key" | 41x28 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key
+                - TEXT "esc" | 21x15 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 12
+          - FRAME "results" | 440x256 | column gap=4 pad=0 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Projects" | 48x15 | w=hug h=hug | color=text-muted | "Projects" | font=Inter Semi Bold 12
+            - <Menu item {"Shortcut": true, "Icon visible": true, "Label": "Roadmap 2027", "Type": "Action", "State": "Hover"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Road trip budget", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Files" | 27x15 | w=hug h=hug | color=text-muted | "Files" | font=Inter Semi Bold 12
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Roadmap.pdf", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "roadshow-cover.png", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - FRAME "footer" | 440x48 | row gap=16 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed
+            - FRAME "hint" | 89x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 37x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↑↓" | 21x13 | w=hug h=hug | color=text-muted | "↑↓" | font=Inter Medium 11
+              - TEXT "to move" | 46x15 | w=hug h=hug | color=text-muted | "to move" | font=Inter Regular 12
+            - FRAME "hint" | 77x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 27x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↵" | 11x13 | w=hug h=hug | color=text-muted | "↵" | font=Inter Medium 11
+              - TEXT "to open" | 44x15 | w=hug h=hug | color=text-muted | "to open" | font=Inter Regular 12
+            - FRAME "hint" | 86x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 35x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "esc" | 19x13 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 11
+              - TEXT "to close" | 45x15 | w=hug h=hug | color=text-muted | "to close" | font=Inter Regular 12
+        - COMPONENT "State=No results" | 440x294 | column gap=0 justify=MIN align=MIN | at 960,79 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "search wrap" | 440x72 | column gap=0 pad=12 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "search" | 416x48 | row gap=12 pad=0 10 0 18 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+              - icon/search 18px color=text-muted
+              - TEXT "query" | 305x18 | w=fill h=hug | color=text | "zzz|" | font=Inter Regular 15
+              - FRAME "key" | 41x28 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key
+                - TEXT "esc" | 21x15 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 12
+          - FRAME "results" | 440x174 | column gap=4 pad=0 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "empty" | 416x162 | column gap=8 pad=32 32 32 32 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "icon circle" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                - icon/search 22px color=text-muted
+              - TEXT "No results for “zzz”" | 139x18 | w=hug h=hug | color=text | "No results for “zzz”" | font=Inter Semi Bold 15
+              - TEXT "Try a shorter word." | 118x16 | w=hug h=hug | color=text-muted | "Try a shorter word." | font=Inter Regular 13
+          - FRAME "footer" | 440x48 | row gap=16 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed
+            - FRAME "hint" | 89x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 37x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↑↓" | 21x13 | w=hug h=hug | color=text-muted | "↑↓" | font=Inter Medium 11
+              - TEXT "to move" | 46x15 | w=hug h=hug | color=text-muted | "to move" | font=Inter Regular 12
+            - FRAME "hint" | 77x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 27x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↵" | 11x13 | w=hug h=hug | color=text-muted | "↵" | font=Inter Medium 11
+              - TEXT "to open" | 44x15 | w=hug h=hug | color=text-muted | "to open" | font=Inter Regular 12
+            - FRAME "hint" | 86x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 35x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "esc" | 19x13 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 11
+              - TEXT "to close" | 45x15 | w=hug h=hug | color=text-muted | "to close" | font=Inter Regular 12
+        - COMPONENT "State=Loading" | 440x376 | column gap=0 justify=MIN align=MIN | at 1432,38 | radius=32 | fill=surface-raised | shadow=soft/6 | clip
+          - FRAME "search wrap" | 440x72 | column gap=0 pad=12 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "search" | 416x48 | row gap=12 pad=0 10 0 18 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+              - icon/search 18px color=text-muted
+              - TEXT "query" | 305x18 | w=fill h=hug | color=text | "road|" | font=Inter Regular 15
+              - FRAME "key" | 41x28 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key
+                - TEXT "esc" | 21x15 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 12
+              - <Field loading line> 368x2 | w=fixed h=fixed | at 24,41 absolute | clip
+          - FRAME "results" | 440x256 | column gap=4 pad=0 12 12 12 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Projects" | 48x15 | w=hug h=hug | color=text-muted | "Projects" | font=Inter Semi Bold 12
+            - <Menu item {"Shortcut": true, "Icon visible": true, "Label": "Roadmap 2027", "Type": "Action", "State": "Hover"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Road trip budget", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - FRAME "group" | 416x32 | row gap=0 pad=8 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+              - TEXT "Files" | 27x15 | w=hug h=hug | color=text-muted | "Files" | font=Inter Semi Bold 12
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Roadmap.pdf", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "roadshow-cover.png", "Type": "Action", "State": "Default"}> 416x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - FRAME "footer" | 440x48 | row gap=16 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed
+            - FRAME "hint" | 89x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 37x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↑↓" | 21x13 | w=hug h=hug | color=text-muted | "↑↓" | font=Inter Medium 11
+              - TEXT "to move" | 46x15 | w=hug h=hug | color=text-muted | "to move" | font=Inter Regular 12
+            - FRAME "hint" | 77x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 27x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "↵" | 11x13 | w=hug h=hug | color=text-muted | "↵" | font=Inter Medium 11
+              - TEXT "to open" | 44x15 | w=hug h=hug | color=text-muted | "to open" | font=Inter Regular 12
+            - FRAME "hint" | 86x24 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "key" | 35x24 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=key | shadow=soft/1
+                - TEXT "esc" | 19x13 | w=hug h=hug | color=text-muted | "esc" | font=Inter Medium 11
+              - TEXT "to close" | 45x15 | w=hug h=hug | color=text-muted | "to close" | font=Inter Regular 12
+  - FRAME "Examples" | 2138x755 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "in app" | 960x666 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+      - TEXT "Over the app" | 81x16 | w=hug h=hug | color=text-muted | "Over the app" | font=Inter Medium 13
+      - FRAME "window" | 960x640 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+        - FRAME "title" | 200x24 | at 32,32 | radius=999 | fill=row-hover
+        - FRAME "card" | 288x140 | at 32,80 | radius=24 | fill=surface-raised
+        - FRAME "card" | 288x140 | at 336,80 | radius=24 | fill=surface-raised
+        - FRAME "card" | 288x140 | at 640,80 | radius=24 | fill=surface-raised
+        - FRAME "panel" | 896x370 | at 32,238 | radius=24 | fill=surface-raised
+        - FRAME "overlay" | 960x640 | at 0,0 | fill=overlay
+        - <Command palette {"State": "Default"}> 520x420 | column gap=0 justify=MIN align=MIN | at 220,56 | radius=32 | fill=surface-raised | shadow=soft/6 | clip

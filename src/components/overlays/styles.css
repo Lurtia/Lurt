@@ -1,0 +1,126 @@
+/* CSS owned by the overlays group. Utilities first; put only keyframes and
+   selectors Tailwind cannot express here. */
+
+/* The docked drawer turning into a rail and back. Under reduced motion the
+   width does not animate: it snaps at once when opening, and when closing only
+   after the labels have faded out. */
+@utility motion-rail-width {
+  transition-property: width;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+
+    &[data-mode='rail'] {
+      transition-delay: var(--lurt-duration-base);
+    }
+  }
+}
+
+/* A label opening and closing its width: a grid column between 0fr and 1fr, as
+   rail-open and rail-collapsed set it. */
+@utility motion-rail-reveal {
+  transition-property: grid-template-columns, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s, var(--lurt-duration-base);
+    transition-delay: var(--lurt-rail-snap, 0s), 0s;
+  }
+}
+
+@utility rail-open {
+  --lurt-rail-snap: 0s;
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+@utility rail-collapsed {
+  --lurt-rail-snap: var(--lurt-duration-base);
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+/* A context menu asked for again somewhere else glides to the new point. */
+@utility motion-glide {
+  transition-property: transform;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The body of a popover: its height eases when what is in it changes. */
+@utility motion-popover-resize {
+  transition-property: height;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  /* At once, but a frame later: a ResizeObserver sets the height, and must not
+     resize what has already been measured in the same frame. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 1ms;
+  }
+}
+
+/* A popover's positioner and arrow sliding to another of its triggers. Only
+   while data-moving is set: otherwise the popup would trail behind a scroll. */
+@utility motion-popover-move {
+  &[data-moving],
+  &[data-moving] [data-side][aria-hidden] {
+    transition-property: transform, left, top;
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
+}
+
+/* The cancel button of an alert dialog, with room before it for the spinner the
+   confirm button grows into: the row then wraps the same way while pending. */
+@utility alert-dialog-spinner-room {
+  padding-inline-start: --spacing(6);
+  transition-property: padding-inline-start;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-pending] {
+    padding-inline-start: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The mark beside the title of an alert dialog joining or leaving: its width,
+   and its height too, or the row would drop to the title's only once it is gone.
+   It closes to one line of the title, not to nothing, or the row would make all
+   of its way in the first moments of the easing. */
+@utility alert-dialog-mark {
+  overflow: hidden;
+  transition-property: opacity, width, height, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      width: 0;
+      height: --spacing(6.5);
+      margin-inline-end: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}

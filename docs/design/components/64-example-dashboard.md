@@ -1,0 +1,257 @@
+# 64 Example dashboard
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Example: dashboard / Light" | 1846x1215 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Example: dashboard" | 315x39 | w=hug h=hug | color=text | "Example: dashboard" | font=Inter Semi Bold 32
+  - TEXT "The kit assembled into a working screen, on desktop and phone." | 427x17 | w=hug h=hug | color=text-muted | "The kit assembled into a working screen, on desktop and phone." | font=Inter Regular 14
+  - FRAME "Examples" | 1750x1015 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=12 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "screens" | 1702x926 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Desktop" | 1280x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Desktop" | 52x16 | w=hug h=hug | color=text-muted | "Desktop" | font=Inter Medium 13
+        - FRAME "Desktop screen" | 1280x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "docked nav" | 240x868 | column gap=16 pad=12 12 12 12 justify=MIN align=MIN | at 16,16 | radius=32 | fill=surface-raised | shadow=soft/4
+            - FRAME "brand" | 84x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+                - TEXT "L" | 10x21 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 17
+              - TEXT "Lurt" | 34x21 | w=hug h=hug | color=text | "Lurt" | font=Inter Semi Bold 17
+            - FRAME "items" | 216x236 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Nav item {"Badge": false, "Label": "Home", "Collapsed": "No", "State": "Active"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - <Nav item {"Badge": false, "Label": "Projects", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Team", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Alerts", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+              - <Nav item {"Badge": false, "Label": "Settings", "Collapsed": "No", "State": "Default"}> 216x44 | row gap=12 pad=0 10 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+            - FRAME "space" | 10x480 | w=fixed h=fill
+            - FRAME "account" | 146x40 | row gap=10 justify=MIN align=CENTER | w=hug h=fixed
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "who" | 96x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Anna Kowalska" | 96x16 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 13
+                - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+          - FRAME "content" | 976x827 | column gap=16 justify=MIN align=MIN | at 280,24
+            - FRAME "header" | 976x48 | row gap=12 justify=MIN align=CENTER | w=fill h=fixed
+              - FRAME "title" | 503x47 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Overview" | 111x29 | w=hug h=hug | color=text | "Overview" | font=Inter Semi Bold 24
+                - TEXT "Sunday, 27 December" | 136x16 | w=hug h=hug | color=text-muted | "Sunday, 27 December" | font=Inter Regular 13
+              - FRAME "search" | 260x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=soft/1
+                - icon/search 16px color=text-muted
+                - TEXT "Search…" | 58x17 | w=hug h=hug | color=text-muted | "Search…" | font=Inter Regular 14
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Button {"Left icon": true, "Right icon": false, "Label": "New project", "Variant": "Primary", "Size": "MD", "State": "Default"}> 137x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - FRAME "stats" | 976x152 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+              - FRAME "stat" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Revenue" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/tag 16px color=text-muted
+                - TEXT "value" | 126x36 | w=hug h=hug | color=text | "$48,200" | font=Inter Semi Bold 30
+                - FRAME "delta" | 143x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 58x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-up 12px color=success
+                    - TEXT "delta" | 24x15 | w=hug h=hug | color=success | "12%" | font=Inter Semi Bold 12
+                  - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+              - FRAME "stat" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/users 16px color=text-muted
+                - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+                - FRAME "delta" | 137x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 52x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-up 12px color=success
+                    - TEXT "delta" | 18x15 | w=hug h=hug | color=success | "8%" | font=Inter Semi Bold 12
+                  - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+              - FRAME "stat" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Churn" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/log-out 16px color=text-muted
+                - TEXT "value" | 65x36 | w=hug h=hug | color=text | "2.1%" | font=Inter Semi Bold 30
+                - FRAME "delta" | 149x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 64x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-down 12px color=success
+                    - TEXT "delta" | 30x15 | w=hug h=hug | color=success | "0.4%" | font=Inter Semi Bold 12
+                  - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+              - FRAME "stat" | 232x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 192x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 152x16 | w=fill h=hug | color=text-muted | "Open tasks" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/list 16px color=text-muted
+                - TEXT "value" | 40x36 | w=hug h=hug | color=text | "64" | font=Inter Semi Bold 30
+                - FRAME "delta" | 138x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 53x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+                    - icon/arrow-right 12px color=text-muted
+                    - TEXT "delta" | 19x15 | w=hug h=hug | color=text-muted | "0%" | font=Inter Semi Bold 12
+                  - TEXT "vs last month" | 77x15 | w=hug h=hug | color=text-muted | "vs last month" | font=Inter Regular 12
+            - FRAME "middle" | 976x323 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+              - FRAME "Revenue by month" | 600x323 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 221x39 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Revenue by month" | 144x19 | w=hug h=hug | color=text | "Revenue by month" | font=Inter Semi Bold 16
+                  - TEXT "Last 6 months, thousands of dollars" | 221x16 | w=hug h=hug | color=text-muted | "Last 6 months, thousands of dollars" | font=Inter Regular 13
+                - FRAME "plot" | 552x220 | w=fixed h=fixed
+                  - FRAME "grid" | 512x1 | at 40,196 | fill=divider
+                  - TEXT "0" | 7x13 | at 0,189 | color=text-muted | "0" | font=Inter Regular 11
+                  - FRAME "grid" | 512x1 | at 40,149 | fill=divider
+                  - TEXT "15" | 12x13 | at 0,142 | color=text-muted | "15" | font=Inter Regular 11
+                  - FRAME "grid" | 512x1 | at 40,102 | fill=divider
+                  - TEXT "30" | 14x13 | at 0,95 | color=text-muted | "30" | font=Inter Regular 11
+                  - FRAME "grid" | 512x1 | at 40,55 | fill=divider
+                  - TEXT "45" | 14x13 | at 0,48 | color=text-muted | "45" | font=Inter Regular 11
+                  - FRAME "grid" | 512x1 | at 40,8 | fill=divider
+                  - TEXT "60" | 14x13 | at 0,1 | color=text-muted | "60" | font=Inter Regular 11
+                  - FRAME "bar" | 28x88 | at 69,108 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Jul" | 15x13 | at 74,206 | color=text-muted | "Jul" | font=Inter Regular 11
+                  - FRAME "bar" | 28x107 | at 154,89 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Aug" | 21x13 | at 159,206 | color=text-muted | "Aug" | font=Inter Regular 11
+                  - FRAME "bar" | 28x97 | at 239,99 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Sep" | 21x13 | at 244,206 | color=text-muted | "Sep" | font=Inter Regular 11
+                  - FRAME "bar" | 28x132 | at 325,64 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Oct" | 19x13 | at 330,206 | color=text-muted | "Oct" | font=Inter Regular 11
+                  - FRAME "bar" | 28x122 | at 410,74 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Nov" | 21x13 | at 415,206 | color=text-muted | "Nov" | font=Inter Regular 11
+                  - FRAME "bar" | 28x150 | at 495,46 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                  - TEXT "Dec" | 21x13 | at 500,206 | color=text-muted | "Dec" | font=Inter Regular 11
+              - FRAME "activity" | 360x323 | column gap=14 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=fill | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - TEXT "Activity" | 60x19 | w=hug h=hug | color=text | "Activity" | font=Inter Semi Bold 16
+                - FRAME "event" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                  - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+                  - FRAME "text" | 260x33 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Anna closed “Login flow”" | 155x16 | w=hug h=hug | color=text | "Anna closed “Login flow”" | font=Inter Medium 13
+                    - TEXT "12 min ago" | 62x15 | w=hug h=hug | color=text-muted | "12 min ago" | font=Inter Regular 12
+                - FRAME "event" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                  - <Avatar color {"Initials": "MZ", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+                  - FRAME "text" | 260x33 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Marek commented on Roadmap" | 198x16 | w=hug h=hug | color=text | "Marek commented on Roadmap" | font=Inter Medium 13
+                    - TEXT "1 h ago" | 41x15 | w=hug h=hug | color=text-muted | "1 h ago" | font=Inter Regular 12
+                - FRAME "event" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                  - <Avatar color {"Initials": "ON", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+                  - FRAME "text" | 260x33 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Ola uploaded 4 files" | 124x16 | w=hug h=hug | color=text | "Ola uploaded 4 files" | font=Inter Medium 13
+                    - TEXT "3 h ago" | 43x15 | w=hug h=hug | color=text-muted | "3 h ago" | font=Inter Regular 12
+                - FRAME "event" | 312x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                  - <Avatar color {"Initials": "JW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+                  - FRAME "text" | 260x33 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Jan joined the team" | 123x16 | w=hug h=hug | color=text | "Jan joined the team" | font=Inter Medium 13
+                    - TEXT "Yesterday" | 57x15 | w=hug h=hug | color=text-muted | "Yesterday" | font=Inter Regular 12
+            - FRAME "projects" | 976x256 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - FRAME "head" | 936x32 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+                - TEXT "Projects" | 855x19 | w=fill h=hug | color=text | "Projects" | font=Inter Semi Bold 16
+                - <Button {"Right icon": false, "Left icon": false, "Label": "View all", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 73x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - FRAME "rows" | 936x172 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "row" | 936x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                  - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+                  - FRAME "text" | 778x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Roadmap 2027" | 102x17 | w=hug h=hug | color=text | "Roadmap 2027" | font=Inter Medium 14
+                    - TEXT "Anna · due 14 Jan" | 101x15 | w=hug h=hug | color=text-muted | "Anna · due 14 Jan" | font=Inter Regular 12
+                  - FRAME "status" | 70x24 | row gap=0 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - TEXT "On track" | 50x15 | w=hug h=hug | color=success | "On track" | font=Inter Semi Bold 12
+                - FRAME "row" | 936x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                  - <Avatar color {"Initials": "MZ", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+                  - FRAME "text" | 790x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Mobile app" | 74x17 | w=hug h=hug | color=text | "Mobile app" | font=Inter Medium 14
+                    - TEXT "Marek · due 2 Feb" | 102x15 | w=hug h=hug | color=text-muted | "Marek · due 2 Feb" | font=Inter Regular 12
+                  - FRAME "status" | 58x24 | row gap=0 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=warning-soft
+                    - TEXT "At risk" | 38x15 | w=hug h=hug | color=warning | "At risk" | font=Inter Semi Bold 12
+                - FRAME "row" | 936x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                  - <Avatar color {"Initials": "ON", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+                  - FRAME "text" | 778x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Design system" | 99x17 | w=hug h=hug | color=text | "Design system" | font=Inter Medium 14
+                    - TEXT "Ola · due 20 Feb" | 93x15 | w=hug h=hug | color=text-muted | "Ola · due 20 Feb" | font=Inter Regular 12
+                  - FRAME "status" | 70x24 | row gap=0 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - TEXT "On track" | 50x15 | w=hug h=hug | color=success | "On track" | font=Inter Semi Bold 12
+      - FRAME "Phone" | 390x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Phone" | 40x16 | w=hug h=hug | color=text-muted | "Phone" | font=Inter Medium 13
+        - FRAME "Phone screen" | 390x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "content" | 358x791 | column gap=12 justify=MIN align=MIN | at 16,20
+            - FRAME "header" | 358x48 | row gap=12 justify=MIN align=CENTER | w=fill h=fixed
+              - FRAME "title" | 254x44 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Overview" | 102x27 | w=hug h=hug | color=text | "Overview" | font=Inter Semi Bold 22
+                - TEXT "Sunday, 27 December" | 125x15 | w=hug h=hug | color=text-muted | "Sunday, 27 December" | font=Inter Regular 12
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "stats" | 358x152 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+              - FRAME "stat" | 173x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 133x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 93x16 | w=fill h=hug | color=text-muted | "Revenue" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/tag 16px color=text-muted
+                - TEXT "value" | 126x36 | w=hug h=hug | color=text | "$48,200" | font=Inter Semi Bold 30
+                - FRAME "delta" | 58x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 58x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-up 12px color=success
+                    - TEXT "delta" | 24x15 | w=hug h=hug | color=success | "12%" | font=Inter Semi Bold 12
+              - FRAME "stat" | 173x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 133x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 93x16 | w=fill h=hug | color=text-muted | "Active users" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/users 16px color=text-muted
+                - TEXT "value" | 102x36 | w=hug h=hug | color=text | "12,480" | font=Inter Semi Bold 30
+                - FRAME "delta" | 52x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 52x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-up 12px color=success
+                    - TEXT "delta" | 18x15 | w=hug h=hug | color=success | "8%" | font=Inter Semi Bold 12
+            - FRAME "stats" | 358x152 | row gap=12 justify=MIN align=MIN | w=hug h=hug
+              - FRAME "stat" | 173x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 133x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 93x16 | w=fill h=hug | color=text-muted | "Churn" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/log-out 16px color=text-muted
+                - TEXT "value" | 65x36 | w=hug h=hug | color=text | "2.1%" | font=Inter Semi Bold 30
+                - FRAME "delta" | 64x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 64x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - icon/arrow-down 12px color=success
+                    - TEXT "delta" | 30x15 | w=hug h=hug | color=success | "0.4%" | font=Inter Semi Bold 12
+              - FRAME "stat" | 173x152 | column gap=10 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+                - FRAME "head" | 133x32 | row gap=8 justify=MIN align=CENTER | w=fixed h=hug
+                  - TEXT "label" | 93x16 | w=fill h=hug | color=text-muted | "Open tasks" | font=Inter Medium 13
+                  - FRAME "icon" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+                    - icon/list 16px color=text-muted
+                - TEXT "value" | 40x36 | w=hug h=hug | color=text | "64" | font=Inter Semi Bold 30
+                - FRAME "delta" | 53x24 | row gap=8 justify=MIN align=CENTER | w=hug h=hug
+                  - FRAME "pill" | 53x24 | row gap=4 pad=0 10 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+                    - icon/arrow-right 12px color=text-muted
+                    - TEXT "delta" | 19x15 | w=hug h=hug | color=text-muted | "0%" | font=Inter Semi Bold 12
+            - FRAME "Revenue by month" | 358x253 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - FRAME "head" | 221x39 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Revenue by month" | 144x19 | w=hug h=hug | color=text | "Revenue by month" | font=Inter Semi Bold 16
+                - TEXT "Last 6 months, thousands of dollars" | 221x16 | w=hug h=hug | color=text-muted | "Last 6 months, thousands of dollars" | font=Inter Regular 13
+              - FRAME "plot" | 310x150 | w=fixed h=fixed
+                - FRAME "grid" | 270x1 | at 40,126 | fill=divider
+                - TEXT "0" | 7x13 | at 0,119 | color=text-muted | "0" | font=Inter Regular 11
+                - FRAME "grid" | 270x1 | at 40,96 | fill=divider
+                - TEXT "15" | 12x13 | at 0,89 | color=text-muted | "15" | font=Inter Regular 11
+                - FRAME "grid" | 270x1 | at 40,67 | fill=divider
+                - TEXT "30" | 14x13 | at 0,60 | color=text-muted | "30" | font=Inter Regular 11
+                - FRAME "grid" | 270x1 | at 40,38 | fill=divider
+                - TEXT "45" | 14x13 | at 0,31 | color=text-muted | "45" | font=Inter Regular 11
+                - FRAME "grid" | 270x1 | at 40,8 | fill=divider
+                - TEXT "60" | 14x13 | at 0,1 | color=text-muted | "60" | font=Inter Regular 11
+                - FRAME "bar" | 28x55 | at 48,71 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Jul" | 15x13 | at 53,136 | color=text-muted | "Jul" | font=Inter Regular 11
+                - FRAME "bar" | 28x67 | at 94,59 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Aug" | 21x13 | at 99,136 | color=text-muted | "Aug" | font=Inter Regular 11
+                - FRAME "bar" | 28x61 | at 138,65 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Sep" | 21x13 | at 143,136 | color=text-muted | "Sep" | font=Inter Regular 11
+                - FRAME "bar" | 28x83 | at 184,43 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Oct" | 19x13 | at 189,136 | color=text-muted | "Oct" | font=Inter Regular 11
+                - FRAME "bar" | 28x77 | at 228,49 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Nov" | 21x13 | at 233,136 | color=text-muted | "Nov" | font=Inter Regular 11
+                - FRAME "bar" | 28x94 | at 274,32 | radius(tl tr br bl)=8 8 0 0 | fill=chart-1
+                - TEXT "Dec" | 21x13 | at 279,136 | color=text-muted | "Dec" | font=Inter Regular 11
+            - FRAME "projects" | 358x138 | column gap=10 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+              - FRAME "rows" | 334x114 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "row" | 334x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                  - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+                  - FRAME "text" | 176x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Roadmap 2027" | 102x17 | w=hug h=hug | color=text | "Roadmap 2027" | font=Inter Medium 14
+                    - TEXT "Anna · due 14 Jan" | 101x15 | w=hug h=hug | color=text-muted | "Anna · due 14 Jan" | font=Inter Regular 12
+                  - FRAME "status" | 70x24 | row gap=0 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+                    - TEXT "On track" | 50x15 | w=hug h=hug | color=success | "On track" | font=Inter Semi Bold 12
+                - FRAME "row" | 334x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                  - <Avatar color {"Initials": "MZ", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+                  - FRAME "text" | 188x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                    - TEXT "Mobile app" | 74x17 | w=hug h=hug | color=text | "Mobile app" | font=Inter Medium 14
+                    - TEXT "Marek · due 2 Feb" | 102x15 | w=hug h=hug | color=text-muted | "Marek · due 2 Feb" | font=Inter Regular 12
+                  - FRAME "status" | 58x24 | row gap=0 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=warning-soft
+                    - TEXT "At risk" | 38x15 | w=hug h=hug | color=warning | "At risk" | font=Inter Semi Bold 12
+          - <Tile bar {"Shape": "Full"}> 358x60 | row gap=2 justify=MIN align=CENTER | at 16,824 | shadow=soft/5

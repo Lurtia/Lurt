@@ -1,0 +1,686 @@
+# 08 Buttons
+
+## Component API
+
+### Button
+```json
+{"name":"Button","type":"COMPONENT_SET","properties":{"Label#7:368":{"type":"TEXT","defaultValue":"Button"},"Left icon#7:477":{"type":"BOOLEAN","defaultValue":false},"Left icon swap#7:586":{"type":"INSTANCE_SWAP","defaultValue":"6:3474","preferredValues":[]},"Right icon#7:695":{"type":"BOOLEAN","defaultValue":false},"Right icon swap#7:804":{"type":"INSTANCE_SWAP","defaultValue":"6:3426","preferredValues":[]},"Variant":{"type":"VARIANT","defaultValue":"Primary","variantOptions":["Primary","Secondary","Outline","Ghost","Soft","Danger"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Pressed","Focus","Disabled","Loading"]}}}
+```
+
+### Icon button
+```json
+{"name":"Icon button","type":"COMPONENT_SET","properties":{"Icon#7:913":{"type":"INSTANCE_SWAP","defaultValue":"6:3474","preferredValues":[]},"Variant":{"type":"VARIANT","defaultValue":"Primary","variantOptions":["Primary","Secondary","Outline","Ghost","Soft","Danger"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Pressed","Focus","Disabled","Loading"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Buttons / Light" | 1246x2979 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Buttons" | 122x39 | w=hug h=hug | color=text | "Buttons" | font=Inter Semi Bold 32
+  - TEXT "Six variants, three sizes, six states. Label and icons are component properties." | 518x17 | w=hug h=hug | color=text-muted | "Six variants, three sizes, six states. Label and icons are component properties." | font=Inter Regular 14
+  - FRAME "Button" | 1150x1301 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Button" | 56x21 | w=hug h=hug | color=text | "Button" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1102x1212 | w=fixed h=fixed
+      - COMPONENT_SET "Button" | 932x1184 | at 170,28 | clip
+        - COMPONENT "Variant=Primary, Size=SM, State=Default" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,16 | radius=999 | fill=accent
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=SM, State=Hover" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,16 | radius=999 | fill=accent-hover
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=SM, State=Pressed" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,16 | radius=999 | fill=accent-pressed
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=SM, State=Focus" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,16 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=SM, State=Disabled" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,16 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Primary, Size=SM, State=Loading" | 88x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,16 | radius=999 | fill=accent
+          - icon/loader-circle 16px color=on-accent
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Default" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,80 | radius=999 | fill=accent
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Hover" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,80 | radius=999 | fill=accent-hover
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Pressed" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,80 | radius=999 | fill=accent-pressed
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Focus" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,80 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 16px color=on-accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Disabled" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,80 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Primary, Size=MD, State=Loading" | 101x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,80 | radius=999 | fill=accent
+          - icon/loader-circle 16px color=on-accent
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Default" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,144 | radius=999 | fill=accent
+          - icon/plus 20px color=on-accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Hover" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,144 | radius=999 | fill=accent-hover
+          - icon/plus 20px color=on-accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Pressed" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,144 | radius=999 | fill=accent-pressed
+          - icon/plus 20px color=on-accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Focus" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,144 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 20px color=on-accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-accent hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Disabled" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,144 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Primary, Size=LG, State=Loading" | 119x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,144 | radius=999 | fill=accent
+          - icon/loader-circle 20px color=on-accent
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-accent hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Default" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,208 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Hover" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,208 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Pressed" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,208 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Focus" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,208 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Disabled" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,208 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Secondary, Size=SM, State=Loading" | 88x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,208 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 16px color=text-muted
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text-muted | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text-muted hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Default" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,272 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Hover" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,272 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Pressed" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,272 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Focus" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,272 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Disabled" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,272 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Secondary, Size=MD, State=Loading" | 101x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,272 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 16px color=text-muted
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text-muted | "Button" | text=label/md
+          - icon/arrow-right 16px color=text-muted hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Default" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,336 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Hover" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,336 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Pressed" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,336 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Focus" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,336 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Disabled" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,336 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Secondary, Size=LG, State=Loading" | 119x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,336 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 20px color=text-muted
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text-muted | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text-muted hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Default" | 68x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,400 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Hover" | 68x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,400 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Pressed" | 68x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,400 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Focus" | 68x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,400 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Disabled" | 68x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,400 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Outline, Size=SM, State=Loading" | 90x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,400 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 16px color=text-muted
+          - TEXT "label" | 42x16 | w=hug h=hug | color=text-muted | "Button" | text=label/sm
+          - icon/arrow-right 16px color=text-muted hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Default" | 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,464 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Hover" | 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,464 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Pressed" | 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,464 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Focus" | 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,464 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 16px color=text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text | "Button" | text=label/md
+          - icon/arrow-right 16px color=text hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Disabled" | 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,464 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Outline, Size=MD, State=Loading" | 103x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,464 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 16px color=text-muted
+          - TEXT "label" | 45x18 | w=hug h=hug | color=text-muted | "Button" | text=label/md
+          - icon/arrow-right 16px color=text-muted hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Default" | 93x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,528 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Hover" | 93x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,528 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Pressed" | 93x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,528 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Focus" | 93x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,528 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 20px color=text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Disabled" | 93x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,528 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Outline, Size=LG, State=Loading" | 121x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,528 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 20px color=text-muted
+          - TEXT "label" | 51x20 | w=hug h=hug | color=text-muted | "Button" | text=label/xl
+          - icon/arrow-right 20px color=text-muted hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Default" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,592 | radius=999
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Hover" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,592 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Pressed" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,592 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Focus" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,592 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Disabled" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,592 | radius=999
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Ghost, Size=SM, State=Loading" | 88x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,592 | radius=999
+          - icon/loader-circle 16px color=accent
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Default" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,656 | radius=999
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Hover" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,656 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Pressed" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,656 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Focus" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,656 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Disabled" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,656 | radius=999
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Ghost, Size=MD, State=Loading" | 101x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,656 | radius=999
+          - icon/loader-circle 16px color=accent
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Default" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,720 | radius=999
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Hover" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,720 | radius=999 | fill=accent-soft
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Pressed" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,720 | radius=999 | fill=surface-pressed
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Focus" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,720 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Disabled" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,720 | radius=999
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Ghost, Size=LG, State=Loading" | 119x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,720 | radius=999
+          - icon/loader-circle 20px color=accent
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Default" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,784 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Hover" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,784 | radius=999 | fill=surface-hover
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Pressed" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,784 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Focus" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,784 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Disabled" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,784 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Soft, Size=SM, State=Loading" | 88x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,784 | radius=999 | fill=accent-soft
+          - icon/loader-circle 16px color=accent
+          - TEXT "label" | 42x16 | w=hug h=hug | color=accent | "Button" | text=label/sm
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Default" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,848 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Hover" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,848 | radius=999 | fill=surface-hover
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Pressed" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,848 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Focus" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,848 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 16px color=accent hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Disabled" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,848 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Soft, Size=MD, State=Loading" | 101x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,848 | radius=999 | fill=accent-soft
+          - icon/loader-circle 16px color=accent
+          - TEXT "label" | 45x18 | w=hug h=hug | color=accent | "Button" | text=label/md
+          - icon/arrow-right 16px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Default" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,912 | radius=999 | fill=accent-soft
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Hover" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,912 | radius=999 | fill=surface-hover
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Pressed" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,912 | radius=999 | fill=surface-pressed
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Focus" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,912 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 20px color=accent hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Disabled" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,912 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Soft, Size=LG, State=Loading" | 119x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,912 | radius=999 | fill=accent-soft
+          - icon/loader-circle 20px color=accent
+          - TEXT "label" | 51x20 | w=hug h=hug | color=accent | "Button" | text=label/xl
+          - icon/arrow-right 20px color=accent hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Default" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 16,976 | radius=999 | fill=danger
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-danger | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Hover" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 166,976 | radius=999 | fill=danger-hover
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-danger | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Pressed" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 316,976 | radius=999 | fill=danger-pressed
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-danger | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Focus" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 466,976 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-danger | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Disabled" | 66x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 616,976 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 42x16 | w=hug h=hug | color=disabled-text | "Button" | text=label/sm
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Danger, Size=SM, State=Loading" | 88x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | at 766,976 | radius=999 | fill=danger
+          - icon/loader-circle 16px color=on-danger
+          - TEXT "label" | 42x16 | w=hug h=hug | color=on-danger | "Button" | text=label/sm
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Default" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 16,1040 | radius=999 | fill=danger
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-danger | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Hover" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 166,1040 | radius=999 | fill=danger-hover
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-danger | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Pressed" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 316,1040 | radius=999 | fill=danger-pressed
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-danger | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Focus" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 466,1040 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 16px color=on-danger hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-danger | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Disabled" | 77x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 616,1040 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text hidden
+          - TEXT "label" | 45x18 | w=hug h=hug | color=disabled-text | "Button" | text=label/md
+          - icon/arrow-right 16px color=disabled-text hidden
+        - COMPONENT "Variant=Danger, Size=MD, State=Loading" | 101x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | at 766,1040 | radius=999 | fill=danger
+          - icon/loader-circle 16px color=on-danger
+          - TEXT "label" | 45x18 | w=hug h=hug | color=on-danger | "Button" | text=label/md
+          - icon/arrow-right 16px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Default" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 16,1104 | radius=999 | fill=danger
+          - icon/plus 20px color=on-danger hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-danger | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Hover" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 166,1104 | radius=999 | fill=danger-hover
+          - icon/plus 20px color=on-danger hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-danger | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Pressed" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 316,1104 | radius=999 | fill=danger-pressed
+          - icon/plus 20px color=on-danger hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-danger | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Focus" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 466,1104 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 20px color=on-danger hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-danger | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-danger hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Disabled" | 91x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 616,1104 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text hidden
+          - TEXT "label" | 51x20 | w=hug h=hug | color=disabled-text | "Button" | text=label/xl
+          - icon/arrow-right 20px color=disabled-text hidden
+        - COMPONENT "Variant=Danger, Size=LG, State=Loading" | 119x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | at 766,1104 | radius=999 | fill=danger
+          - icon/loader-circle 20px color=on-danger
+          - TEXT "label" | 51x20 | w=hug h=hug | color=on-danger | "Button" | text=label/xl
+          - icon/arrow-right 20px color=on-danger hidden
+  - FRAME "Icon button" | 1150x1301 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Icon button" | 94x21 | w=hug h=hug | color=text | "Icon button" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 862x1212 | w=fixed h=fixed
+      - COMPONENT_SET "Icon button" | 692x1184 | at 170,28 | clip
+        - COMPONENT "Variant=Primary, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,16 | radius=999 | fill=accent
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,16 | radius=999 | fill=accent-hover
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,16 | radius=999 | fill=accent-pressed
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,16 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,16 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Primary, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,16 | radius=999 | fill=accent
+          - icon/loader-circle 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,80 | radius=999 | fill=accent
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,80 | radius=999 | fill=accent-hover
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,80 | radius=999 | fill=accent-pressed
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,80 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,80 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Primary, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,80 | radius=999 | fill=accent
+          - icon/loader-circle 16px color=on-accent
+        - COMPONENT "Variant=Primary, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,144 | radius=999 | fill=accent
+          - icon/plus 20px color=on-accent
+        - COMPONENT "Variant=Primary, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,144 | radius=999 | fill=accent-hover
+          - icon/plus 20px color=on-accent
+        - COMPONENT "Variant=Primary, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,144 | radius=999 | fill=accent-pressed
+          - icon/plus 20px color=on-accent
+        - COMPONENT "Variant=Primary, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,144 | radius=999 | fill=accent | shadow=focus/accent | clip
+          - icon/plus 20px color=on-accent
+        - COMPONENT "Variant=Primary, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,144 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Primary, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,144 | radius=999 | fill=accent
+          - icon/loader-circle 20px color=on-accent
+        - COMPONENT "Variant=Secondary, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,208 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,208 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,208 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,208 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,208 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Secondary, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,208 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 16px color=text-muted
+        - COMPONENT "Variant=Secondary, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,272 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,272 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,272 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,272 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Secondary, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,272 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Secondary, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,272 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 16px color=text-muted
+        - COMPONENT "Variant=Secondary, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,336 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Secondary, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,336 | radius=999 | fill=button-secondary-hover | shadow=elevation/1 | clip
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Secondary, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,336 | radius=999 | fill=button-secondary-pressed
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Secondary, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,336 | radius=999 | fill=button-secondary | shadow=focus/accent | clip
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Secondary, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,336 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Secondary, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,336 | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+          - icon/loader-circle 20px color=text-muted
+        - COMPONENT "Variant=Outline, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,400 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,400 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,400 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,400 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,400 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Outline, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,400 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 16px color=text-muted
+        - COMPONENT "Variant=Outline, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,464 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,464 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,464 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,464 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 16px color=text
+        - COMPONENT "Variant=Outline, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,464 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Outline, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,464 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 16px color=text-muted
+        - COMPONENT "Variant=Outline, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,528 | radius=999 | stroke=line-input 1 inside
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Outline, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,528 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Outline, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,528 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Outline, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,528 | radius=999 | fill=surface | stroke=line-input 1 inside | shadow=focus/accent | clip
+          - icon/plus 20px color=text
+        - COMPONENT "Variant=Outline, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,528 | radius=999 | stroke=disabled-bg 1 inside
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Outline, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,528 | radius=999 | stroke=line-input 1 inside
+          - icon/loader-circle 20px color=text-muted
+        - COMPONENT "Variant=Ghost, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,592 | radius=999
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,592 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,592 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,592 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,592 | radius=999
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Ghost, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,592 | radius=999
+          - icon/loader-circle 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,656 | radius=999
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,656 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,656 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,656 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,656 | radius=999
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Ghost, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,656 | radius=999
+          - icon/loader-circle 16px color=accent
+        - COMPONENT "Variant=Ghost, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,720 | radius=999
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Ghost, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,720 | radius=999 | fill=accent-soft
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Ghost, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,720 | radius=999 | fill=surface-pressed
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Ghost, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,720 | radius=999 | fill=surface | shadow=focus/accent | clip
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Ghost, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,720 | radius=999
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Ghost, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,720 | radius=999
+          - icon/loader-circle 20px color=accent
+        - COMPONENT "Variant=Soft, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,784 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,784 | radius=999 | fill=surface-hover
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,784 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,784 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,784 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Soft, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,784 | radius=999 | fill=accent-soft
+          - icon/loader-circle 16px color=accent
+        - COMPONENT "Variant=Soft, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,848 | radius=999 | fill=accent-soft
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,848 | radius=999 | fill=surface-hover
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,848 | radius=999 | fill=surface-pressed
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,848 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 16px color=accent
+        - COMPONENT "Variant=Soft, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,848 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Soft, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,848 | radius=999 | fill=accent-soft
+          - icon/loader-circle 16px color=accent
+        - COMPONENT "Variant=Soft, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,912 | radius=999 | fill=accent-soft
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Soft, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,912 | radius=999 | fill=surface-hover
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Soft, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,912 | radius=999 | fill=surface-pressed
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Soft, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,912 | radius=999 | fill=accent-soft | shadow=focus/accent | clip
+          - icon/plus 20px color=accent
+        - COMPONENT "Variant=Soft, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,912 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Soft, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,912 | radius=999 | fill=accent-soft
+          - icon/loader-circle 20px color=accent
+        - COMPONENT "Variant=Danger, Size=SM, State=Default" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 16,976 | radius=999 | fill=danger
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=SM, State=Hover" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 126,976 | radius=999 | fill=danger-hover
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=SM, State=Pressed" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 236,976 | radius=999 | fill=danger-pressed
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=SM, State=Focus" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 346,976 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=SM, State=Disabled" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 456,976 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Danger, Size=SM, State=Loading" | 32x32 | row gap=6 justify=CENTER align=CENTER | at 566,976 | radius=999 | fill=danger
+          - icon/loader-circle 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=MD, State=Default" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 16,1040 | radius=999 | fill=danger
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=MD, State=Hover" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 126,1040 | radius=999 | fill=danger-hover
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=MD, State=Pressed" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 236,1040 | radius=999 | fill=danger-pressed
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=MD, State=Focus" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 346,1040 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=MD, State=Disabled" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 456,1040 | radius=999 | fill=disabled-bg
+          - icon/plus 16px color=disabled-text
+        - COMPONENT "Variant=Danger, Size=MD, State=Loading" | 40x40 | row gap=8 justify=CENTER align=CENTER | at 566,1040 | radius=999 | fill=danger
+          - icon/loader-circle 16px color=on-danger
+        - COMPONENT "Variant=Danger, Size=LG, State=Default" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 16,1104 | radius=999 | fill=danger
+          - icon/plus 20px color=on-danger
+        - COMPONENT "Variant=Danger, Size=LG, State=Hover" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 126,1104 | radius=999 | fill=danger-hover
+          - icon/plus 20px color=on-danger
+        - COMPONENT "Variant=Danger, Size=LG, State=Pressed" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 236,1104 | radius=999 | fill=danger-pressed
+          - icon/plus 20px color=on-danger
+        - COMPONENT "Variant=Danger, Size=LG, State=Focus" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 346,1104 | radius=999 | fill=danger | shadow=focus/danger | clip
+          - icon/plus 20px color=on-danger
+        - COMPONENT "Variant=Danger, Size=LG, State=Disabled" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 456,1104 | radius=999 | fill=disabled-bg
+          - icon/plus 20px color=disabled-text
+        - COMPONENT "Variant=Danger, Size=LG, State=Loading" | 48x48 | row gap=8 justify=CENTER align=CENTER | at 566,1104 | radius=999 | fill=danger
+          - icon/loader-circle 20px color=on-danger
+  - FRAME "Examples" | 1150x129 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "actions" | 1102x40 | row gap=12 justify=MIN align=CENTER wrap | w=fill h=hug
+      - <Button {"Left icon": false, "Right icon": false, "Label": "Save changes", "Variant": "Primary", "Size": "MD", "State": "Default"}> 126x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+      - <Button {"Left icon": true, "Right icon": false, "Label": "New project", "Variant": "Primary", "Size": "MD", "State": "Default"}> 137x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - <Button {"Right icon": true, "Left icon": false, "Label": "Continue", "Variant": "Outline", "Size": "MD", "State": "Default"}> 119x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+      - <Button {"Right icon": false, "Left icon": false, "Label": "Delete", "Variant": "Danger", "Size": "MD", "State": "Default"}> 76x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+      - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+      - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+      - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999

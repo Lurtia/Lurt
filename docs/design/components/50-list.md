@@ -1,0 +1,185 @@
+# 50 List
+
+## Component API
+
+### List item
+```json
+{"name":"List item","type":"COMPONENT_SET","properties":{"Title#11:2137":{"type":"TEXT","defaultValue":"Title"},"Description#11:2146":{"type":"TEXT","defaultValue":"Short description"},"Leading":{"type":"VARIANT","defaultValue":"Icon","variantOptions":["Icon","Avatar"]},"Trailing":{"type":"VARIANT","defaultValue":"Chevron","variantOptions":["Chevron","Switch","Badge","Meta"]}}}
+```
+
+### List item state
+```json
+{"name":"List item state","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Selected"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "List / Light" | 1914x1242 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "List" | 57x39 | w=hug h=hug | color=text | "List" | font=Inter Semi Bold 32
+  - TEXT "Rows grouped into one block of tiles: settings, people, files." | 394x17 | w=hug h=hug | color=text-muted | "Rows grouped into one block of tiles: settings, people, files." | font=Inter Regular 14
+  - FRAME "List item" | 1818x333 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "List item" | 71x21 | w=hug h=hug | color=text | "List item" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1770x244 | w=fixed h=fixed
+      - COMPONENT_SET "List item" | 1600x216 | at 170,28 | radius=5 | clip
+        - COMPONENT "Leading=Icon, Trailing=Chevron" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 16,16 | radius=8 | fill=row
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - icon/chevron-right 18px color=text-muted
+        - COMPONENT "Leading=Icon, Trailing=Switch" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 408,16 | radius=8 | fill=row
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - COMPONENT "Leading=Icon, Trailing=Badge" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 800,16 | radius=8 | fill=row
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 222x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - <Badge {"Dot": false, "Label": "New", "Style": "Soft", "Tone": "Accent"}> 46x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+        - COMPONENT "Leading=Icon, Trailing=Meta" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 1192,16 | radius=8 | fill=row
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 230x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - TEXT "12 MB" | 38x16 | w=hug h=hug | color=text-muted | "12 MB" | font=Inter Medium 13
+        - COMPONENT "Leading=Avatar, Trailing=Chevron" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 16,108 | radius=8 | fill=row
+          - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - icon/chevron-right 18px color=text-muted
+        - COMPONENT "Leading=Avatar, Trailing=Switch" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 408,108 | radius=8 | fill=row
+          - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+        - COMPONENT "Leading=Avatar, Trailing=Badge" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 800,108 | radius=8 | fill=row
+          - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "text" | 222x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - <Badge {"Dot": false, "Label": "New", "Style": "Soft", "Tone": "Accent"}> 46x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+        - COMPONENT "Leading=Avatar, Trailing=Meta" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 1192,108 | radius=8 | fill=row
+          - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+          - FRAME "text" | 230x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - TEXT "12 MB" | 38x16 | w=hug h=hug | color=text-muted | "12 MB" | font=Inter Medium 13
+  - FRAME "List item state" | 1818x241 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "List item state" | 117x21 | w=hug h=hug | color=text | "List item state" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 1378x152 | w=fixed h=fixed
+      - COMPONENT_SET "List item state" | 1208x124 | at 170,28 | radius=5 | clip
+        - COMPONENT "State=Default" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 16,16 | radius=8 | fill=row
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - icon/chevron-right 18px color=text-muted
+        - COMPONENT "State=Hover" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 408,16 | radius=8 | fill=row-hover
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+            - icon/bell 18px color=text
+          - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - icon/chevron-right 18px color=text-muted
+        - COMPONENT "State=Selected" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | at 800,16 | radius=8 | fill=accent-soft
+          - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - icon/bell 18px color=on-accent
+          - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "title" | 31x17 | w=hug h=hug | color=text | "Title" | font=Inter Semi Bold 14
+            - TEXT "description" | 98x15 | w=hug h=hug | color=text-muted | "Short description" | font=Inter Regular 12
+          - icon/chevron-right 18px color=text-muted
+  - FRAME "Examples" | 1818x420 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "examples" | 1240x331 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "settings" | 392x331 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Preferences" | 94x19 | w=hug h=hug | color=text | "Preferences" | font=Inter Semi Bold 16
+        - FRAME "group" | 360x268 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 20 8 8 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/bell 18px color=text
+            - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 87x17 | w=hug h=hug | color=text | "Notifications" | font=Inter Semi Bold 14
+              - TEXT "description" | 86x15 | w=hug h=hug | color=text-muted | "Push and email" | font=Inter Regular 12
+            - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "On", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=8 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/moon 18px color=text
+            - FRAME "text" | 232x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 74x17 | w=hug h=hug | color=text | "Dark mode" | font=Inter Semi Bold 14
+              - TEXT "description" | 109x15 | w=hug h=hug | color=text-muted | "Follows the system" | font=Inter Regular 12
+            - <Switch {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Switch label", "Size": "MD", "Checked": "Off", "State": "Default"}> 36x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=8 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/message-circle 18px color=text
+            - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 67x17 | w=hug h=hug | color=text | "Language" | font=Inter Semi Bold 14
+              - TEXT "description" | 41x15 | w=hug h=hug | color=text-muted | "English" | font=Inter Regular 12
+            - icon/chevron-right 18px color=text-muted
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=8 8 20 20 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/lock 18px color=text
+            - FRAME "text" | 250x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 51x17 | w=hug h=hug | color=text | "Privacy" | font=Inter Semi Bold 14
+              - TEXT "description" | 133x15 | w=hug h=hug | color=text-muted | "Who can see your work" | font=Inter Regular 12
+            - icon/chevron-right 18px color=text-muted
+      - FRAME "members" | 392x331 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Members" | 74x19 | w=hug h=hug | color=text | "Members" | font=Inter Semi Bold 16
+        - FRAME "group" | 360x268 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 20 8 8 | fill=row
+            - <Avatar color {"Initials": "AK", "Color": "Blue"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-blue-bg
+            - FRAME "text" | 210x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+              - TEXT "description" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+            - <Badge {"Dot": false, "Label": "Owner", "Style": "Soft", "Tone": "Accent"}> 58x24 | row gap=6 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=8 | fill=row
+            - <Avatar color {"Initials": "ON", "Color": "Violet"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-violet-bg
+            - FRAME "text" | 236x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 73x17 | w=hug h=hug | color=text | "Ola Nowak" | font=Inter Semi Bold 14
+              - TEXT "description" | 72x15 | w=hug h=hug | color=text-muted | "ola@lurt.dev" | font=Inter Regular 12
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=8 | fill=row
+            - <Avatar color {"Initials": "PW", "Color": "Green"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-green-bg
+            - FRAME "text" | 236x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 113x17 | w=hug h=hug | color=text | "Piotr Wiśniewski" | font=Inter Semi Bold 14
+              - TEXT "description" | 81x15 | w=hug h=hug | color=text-muted | "piotr@lurt.dev" | font=Inter Regular 12
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=8 8 20 20 | fill=row
+            - <Avatar color {"Initials": "KZ", "Color": "Pink"}> 40x40 | column gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=avatar-pink-bg
+            - FRAME "text" | 236x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 101x17 | w=hug h=hug | color=text | "Kasia Zielińska" | font=Inter Semi Bold 14
+              - TEXT "description" | 84x15 | w=hug h=hug | color=text-muted | "kasia@lurt.dev" | font=Inter Regular 12
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+      - FRAME "files" | 392x263 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+        - TEXT "Recent files" | 91x19 | w=hug h=hug | color=text | "Recent files" | font=Inter Semi Bold 16
+        - FRAME "group" | 360x200 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 20 8 8 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/file-text 18px color=text
+            - FRAME "text" | 235x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 109x17 | w=hug h=hug | color=text | "Brand guide.pdf" | font=Inter Semi Bold 14
+              - TEXT "description" | 96x15 | w=hug h=hug | color=text-muted | "Edited yesterday" | font=Inter Regular 12
+            - TEXT "4 MB" | 33x16 | w=hug h=hug | color=text-muted | "4 MB" | font=Inter Medium 13
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=8 | fill=accent-soft
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - icon/image 18px color=on-accent
+            - FRAME "text" | 236x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 70x17 | w=hug h=hug | color=text | "Cover.png" | font=Inter Semi Bold 14
+              - TEXT "description" | 50x15 | w=hug h=hug | color=text-muted | "Selected" | font=Inter Regular 12
+            - TEXT "2 MB" | 32x16 | w=hug h=hug | color=text-muted | "2 MB" | font=Inter Medium 13
+          - FRAME "list item" | 360x64 | row gap=12 pad=0 16 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=8 8 20 20 | fill=row
+            - FRAME "icon circle" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised
+              - icon/video 18px color=text
+            - FRAME "text" | 229x34 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 67x17 | w=hug h=hug | color=text | "Intro.mp4" | font=Inter Semi Bold 14
+              - TEXT "description" | 103x15 | w=hug h=hug | color=text-muted | "Edited on Monday" | font=Inter Regular 12
+            - TEXT "19 MB" | 39x16 | w=hug h=hug | color=text-muted | "19 MB" | font=Inter Medium 13

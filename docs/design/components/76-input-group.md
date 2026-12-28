@@ -1,0 +1,292 @@
+# 76 Input group
+
+## Component API
+
+### Input addon
+```json
+{"name":"Input addon","type":"COMPONENT_SET","properties":{"Text#20:2890":{"type":"TEXT","defaultValue":"https://"},"Choice#20:2921":{"type":"TEXT","defaultValue":"USD"},"Type":{"type":"VARIANT","defaultValue":"Text","variantOptions":["Text","Icon","Button","Icon button","Select"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Disabled"]}}}
+```
+
+### Input group
+```json
+{"name":"Input group","type":"COMPONENT_SET","properties":{"Label#20:2952":{"type":"TEXT","defaultValue":"Website"},"Show label#20:2971":{"type":"BOOLEAN","defaultValue":true},"Helper#20:2990":{"type":"TEXT","defaultValue":"Where visitors find you."},"Show helper#20:3009":{"type":"BOOLEAN","defaultValue":true},"Value#20:3028":{"type":"TEXT","defaultValue":"lurt.dev"},"Placeholder#20:3047":{"type":"TEXT","defaultValue":"yoursite.com"},"Error message#20:3066":{"type":"TEXT","defaultValue":"Enter a full domain."},"Leading addon#20:3085":{"type":"BOOLEAN","defaultValue":true},"Trailing addon#20:3104":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled","Loading"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Input group / Light" | 1408x2102 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Input group" | 173x40 | w=hug h=hug | color=text | "Input group" | text=display/xs
+  - TEXT "A field with addons inside its pill: a prefix, an icon, a bu" | 503x20 | w=hug h=hug | color=text-muted | "A field with addons inside its pill: a prefix, an icon, a button or a small select." | text=body/md/regular
+  - FRAME "Input addon" | 1312x436 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Input addon" | 93x24 | w=hug h=hug | color=text | "Input addon" | text=heading/h5
+    - FRAME "stage" | 1264x344 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 711x344 | w=fixed h=fixed
+        - COMPONENT_SET "Input addon" | 583x312 | at 128,32 | radius=4
+          - COMPONENT "Type=Text, Size=SM, State=Default" | 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 29,10 | radius=999 | fill=row
+            - TEXT "text" | 45x18 | w=hug h=hug | color=text-muted | "https://" | text=body/sm/regular
+          - COMPONENT "Type=Icon, Size=SM, State=Default" | 24x24 | row gap=0 pad=0 4 0 4 justify=CENTER align=CENTER | at 155,10
+            - icon/mail 16px color=text-muted
+          - COMPONENT "Type=Button, Size=SM, State=Default" | 57x24 | row gap=0 justify=MIN align=MIN | at 240,10
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Default"}> 57x24 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - COMPONENT "Type=Icon button, Size=SM, State=Default" | 24x24 | row gap=0 justify=MIN align=MIN | at 383,10
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=SM, State=Default" | 66x24 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 490,10 | radius=999 | fill=row
+            - TEXT "choice" | 28x18 | w=hug h=hug | color=text | "USD" | text=body/sm/regular
+            - icon/chevron-down 14px color=text-muted
+          - COMPONENT "Type=Text, Size=SM, State=Disabled" | 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 29,54 | radius=999
+            - TEXT "text" | 45x18 | w=hug h=hug | color=disabled-text | "https://" | text=body/sm/regular
+          - COMPONENT "Type=Icon, Size=SM, State=Disabled" | 24x24 | row gap=0 pad=0 4 0 4 justify=CENTER align=CENTER | at 155,54
+            - icon/mail 16px color=disabled-text
+          - COMPONENT "Type=Button, Size=SM, State=Disabled" | 57x24 | row gap=0 justify=MIN align=MIN | at 240,54
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Disabled"}> 57x24 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+          - COMPONENT "Type=Icon button, Size=SM, State=Disabled" | 24x24 | row gap=0 justify=MIN align=MIN | at 383,54
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Disabled"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=SM, State=Disabled" | 66x24 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 490,54 | radius=999
+            - TEXT "choice" | 28x18 | w=hug h=hug | color=disabled-text | "USD" | text=body/sm/regular
+            - icon/chevron-down 14px color=disabled-text
+          - COMPONENT "Type=Text, Size=MD, State=Default" | 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 27,98 | radius=999 | fill=row
+            - TEXT "text" | 49x20 | w=hug h=hug | color=text-muted | "https://" | text=body/md/regular
+          - COMPONENT "Type=Icon, Size=MD, State=Default" | 32x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 151,98
+            - icon/mail 16px color=text-muted
+          - COMPONENT "Type=Button, Size=MD, State=Default" | 57x32 | row gap=0 justify=MIN align=MIN | at 240,98
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Default"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - COMPONENT "Type=Icon button, Size=MD, State=Default" | 32x32 | row gap=0 justify=MIN align=MIN | at 379,98
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=MD, State=Default" | 68x32 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 489,98 | radius=999 | fill=row
+            - TEXT "choice" | 30x20 | w=hug h=hug | color=text | "USD" | text=body/md/regular
+            - icon/chevron-down 14px color=text-muted
+          - COMPONENT "Type=Text, Size=MD, State=Disabled" | 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 27,150 | radius=999
+            - TEXT "text" | 49x20 | w=hug h=hug | color=disabled-text | "https://" | text=body/md/regular
+          - COMPONENT "Type=Icon, Size=MD, State=Disabled" | 32x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 151,150
+            - icon/mail 16px color=disabled-text
+          - COMPONENT "Type=Button, Size=MD, State=Disabled" | 57x32 | row gap=0 justify=MIN align=MIN | at 240,150
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Disabled"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+          - COMPONENT "Type=Icon button, Size=MD, State=Disabled" | 32x32 | row gap=0 justify=MIN align=MIN | at 379,150
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Disabled"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=MD, State=Disabled" | 68x32 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 489,150 | radius=999
+            - TEXT "choice" | 30x20 | w=hug h=hug | color=disabled-text | "USD" | text=body/md/regular
+            - icon/chevron-down 14px color=disabled-text
+          - COMPONENT "Type=Text, Size=LG, State=Default" | 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 24,202 | radius=999 | fill=row
+            - TEXT "text" | 55x24 | w=hug h=hug | color=text-muted | "https://" | text=body/lg/regular
+          - COMPONENT "Type=Icon, Size=LG, State=Default" | 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 147,202
+            - icon/mail 16px color=text-muted
+          - COMPONENT "Type=Button, Size=LG, State=Default" | 68x40 | row gap=0 justify=MIN align=MIN | at 235,202
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "MD", "State": "Default"}> 68x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+          - COMPONENT "Type=Icon button, Size=LG, State=Default" | 40x40 | row gap=0 justify=MIN align=MIN | at 375,202
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=LG, State=Default" | 72x40 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 487,202 | radius=999 | fill=row
+            - TEXT "choice" | 34x24 | w=hug h=hug | color=text | "USD" | text=body/lg/regular
+            - icon/chevron-down 14px color=text-muted
+          - COMPONENT "Type=Text, Size=LG, State=Disabled" | 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | at 24,262 | radius=999
+            - TEXT "text" | 55x24 | w=hug h=hug | color=disabled-text | "https://" | text=body/lg/regular
+          - COMPONENT "Type=Icon, Size=LG, State=Disabled" | 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 147,262
+            - icon/mail 16px color=disabled-text
+          - COMPONENT "Type=Button, Size=LG, State=Disabled" | 68x40 | row gap=0 justify=MIN align=MIN | at 235,262
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "MD", "State": "Disabled"}> 68x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+          - COMPONENT "Type=Icon button, Size=LG, State=Disabled" | 40x40 | row gap=0 justify=MIN align=MIN | at 375,262
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Type=Select, Size=LG, State=Disabled" | 72x40 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 487,262 | radius=999
+            - TEXT "choice" | 34x24 | w=hug h=hug | color=disabled-text | "USD" | text=body/lg/regular
+            - icon/chevron-down 14px color=disabled-text
+  - FRAME "Input group" | 1312x936 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Input group" | 90x24 | w=hug h=hug | color=text | "Input group" | text=heading/h5
+    - FRAME "stage" | 1264x844 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1176x844 | w=fixed h=fixed
+        - COMPONENT_SET "Input group" | 1080x812 | at 96,32 | radius=4
+          - COMPONENT "Size=SM, State=Default" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,20
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 80x18 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Default" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,16
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 86x20 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Default" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,12
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 98x24 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Hover" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,136
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 80x18 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Hover" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,132
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 86x20 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Hover" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,128
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "placeholder" | 98x24 | w=hug h=hug | color=text-muted | "yoursite.com" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Focus" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,252
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 219x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=text | "lurt.dev" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Focus" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,248
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 207x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=text | "lurt.dev" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Focus" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,244
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 193x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=text | "lurt.dev" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Filled" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,368
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=text | "lurt.dev" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Filled" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,364
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=text | "lurt.dev" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Filled" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,360
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=text | "lurt.dev" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Error" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,484
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 219x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=text | "lurt.dev" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Enter a full domain." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Error" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,480
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 207x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=text | "lurt.dev" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Enter a full domain." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Error" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,476
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 193x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=text | "lurt.dev" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Enter a full domain." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Disabled" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,600
+            - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Disabled"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=disabled-text | "lurt.dev" | text=body/sm/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Disabled"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Disabled" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,596
+            - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Disabled"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=disabled-text | "lurt.dev" | text=body/md/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Disabled"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Disabled" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,592
+            - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Disabled"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=disabled-text | "lurt.dev" | text=body/lg/regular
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Disabled"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Loading" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,716
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=text | "lurt.dev" | text=body/sm/regular
+                - <Field loading line> 205x2 | w=fixed h=fixed | at 8,18 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Loading" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,712
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=text | "lurt.dev" | text=body/md/regular
+                - <Field loading line> 185x2 | w=fixed h=fixed | at 12,23 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Loading" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,708
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=text | "lurt.dev" | text=body/lg/regular
+                - <Field loading line> 163x2 | w=fixed h=fixed | at 16,29 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+  - FRAME "Examples" | 1312x478 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1264x386 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1264x386 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "address" | 400x374 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 232x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Project address" | 137x26 | w=hug h=hug | color=text | "Project address" | text=heading/h4
+            - TEXT "Shown on invoices and shared pages." | 232x18 | w=hug h=hug | color=text-muted | "Shown on invoices and shared pages." | text=body/sm/regular
+          - <Input group {"Trailing addon": true, "Show helper": false, "Helper": "Where visitors find you.", "Value": "lurt.dev", "Placeholder": "yoursite.com", "Show label": true, "Error message": "Enter a full domain.", "Leading addon": true, "Label": "Website", "Size": "MD", "State": "Filled"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Trailing addon": true, "Show helper": true, "Helper": "This name is free.", "Value": "anna", "Placeholder": "yoursite.com", "Show label": true, "Error message": "Enter a full domain.", "Leading addon": true, "Label": "Public page", "Size": "MD", "State": "Filled"}> 352x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Placeholder": "yoursite.com", "Show helper": false, "Leading addon": true, "Trailing addon": false, "Error message": "Add the ending, such as .dev or .com.", "Helper": "Where visitors find you.", "Label": "Custom domain", "Value": "lurt", "Show label": true, "Size": "MD", "State": "Error"}> 352x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "invoice" | 400x386 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 148x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "New invoice" | 106x26 | w=hug h=hug | color=text | "New invoice" | text=heading/h4
+            - TEXT "Amounts are before tax." | 148x18 | w=hug h=hug | color=text-muted | "Amounts are before tax." | text=body/sm/regular
+          - <Input group {"Trailing addon": true, "Show helper": false, "Helper": "Where visitors find you.", "Value": "48.00", "Placeholder": "yoursite.com", "Show label": true, "Error message": "Enter a full domain.", "Leading addon": true, "Label": "Unit price", "Size": "MD", "State": "Filled"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Trailing addon": true, "Show helper": false, "Helper": "Where visitors find you.", "Value": "10", "Placeholder": "yoursite.com", "Show label": true, "Error message": "Enter a full domain.", "Leading addon": false, "Label": "Discount", "Size": "MD", "State": "Filled"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Trailing addon": true, "Show helper": false, "Helper": "Where visitors find you.", "Value": "14", "Placeholder": "yoursite.com", "Show label": true, "Error message": "Enter a full domain.", "Leading addon": false, "Label": "Due in", "Size": "MD", "State": "Filled"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Create invoice", "Variant": "Primary", "Size": "MD", "State": "Default"}> 352x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "subscribe" | 400x360 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 155x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Stay in the loop" | 135x26 | w=hug h=hug | color=text | "Stay in the loop" | text=heading/h4
+            - TEXT "One short email a month." | 155x18 | w=hug h=hug | color=text-muted | "One short email a month." | text=body/sm/regular
+          - <Input group {"Value": "lurt.dev", "Trailing addon": true, "Leading addon": true, "Error message": "Enter a full domain.", "Placeholder": "you@company.com", "Show helper": false, "Show label": true, "Helper": "Where visitors find you.", "Label": "Email", "Size": "LG", "State": "Default"}> 352x70 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Placeholder": "yoursite.com", "Value": "lurt.dev/s/8f2k", "Error message": "Enter a full domain.", "Leading addon": false, "Helper": "Anyone with the link can view.", "Show helper": true, "Trailing addon": true, "Show label": true, "Label": "Share link", "Size": "LG", "State": "Filled"}> 352x92 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Input group {"Leading addon": true, "Error message": "Enter a full domain.", "Trailing addon": true, "Value": "tokens", "Placeholder": "yoursite.com", "Show helper": false, "Show label": true, "Helper": "Where visitors find you.", "Label": "Search docs", "Size": "SM", "State": "Filled"}> 352x54 | column gap=6 justify=MIN align=MIN | w=fill h=hug

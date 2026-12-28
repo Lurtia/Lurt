@@ -1,0 +1,118 @@
+# 30 Menu
+
+## Component API
+
+### Menu item
+```json
+{"name":"Menu item","type":"COMPONENT_SET","properties":{"Label#11:1833":{"type":"TEXT","defaultValue":"Menu item"},"Shortcut#11:1846":{"type":"BOOLEAN","defaultValue":false},"Icon visible#11:1859":{"type":"BOOLEAN","defaultValue":true},"Icon#11:1872":{"type":"INSTANCE_SWAP","defaultValue":"6:3636","preferredValues":[]},"Type":{"type":"VARIANT","defaultValue":"Action","variantOptions":["Action","Checked","Submenu","Danger"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Dropdown and context menu / Light" | 1138x1325 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Dropdown and context menu" | 447x39 | w=hug h=hug | color=text | "Dropdown and context menu" | font=Inter Semi Bold 32
+  - TEXT "Actions behind a button or a right click. Items are components." | 415x17 | w=hug h=hug | color=text-muted | "Actions behind a button or a right click. Items are components." | font=Inter Regular 14
+  - FRAME "Menu item" | 1042x421 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Menu item" | 87x21 | w=hug h=hug | color=text | "Menu item" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 994x332 | w=fixed h=fixed
+      - COMPONENT_SET "Menu item" | 824x304 | at 170,28 | radius=5 | clip
+        - COMPONENT "Type=Action, State=Default" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 16,16 | radius=20
+          - icon/file 16px color=text
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+        - COMPONENT "Type=Action, State=Hover" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 280,16 | radius=20 | fill=surface-hover
+          - icon/file 16px color=text
+          - TEXT "label" | 178x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+        - COMPONENT "Type=Action, State=Disabled" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 544,16 | radius=20
+          - icon/file 16px color=disabled-text
+          - TEXT "label" | 178x17 | w=fill h=hug | color=disabled-text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=disabled-text | "⌘K" | font=Inter Regular 12
+        - COMPONENT "Type=Checked, State=Default" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 16,84 | radius=20
+          - icon/file 16px color=text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+          - icon/check 16px color=accent
+        - COMPONENT "Type=Checked, State=Hover" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 280,84 | radius=20 | fill=surface-hover
+          - icon/file 16px color=text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+          - icon/check 16px color=accent
+        - COMPONENT "Type=Checked, State=Disabled" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 544,84 | radius=20
+          - icon/file 16px color=disabled-text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=disabled-text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=disabled-text | "⌘K" | font=Inter Regular 12
+          - icon/check 16px color=disabled-text
+        - COMPONENT "Type=Submenu, State=Default" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 16,152 | radius=20
+          - icon/file 16px color=text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+          - icon/chevron-right 16px color=text-muted
+        - COMPONENT "Type=Submenu, State=Hover" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 280,152 | radius=20 | fill=surface-hover
+          - icon/file 16px color=text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+          - icon/chevron-right 16px color=text-muted
+        - COMPONENT "Type=Submenu, State=Disabled" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 544,152 | radius=20
+          - icon/file 16px color=disabled-text
+          - TEXT "label" | 152x17 | w=fill h=hug | color=disabled-text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=disabled-text | "⌘K" | font=Inter Regular 12
+          - icon/chevron-right 16px color=disabled-text
+        - COMPONENT "Type=Danger, State=Default" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 16,220 | radius=20
+          - icon/file 16px color=danger
+          - TEXT "label" | 178x17 | w=fill h=hug | color=danger | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+        - COMPONENT "Type=Danger, State=Hover" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 280,220 | radius=20 | fill=alert-danger
+          - icon/file 16px color=danger
+          - TEXT "label" | 178x17 | w=fill h=hug | color=danger | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=text-muted | "⌘K" | font=Inter Regular 12
+        - COMPONENT "Type=Danger, State=Disabled" | 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | at 544,220 | radius=20
+          - icon/file 16px color=disabled-text
+          - TEXT "label" | 178x17 | w=fill h=hug | color=disabled-text | "Menu item" | font=Inter Regular 14
+          - TEXT "shortcut" | 20x15 | hidden | w=fixed h=fixed | color=disabled-text | "⌘K" | font=Inter Regular 12
+  - FRAME "Examples" | 1042x680 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "dropdown" | 552x326 | row gap=40 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "with button" | 248x293 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - <Button {"Right icon": true, "Left icon": false, "Label": "Options", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 109x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=button-secondary | shadow=elevation/1 | clip
+        - FRAME "menu" | 248x245 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5 | clip
+          - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "New file", "Type": "Action", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - <Menu item {"Shortcut": true, "Icon visible": true, "Label": "Duplicate", "Type": "Action", "State": "Hover"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+          - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Share", "Type": "Submenu", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Download", "Type": "Action", "State": "Disabled"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - FRAME "separator" | 232x9 | row gap=0 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+            - RECTANGLE "line" | 204x1 | w=fill h=fixed | fill=divider
+          - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "Delete", "Type": "Danger", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+      - FRAME "account" | 264x326 | column gap=8 justify=MIN align=MAX | w=hug h=hug
+        - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - FRAME "menu" | 264x278 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5 | clip
+          - FRAME "user" | 248x60 | row gap=10 pad=10 10 10 10 justify=MIN align=CENTER | w=fill h=hug
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "who" | 104x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Anna Kowalska" | 104x17 | w=hug h=hug | color=text | "Anna Kowalska" | font=Inter Semi Bold 14
+              - TEXT "anna@lurt.dev" | 83x15 | w=hug h=hug | color=text-muted | "anna@lurt.dev" | font=Inter Regular 12
+          - FRAME "separator" | 248x9 | row gap=0 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+            - RECTANGLE "line" | 220x1 | w=fill h=fixed | fill=divider
+          - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Profile", "Type": "Action", "State": "Default"}> 248x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "Settings", "Type": "Action", "State": "Default"}> 248x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Notifications", "Type": "Action", "State": "Default"}> 248x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+          - FRAME "separator" | 248x9 | row gap=0 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+            - RECTANGLE "line" | 220x1 | w=fill h=fixed | fill=divider
+          - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Log out", "Type": "Action", "State": "Default"}> 248x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+    - FRAME "context" | 676x245 | row gap=8 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "file" | 180x139 | column gap=10 pad=24 24 24 24 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=row
+        - icon/file-text 40px color=text-muted
+        - TEXT "Roadmap.pdf" | 84x16 | w=hug h=hug | color=text | "Roadmap.pdf" | font=Inter Medium 13
+        - TEXT "Right click" | 59x15 | w=hug h=hug | color=text-muted | "Right click" | font=Inter Regular 12
+      - FRAME "menu" | 248x245 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5 | clip
+        - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Open", "Type": "Action", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - <Menu item {"Icon visible": true, "Shortcut": true, "Label": "Rename", "Type": "Action", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Move to", "Type": "Submenu", "State": "Hover"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+        - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Favourite", "Type": "Checked", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - FRAME "separator" | 232x9 | row gap=0 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed
+          - RECTANGLE "line" | 204x1 | w=fill h=fixed | fill=divider
+        - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Delete", "Type": "Danger", "State": "Default"}> 232x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+      - FRAME "menu" | 232x144 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5 | clip
+        - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Projects", "Type": "Checked", "State": "Default"}> 216x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Archive", "Type": "Action", "State": "Default"}> 216x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Shared with me", "Type": "Action", "State": "Default"}> 216x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20

@@ -1,0 +1,113 @@
+# 12 Radio
+
+## Component API
+
+### Radio
+```json
+{"name":"Radio","type":"COMPONENT_SET","properties":{"Label#7:200":{"type":"TEXT","defaultValue":"Radio label"},"Description#7:217":{"type":"TEXT","defaultValue":"Short description of what this changes."},"Show label#7:234":{"type":"BOOLEAN","defaultValue":true},"Show description#7:251":{"type":"BOOLEAN","defaultValue":false},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD"]},"Checked":{"type":"VARIANT","defaultValue":"Off","variantOptions":["Off","On"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Radio / Light" | 1106x845 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Radio" | 88x39 | w=hug h=hug | color=text | "Radio" | font=Inter Semi Bold 32
+  - TEXT "One choice out of several. Two values, four states, two sizes." | 404x17 | w=hug h=hug | color=text-muted | "One choice out of several. Two values, four states, two sizes." | font=Inter Regular 14
+  - FRAME "Component" | 1010x325 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Component" | 97x21 | w=hug h=hug | color=text | "Component" | font=Inter Semi Bold 17
+    - FRAME "matrix" | 962x236 | w=fixed h=fixed
+      - COMPONENT_SET "Radio" | 792x208 | at 170,28 | radius=5 | clip
+        - COMPONENT "Size=SM, Checked=Off, State=Default" | 100x17 | row gap=10 justify=MIN align=CENTER | at 16,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Hover" | 100x17 | row gap=10 justify=MIN align=CENTER | at 206,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | stroke=line-input 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Focus" | 100x17 | row gap=10 justify=MIN align=CENTER | at 396,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1.5 inside | shadow=focus/accent | clip
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=Off, State=Disabled" | 100x17 | row gap=10 justify=MIN align=CENTER | at 586,16
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg | stroke=line 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=disabled-text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Default" | 100x17 | row gap=10 justify=MIN align=CENTER | at 16,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - ELLIPSE "Ellipse" | 6.4x6.4 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Hover" | 100x17 | row gap=10 justify=MIN align=CENTER | at 206,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+            - ELLIPSE "Ellipse" | 6.4x6.4 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Focus" | 100x17 | row gap=10 justify=MIN align=CENTER | at 396,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 6.4x6.4 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=SM, Checked=On, State=Disabled" | 100x17 | row gap=10 justify=MIN align=CENTER | at 586,60
+          - FRAME "control" | 16x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 6.4x6.4 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=disabled-text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Default" | 104x20 | row gap=10 justify=MIN align=CENTER | at 16,104
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Hover" | 104x20 | row gap=10 justify=MIN align=CENTER | at 206,104
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | stroke=line-input 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Focus" | 104x20 | row gap=10 justify=MIN align=CENTER | at 396,104
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1.5 inside | shadow=focus/accent | clip
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=Off, State=Disabled" | 104x20 | row gap=10 justify=MIN align=CENTER | at 586,104
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg | stroke=line 1.5 inside
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=disabled-text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Default" | 104x20 | row gap=10 justify=MIN align=CENTER | at 16,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Hover" | 104x20 | row gap=10 justify=MIN align=CENTER | at 206,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-hover
+            - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Focus" | 104x20 | row gap=10 justify=MIN align=CENTER | at 396,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent | shadow=focus/accent | clip
+            - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=on-accent
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=text-muted | "Short description of what this changes." | font=Inter Regular 12
+        - COMPONENT "Size=MD, Checked=On, State=Disabled" | 104x20 | row gap=10 justify=MIN align=CENTER | at 586,148
+          - FRAME "control" | 20x20 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=disabled-bg
+            - ELLIPSE "Ellipse" | 8x8 | w=fixed h=fixed | fill=disabled-text
+          - FRAME "text" | 74x17 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "label" | 74x17 | w=hug h=hug | color=disabled-text | "Radio label" | font=Inter Medium 14
+            - TEXT "description" | 224x15 | hidden | w=fixed h=fixed | color=disabled-text | "Short description of what this changes." | font=Inter Regular 12
+  - FRAME "Examples" | 1010x296 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "group" | 237x207 | column gap=16 pad=20 20 20 20 justify=MIN align=MIN | w=hug h=hug | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+      - TEXT "Plan" | 30x17 | w=hug h=hug | color=text | "Plan" | font=Inter Semi Bold 14
+      - <Radio {"Show description": true, "Show label": true, "Description": "One project, community help.", "Label": "Free", "Size": "MD", "Checked": "Off", "State": "Default"}> 197x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Radio {"Show description": true, "Show label": true, "Description": "Unlimited projects.", "Label": "Pro", "Size": "MD", "Checked": "On", "State": "Default"}> 137x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+      - <Radio {"Show description": true, "Show label": true, "Description": "Shared billing and roles.", "Label": "Team", "Size": "MD", "Checked": "Off", "State": "Default"}> 166x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug

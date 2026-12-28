@@ -1,0 +1,267 @@
+# 73 Scroll area
+
+## Component API
+
+### Scrollbar
+```json
+{"name":"Scrollbar","type":"COMPONENT_SET","properties":{"Orientation":{"type":"VARIANT","defaultValue":"Vertical","variantOptions":["Vertical","Horizontal"]},"State":{"type":"VARIANT","defaultValue":"Idle","variantOptions":["Idle","Hover","Dragging"]}}}
+```
+
+### Scroll area
+```json
+{"name":"Scroll area","type":"COMPONENT_SET","properties":{"Orientation":{"type":"VARIANT","defaultValue":"Vertical","variantOptions":["Vertical","Horizontal","Both"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Scroll area / Light" | 1360x1752 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Scroll area" | 157x40 | w=hug h=hug | color=text | "Scroll area" | text=display/xs
+  - TEXT "A clipped region with its own thin scrollbar. The thumb grow" | 661x20 | w=hug h=hug | color=text-muted | "A clipped region with its own thin scrollbar. The thumb grows and a track appears under the pointer." | text=body/md/regular
+  - FRAME "Scrollbar" | 1264x348 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Scrollbar" | 70x24 | w=hug h=hug | color=text | "Scrollbar" | text=heading/h5
+    - FRAME "stage" | 1216x256 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 784x256 | w=fixed h=fixed
+        - COMPONENT_SET "Scrollbar" | 672x224 | at 112,32 | radius=4
+          - COMPONENT "Orientation=Vertical, State=Idle" | 12x160 | at 106,12 | radius=999
+            - RECTANGLE "thumb" | 6x64 | at 3,2 | radius=999 | fill=neutral-soft
+          - COMPONENT "Orientation=Vertical, State=Hover" | 12x160 | at 330,12 | radius=999 | fill=row
+            - RECTANGLE "thumb" | 8x64 | at 2,2 | radius=999 | fill=text-subtle
+          - COMPONENT "Orientation=Vertical, State=Dragging" | 12x160 | at 554,12 | radius=999 | fill=row
+            - RECTANGLE "thumb" | 8x64 | at 2,2 | radius=999 | fill=text-muted
+          - COMPONENT "Orientation=Horizontal, State=Idle" | 160x12 | at 32,198 | radius=999
+            - RECTANGLE "thumb" | 64x6 | at 2,3 | radius=999 | fill=neutral-soft
+          - COMPONENT "Orientation=Horizontal, State=Hover" | 160x12 | at 256,198 | radius=999 | fill=row
+            - RECTANGLE "thumb" | 64x8 | at 2,2 | radius=999 | fill=text-subtle
+          - COMPONENT "Orientation=Horizontal, State=Dragging" | 160x12 | at 480,198 | radius=999 | fill=row
+            - RECTANGLE "thumb" | 64x8 | at 2,2 | radius=999 | fill=text-muted
+  - FRAME "Scroll area" | 1264x388 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Scroll area" | 82x24 | w=hug h=hug | color=text | "Scroll area" | text=heading/h5
+    - FRAME "stage" | 1216x296 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1216x296 | w=fixed h=fixed
+        - COMPONENT_SET "Scroll area" | 1120x264 | at 96,32 | radius=4
+          - COMPONENT "Orientation=Vertical" | 280x240 | at 20,12 | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+            - FRAME "content" | 256x348 | column gap=2 justify=MIN align=MIN | at 8,8
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                - TEXT "Roadmap.pdf" | 90x20 | w=hug h=hug | color=text | "Roadmap.pdf" | text=body/md/medium
+                - TEXT "2.4 MB" | 41x16 | w=hug h=hug | color=text-muted | "2.4 MB" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Brand guide" | 81x20 | w=hug h=hug | color=text | "Brand guide" | text=body/md/medium
+                - TEXT "12 files" | 40x16 | w=hug h=hug | color=text-muted | "12 files" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Budget.xlsx" | 79x20 | w=hug h=hug | color=text | "Budget.xlsx" | text=body/md/medium
+                - TEXT "380 KB" | 42x16 | w=hug h=hug | color=text-muted | "380 KB" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Interview notes" | 104x20 | w=hug h=hug | color=text | "Interview notes" | text=body/md/medium
+                - TEXT "18 KB" | 32x16 | w=hug h=hug | color=text-muted | "18 KB" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Homepage.fig" | 95x20 | w=hug h=hug | color=text | "Homepage.fig" | text=body/md/medium
+                - TEXT "24 MB" | 37x16 | w=hug h=hug | color=text-muted | "24 MB" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Release plan" | 85x20 | w=hug h=hug | color=text | "Release plan" | text=body/md/medium
+                - TEXT "96 KB" | 34x16 | w=hug h=hug | color=text-muted | "96 KB" | text=body/xs/regular
+              - FRAME "row" | 256x48 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                - TEXT "Archive.zip" | 75x20 | w=hug h=hug | color=text | "Archive.zip" | text=body/md/medium
+                - TEXT "1.2 GB" | 36x16 | w=hug h=hug | color=text-muted | "1.2 GB" | text=body/xs/regular
+            - <Scrollbar {"Orientation": "Vertical", "State": "Idle"}> 12x208 | at 264,16 | radius=999
+          - COMPONENT "Orientation=Horizontal" | 360x144 | at 340,60 | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+            - FRAME "content" | 568x120 | row gap=8 justify=MIN align=MIN | at 8,8
+              - FRAME "card" | 136x120 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=fixed | radius=16 | fill=row
+                - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - icon/file-text 20px color=accent
+                - FRAME "copy" | 56x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Invoices" | 56x20 | w=hug h=hug | color=text | "Invoices" | text=body/md/medium
+                  - TEXT "48 files" | 42x16 | w=hug h=hug | color=text-muted | "48 files" | text=body/xs/regular
+              - FRAME "card" | 136x120 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=fixed | radius=16 | fill=row
+                - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - icon/image 20px color=accent
+                - FRAME "copy" | 48x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Photos" | 47x20 | w=hug h=hug | color=text | "Photos" | text=body/md/medium
+                  - TEXT "312 files" | 48x16 | w=hug h=hug | color=text-muted | "312 files" | text=body/xs/regular
+              - FRAME "card" | 136x120 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=fixed | radius=16 | fill=row
+                - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - icon/music 20px color=accent
+                - FRAME "copy" | 41x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Music" | 40x20 | w=hug h=hug | color=text | "Music" | text=body/md/medium
+                  - TEXT "27 files" | 41x16 | w=hug h=hug | color=text-muted | "27 files" | text=body/xs/regular
+              - FRAME "card" | 136x120 | column gap=16 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=fixed | radius=16 | fill=row
+                - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - icon/video 20px color=accent
+                - FRAME "copy" | 47x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Videos" | 47x20 | w=hug h=hug | color=text | "Videos" | text=body/md/medium
+                  - TEXT "9 files" | 35x16 | w=hug h=hug | color=text-muted | "9 files" | text=body/xs/regular
+            - <Scrollbar {"Orientation": "Horizontal", "State": "Idle"}> 328x12 | at 16,130 | radius=999
+          - COMPONENT "Orientation=Both" | 360x200 | at 740,32 | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+            - FRAME "content" | 456x264 | column gap=2 justify=MIN align=MIN | at 8,8
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "Region" | 41x16 | w=hug h=hug | color=text-muted | "Region" | text=body/xs/semibold
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "Q1" | 16x16 | w=hug h=hug | color=text-muted | "Q1" | text=body/xs/semibold
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "Q2" | 17x16 | w=hug h=hug | color=text-muted | "Q2" | text=body/xs/semibold
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "Q3" | 18x16 | w=hug h=hug | color=text-muted | "Q3" | text=body/xs/semibold
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "Q4" | 18x16 | w=hug h=hug | color=text-muted | "Q4" | text=body/xs/semibold
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "Total" | 29x16 | w=hug h=hug | color=text-muted | "Total" | text=body/xs/semibold
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=row
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "North" | 36x18 | w=hug h=hug | color=text | "North" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "128" | 22x18 | w=hug h=hug | color=text | "128" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "143" | 23x18 | w=hug h=hug | color=text | "143" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "156" | 23x18 | w=hug h=hug | color=text | "156" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "171" | 20x18 | w=hug h=hug | color=text | "171" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "598" | 25x18 | w=hug h=hug | color=text | "598" | text=body/sm/regular
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "South" | 37x18 | w=hug h=hug | color=text | "South" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "96" | 17x18 | w=hug h=hug | color=text | "96" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "104" | 23x18 | w=hug h=hug | color=text | "104" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "99" | 17x18 | w=hug h=hug | color=text | "99" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "120" | 23x18 | w=hug h=hug | color=text | "120" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "419" | 23x18 | w=hug h=hug | color=text | "419" | text=body/sm/regular
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=row
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "East" | 27x18 | w=hug h=hug | color=text | "East" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "210" | 23x18 | w=hug h=hug | color=text | "210" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "198" | 23x18 | w=hug h=hug | color=text | "198" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "224" | 24x18 | w=hug h=hug | color=text | "224" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "251" | 22x18 | w=hug h=hug | color=text | "251" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "883" | 25x18 | w=hug h=hug | color=text | "883" | text=body/sm/regular
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "West" | 31x18 | w=hug h=hug | color=text | "West" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "174" | 22x18 | w=hug h=hug | color=text | "174" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "188" | 23x18 | w=hug h=hug | color=text | "188" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "190" | 23x18 | w=hug h=hug | color=text | "190" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "203" | 25x18 | w=hug h=hug | color=text | "203" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "755" | 24x18 | w=hug h=hug | color=text | "755" | text=body/sm/regular
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=row
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "Central" | 45x18 | w=hug h=hug | color=text | "Central" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "88" | 17x18 | w=hug h=hug | color=text | "88" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "91" | 15x18 | w=hug h=hug | color=text | "91" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "103" | 23x18 | w=hug h=hug | color=text | "103" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "117" | 20x18 | w=hug h=hug | color=text | "117" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "399" | 25x18 | w=hug h=hug | color=text | "399" | text=body/sm/regular
+              - FRAME "line" | 456x36 | row gap=0 justify=MIN align=MIN | w=hug h=hug | radius=999
+                - FRAME "cell" | 96x36 | row gap=0 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed
+                  - TEXT "Online" | 39x18 | w=hug h=hug | color=text | "Online" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "320" | 25x18 | w=hug h=hug | color=text | "320" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "356" | 25x18 | w=hug h=hug | color=text | "356" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "402" | 25x18 | w=hug h=hug | color=text | "402" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "447" | 25x18 | w=hug h=hug | color=text | "447" | text=body/sm/regular
+                - FRAME "cell" | 72x36 | row gap=0 pad=0 12 0 12 justify=MAX align=CENTER | w=fixed h=fixed
+                  - TEXT "1525" | 30x18 | w=hug h=hug | color=text | "1525" | text=body/sm/regular
+            - <Scrollbar {"Orientation": "Vertical", "State": "Idle"}> 12x156 | at 344,18 | radius=999
+            - <Scrollbar {"Orientation": "Horizontal", "State": "Idle"}> 320x12 | at 16,186 | radius=999
+  - FRAME "Examples" | 1264x764 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1216x672 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 760x418 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "members" | 364x418 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 316x26 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "Members" | 83x26 | w=hug h=hug | color=text | "Members" | text=heading/h4
+            - TEXT "6 people" | 54x18 | w=hug h=hug | color=text-muted | "6 people" | text=body/sm/regular
+          - FRAME "viewport" | 316x272 | w=fixed h=fixed | radius=16 | clip
+            - FRAME "content" | 296x346 | column gap=2 justify=MIN align=MIN | at 0,0
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 102x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Anna Kowalska" | 102x20 | w=hug h=hug | color=text | "Anna Kowalska" | text=body/md/medium
+                  - TEXT "Owner" | 38x16 | w=hug h=hug | color=text-muted | "Owner" | text=body/xs/regular
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+                - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 92x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Marek Nowak" | 92x20 | w=hug h=hug | color=text | "Marek Nowak" | text=body/md/medium
+                  - TEXT "Editor" | 34x16 | w=hug h=hug | color=text-muted | "Editor" | text=body/xs/regular
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+                - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 77x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Julia Sikora" | 77x20 | w=hug h=hug | color=text | "Julia Sikora" | text=body/md/medium
+                  - TEXT "Editor" | 34x16 | w=hug h=hug | color=text-muted | "Editor" | text=body/xs/regular
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+                - <Avatar {"Status": false, "Initials": "PW", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 64x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Piotr Wilk" | 64x20 | w=hug h=hug | color=text | "Piotr Wilk" | text=body/md/medium
+                  - TEXT "Viewer" | 39x16 | w=hug h=hug | color=text-muted | "Viewer" | text=body/xs/regular
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius=6 | fill=row
+                - <Avatar {"Status": false, "Initials": "OL", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 54x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Olga Lis" | 54x20 | w=hug h=hug | color=text | "Olga Lis" | text=body/md/medium
+                  - TEXT "Viewer" | 39x16 | w=hug h=hug | color=text-muted | "Viewer" | text=body/xs/regular
+              - FRAME "person" | 296x56 | row gap=12 pad=0 12 0 12 justify=MIN align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+                - <Avatar {"Status": false, "Initials": "TD", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 84x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "Tomek Duda" | 84x20 | w=hug h=hug | color=text | "Tomek Duda" | text=body/md/medium
+                  - TEXT "Viewer" | 39x16 | w=hug h=hug | color=text-muted | "Viewer" | text=body/xs/regular
+            - <Scrollbar {"Orientation": "Vertical", "State": "Hover"}> 12x272 | at 304,0 | radius=999 | fill=row
+          - <Button {"Right icon": false, "Left icon": true, "Label": "Invite people", "Variant": "Soft", "Size": "MD", "State": "Default"}> 316x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent-soft
+        - FRAME "terms" | 364x386 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Terms of service" | 146x26 | w=hug h=hug | color=text | "Terms of service" | text=heading/h4
+          - FRAME "viewport" | 316x240 | w=fixed h=fixed | clip
+            - TEXT "terms text" | 292x288 | at 0,0 | color=text-muted | "1. Your account. You are responsible for what happens under your account and for keeping your password safe.\n\n2. Your content. You keep every right to the files you upload. We only store and show them so the service can work.\n\n3. Fair use. Do not use the service to break the law, to spam or to disturb other people.\n\n4. Payment. Paid plans renew each month until you cancel. You can cancel at any time.\n\n5. Changes. We will tell you about important changes at least thirty days before they apply." | text=body/sm/regular
+            - <Scrollbar {"Orientation": "Vertical", "State": "Dragging"}> 12x240 | at 304,0 | radius=999 | fill=row
+          - FRAME "actions" | 316x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Decline", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 82x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Accept", "Variant": "Primary", "Size": "MD", "State": "Default"}> 80x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - FRAME "templates" | 760x222 | column gap=12 justify=MIN align=MIN | w=fixed h=hug
+        - TEXT "Start from a template" | 165x24 | w=hug h=hug | color=text | "Start from a template" | text=heading/h5
+        - FRAME "viewport" | 760x186 | w=fixed h=fixed | clip
+          - FRAME "content" | 888x156 | row gap=12 justify=MIN align=MIN | at 0,0
+            - FRAME "template" | 168x156 | column gap=12 pad=8 8 12 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+              - FRAME "cover" | 152x88 | row gap=0 justify=MIN align=MIN | w=fill h=fixed | radius=16 | fill=accent-soft
+              - FRAME "copy" | 94x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Weekly report" | 94x20 | w=hug h=hug | color=text | "Weekly report" | text=body/md/medium
+                - TEXT "12 blocks" | 54x16 | w=hug h=hug | color=text-muted | "12 blocks" | text=body/xs/regular
+            - FRAME "template" | 168x156 | column gap=12 pad=8 8 12 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+              - FRAME "cover" | 152x88 | row gap=0 justify=MIN align=MIN | w=fill h=fixed | radius=16 | fill=success-soft
+              - FRAME "copy" | 97x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Meeting notes" | 97x20 | w=hug h=hug | color=text | "Meeting notes" | text=body/md/medium
+                - TEXT "8 blocks" | 48x16 | w=hug h=hug | color=text-muted | "8 blocks" | text=body/xs/regular
+            - FRAME "template" | 168x156 | column gap=12 pad=8 8 12 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+              - FRAME "cover" | 152x88 | row gap=0 justify=MIN align=MIN | w=fill h=fixed | radius=16 | fill=warning-soft
+              - FRAME "copy" | 83x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Project brief" | 83x20 | w=hug h=hug | color=text | "Project brief" | text=body/md/medium
+                - TEXT "15 blocks" | 54x16 | w=hug h=hug | color=text-muted | "15 blocks" | text=body/xs/regular
+            - FRAME "template" | 168x156 | column gap=12 pad=8 8 12 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+              - FRAME "cover" | 152x88 | row gap=0 justify=MIN align=MIN | w=fill h=fixed | radius=16 | fill=info-soft
+              - FRAME "copy" | 73x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Changelog" | 73x20 | w=hug h=hug | color=text | "Changelog" | text=body/md/medium
+                - TEXT "6 blocks" | 48x16 | w=hug h=hug | color=text-muted | "6 blocks" | text=body/xs/regular
+            - FRAME "template" | 168x156 | column gap=12 pad=8 8 12 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=row
+              - FRAME "cover" | 152x88 | row gap=0 justify=MIN align=MIN | w=fill h=fixed | radius=16 | fill=danger-soft
+              - FRAME "copy" | 48x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Invoice" | 48x20 | w=hug h=hug | color=text | "Invoice" | text=body/md/medium
+                - TEXT "9 blocks" | 48x16 | w=hug h=hug | color=text-muted | "9 blocks" | text=body/xs/regular
+          - <Scrollbar {"Orientation": "Horizontal", "State": "Hover"}> 760x12 | at 0,172 | radius=999 | fill=row

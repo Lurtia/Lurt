@@ -1,0 +1,131 @@
+# 01 Foundations
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Foundations / Light" | 1200x1785 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg | clip
+  - TEXT "Lurt" | 77x48 | w=hug h=hug | color=text | "Lurt" | font=Inter Semi Bold 40
+  - TEXT "Foundations: color, type, shape and a component preview. Few borders, depth from shadow, the accent color only where there is an action." | 987x24 | w=hug h=hug | color=text-muted | "Foundations: color, type, shape and a component preview. Few borders, depth from shadow, the accent color only where there is an action." | font=Inter Regular 15
+  - FRAME "Colors" | 1104x271 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Colors" | 54x21 | w=hug h=hug | color=text | "Colors" | font=Inter Semi Bold 17
+    - FRAME "Swatches" | 1056x186 | row gap=12 justify=MIN align=MIN wrap | w=fill h=hug | clip
+      - FRAME "accent" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "color" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent | stroke=line 1 inside
+        - TEXT "accent" | 40x15 | w=hug h=hug | color=text | "accent" | font=Inter Medium 12
+      - FRAME "accent-hover" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent-hover
+        - TEXT "accent-hover" | 77x15 | w=hug h=hug | color=text | "accent-hover" | font=Inter Medium 12
+      - FRAME "accent-soft" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=accent-soft
+        - TEXT "accent-soft" | 68x15 | w=hug h=hug | color=text | "accent-soft" | font=Inter Medium 12
+      - FRAME "success" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=success
+        - TEXT "success" | 48x15 | w=hug h=hug | color=text | "success" | font=Inter Medium 12
+      - FRAME "warning" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=warning
+        - TEXT "warning" | 47x15 | w=hug h=hug | color=text | "warning" | font=Inter Medium 12
+      - FRAME "danger" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=danger
+        - TEXT "danger" | 41x15 | w=hug h=hug | color=text | "danger" | font=Inter Medium 12
+      - FRAME "info" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=info
+        - TEXT "info" | 22x15 | w=hug h=hug | color=text | "info" | font=Inter Medium 12
+      - FRAME "bg" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=bg | stroke=line-input 1 inside
+        - TEXT "bg" | 15x15 | w=hug h=hug | color=text | "bg" | font=Inter Medium 12
+      - FRAME "surface-hover" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=surface-hover
+        - TEXT "surface-hover" | 82x15 | w=hug h=hug | color=text | "surface-hover" | font=Inter Medium 12
+      - FRAME "text" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=text
+        - TEXT "text" | 23x15 | w=hug h=hug | color=text | "text" | font=Inter Medium 12
+      - FRAME "text-muted" | 120x85 | column gap=6 justify=MIN align=MIN | w=fixed h=hug | clip
+        - RECTANGLE "Rectangle" | 120x64 | w=fixed h=fixed | radius=8 | fill=text-muted
+        - TEXT "text-muted" | 65x15 | w=hug h=hug | color=text | "text-muted" | font=Inter Medium 12
+  - FRAME "Typography" | 1104x228 | column gap=12 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Display 32 / Semi Bold" | 345x40 | w=hug h=hug | color=text | "Display 32 / Semi Bold" | font=Inter Semi Bold 32
+    - TEXT "Heading 24 / Semi Bold" | 270x32 | w=hug h=hug | color=text | "Heading 24 / Semi Bold" | font=Inter Semi Bold 24
+    - TEXT "Section 17 / Semi Bold" | 182x24 | w=hug h=hug | color=text | "Section 17 / Semi Bold" | font=Inter Semi Bold 17
+    - TEXT "Body 14 / Regular. The quick brown fox, 0123456789." | 353x20 | w=hug h=hug | color=text | "Body 14 / Regular. The quick brown fox, 0123456789." | font=Inter Regular 14
+    - TEXT "Small 12 / Regular. Captions and metadata." | 243x16 | w=hug h=hug | color=text-muted | "Small 12 / Regular. Captions and metadata." | font=Inter Regular 12
+  - FRAME "Radius" | 1104x173 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Radius" | 56x21 | w=hug h=hug | color=text | "Radius" | font=Inter Semi Bold 17
+    - FRAME "Samples" | 1056x88 | row gap=35 pad=0 8 0 8 justify=MIN align=CENTER wrap | w=fill h=hug
+      - FRAME "radius/none" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | fill=surface-hover | clip
+        - TEXT "none · 0" | 47x15 | w=hug h=hug | color=text | "none · 0" | font=Inter Medium 12
+      - FRAME "radius/sm" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=4 | fill=surface-hover | clip
+        - TEXT "sm · 4" | 35x15 | w=hug h=hug | color=text | "sm · 4" | font=Inter Medium 12
+      - FRAME "radius/md" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-hover | clip
+        - TEXT "md · 8" | 36x15 | w=hug h=hug | color=text | "md · 8" | font=Inter Medium 12
+      - FRAME "radius/lg" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=12 | fill=surface-hover | clip
+        - TEXT "lg · 12" | 34x15 | w=hug h=hug | color=text | "lg · 12" | font=Inter Medium 12
+      - FRAME "radius/xl" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=24 | fill=surface-hover | clip
+        - TEXT "xl · 24" | 35x15 | w=hug h=hug | color=text | "xl · 24" | font=Inter Medium 12
+      - FRAME "radius/full" | 144x88 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover | clip
+        - TEXT "full" | 18x15 | w=hug h=hug | color=text | "full" | font=Inter Medium 12
+  - FRAME "Shadows" | 1104x628 | column gap=12 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Shadows" | 76x21 | w=hug h=hug | color=text | "Shadows" | font=Inter Semi Bold 17
+    - TEXT "Three shadow styles, six levels each. Elevation for surfaces, Soft for floating cards and overlays, Inset for fields and pressed states." | 806x16 | w=hug h=hug | color=text-muted | "Three shadow styles, six levels each. Elevation for surfaces, Soft for floating cards and overlays, Inset for fields and pressed states." | font=Inter Regular 13
+    - TEXT "Elevation" | 63x17 | w=hug h=hug | color=text | "Elevation" | font=Inter Semi Bold 14
+    - FRAME "Elevation" | 1056x144 | row gap=35 pad=8 8 40 8 justify=MIN align=MIN | w=fill h=hug
+      - FRAME "elevation/1" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/1 | shadow=elevation/1 | clip
+        - TEXT "elevation/1" | 63x15 | w=hug h=hug | color=text | "elevation/1" | font=Inter Medium 12
+      - FRAME "elevation/2" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/2 | shadow=elevation/2 | clip
+        - TEXT "elevation/2" | 64x15 | w=hug h=hug | color=text | "elevation/2" | font=Inter Medium 12
+      - FRAME "elevation/3" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/3 | shadow=elevation/3 | clip
+        - TEXT "elevation/3" | 65x15 | w=hug h=hug | color=text | "elevation/3" | font=Inter Medium 12
+      - FRAME "elevation/4" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/4 | shadow=elevation/4 | clip
+        - TEXT "elevation/4" | 65x15 | w=hug h=hug | color=text | "elevation/4" | font=Inter Medium 12
+      - FRAME "elevation/5" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/5 | shadow=elevation/5 | clip
+        - TEXT "elevation/5" | 65x15 | w=hug h=hug | color=text | "elevation/5" | font=Inter Medium 12
+      - FRAME "elevation/6" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/6 | shadow=elevation/6 | clip
+        - TEXT "elevation/6" | 65x15 | w=hug h=hug | color=text | "elevation/6" | font=Inter Medium 12
+    - TEXT "Soft" | 29x17 | w=hug h=hug | color=text | "Soft" | font=Inter Semi Bold 14
+    - FRAME "Soft" | 1056x152 | row gap=35 pad=8 8 48 8 justify=MIN align=MIN | w=fill h=hug
+      - FRAME "soft/1" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/1 | shadow=soft/1 | clip
+        - TEXT "soft/1" | 33x15 | w=hug h=hug | color=text | "soft/1" | font=Inter Medium 12
+      - FRAME "soft/2" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/2 | shadow=soft/2 | clip
+        - TEXT "soft/2" | 35x15 | w=hug h=hug | color=text | "soft/2" | font=Inter Medium 12
+      - FRAME "soft/3" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/3 | shadow=soft/3 | clip
+        - TEXT "soft/3" | 35x15 | w=hug h=hug | color=text | "soft/3" | font=Inter Medium 12
+      - FRAME "soft/4" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/4 | shadow=soft/4 | clip
+        - TEXT "soft/4" | 35x15 | w=hug h=hug | color=text | "soft/4" | font=Inter Medium 12
+      - FRAME "soft/5" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/5 | shadow=soft/5 | clip
+        - TEXT "soft/5" | 35x15 | w=hug h=hug | color=text | "soft/5" | font=Inter Medium 12
+      - FRAME "soft/6" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-elevation/6 | shadow=soft/6 | clip
+        - TEXT "soft/6" | 35x15 | w=hug h=hug | color=text | "soft/6" | font=Inter Medium 12
+    - TEXT "Inset" | 34x17 | w=hug h=hug | color=text | "Inset" | font=Inter Semi Bold 14
+    - FRAME "Inset" | 1056x112 | row gap=35 pad=8 8 8 8 justify=MIN align=MIN | w=fill h=hug
+      - FRAME "inset/1" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/1 | clip
+        - TEXT "inset/1" | 39x15 | w=hug h=hug | color=text | "inset/1" | font=Inter Medium 12
+      - FRAME "inset/2" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/2 | clip
+        - TEXT "inset/2" | 40x15 | w=hug h=hug | color=text | "inset/2" | font=Inter Medium 12
+      - FRAME "inset/3" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/3 | clip
+        - TEXT "inset/3" | 41x15 | w=hug h=hug | color=text | "inset/3" | font=Inter Medium 12
+      - FRAME "inset/4" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/4 | clip
+        - TEXT "inset/4" | 41x15 | w=hug h=hug | color=text | "inset/4" | font=Inter Medium 12
+      - FRAME "inset/5" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/5 | clip
+        - TEXT "inset/5" | 40x15 | w=hug h=hug | color=text | "inset/5" | font=Inter Medium 12
+      - FRAME "inset/6" | 144x96 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=8 | fill=surface-inset | shadow=inset/6 | clip
+        - TEXT "inset/6" | 41x15 | w=hug h=hug | color=text | "inset/6" | font=Inter Medium 12
+  - FRAME "Component preview" | 1104x173 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Component preview" | 166x21 | w=hug h=hug | color=text | "Component preview" | font=Inter Semi Bold 17
+    - FRAME "Buttons" | 384x36 | row gap=12 justify=MIN align=CENTER | w=hug h=hug
+      - FRAME "Button / primary" | 126x36 | row gap=0 pad=8 16 8 16 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=accent | clip
+        - TEXT "Save changes" | 94x20 | w=hug h=hug | color=on-accent | "Save changes" | font=Inter Medium 14
+      - FRAME "Button / secondary" | 79x36 | row gap=0 pad=8 16 8 16 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=surface-raised | shadow=elevation/1 | clip
+        - TEXT "Cancel" | 47x20 | w=hug h=hug | color=text | "Cancel" | font=Inter Medium 14
+      - FRAME "Button / ghost" | 67x36 | row gap=0 pad=8 16 8 16 justify=MIN align=MIN | w=hug h=hug | radius=999 | clip
+        - TEXT "More" | 35x20 | w=hug h=hug | color=accent | "More" | font=Inter Medium 14
+      - FRAME "Button / danger" | 76x36 | row gap=0 pad=8 16 8 16 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=danger | clip
+        - TEXT "Delete" | 44x20 | w=hug h=hug | color=surface | "Delete" | font=Inter Medium 14
+    - FRAME "Controls" | 644x36 | row gap=16 justify=MIN align=CENTER | w=hug h=hug | clip
+      - FRAME "Input" | 240x36 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside | clip
+        - TEXT "Project name" | 87x17 | w=hug h=hug | color=text-muted | "Project name" | font=Inter Regular 14
+      - FRAME "Input / focus" | 240x36 | row gap=0 pad=0 16 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside | clip
+        - TEXT "Company website" | 119x17 | w=hug h=hug | color=text | "Company website" | font=Inter Regular 14
+      - FRAME "Checkbox" | 18x18 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=accent | clip
+        - TEXT "✓" | 11x15 | w=hug h=hug | color=on-accent | "✓" | font=Inter Semi Bold 12
+      - FRAME "Switch / on" | 36x20 | row gap=0 pad=0 2 0 2 justify=MAX align=CENTER | w=fixed h=fixed | radius=10 | fill=accent | clip
+        - RECTANGLE "knob" | 16x16 | w=fixed h=fixed | radius=8 | fill=knob
+      - FRAME "Badge / accent" | 46x23 | row gap=0 pad=4 10 4 10 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=accent-soft | clip
+        - TEXT "New" | 26x15 | w=hug h=hug | color=accent | "New" | font=Inter Medium 12

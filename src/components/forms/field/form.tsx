@@ -1,0 +1,78 @@
+'use client';
+
+import { Form as BaseForm } from '@base-ui/react/form';
+import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 'react';
+
+import { cn } from '../../../lib/cn';
+import { FormTags, tagValues } from './in-field';
+import { answer, letThrough, lurtForms } from './send-form';
+
+export interface FormProps<
+  Values extends Record<string, unknown> = Record<string, unknown>,
+> extends Omit<BaseForm.Props<Values>, 'className' | 'onFormSubmit'> {
+  /** Goes on the form, merged with its own classes. */
+  className?: string;
+  /**
+   * Runs with the values of the fields once all of them are valid. Where the
+   * confirm button of an `AlertDialog` submits the form, what it returns answers
+   * for the dialog, as with `onConfirm`: a promise keeps it open and pending,
+   * and `false`, returned or resolved to, keeps it open.
+   */
+  onFormSubmit?: (values: Values, details: BaseForm.SubmitEventDetails) => unknown;
+  /** The `<form>` element. */
+  ref?: Ref<HTMLFormElement>;
+}
+
+/**
+ * A column of fields, 16px apart. `errors` shows what a server said under the
+ * field of that `name`, and a submit with an invalid field focuses the first.
+ */
+export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
+  className,
+  onFormSubmit,
+  onSubmit,
+  ref,
+  actionsRef,
+  ...props
+}: FormProps<Values>) {
+  const actions = useRef<BaseForm.Actions>(null);
+  useImperativeHandle(actionsRef, () => ({
+    validate: (name?: string) => actions.current?.validate(name),
+  }));
+  const own = useRef<HTMLFormElement>(null);
+  const calledOff = useRef(false);
+  const element = useCallback(
+    (form: HTMLFormElement | null) => {
+      own.current = form;
+      if (form) lurtForms.add(form);
+      if (typeof ref === 'function') return ref(form);
+      if (ref) ref.current = form;
+    },
+    [ref],
+  );
+  const [tags] = useState(() => new Map<string, { name: string; tags: readonly string[] }>());
+  return (
+    <FormTags value={tags}>
+      <BaseForm<Values>
+        {...props}
+        ref={element}
+        actionsRef={actions}
+        // Base UI calls this for what it lets through, and only for that.
+        onSubmit={(event) => {
+          calledOff.current = !letThrough(event.currentTarget);
+          if (calledOff.current) event.preventDefault();
+          else onSubmit?.(event);
+        }}
+        // Base UI reads a tags input by the text in it: its values are its tags.
+        onFormSubmit={
+          onFormSubmit &&
+          ((values, details) => {
+            if (calledOff.current) return;
+            answer(own.current, () => onFormSubmit({ ...values, ...tagValues(tags) }, details));
+          })
+        }
+        className={cn('flex flex-col gap-4', className)}
+      />
+    </FormTags>
+  );
+}

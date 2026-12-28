@@ -1,0 +1,227 @@
+# 68 Checkbox group
+
+## Component API
+
+### Checkbox tile
+```json
+{"name":"Checkbox tile","type":"COMPONENT_SET","properties":{"Meta#18:368":{"type":"TEXT","defaultValue":"Free"},"Show meta#18:375":{"type":"BOOLEAN","defaultValue":false},"Checked":{"type":"VARIANT","defaultValue":"Off","variantOptions":["Off","On"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Disabled"]}}}
+```
+
+### Checkbox group
+```json
+{"name":"Checkbox group","type":"COMPONENT_SET","properties":{"Label#18:382":{"type":"TEXT","defaultValue":"Notifications"},"Description#18:395":{"type":"TEXT","defaultValue":"Choose where we reach you."},"Show description#18:408":{"type":"BOOLEAN","defaultValue":true},"Layout":{"type":"VARIANT","defaultValue":"Vertical","variantOptions":["Vertical","Horizontal","Tiles","Nested"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Invalid","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Checkbox group / Light" | 1628x1976 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Checkbox group" | 247x40 | w=hug h=hug | color=text | "Checkbox group" | text=display/xs
+  - TEXT "Several related choices under one label, with one message. A" | 673x20 | w=hug h=hug | color=text-muted | "Several related choices under one label, with one message. A parent box selects or clears its children." | text=body/md/regular
+  - FRAME "Checkbox tile" | 1532x288 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Checkbox tile" | 106x24 | w=hug h=hug | color=text | "Checkbox tile" | text=heading/h5
+    - FRAME "stage" | 1484x196 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1176x196 | w=fixed h=fixed
+        - COMPONENT_SET "Checkbox tile" | 1080x164 | at 96,32 | radius=4
+          - COMPONENT "Checked=Off, State=Default" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 20,12 | radius=20 | fill=row
+            - <Checkbox {"Show label": true, "Description": "A summary every morning.", "Show description": true, "Label": "Email updates", "Size": "MD", "Checked": "Off", "State": "Default"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=text-muted | "Free" | text=label/sm
+          - COMPONENT "Checked=Off, State=Hover" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 380,12 | radius=20 | fill=row-hover
+            - <Checkbox {"Show label": true, "Description": "A summary every morning.", "Show description": true, "Label": "Email updates", "Size": "MD", "Checked": "Off", "State": "Default"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=text-muted | "Free" | text=label/sm
+          - COMPONENT "Checked=Off, State=Disabled" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 740,12 | radius=20 | fill=row
+            - <Checkbox {"Show description": true, "Show label": true, "Description": "A summary every morning.", "Label": "Email updates", "Size": "MD", "Checked": "Off", "State": "Disabled"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=disabled-text | "Free" | text=label/sm
+          - COMPONENT "Checked=On, State=Default" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 20,94 | radius=20 | fill=row-selected
+            - <Checkbox {"Show description": true, "Show label": true, "Description": "A summary every morning.", "Label": "Email updates", "Size": "MD", "Checked": "On", "State": "Default"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=text-muted | "Free" | text=label/sm
+          - COMPONENT "Checked=On, State=Hover" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 380,94 | radius=20 | fill=row-selected-hover
+            - <Checkbox {"Show description": true, "Show label": true, "Description": "A summary every morning.", "Label": "Email updates", "Size": "MD", "Checked": "On", "State": "Default"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=text-muted | "Free" | text=label/sm
+          - COMPONENT "Checked=On, State=Disabled" | 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | at 740,94 | radius=20 | fill=row
+            - <Checkbox {"Show label": true, "Show description": true, "Description": "A summary every morning.", "Label": "Email updates", "Size": "MD", "Checked": "On", "State": "Disabled"}> 182x34 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "spacer" | 94x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+            - TEXT "meta" | 28x16 | hidden | w=fixed h=fixed | color=disabled-text | "Free" | text=label/sm
+  - FRAME "Checkbox group" | 1532x962 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Checkbox group" | 128x24 | w=hug h=hug | color=text | "Checkbox group" | text=heading/h5
+    - FRAME "stage" | 1484x870 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1264x870 | w=fixed h=fixed
+        - COMPONENT_SET "Checkbox group" | 1152x838 | at 112,32 | radius=4
+          - COMPONENT "Layout=Vertical, State=Default" | 280x128 | column gap=10 justify=MIN align=MIN | at 52,33
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 66x84 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "SMS", "Size": "MD", "Checked": "On", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - COMPONENT "Layout=Vertical, State=Invalid" | 280x154 | column gap=10 justify=MIN align=MIN | at 436,20
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 66x84 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Email", "Size": "MD", "Checked": "Off", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "SMS", "Size": "MD", "Checked": "Off", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "message" | 165x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-x 14px color=danger
+              - TEXT "message text" | 145x16 | w=hug h=hug | color=danger | "Pick at least one channel." | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Disabled" | 280x128 | column gap=10 justify=MIN align=MIN | at 820,33
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=disabled-text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=disabled-text | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 66x84 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show label": true, "Show description": false, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Disabled"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Disabled"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Show description": false, "Description": "Short description of what this changes.", "Label": "SMS", "Size": "MD", "Checked": "On", "State": "Disabled"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - COMPONENT "Layout=Horizontal, State=Default" | 239x64 | column gap=10 justify=MIN align=MIN | at 72,227
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 239x20 | row gap=24 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "SMS", "Size": "MD", "Checked": "On", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - COMPONENT "Layout=Horizontal, State=Invalid" | 239x90 | column gap=10 justify=MIN align=MIN | at 456,214
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 239x20 | row gap=24 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Email", "Size": "MD", "Checked": "Off", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "SMS", "Size": "MD", "Checked": "Off", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "message" | 165x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-x 14px color=danger
+              - TEXT "message text" | 145x16 | w=hug h=hug | color=danger | "Pick at least one channel." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Disabled" | 239x64 | column gap=10 justify=MIN align=MIN | at 840,227
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=disabled-text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=disabled-text | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 239x20 | row gap=24 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show label": true, "Show description": false, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Disabled"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Disabled"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - <Checkbox {"Show label": true, "Show description": false, "Description": "Short description of what this changes.", "Label": "SMS", "Size": "MD", "Checked": "On", "State": "Disabled"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - COMPONENT "Layout=Tiles, State=Default" | 320x222 | column gap=10 justify=MIN align=MIN | at 32,357
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 320x178 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "On", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=20 20 6 6 | fill=row-selected
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius=6 | fill=row
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=6 6 20 20 | fill=row
+          - COMPONENT "Layout=Tiles, State=Invalid" | 320x248 | column gap=10 justify=MIN align=MIN | at 416,344
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 320x178 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=20 20 6 6 | fill=danger-field
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius=6 | fill=danger-field
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Default"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=6 6 20 20 | fill=danger-field
+            - FRAME "message" | 165x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-x 14px color=danger
+              - TEXT "message text" | 145x16 | w=hug h=hug | color=danger | "Pick at least one channel." | text=body/xs/regular
+          - COMPONENT "Layout=Tiles, State=Disabled" | 320x222 | column gap=10 justify=MIN align=MIN | at 800,357
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=disabled-text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=disabled-text | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 320x178 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "On", "State": "Disabled"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=20 20 6 6 | fill=row
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Disabled"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius=6 | fill=row
+              - <Checkbox tile {"Show meta": false, "Meta": "Free", "Checked": "Off", "State": "Disabled"}> 320x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=6 6 20 20 | fill=row
+          - COMPONENT "Layout=Nested, State=Default" | 280x160 | column gap=10 justify=MIN align=MIN | at 52,645
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 111x116 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "All channels", "Size": "MD", "Checked": "Indeterminate", "State": "Default"}> 111x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "children" | 96x84 | column gap=12 pad=0 0 0 30 justify=MIN align=MIN | w=hug h=hug
+                - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "SMS", "Size": "MD", "Checked": "Off", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - COMPONENT "Layout=Nested, State=Invalid" | 280x186 | column gap=10 justify=MIN align=MIN | at 436,632
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=text-muted | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 111x116 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "All channels", "Size": "MD", "Checked": "Off", "State": "Default"}> 111x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "children" | 96x84 | column gap=12 pad=0 0 0 30 justify=MIN align=MIN | w=hug h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Email", "Size": "MD", "Checked": "Off", "State": "Default"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Default"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "SMS", "Size": "MD", "Checked": "Off", "State": "Default"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "message" | 165x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-x 14px color=danger
+              - TEXT "message text" | 145x16 | w=hug h=hug | color=danger | "Pick at least one channel." | text=body/xs/regular
+          - COMPONENT "Layout=Nested, State=Disabled" | 280x160 | column gap=10 justify=MIN align=MIN | at 820,645
+            - FRAME "head" | 165x34 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 80x16 | w=hug h=hug | color=disabled-text | "Notifications" | text=label/sm
+              - TEXT "description" | 165x16 | w=hug h=hug | color=disabled-text | "Choose where we reach you." | text=body/xs/regular
+            - FRAME "options" | 111x116 | column gap=12 justify=MIN align=MIN | w=hug h=hug
+              - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "All channels", "Size": "MD", "Checked": "Indeterminate", "State": "Disabled"}> 111x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+              - FRAME "children" | 96x84 | column gap=12 pad=0 0 0 30 justify=MIN align=MIN | w=hug h=hug
+                - <Checkbox {"Show label": true, "Show description": false, "Description": "Short description of what this changes.", "Label": "Email", "Size": "MD", "Checked": "On", "State": "Disabled"}> 66x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Push", "Size": "MD", "Checked": "Off", "State": "Disabled"}> 64x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "SMS", "Size": "MD", "Checked": "Off", "State": "Disabled"}> 61x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+  - FRAME "Examples" | 1532x474 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1484x382 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1484x382 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "card" | 400x382 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 204x44 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Add-ons" | 68x24 | w=hug h=hug | color=text | "Add-ons" | text=heading/h5
+            - TEXT "Billed with your plan each month." | 204x18 | w=hug h=hug | color=text-muted | "Billed with your plan each month." | text=body/sm/regular
+          - FRAME "tiles" | 352x178 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - <Checkbox tile {"Show meta": true, "Meta": "$12", "Checked": "On", "State": "Default"}> 352x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=20 20 6 6 | fill=row-selected
+            - <Checkbox tile {"Show meta": true, "Meta": "$8", "Checked": "On", "State": "Default"}> 352x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius=6 | fill=row-selected
+            - <Checkbox tile {"Show meta": true, "Meta": "$4", "Checked": "Off", "State": "Default"}> 352x58 | row gap=12 pad=12 16 12 16 justify=MIN align=CENTER | w=fill h=hug | radius(tl tr br bl)=6 6 20 20 | fill=row
+          - FRAME "total" | 352x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "Total" | 33x20 | w=hug h=hug | color=text-muted | "Total" | text=body/md/regular
+            - TEXT "$20 / month" | 95x24 | w=hug h=hug | color=text | "$20 / month" | text=heading/h5
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Update plan", "Variant": "Primary", "Size": "MD", "State": "Default"}> 352x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "card" | 360x320 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 192x44 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Share with the team" | 155x24 | w=hug h=hug | color=text | "Share with the team" | text=heading/h5
+            - TEXT "Pick who can open this project." | 192x18 | w=hug h=hug | color=text-muted | "Pick who can open this project." | text=body/sm/regular
+          - FRAME "list" | 312x164 | column gap=12 justify=MIN align=MIN | w=fill h=hug
+            - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Everyone in Design", "Size": "MD", "Checked": "Indeterminate", "State": "Default"}> 159x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - FRAME "members" | 312x132 | column gap=12 pad=0 0 0 30 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "person" | 282x24 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Anna Kowalska", "Size": "MD", "Checked": "On", "State": "Default"}> 246x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "person" | 282x24 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Marek Nowak", "Size": "MD", "Checked": "On", "State": "Default"}> 246x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "person" | 282x24 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Julia Sikora", "Size": "MD", "Checked": "Off", "State": "Default"}> 246x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - FRAME "person" | 282x24 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Piotr Wilk", "Size": "MD", "Checked": "Off", "State": "Default"}> 246x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "PW", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+          - FRAME "actions" | 312x32 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 67x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Share", "Variant": "Primary", "Size": "SM", "State": "Default"}> 60x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "filter menu" | 248x216 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5
+          - FRAME "title" | 66x24 | row gap=0 pad=6 14 2 14 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Status" | 38x16 | w=hug h=hug | color=text-muted | "Status" | text=label/xs
+          - FRAME "row" | 232x40 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Backlog", "Size": "MD", "Checked": "Off", "State": "Default"}> 179x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "12" | 13x16 | w=hug h=hug | color=text-muted | "12" | text=body/xs/regular
+          - FRAME "row" | 232x40 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "In progress", "Size": "MD", "Checked": "On", "State": "Default"}> 184x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "5" | 8x16 | w=hug h=hug | color=text-muted | "5" | text=body/xs/regular
+          - FRAME "row" | 232x40 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "In review", "Size": "MD", "Checked": "On", "State": "Default"}> 184x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "3" | 8x16 | w=hug h=hug | color=text-muted | "3" | text=body/xs/regular
+          - FRAME "row" | 232x40 | row gap=12 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Checkbox {"Show label": true, "Description": "Short description of what this changes.", "Show description": false, "Label": "Done", "Size": "MD", "Checked": "Off", "State": "Default"}> 177x20 | row gap=10 justify=MIN align=CENTER | w=fill h=hug
+            - TEXT "28" | 15x16 | w=hug h=hug | color=text-muted | "28" | text=body/xs/regular
+        - FRAME "card" | 380x380 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 168x44 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Dietary needs" | 108x24 | w=hug h=hug | color=text | "Dietary needs" | text=heading/h5
+            - TEXT "For the team offsite in May." | 168x18 | w=hug h=hug | color=text-muted | "For the team offsite in May." | text=body/sm/regular
+          - <Checkbox group {"Show description": true, "Description": "Pick all that apply.", "Label": "Meals", "Layout": "Horizontal", "State": "Default"}> 329x64 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+          - <Checkbox group {"Show description": false, "Description": "Choose where we reach you.", "Label": "Days you attend", "Layout": "Vertical", "State": "Invalid"}> 280x136 | column gap=10 justify=MIN align=MIN | w=fixed h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Send answers", "Variant": "Primary", "Size": "MD", "State": "Default"}> 332x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent

@@ -1,0 +1,60 @@
+# 66 Example login
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Example: sign in / Light" | 1846x1215 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Example: sign in" | 251x39 | w=hug h=hug | color=text | "Example: sign in" | font=Inter Semi Bold 32
+  - TEXT "One card, one primary action. On the phone the card goes away." | 427x17 | w=hug h=hug | color=text-muted | "One card, one primary action. On the phone the card goes away." | font=Inter Regular 14
+  - FRAME "Examples" | 1750x1015 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=12 | fill=surface
+    - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
+    - FRAME "screens" | 1702x926 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+      - FRAME "Desktop" | 1280x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Desktop" | 52x16 | w=hug h=hug | color=text-muted | "Desktop" | font=Inter Medium 13
+        - FRAME "Desktop screen" | 1280x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "sign in" | 420x543 | column gap=20 pad=32 32 32 32 justify=MIN align=CENTER | at 430,150 | radius=24 | fill=surface-raised | shadow=soft/4 | clip
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "L" | 12x25 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 21
+            - FRAME "title" | 206x52 | column gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "Welcome back" | 170x29 | w=hug h=hug | color=text | "Welcome back" | font=Inter Semi Bold 24
+              - TEXT "Sign in to your Lurt workspace." | 206x17 | w=hug h=hug | color=text-muted | "Sign in to your Lurt workspace." | font=Inter Regular 14
+            - FRAME "form" | 356x339 | column gap=14 justify=MIN align=MIN | w=fixed h=hug
+              - <Text field {"Show label": true, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Email", "Size": "MD", "State": "Filled"}> 356x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Leading icon": false, "Trailing icon": false, "Show helper": false, "Show label": true, "Label": "Password", "Size": "MD", "State": "Focus"}> 356x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "options" | 356x20 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "Remember me" | 208x16 | w=fill h=hug | color=text | "Remember me" | font=Inter Regular 13
+                - TEXT "Forgot password?" | 112x16 | w=hug h=hug | color=accent | "Forgot password?" | font=Inter Medium 13
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Sign in", "Variant": "Primary", "Size": "MD", "State": "Default"}> 356x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - FRAME "divider" | 356x15 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - RECTANGLE "line" | 160x1 | w=fill h=fixed | fill=table-line
+                - TEXT "or" | 12x15 | w=hug h=hug | color=text-muted | "or" | font=Inter Regular 12
+                - RECTANGLE "line" | 160x1 | w=fill h=fixed | fill=table-line
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Continue with GitHub", "Variant": "Outline", "Size": "MD", "State": "Default"}> 356x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+              - FRAME "signup" | 356x16 | row gap=6 justify=CENTER align=CENTER | w=fill h=hug
+                - TEXT "New here?" | 66x16 | w=hug h=hug | color=text-muted | "New here?" | font=Inter Regular 13
+                - TEXT "Create an account" | 115x16 | w=hug h=hug | color=accent | "Create an account" | font=Inter Medium 13
+      - FRAME "Phone" | 390x926 | column gap=10 justify=MIN align=MIN | w=hug h=hug
+        - TEXT "Phone" | 40x16 | w=hug h=hug | color=text-muted | "Phone" | font=Inter Medium 13
+        - FRAME "Phone screen" | 390x900 | w=fixed h=fixed | radius=32 | fill=bg | shadow=soft/4 | clip
+          - FRAME "content" | 342x492 | column gap=24 justify=MIN align=MIN | at 24,96
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+              - TEXT "L" | 12x25 | w=hug h=hug | color=on-accent | "L" | font=Inter Semi Bold 21
+            - FRAME "title" | 206x57 | column gap=6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Welcome back" | 199x34 | w=hug h=hug | color=text | "Welcome back" | font=Inter Semi Bold 28
+              - TEXT "Sign in to your Lurt workspace." | 206x17 | w=hug h=hug | color=text-muted | "Sign in to your Lurt workspace." | font=Inter Regular 14
+            - FRAME "form" | 342x339 | column gap=14 justify=MIN align=MIN | w=fixed h=hug
+              - <Text field {"Show label": true, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Email", "Size": "MD", "State": "Filled"}> 342x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Leading icon": false, "Trailing icon": false, "Show helper": false, "Show label": true, "Label": "Password", "Size": "MD", "State": "Focus"}> 342x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "options" | 342x20 | row gap=8 justify=MIN align=CENTER | w=fill h=hug
+                - <Checkbox {"Show description": false, "Show label": false, "Description": "Short description of what this changes.", "Label": "Checkbox label", "Size": "MD", "Checked": "On", "State": "Default"}> 20x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "Remember me" | 194x16 | w=fill h=hug | color=text | "Remember me" | font=Inter Regular 13
+                - TEXT "Forgot password?" | 112x16 | w=hug h=hug | color=accent | "Forgot password?" | font=Inter Medium 13
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Sign in", "Variant": "Primary", "Size": "MD", "State": "Default"}> 342x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - FRAME "divider" | 342x15 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - RECTANGLE "line" | 153x1 | w=fill h=fixed | fill=table-line
+                - TEXT "or" | 12x15 | w=hug h=hug | color=text-muted | "or" | font=Inter Regular 12
+                - RECTANGLE "line" | 153x1 | w=fill h=fixed | fill=table-line
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Continue with GitHub", "Variant": "Outline", "Size": "MD", "State": "Default"}> 342x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+              - FRAME "signup" | 342x16 | row gap=6 justify=CENTER align=CENTER | w=fill h=hug
+                - TEXT "New here?" | 66x16 | w=hug h=hug | color=text-muted | "New here?" | font=Inter Regular 13
+                - TEXT "Create an account" | 115x16 | w=hug h=hug | color=accent | "Create an account" | font=Inter Medium 13

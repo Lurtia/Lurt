@@ -1,0 +1,348 @@
+/* CSS owned by the feedback group. Utilities first; put only keyframes and
+   selectors Tailwind cannot express here. */
+
+/* An element that opens and closes its own space in the page while it slides and
+   fades, so what comes after it moves up instead of jumping. Content fades once
+   the space has opened, and leaves before it closes. In a gapped column set
+   --collapse-gap to the gap. --reflow-slide is how far it slides, 0px for one
+   inside a surface. Takes one child. */
+@utility motion-reflow {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, margin, translate, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-delay: 0s, 0s, var(--lurt-duration-instant), var(--lurt-duration-instant);
+  transition-timing-function: var(--lurt-ease-emphasized);
+
+  /* min-width, not grid-template-columns: with a column set, WebKit sizes the
+     grid by its whole content, and the space snaps instead of easing. */
+  & > * {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: 0fr;
+    margin-block-end: calc(-1 * var(--collapse-gap, 0px));
+    translate: 0 var(--reflow-slide, -0.75rem);
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-fast),
+      var(--lurt-duration-fast);
+    transition-delay: var(--lurt-duration-instant), var(--lurt-duration-instant), 0s, 0s;
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    transition-delay: 0s;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: 1fr;
+      margin-block-end: 0;
+      translate: none;
+    }
+  }
+}
+
+/* A toast in the stack. `transform` holds its place (and follows a swipe),
+   `translate` the way in and out, so the two never fight. Toasts stack upwards;
+   set --lurt-toast-direction: 1 to stack downwards.
+
+   Slower than the Toast row of the motion table, on a curve that starts from
+   rest: the shared `emphasized` covers half the way in its first frame. A new
+   toast travels its own height and the gap, so it and the stack it pushes move
+   as one. */
+@utility motion-toast {
+  --lurt-toast-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate(
+    var(--toast-swipe-movement-x, 0px),
+    calc(
+      var(--toast-swipe-movement-y, 0px) + var(--lurt-toast-direction, -1) *
+        (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 0.75rem)
+    )
+  );
+  translate: 0 0;
+  transition-property: opacity, transform, translate;
+  transition-duration: var(--lurt-duration-slower);
+  transition-timing-function: var(--lurt-toast-ease);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  /* The card, drawn behind the content. An update that changes how tall the
+     toast is eases it, in step with the toasts it pushes. */
+  &::before {
+    height: var(--toast-height, 100%);
+    /* The box-shadow is the focus ring. */
+    transition-property: height, box-shadow;
+    transition-duration: var(--lurt-duration-slower), var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-toast-ease);
+  }
+
+  /* Over the limit: kept in the list until there is room for it. */
+  &[data-limited] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-starting-style] {
+    opacity: 0;
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -1 * (100% + 0.75rem));
+  }
+
+  /* Fades and dips towards the edge, where it is: the delayed, instant
+     `transform` keeps it from following the stack while it can still be seen. */
+  &[data-ending-style] {
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -0.75rem);
+    transition-duration: var(--lurt-duration-base), 0s, var(--lurt-duration-base);
+    transition-delay: 0s, var(--lurt-duration-base), 0s;
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-ending-style][data-swipe-direction='right'] {
+    translate: calc(100% + 1rem) 0;
+  }
+  &[data-ending-style][data-swipe-direction='left'] {
+    translate: calc(-100% - 1rem) 0;
+  }
+  &[data-ending-style][data-swipe-direction='down'] {
+    translate: 0 calc(100% + 1rem);
+  }
+  &[data-ending-style][data-swipe-direction='up'] {
+    translate: 0 calc(-100% - 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &::before {
+      transition-property: box-shadow;
+      transition-duration: var(--lurt-duration-quick);
+    }
+
+    /* The others take its place at once, so it fades out over them. */
+    &[data-ending-style] {
+      z-index: 1;
+      transition-property: opacity, transform;
+      transition-duration: var(--lurt-duration-base), 0s;
+      transition-delay: 0s, var(--lurt-duration-base);
+    }
+
+    &[data-starting-style],
+    &[data-ending-style],
+    &[data-ending-style][data-swipe-direction] {
+      translate: none;
+    }
+  }
+}
+
+/* What is on a toast, while its card eases to a new height: it stays centred on
+   the card and inside it. 100% is its own height, which is the new one. */
+@utility motion-toast-content {
+  --lurt-toast-hidden: calc((100% - var(--toast-height, 100%)) / 2);
+  translate: 0 calc(var(--lurt-toast-hidden) * var(--lurt-toast-direction, -1) * -1);
+  clip-path: inset(var(--lurt-toast-hidden) 0);
+  transition-property: translate, clip-path;
+  transition-duration: var(--lurt-duration-slower);
+  transition-timing-function: var(--lurt-toast-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The turn of a spinner: two revolutions that leave slowly, speed up and arrive
+   slowly again. The slowest point is 0.45 turns a second, not a stop, and speed
+   and acceleration match where one cycle meets the next, so there is no seam.
+   It still averages the drawn turn a second. */
+@utility animate-spinner {
+  animation: lurt-spinner 2s infinite;
+
+  /* Steady: calmer than a changing speed, and it has to keep turning. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: lurt-spinner-steady 1s linear infinite;
+  }
+}
+
+@keyframes lurt-spinner {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0.225, 0.5, 0.225);
+  }
+  50% {
+    transform: rotate(360deg);
+    animation-timing-function: cubic-bezier(0.5, 0.775, 0.5, 0.775);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes lurt-spinner-steady {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A spinner fading in and out, and easing to another tone or size. Under reduced
+   motion its size does not ease. */
+@utility motion-spinner {
+  transition-property: opacity, color, width, height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function:
+    var(--lurt-ease-enter), var(--lurt-ease-standard), var(--lurt-ease-standard),
+    var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, color;
+  }
+}
+
+/* The fill of a progress bar growing and changing tone. Under reduced motion it
+   does not grow, so to and from nothing (data-empty) it fades: the width changes
+   once the fill can no longer be seen. */
+@utility motion-progress {
+  transition-property: width, background-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, opacity;
+
+    &[data-empty] {
+      opacity: 0;
+      transition-property: background-color, opacity, width;
+      transition-duration: var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+      transition-delay: 0s, 0s, var(--lurt-duration-base);
+    }
+  }
+}
+
+/* The arc of a progress circle. */
+@utility motion-progress-arc {
+  transition-property: stroke-dashoffset, stroke, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: stroke, opacity;
+
+    /* Its opacity attribute is 0 then: let the arc fade out before it empties. */
+    &[data-empty] {
+      transition-property: stroke, opacity, stroke-dashoffset;
+      transition-duration: var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+      transition-delay: 0s, 0s, var(--lurt-duration-base);
+    }
+  }
+}
+
+/* An empty state fading in and out, and its focus ring easing: motion-fade with
+   the shadow added. Under Presence it opens and closes its room too, like
+   motion-reflow: its padding and the gap here, its content in the room below.
+   On `standard`, as an accordion: over a block this tall, `emphasized` covers
+   half the way in its first frame. */
+@utility motion-empty-state {
+  transition-property: opacity, box-shadow;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: opacity, box-shadow, padding, margin, min-height;
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-base),
+      var(--lurt-duration-base), var(--lurt-duration-base);
+    transition-timing-function:
+      var(--lurt-ease-enter), var(--lurt-ease-enter), var(--lurt-ease-standard),
+      var(--lurt-ease-standard), var(--lurt-ease-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      min-height: 0;
+      margin-block-end: calc(-1 * var(--collapse-gap, 0px));
+      padding-block: 0;
+    }
+
+    /* The content leaves before the room closes. `visibility` runs for as long
+       as the room does, also without padding here, and Presence waits for it.
+       A margin of `auto` cannot ease, so it changes when nothing is seen. */
+    &[data-ending-style] {
+      visibility: hidden;
+      transition-behavior: allow-discrete;
+      transition-property: opacity, visibility, padding, margin, min-height;
+      transition-duration:
+        var(--lurt-duration-fast), var(--lurt-duration-quick), var(--lurt-duration-quick),
+        var(--lurt-duration-quick), var(--lurt-duration-quick);
+      transition-delay:
+        0s, var(--lurt-duration-instant), var(--lurt-duration-instant),
+        var(--lurt-duration-instant), var(--lurt-duration-instant);
+      transition-timing-function: var(--lurt-ease-exit);
+    }
+  }
+}
+
+/* What is in an empty state: its room, which follows the data attributes on the
+   empty state itself. Takes one child. */
+@utility motion-empty-state-room {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  /* min-width, not grid-template-columns: see motion-reflow. */
+  & > * {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The content fades once its room has opened, not over what follows. Here,
+       not on the empty state, which also fades in where no room has to open. */
+    transition-property: grid-template-rows, opacity;
+    transition-duration: var(--lurt-duration-base), var(--lurt-duration-quick);
+    transition-delay: 0s, var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-standard), var(--lurt-ease-enter);
+
+    [data-starting-style] > &,
+    [data-ending-style] > & {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+
+    [data-ending-style] > & {
+      transition-duration: var(--lurt-duration-quick), var(--lurt-duration-fast);
+      transition-delay: var(--lurt-duration-instant), 0s;
+      transition-timing-function: var(--lurt-ease-exit);
+    }
+  }
+}

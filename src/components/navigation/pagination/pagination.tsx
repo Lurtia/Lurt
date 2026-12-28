@@ -1,0 +1,415 @@
+'use client';
+
+import { Button as BaseButton } from '@base-ui/react/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from 'react';
+
+import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
+import { TransitionList } from '../transition-list';
+import { paginationRange } from './pagination-range';
+
+/** What a pager item is: a page number or one of the arrows. */
+export type PaginationItemType = 'number' | 'previous' | 'next';
+
+export interface PaginationItemProps extends Omit<BaseButton.Props, 'className' | 'type'> {
+  /** Extra classes on the button. */
+  className?: string;
+  /**
+   * The Figma `Type` property. The arrows have an icon and are named
+   * "Previous page" and "Next page"; pass `aria-label` to translate them.
+   * @default 'number'
+   */
+  type?: PaginationItemType;
+  /** Marks the page being shown, with `aria-current="page"`. @default false */
+  current?: boolean;
+}
+
+const arrows = {
+  previous: { label: 'Previous page', icon: <ChevronLeft className="size-4 rtl:rotate-180" /> },
+  next: { label: 'Next page', icon: <ChevronRight className="size-4 rtl:rotate-180" /> },
+};
+
+/** One round item of a pager: a page number or an arrow. */
+export function PaginationItem({
+  className,
+  type = 'number',
+  current = false,
+  children,
+  ...props
+}: PaginationItemProps) {
+  const arrow = type === 'number' ? undefined : arrows[type];
+  return (
+    <BaseButton
+      aria-label={arrow?.label}
+      aria-current={current ? 'page' : undefined}
+      focusableWhenDisabled
+      {...props}
+      className={cn(
+        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none',
+        'text-label-md text-text motion-indicated',
+        rowFocusRing,
+        'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
+        'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+        'forced-colors:data-disabled:text-[GrayText]',
+        current
+          ? [
+              'bg-accent text-on-accent data-disabled:bg-disabled-bg',
+              // Forced colours paint over backgrounds; without these the current
+              // page would look like any other.
+              'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+              'forced-colors:forced-color-adjust-none forced-colors:data-disabled:bg-[GrayText]',
+              'forced-colors:data-disabled:text-[HighlightText]',
+            ]
+          : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
+        className,
+      )}
+    >
+      {children ?? arrow?.icon}
+    </BaseButton>
+  );
+}
+
+/**
+ * One number in a slot. Once it is leaving, `onGone` runs when it has finished
+ * fading. Not `transitionend`: a number replaced before its fade began never
+ * sends one.
+ */
+function Label({
+  leaving,
+  onGone,
+  ...props
+}: ComponentProps<'span'> & { leaving: boolean; onGone: () => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const gone = useRef(onGone);
+
+  useLayoutEffect(() => {
+    gone.current = onGone;
+  });
+
+  useEffect(() => {
+    if (!leaving) return;
+    let cancelled = false;
+    const wait = () => {
+      const running = ref.current?.getAnimations?.() ?? [];
+      if (running.length === 0) return gone.current();
+      // Retargeted animations reject; whatever replaced them is waited for too.
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+        if (!cancelled) wait();
+      });
+    };
+    wait();
+    return () => {
+      cancelled = true;
+    };
+  }, [leaving]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden={leaving || undefined}
+      data-leaving={leaving ? '' : undefined}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The label of a slot. When the slot's content changes, a number that stays in
+ * the pager glides to its new slot (drawn once in each, so the two cross-fade
+ * on the same spot), and one that leaves or arrives takes a step the way the
+ * numbers are moving, out of sight before it reaches a neighbour.
+ */
+function SlotLabel({
+  slot,
+  items,
+  before,
+  direction,
+}: {
+  slot: number;
+  items: (number | string)[];
+  before: (number | string)[];
+  direction: 1 | -1;
+}) {
+  const item = items[slot]!;
+
+  // What the slot shows, last, and what it showed before and may still be
+  // fading out: paging again quickly must not cut a fade short.
+  const [seen, setSeen] = useState([item]);
+  if (seen.at(-1) !== item) setSeen([...seen.filter((value) => value !== item), item]);
+  const forget = (gone: number | string) =>
+    setSeen((values) => values.filter((value) => value !== gone || value === values.at(-1)));
+
+  const text = (value: number | string) => (typeof value === 'number' ? value : '…');
+  // A distance in slots, towards the end of the pager.
+  const offset = (slots: number) =>
+    ({
+      '--step': `calc(var(--pagination-direction, 1) * ${slots} * (100% + 0.25rem))`,
+    }) as CSSProperties;
+  const box =
+    'pointer-events-none col-start-1 row-start-1 grid size-full place-items-center motion-step';
+
+  const labels = seen.map((value) => {
+    if (value !== item) {
+      const to = items.indexOf(value);
+      return (
+        <Label
+          key={value}
+          leaving
+          onGone={() => forget(value)}
+          data-label={value}
+          style={offset(to === -1 ? -direction : to - slot)}
+          className={cn(
+            box,
+            'opacity-0 motion-safe:[translate:var(--step)]',
+            to === -1 && '[--step-fade:var(--lurt-duration-instant)]',
+          )}
+        >
+          {text(value)}
+        </Label>
+      );
+    }
+    // Where the label comes from. Only a span that is new to the slot starts
+    // there; one that was already fading carries on from where it is.
+    const changed = (before[slot] ?? item) !== item;
+    const from = before.indexOf(item);
+    return (
+      <Label
+        key={value}
+        leaving={false}
+        onGone={() => forget(value)}
+        data-label={value}
+        style={changed ? offset(from === -1 ? direction : from - slot) : undefined}
+        className={cn(
+          box,
+          // Not translate-x-*: WebKit drops its registered variable from
+          // @starting-style, and the arriving number would not move.
+          changed && 'starting:opacity-0 motion-safe:starting:[translate:var(--step)]',
+          changed && from === -1 && '[--step-wait:var(--lurt-duration-instant)]',
+        )}
+      >
+        {text(value)}
+      </Label>
+    );
+  });
+
+  // Keyed by what they show, so the span that was current carries on from where
+  // it is, also when the page changes again half way. The order is fixed: a
+  // span that React moves in the DOM starts its transition over.
+  return labels.sort((a, b) => String(a.key).localeCompare(String(b.key)));
+}
+
+/** A finite whole number, whatever a calculation handed in. */
+const whole = (value: number, fallback: number) =>
+  Number.isFinite(value) ? Math.floor(value) : fallback;
+
+// A slot that joins or leaves as `count` changes is narrower than its number
+// for a while, so the number fades after the slot has opened and before it has
+// closed. The lists follow the transition properties of motion-item. The clip
+// path is off because it would cut the gliding numbers and lift the hover fill
+// above the pill.
+const slotItem = cn(
+  'motion-item min-w-0 [--collapse-gap:0.25rem] *:[clip-path:none]',
+  'motion-safe:[transition-delay:0s,0s,var(--lurt-duration-instant),0s]',
+  'motion-safe:data-ending-style:[transition-delay:0s]',
+  'motion-safe:data-ending-style:[transition-duration:var(--lurt-duration-quick),var(--lurt-duration-quick),var(--lurt-duration-instant),var(--lurt-duration-quick)]',
+);
+
+export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'> {
+  /** How many pages there are. Below 1 the pager shows a single page. */
+  count: number;
+  /** The current page, from 1, when controlled. Kept within 1 and `count`. */
+  page?: number;
+  /** The page first shown, when uncontrolled. @default 1 */
+  defaultPage?: number;
+  /** Called with the page the user picks. */
+  onPageChange?: (page: number) => void;
+  /** Pages shown on each side of the current one. @default 1 */
+  siblingCount?: number;
+  /** Disables every item. They stay focusable. @default false */
+  disabled?: boolean;
+  /** The name of the previous arrow. @default 'Previous page' */
+  previousLabel?: string;
+  /** The name of the next arrow. @default 'Next page' */
+  nextLabel?: string;
+  /**
+   * The name of a page's button. Keep the number in it, so that it can be asked
+   * for by what it shows. @default (page) => `Page ${page}`
+   */
+  getPageLabel?: (page: number) => string;
+}
+
+/**
+ * Page numbers between a previous and a next arrow, in a `nav` landmark named
+ * "Pagination" (rename it with `aria-label`). On a narrow screen the items
+ * shrink to fit.
+ */
+export function Pagination({
+  count,
+  page,
+  defaultPage = 1,
+  onPageChange,
+  siblingCount = 1,
+  disabled = false,
+  previousLabel = arrows.previous.label,
+  nextLabel = arrows.next.label,
+  getPageLabel = (number) => `Page ${number}`,
+  className,
+  ...props
+}: PaginationProps) {
+  const [uncontrolled, setUncontrolled] = useState(defaultPage);
+  const total = Math.max(1, whole(count, 1));
+  const current = Math.min(total, Math.max(1, whole(page ?? uncontrolled, 1)));
+  const items = paginationRange(current, total, Math.max(0, whole(siblingCount, 1)));
+
+  const go = (next: number) => {
+    if (next === current) return;
+    if (page === undefined) setUncontrolled(next);
+    onPageChange?.(next);
+  };
+
+  // What the slots showed before the last change, to step from.
+  const [trail, setTrail] = useState({
+    page: current,
+    items,
+    before: items,
+    direction: 1 as 1 | -1,
+  });
+  const shown = items.join();
+  if (trail.page !== current || trail.items.join() !== shown) {
+    const moved = trail.items.join() !== shown;
+    setTrail({
+      page: current,
+      items,
+      before: moved ? trail.items : trail.before,
+      direction: moved ? (current < trail.page ? -1 : 1) : trail.direction,
+    });
+  }
+
+  // A slot keeps its button, so after a step the focus may be on another page.
+  // It then follows the current one. That also rescues it from a slot that a
+  // smaller `count` removes.
+  const list = useRef<HTMLUListElement>(null);
+  const drawn = useRef(items);
+  useLayoutEffect(() => {
+    const before = drawn.current;
+    drawn.current = items;
+    const focused = document.activeElement;
+    if (!list.current?.contains(focused)) return;
+    const slot = Array.from(list.current.querySelectorAll('[data-slot]')).indexOf(focused!);
+    if (slot === -1 || before[slot] === items[slot]) return;
+    list.current
+      .querySelector<HTMLElement>('[data-slot][aria-current]')
+      ?.focus({ preventScroll: true });
+  });
+
+  // Every item is as wide as the next, 36px unless the numbers need more, and
+  // shrinks with the others when there is no room. A `count` with more or fewer
+  // digits changes the width, which motion-page-size eases.
+  const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
+  const sizes = {
+    '--pagination-item': `${width}rem`,
+    '--pagination-ratio': width / 2.25,
+  } as CSSProperties;
+
+  const item = 'h-auto w-(--pagination-item) max-w-full aspect-(--pagination-ratio)';
+  // The pill sits between the hover fills and the numbers.
+  const layered = cn(item, 'isolation-auto before:-z-20');
+
+  return (
+    <nav
+      aria-label="Pagination"
+      {...props}
+      className={cn('w-max max-w-full min-w-0', className)}
+    >
+      <ul
+        ref={list}
+        style={sizes}
+        // Translations run left to right; in RTL the pager runs the other way.
+        className="relative isolate flex items-center gap-1 motion-page-size rtl:[--pagination-direction:-1]"
+      >
+        <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
+          {/* Items of one width, so it only needs to know how many are before it. */}
+          <span
+            className="motion-page-pill rounded-full"
+            style={{ '--pagination-at': items.indexOf(current) + 1 } as CSSProperties}
+          >
+            <span
+              className={cn(
+                'block size-full rounded-full motion-state',
+                disabled
+                  ? 'bg-disabled-bg forced-colors:bg-[GrayText]'
+                  : 'bg-accent forced-colors:bg-[Highlight]',
+              )}
+            />
+          </span>
+        </li>
+        <li className="min-w-0">
+          <PaginationItem
+            type="previous"
+            aria-label={previousLabel}
+            className={layered}
+            disabled={disabled || current === 1}
+            onClick={() => go(current - 1)}
+          />
+        </li>
+        {/* The slots are keyed by their place: their content changes, and they
+            only join or leave when `count` or `siblingCount` does. */}
+        <TransitionList itemClassName={slotItem}>
+          {items.map((value, slot) => {
+            const gap = typeof value !== 'number';
+            return (
+              <PaginationItem
+                key={slot}
+                data-slot=""
+                aria-label={gap ? undefined : getPageLabel(value)}
+                aria-hidden={gap || undefined}
+                current={value === current}
+                disabled={disabled || gap}
+                focusableWhenDisabled={!gap}
+                className={cn(
+                  layered,
+                  'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
+                  'forced-colors:aria-[current=page]:bg-transparent',
+                  'forced-colors:aria-[current=page]:data-disabled:bg-transparent',
+                  // A slot on its way out keeps its last look, but the pill has
+                  // left it. Only the slot's own item: an app may make the whole
+                  // region around the pager inert.
+                  '[li[inert]>&]:overflow-clip [li[inert]>&]:text-text',
+                  gap && 'data-disabled:cursor-default',
+                  gap &&
+                    !disabled &&
+                    'data-disabled:text-text forced-colors:data-disabled:text-[CanvasText]',
+                )}
+                onClick={gap ? undefined : () => go(value)}
+              >
+                <SlotLabel
+                  slot={slot}
+                  items={items}
+                  before={trail.before}
+                  direction={trail.direction}
+                />
+              </PaginationItem>
+            );
+          })}
+        </TransitionList>
+        <li className="min-w-0">
+          <PaginationItem
+            type="next"
+            aria-label={nextLabel}
+            className={layered}
+            disabled={disabled || current === total}
+            onClick={() => go(current + 1)}
+          />
+        </li>
+      </ul>
+    </nav>
+  );
+}

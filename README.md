@@ -1,3 +1,110 @@
 # Lurt
 
-React UI library.
+A React UI library built on [Base UI](https://base-ui.com) and Tailwind CSS v4: accessible components with light and dark themes. What it contains is listed in the [changelog](CHANGELOG.md).
+
+## Install
+
+Lurt needs React 19. It is ESM only.
+
+```sh
+npm install lurt react react-dom
+# or: pnpm add lurt react react-dom
+# or: yarn add lurt react react-dom
+```
+
+Tailwind CSS is optional. If your app uses it, it needs to be version 4.3 or later.
+
+## Use
+
+Load the styles once, in one of two ways. With Tailwind CSS v4, so that your utilities share the theme (`bg-surface`, `text-text-muted`, …):
+
+```css
+@import 'tailwindcss';
+@import 'lurt/theme.css';
+@import 'lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
+```
+
+Without Tailwind, one compiled stylesheet with the fonts:
+
+```ts
+import 'lurt/styles.css';
+```
+
+```tsx
+import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from 'lurt';
+
+export function Rename() {
+  return (
+    <Modal type="form">
+      <ModalTrigger render={<Button variant="secondary" />}>Rename</ModalTrigger>
+      <ModalContent
+        title="Rename project"
+        actions={
+          <>
+            <ModalClose render={<Button variant="ghost" />}>Cancel</ModalClose>
+            <Button type="submit" form="rename">
+              Save
+            </Button>
+          </>
+        }
+      >
+        <form id="rename">
+          <TextField label="Name" name="name" required />
+        </form>
+      </ModalContent>
+    </Modal>
+  );
+}
+```
+
+State works controlled or uncontrolled, as in [Base UI](https://base-ui.com): `value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`. `className` is merged over the component's own classes, and `cn` does the same merge for yours.
+
+Toasts need a provider around the app:
+
+```tsx
+import { Button, ToastProvider, useToastManager } from 'lurt';
+
+function Save() {
+  const toasts = useToastManager();
+  return <Button onClick={() => toasts.add({ type: 'success', title: 'Saved' })}>Save</Button>;
+}
+
+export function App() {
+  return (
+    <ToastProvider>
+      <Save />
+    </ToastProvider>
+  );
+}
+```
+
+**Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
+
+**Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
+
+**Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
+
+## Develop
+
+The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`. Releases: `docs/releasing.md`.
+
+```sh
+pnpm install
+pnpm storybook        # http://localhost:6006
+pnpm test             # or pnpm test:watch
+pnpm typecheck
+pnpm e2e:changed      # while working: browser tests of what you changed, in Chromium
+pnpm e2e:all          # before a merge: all browser tests, in three browsers
+pnpm test:a11y        # axe on every story, light and dark
+pnpm build
+pnpm build-storybook
+pnpm check            # typecheck, test, build, package and Storybook checks
+pnpm test:consumer    # install the built package into throwaway apps
+pnpm tokens           # after docs/design/tokens changes
+```
+
+The browser tests need their browsers once per machine: `pnpm exec playwright install chromium firefox webkit`.
+
+## Licence
+
+[MIT](LICENSE). The bundled Inter and JetBrains Mono fonts are under the SIL Open Font License, included next to them.

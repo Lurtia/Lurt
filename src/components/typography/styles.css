@@ -1,0 +1,25 @@
+/* Typography keyframes and utilities. */
+
+/*
+ * A change of tone eases its colour, and a change of level, size or weight eases
+ * the type with it; nothing moves or resizes under reduced motion. The lines of
+ * a wrapped text still break where they break, a line at a time.
+ *
+ * :where keeps this weaker than any motion-* utility, so that a heading can be
+ * given one, such as motion-fade inside <Presence>.
+ */
+@utility motion-type {
+  :where(&) {
+    transition-property: color, font-size, line-height, letter-spacing, font-weight;
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-base), var(--lurt-duration-base),
+      var(--lurt-duration-base), var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(&) {
+      transition-property: color;
+    }
+  }
+}

@@ -1,0 +1,308 @@
+# 04 Layout
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Layout / Light" | 1200x2200 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Layout" | 105x39 | w=hug h=hug | color=text | "Layout" | font=Inter Semi Bold 32
+  - TEXT "Spacing, sizing, borders, breakpoints and grids. All values are variables. Radius lives on 01 Foundations." | 1104x17 | w=fixed h=hug | color=text-muted | "Spacing, sizing, borders, breakpoints and grids. All values are variables. Radius lives on 01 Foundations." | font=Inter Regular 14
+  - FRAME "Spacing" | 1104x201 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Spacing" | 67x21 | w=hug h=hug | color=text | "Spacing" | font=Inter Semi Bold 17
+    - TEXT "4 px base grid." | 1056x16 | w=fixed h=hug | color=text-muted | "4 px base grid." | font=Inter Regular 13
+    - FRAME "Spacing" | 1056x76 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "space/1" | 45x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 2x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/1" | 45x15 | w=hug h=hug | color=text | "space/1" | font=Inter Medium 12
+        - TEXT "2 px" | 23x13 | w=hug h=hug | color=text-muted | "2 px" | font=Inter Regular 11
+      - FRAME "space/2" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 4x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/2" | 47x15 | w=hug h=hug | color=text | "space/2" | font=Inter Medium 12
+        - TEXT "4 px" | 23x13 | w=hug h=hug | color=text-muted | "4 px" | font=Inter Regular 11
+      - FRAME "space/3" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 8x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/3" | 47x15 | w=hug h=hug | color=text | "space/3" | font=Inter Medium 12
+        - TEXT "8 px" | 23x13 | w=hug h=hug | color=text-muted | "8 px" | font=Inter Regular 11
+      - FRAME "space/4" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 12x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/4" | 47x15 | w=hug h=hug | color=text | "space/4" | font=Inter Medium 12
+        - TEXT "12 px" | 28x13 | w=hug h=hug | color=text-muted | "12 px" | font=Inter Regular 11
+      - FRAME "space/5" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 16x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/5" | 47x15 | w=hug h=hug | color=text | "space/5" | font=Inter Medium 12
+        - TEXT "16 px" | 28x13 | w=hug h=hug | color=text-muted | "16 px" | font=Inter Regular 11
+      - FRAME "space/6" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 20x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/6" | 47x15 | w=hug h=hug | color=text | "space/6" | font=Inter Medium 12
+        - TEXT "20 px" | 30x13 | w=hug h=hug | color=text-muted | "20 px" | font=Inter Regular 11
+      - FRAME "space/7" | 46x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 24x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/7" | 46x15 | w=hug h=hug | color=text | "space/7" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "space/8" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 32x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/8" | 47x15 | w=hug h=hug | color=text | "space/8" | font=Inter Medium 12
+        - TEXT "32 px" | 30x13 | w=hug h=hug | color=text-muted | "32 px" | font=Inter Regular 11
+      - FRAME "space/9" | 47x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 40x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/9" | 47x15 | w=hug h=hug | color=text | "space/9" | font=Inter Medium 12
+        - TEXT "40 px" | 30x13 | w=hug h=hug | color=text-muted | "40 px" | font=Inter Regular 11
+      - FRAME "space/10" | 53x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 48x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/10" | 53x15 | w=hug h=hug | color=text | "space/10" | font=Inter Medium 12
+        - TEXT "48 px" | 30x13 | w=hug h=hug | color=text-muted | "48 px" | font=Inter Regular 11
+      - FRAME "space/11" | 64x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 64x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/11" | 51x15 | w=hug h=hug | color=text | "space/11" | font=Inter Medium 12
+        - TEXT "64 px" | 30x13 | w=hug h=hug | color=text-muted | "64 px" | font=Inter Regular 11
+      - FRAME "space/12" | 80x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 80x32 | w=fixed h=fixed | radius=2 | fill=accent
+        - TEXT "space/12" | 52x15 | w=hug h=hug | color=text | "space/12" | font=Inter Medium 12
+        - TEXT "80 px" | 30x13 | w=hug h=hug | color=text-muted | "80 px" | font=Inter Regular 11
+  - FRAME "Control height" | 1104x225 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Control height" | 118x21 | w=hug h=hug | color=text | "Control height" | font=Inter Semi Bold 17
+    - TEXT "Buttons, inputs and selects share these heights." | 1056x16 | w=fixed h=hug | color=text-muted | "Buttons, inputs and selects share these heights." | font=Inter Regular 13
+    - FRAME "Control height" | 1056x100 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "control/2xs" | 110x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x24 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/2xs" | 66x15 | w=hug h=hug | color=text | "control/2xs" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "control/xs" | 110x72 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x28 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/xs" | 58x15 | w=hug h=hug | color=text | "control/xs" | font=Inter Medium 12
+        - TEXT "28 px" | 29x13 | w=hug h=hug | color=text-muted | "28 px" | font=Inter Regular 11
+      - FRAME "control/sm" | 110x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x32 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/sm" | 62x15 | w=hug h=hug | color=text | "control/sm" | font=Inter Medium 12
+        - TEXT "32 px" | 30x13 | w=hug h=hug | color=text-muted | "32 px" | font=Inter Regular 11
+      - FRAME "control/md" | 110x84 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x40 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/md" | 63x15 | w=hug h=hug | color=text | "control/md" | font=Inter Medium 12
+        - TEXT "40 px" | 30x13 | w=hug h=hug | color=text-muted | "40 px" | font=Inter Regular 11
+      - FRAME "control/lg" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/lg" | 56x15 | w=hug h=hug | color=text | "control/lg" | font=Inter Medium 12
+        - TEXT "48 px" | 30x13 | w=hug h=hug | color=text-muted | "48 px" | font=Inter Regular 11
+      - FRAME "control/xl" | 110x100 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x56 | w=fixed h=fixed | radius=999 | fill=accent-soft
+        - TEXT "control/xl" | 55x15 | w=hug h=hug | color=text | "control/xl" | font=Inter Medium 12
+        - TEXT "56 px" | 30x13 | w=hug h=hug | color=text-muted | "56 px" | font=Inter Regular 11
+  - FRAME "Icon size" | 1104x165 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Icon size" | 73x21 | w=hug h=hug | color=text | "Icon size" | font=Inter Semi Bold 17
+    - FRAME "Icon size" | 1056x76 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "icon-size/2xs" | 78x56 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 12x12 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/2xs" | 78x15 | w=hug h=hug | color=text | "icon-size/2xs" | font=Inter Medium 12
+        - TEXT "12 px" | 28x13 | w=hug h=hug | color=text-muted | "12 px" | font=Inter Regular 11
+      - FRAME "icon-size/xs" | 71x58 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 14x14 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/xs" | 71x15 | w=hug h=hug | color=text | "icon-size/xs" | font=Inter Medium 12
+        - TEXT "14 px" | 28x13 | w=hug h=hug | color=text-muted | "14 px" | font=Inter Regular 11
+      - FRAME "icon-size/sm" | 75x60 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 16x16 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/sm" | 75x15 | w=hug h=hug | color=text | "icon-size/sm" | font=Inter Medium 12
+        - TEXT "16 px" | 28x13 | w=hug h=hug | color=text-muted | "16 px" | font=Inter Regular 11
+      - FRAME "icon-size/md" | 76x64 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 20x20 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/md" | 76x15 | w=hug h=hug | color=text | "icon-size/md" | font=Inter Medium 12
+        - TEXT "20 px" | 30x13 | w=hug h=hug | color=text-muted | "20 px" | font=Inter Regular 11
+      - FRAME "icon-size/lg" | 68x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 24x24 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/lg" | 68x15 | w=hug h=hug | color=text | "icon-size/lg" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "icon-size/xl" | 67x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 32x32 | w=fixed h=fixed | radius=4 | fill=accent
+        - TEXT "icon-size/xl" | 67x15 | w=hug h=hug | color=text | "icon-size/xl" | font=Inter Medium 12
+        - TEXT "32 px" | 30x13 | w=hug h=hug | color=text-muted | "32 px" | font=Inter Regular 11
+  - FRAME "Avatar size" | 1104x205 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Avatar size" | 91x21 | w=hug h=hug | color=text | "Avatar size" | font=Inter Semi Bold 17
+    - FRAME "Avatar size" | 1056x116 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "avatar/xs" | 53x64 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 20x20 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/xs" | 53x15 | w=hug h=hug | color=text | "avatar/xs" | font=Inter Medium 12
+        - TEXT "20 px" | 30x13 | w=hug h=hug | color=text-muted | "20 px" | font=Inter Regular 11
+      - FRAME "avatar/sm" | 57x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 24x24 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/sm" | 57x15 | w=hug h=hug | color=text | "avatar/sm" | font=Inter Medium 12
+        - TEXT "24 px" | 30x13 | w=hug h=hug | color=text-muted | "24 px" | font=Inter Regular 11
+      - FRAME "avatar/md" | 59x76 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 32x32 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/md" | 59x15 | w=hug h=hug | color=text | "avatar/md" | font=Inter Medium 12
+        - TEXT "32 px" | 30x13 | w=hug h=hug | color=text-muted | "32 px" | font=Inter Regular 11
+      - FRAME "avatar/lg" | 51x84 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 40x40 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/lg" | 51x15 | w=hug h=hug | color=text | "avatar/lg" | font=Inter Medium 12
+        - TEXT "40 px" | 30x13 | w=hug h=hug | color=text-muted | "40 px" | font=Inter Regular 11
+      - FRAME "avatar/xl" | 56x100 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 56x56 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/xl" | 50x15 | w=hug h=hug | color=text | "avatar/xl" | font=Inter Medium 12
+        - TEXT "56 px" | 30x13 | w=hug h=hug | color=text-muted | "56 px" | font=Inter Regular 11
+      - FRAME "avatar/2xl" | 72x116 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - ELLIPSE "Ellipse" | 72x72 | w=fixed h=fixed | fill=accent-soft
+        - TEXT "avatar/2xl" | 57x15 | w=hug h=hug | color=text | "avatar/2xl" | font=Inter Medium 12
+        - TEXT "72 px" | 29x13 | w=hug h=hug | color=text-muted | "72 px" | font=Inter Regular 11
+  - FRAME "Border width" | 1104x181 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Border width" | 107x21 | w=hug h=hug | color=text | "Border width" | font=Inter Semi Bold 17
+    - FRAME "Border width" | 1056x92 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "border/none" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 0 inside
+        - TEXT "border/none" | 71x15 | w=hug h=hug | color=text | "border/none" | font=Inter Medium 12
+        - TEXT "0 px" | 23x13 | w=hug h=hug | color=text-muted | "0 px" | font=Inter Regular 11
+      - FRAME "border/thin" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 1 inside
+        - TEXT "border/thin" | 65x15 | w=hug h=hug | color=text | "border/thin" | font=Inter Medium 12
+        - TEXT "1 px" | 21x13 | w=hug h=hug | color=text-muted | "1 px" | font=Inter Regular 11
+      - FRAME "border/medium" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 1.5 inside
+        - TEXT "border/medium" | 89x15 | w=hug h=hug | color=text | "border/medium" | font=Inter Medium 12
+        - TEXT "1.5 px" | 30x13 | w=hug h=hug | color=text-muted | "1.5 px" | font=Inter Regular 11
+      - FRAME "border/thick" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 2 inside
+        - TEXT "border/thick" | 71x15 | w=hug h=hug | color=text | "border/thick" | font=Inter Medium 12
+        - TEXT "2 px" | 23x13 | w=hug h=hug | color=text-muted | "2 px" | font=Inter Regular 11
+      - FRAME "border/heavy" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 3 inside
+        - TEXT "border/heavy" | 77x15 | w=hug h=hug | color=text | "border/heavy" | font=Inter Medium 12
+        - TEXT "3 px" | 23x13 | w=hug h=hug | color=text-muted | "3 px" | font=Inter Regular 11
+      - FRAME "border/max" | 110x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 110x48 | w=fixed h=fixed | radius=8 | fill=surface-hover | stroke=accent 4 inside
+        - TEXT "border/max" | 67x15 | w=hug h=hug | color=text | "border/max" | font=Inter Medium 12
+        - TEXT "4 px" | 23x13 | w=hug h=hug | color=text-muted | "4 px" | font=Inter Regular 11
+  - FRAME "Breakpoints" | 1104x181 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Breakpoints" | 99x21 | w=hug h=hug | color=text | "Breakpoints" | font=Inter Semi Bold 17
+    - FRAME "Breakpoints" | 1056x92 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "breakpoint/xs" | 80x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 36x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/xs" | 80x15 | w=hug h=hug | color=text | "breakpoint/xs" | font=Inter Medium 12
+        - TEXT "360 px" | 37x13 | w=hug h=hug | color=text-muted | "360 px" | font=Inter Regular 11
+      - FRAME "breakpoint/sm" | 84x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 64x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/sm" | 84x15 | w=hug h=hug | color=text | "breakpoint/sm" | font=Inter Medium 12
+        - TEXT "640 px" | 37x13 | w=hug h=hug | color=text-muted | "640 px" | font=Inter Regular 11
+      - FRAME "breakpoint/md" | 85x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 77x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/md" | 85x15 | w=hug h=hug | color=text | "breakpoint/md" | font=Inter Medium 12
+        - TEXT "768 px" | 36x13 | w=hug h=hug | color=text-muted | "768 px" | font=Inter Regular 11
+      - FRAME "breakpoint/lg" | 102x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 102x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/lg" | 77x15 | w=hug h=hug | color=text | "breakpoint/lg" | font=Inter Medium 12
+        - TEXT "1024 px" | 42x13 | w=hug h=hug | color=text-muted | "1024 px" | font=Inter Regular 11
+      - FRAME "breakpoint/xl" | 128x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 128x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/xl" | 76x15 | w=hug h=hug | color=text | "breakpoint/xl" | font=Inter Medium 12
+        - TEXT "1280 px" | 41x13 | w=hug h=hug | color=text-muted | "1280 px" | font=Inter Regular 11
+      - FRAME "breakpoint/2xl" | 154x92 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 154x48 | w=fixed h=fixed | radius=6 | fill=accent-soft
+        - TEXT "breakpoint/2xl" | 84x15 | w=hug h=hug | color=text | "breakpoint/2xl" | font=Inter Medium 12
+        - TEXT "1536 px" | 42x13 | w=hug h=hug | color=text-muted | "1536 px" | font=Inter Regular 11
+  - FRAME "Containers" | 1104x157 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Containers" | 91x21 | w=hug h=hug | color=text | "Containers" | font=Inter Semi Bold 17
+    - FRAME "Containers" | 1056x68 | row gap=20 justify=MIN align=MAX wrap | w=fill h=hug
+      - FRAME "container/xs" | 72x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 48x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/xs" | 72x15 | w=hug h=hug | color=text | "container/xs" | font=Inter Medium 12
+        - TEXT "480 px" | 37x13 | w=hug h=hug | color=text-muted | "480 px" | font=Inter Regular 11
+      - FRAME "container/sm" | 76x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 64x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/sm" | 76x15 | w=hug h=hug | color=text | "container/sm" | font=Inter Medium 12
+        - TEXT "640 px" | 37x13 | w=hug h=hug | color=text-muted | "640 px" | font=Inter Regular 11
+      - FRAME "container/md" | 77x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 77x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/md" | 77x15 | w=hug h=hug | color=text | "container/md" | font=Inter Medium 12
+        - TEXT "768 px" | 36x13 | w=hug h=hug | color=text-muted | "768 px" | font=Inter Regular 11
+      - FRAME "container/lg" | 96x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 96x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/lg" | 69x15 | w=hug h=hug | color=text | "container/lg" | font=Inter Medium 12
+        - TEXT "960 px" | 37x13 | w=hug h=hug | color=text-muted | "960 px" | font=Inter Regular 11
+      - FRAME "container/xl" | 120x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 120x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/xl" | 68x15 | w=hug h=hug | color=text | "container/xl" | font=Inter Medium 12
+        - TEXT "1200 px" | 42x13 | w=hug h=hug | color=text-muted | "1200 px" | font=Inter Regular 11
+      - FRAME "container/2xl" | 144x68 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - RECTANGLE "Rectangle" | 144x24 | w=fixed h=fixed | radius=4 | fill=accent-soft
+        - TEXT "container/2xl" | 76x15 | w=hug h=hug | color=text | "container/2xl" | font=Inter Medium 12
+        - TEXT "1440 px" | 42x13 | w=hug h=hug | color=text-muted | "1440 px" | font=Inter Regular 11
+  - FRAME "Grids" | 1104x517 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Grids" | 45x21 | w=hug h=hug | color=text | "Grids" | font=Inter Semi Bold 17
+    - TEXT "Saved as grid styles." | 1056x16 | w=fixed h=hug | color=text-muted | "Saved as grid styles." | font=Inter Regular 13
+    - FRAME "Grids" | 1056x392 | row gap=24 justify=MIN align=MIN wrap | w=fill h=hug
+      - FRAME "grid/mobile" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=2 pad=4 4 4 4 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 76.5x132 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 76.5x132 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 76.5x132 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 76.5x132 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/mobile" | 66x15 | w=hug h=hug | color=text | "grid/mobile" | font=Inter Medium 12
+        - TEXT "4 columns · gutter 12 · margin 16" | 169x13 | w=hug h=hug | color=text-muted | "4 columns · gutter 12 · margin 16" | font=Inter Regular 11
+      - FRAME "grid/mobile-wide" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=2 pad=5 5 5 5 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 50x130 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/mobile-wide" | 99x15 | w=hug h=hug | color=text | "grid/mobile-wide" | font=Inter Medium 12
+        - TEXT "6 columns · gutter 12 · margin 20" | 171x13 | w=hug h=hug | color=text-muted | "6 columns · gutter 12 · margin 20" | font=Inter Regular 11
+      - FRAME "grid/tablet" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=2 pad=6 6 6 6 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 36.75x128 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/tablet" | 61x15 | w=hug h=hug | color=text | "grid/tablet" | font=Inter Medium 12
+        - TEXT "8 columns · gutter 16 · margin 24" | 171x13 | w=hug h=hug | color=text-muted | "8 columns · gutter 16 · margin 24" | font=Inter Regular 11
+      - FRAME "grid/desktop" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 21.67x124 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/desktop" | 74x15 | w=hug h=hug | color=text | "grid/desktop" | font=Inter Medium 12
+        - TEXT "12 columns · gutter 24 · margin 32" | 178x13 | w=hug h=hug | color=text-muted | "12 columns · gutter 24 · margin 32" | font=Inter Regular 11
+      - FRAME "grid/dashboard" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=2 pad=6 6 6 6 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 23.83x128 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/dashboard" | 89x15 | w=hug h=hug | color=text | "grid/dashboard" | font=Inter Medium 12
+        - TEXT "12 columns · gutter 16 · margin 24" | 176x13 | w=hug h=hug | color=text-muted | "12 columns · gutter 16 · margin 24" | font=Inter Regular 11
+      - FRAME "grid/wide" | 320x184 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "preview" | 320x140 | row gap=4 pad=12 12 12 12 justify=MIN align=MIN | w=fixed h=fixed | radius=8 | fill=surface-hover
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+          - RECTANGLE "Rectangle" | 14.75x116 | w=fill h=fill | fill=accent-soft
+        - TEXT "grid/wide" | 55x15 | w=hug h=hug | color=text | "grid/wide" | font=Inter Medium 12
+        - TEXT "16 columns · gutter 24 · margin 48" | 178x13 | w=hug h=hug | color=text-muted | "16 columns · gutter 24 · margin 48" | font=Inter Regular 11
