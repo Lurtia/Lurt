@@ -49,9 +49,27 @@ const partOf = {
   icon: part('> div > [aria-hidden]'),
   title: part('h3'),
   description: part('> div.text-text-muted'),
-  children: part('> div > .bg-row'),
-  action: part('> div > div > button'),
+  children: part('.bg-row'),
+  action: part('button'),
 };
+
+// Counts the layers that fade, by the part they are in.
+const watchFades = (page: Page) =>
+  page.evaluate(() => {
+    const faded = { title: 0, description: 0, icon: 0, children: 0, action: 0 };
+    Object.assign(window, { faded });
+    document.addEventListener('transitionrun', (event) => {
+      const target = event.target as Element;
+      if (event.propertyName !== 'opacity' || !target.matches('.motion-fade')) return;
+      if (target.closest('h3')) faded.title++;
+      else if (target.closest('[aria-hidden]')) faded.icon++;
+      else if (target.closest('.text-text-muted')) faded.description++;
+      else if (target.querySelector('button')) faded.action++;
+      else if (target.querySelector('.bg-row')) faded.children++;
+    });
+  });
+const fades = (page: Page) =>
+  page.evaluate(() => (window as unknown as { faded: Record<string, number> }).faded);
 
 test('is as high as drawn', async ({ page }) => {
   await openStory(page, story('variants'));
@@ -245,19 +263,30 @@ test('cross-fades new text and eases to its height', async ({ page }) => {
   for (let step = 0; step < 2; step++) {
     await expectSmooth(await recordMotion(page, { targets: parts, action: change }));
   }
-  // The old line fades out while the new one fades in.
-  await page.evaluate(() => {
-    const faded: EventTarget[] = [];
-    Object.assign(window, { faded });
-    document.addEventListener('transitionrun', (event) => {
-      const target = event.target as Element;
-      if (event.propertyName === 'opacity' && target.closest('h3')) faded.push(target);
-    });
-  });
+  // The old line fades out while the new one fades in: the title, which is plain
+  // text, and the description, which has elements among its words.
+  await watchFades(page);
   await change();
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as { faded: unknown[] }).faded.length))
-    .toBe(2);
+    .poll(() => fades(page))
+    .toEqual({ title: 2, description: 2, icon: 0, children: 0, action: 0 });
+});
+
+test('cross-fades a replaced icon, content and action in the same state', async ({ page }) => {
+  await openStory(page, story('parts-changing'));
+  await button(page, 'Toggle children').click();
+  await settle(page);
+  await watchFades(page);
+  const replace = () => button(page, 'Replace parts').click();
+  await replace();
+  await expect
+    .poll(() => fades(page))
+    .toEqual({ title: 0, description: 0, icon: 2, children: 2, action: 2 });
+  await settle(page);
+  // There and back: the new content is taller, and the old button narrower.
+  for (let step = 0; step < 2; step++) {
+    await expectSmooth(await recordMotion(page, { targets: parts, action: replace }));
+  }
 });
 
 test('only fades under reduced motion', async ({ page }) => {
