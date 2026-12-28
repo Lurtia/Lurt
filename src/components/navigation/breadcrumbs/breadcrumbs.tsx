@@ -30,14 +30,21 @@ export type BreadcrumbsProps = ComponentProps<'nav'>;
 /**
  * A trail of `Breadcrumb`s in a `nav` landmark. It wraps onto more lines where
  * it does not fit. Give each crumb a `key` that stays with its page, so that
- * only the crumbs that come and go are animated.
+ * only the crumbs that come and go are animated, and pass each one as a child
+ * of its own, not grouped in a fragment or a component.
  */
 export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps) {
   const trail = useRef<HTMLDivElement>(null);
   useTrailMotion(trail);
 
   return (
-    <nav aria-label="Breadcrumb" {...props} className={cn('w-fit max-w-full min-w-0', className)}>
+    <nav
+      aria-label="Breadcrumb"
+      {...props}
+      // Focused only once the trail has emptied around the focus, and drawn as
+      // nothing then.
+      className={cn('w-fit max-w-full min-w-0 outline-hidden', className)}
+    >
       <div
         ref={trail}
         className={cn(

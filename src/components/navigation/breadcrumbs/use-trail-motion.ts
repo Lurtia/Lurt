@@ -9,6 +9,7 @@ interface Place {
   start: number;
   top: number;
   width: number;
+  height: number;
 }
 
 const running = (animation?: Animation) =>
@@ -42,6 +43,8 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
     const parts = () => Array.from(list.querySelectorAll<HTMLElement>(':scope > li > div > *'));
 
     const places = new WeakMap<Element, Place>();
+    // What the hook took out of the layout, and so may put back.
+    const lifted = new WeakSet<Element>();
     const slides = new Map<HTMLElement, Animation>();
     // Pills easing to a new width of their own, such as a title that arrived.
     const stretches = new Map<HTMLElement, Animation>();
@@ -64,23 +67,44 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       const inner = element.getBoundingClientRect();
       const slide = slideOf(element);
       const start = direction() < 0 ? outer.right - inner.right : inner.left - outer.left;
+      // Rects are as drawn: a dialog that is still growing in, or a scaled
+      // preview, would have crumbs kept and slid at the wrong size.
+      const laidOut = sizeOf(list);
+      const scaleX = outer.width / laidOut.width || 1;
+      const scaleY = outer.height / laidOut.height || 1;
       return {
-        start: start - slide.x * direction(),
-        top: inner.top - outer.top - slide.y,
-        width: inner.width,
+        start: start / scaleX - slide.x * direction(),
+        top: (inner.top - outer.top) / scaleY - slide.y,
+        width: inner.width / scaleX,
+        height: inner.height / scaleY,
       };
+    };
+
+    /** Whether a crumb, or what holds the element, is on its way out. */
+    const isLeaving = (element: Element) => {
+      const leaving = element.closest('[data-ending-style]');
+      return leaving !== null && list.contains(leaving);
     };
 
     const record = () => {
       size = sizeOf(box);
       for (const element of [...items(), ...parts()]) {
-        if (!element.closest('[inert]')) places.set(element, place(element));
+        if (!isLeaving(element)) places.set(element, place(element));
       }
     };
 
+    const busy = () => [...resizes, ...stretches.values()].some(running);
     // Wrapping changes with the room there is, without a change to the crumbs.
+    // A trail that is not shown has no places: what was last seen is kept, and
+    // nothing moves from it when it is shown again with another path.
+    const hidden = () => box.checkVisibility?.() === false;
+    let unseen = hidden();
     const observer = new ResizeObserver(() => {
-      if (![...resizes, ...stretches.values()].some(running)) record();
+      if (hidden()) unseen = true;
+      else if (!busy()) {
+        unseen = false;
+        record();
+      }
     });
     observer.observe(box, { box: 'border-box' });
 
@@ -97,7 +121,7 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       // to remove blurs while it is still in place.
       queueMicrotask(() => {
         const stayed = element.isConnected && element.matches(focusable);
-        if (stayed && !element.closest('[inert]') && focused?.element === element) {
+        if (stayed && !isLeaving(element) && focused?.element === element) {
           if (element.ownerDocument.activeElement !== element) focused = null;
         }
       });
@@ -108,19 +132,21 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
     const keepFocus = () => {
       if (!focused) return;
       const { element, item } = focused;
-      const gone = !element.isConnected || Boolean(element.closest('[inert]'));
+      const gone = !element.isConnected || isLeaving(element);
       const unfocusable = !gone && !element.matches(focusable);
       const active = element.ownerDocument.activeElement;
       if (!(gone || unfocusable) || (active !== element && active !== element.ownerDocument.body)) {
         return;
       }
       // The same crumb if it stayed, else the current one, else the last.
-      const stayed = items().filter((li) => !li.hasAttribute('inert'));
+      const stayed = items().filter((li) => !li.hasAttribute('data-ending-style'));
       const crumb =
         stayed.find((li) => li === item) ??
         stayed.find((li) => li.querySelector('[aria-current]')) ??
         stayed.at(-1);
-      const target = crumb?.querySelector<HTMLElement>(':scope > div > :last-child');
+      // With no crumbs left, the landmark holds the focus.
+      const target =
+        crumb?.querySelector<HTMLElement>(':scope > div > :last-child') ?? box.parentElement;
       if (!target) return;
       if (!target.matches(focusable)) {
         target.tabIndex = -1;
@@ -135,15 +161,17 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
       // fades where it was and no longer takes up room.
       for (const item of [...items(), ...parts()]) {
         const at = places.get(item);
-        const leaving = item.hasAttribute('inert');
+        // Not `inert`, which a caller may set on a pill for good.
+        const leaving = item.hasAttribute('data-ending-style');
         if (leaving && at) {
+          lifted.add(item);
           item.style.position = 'absolute';
           item.style.insetInlineStart = `${at.start}px`;
           item.style.top = `${at.top}px`;
           // Kept, or it would rewrap as the trail narrows around it.
           item.style.width = `${at.width}px`;
           item.style.maxWidth = 'none';
-        } else if (!leaving && item.style.position) {
+        } else if (!leaving && lifted.delete(item)) {
           item.removeAttribute('style');
         }
       }
@@ -165,8 +193,25 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
         animation.cancel();
       }
       stretches.clear();
+      if (hidden()) {
+        unseen = true;
+        return;
+      }
       record();
-      if (typeof box.animate !== 'function' || prefersReducedMotion()) return;
+      const wasUnseen = unseen;
+      unseen = false;
+      if (wasUnseen || typeof box.animate !== 'function') return;
+
+      // The last crumb leaving is an exit, over when the crumbs are.
+      const emptied = items().every((li) => li.hasAttribute('data-ending-style'));
+      if (prefersReducedMotion()) {
+        // Nothing resizes, so an emptied trail holds its size while it fades.
+        if (emptied && drawn.width && drawn.height) {
+          const still = { width: `${drawn.width}px`, height: `${drawn.height}px` };
+          resizes = [box.animate([still, still], motionTiming(box, 'quick', 'standard'))];
+        }
+        return;
+      }
 
       const timing = motionTiming(box, 'base', 'standard');
       // Heading where it already was, the trail keeps its course; otherwise it
@@ -184,9 +229,10 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
         // Rounded up: a fraction short of the crumbs would wrap the last one.
         const width = `${Math.ceil(sizeOf(list).width)}px`;
         const still = { width, minWidth: width };
+        const boxTiming = emptied ? motionTiming(box, 'fast', 'exit') : timing;
         resizes = [
-          box.animate([frame(from), frame(size)], timing),
-          list.animate([still, still], timing),
+          box.animate([frame(from), frame(size)], boxTiming),
+          list.animate([still, still], boxTiming),
         ];
         if (onCourse) for (const animation of resizes) animation.currentTime = elapsed;
         origin = from;
@@ -194,7 +240,7 @@ export function useTrailMotion(ref: RefObject<HTMLElement | null>) {
 
       for (const [element, was] of before) {
         const now = places.get(element);
-        if (!was || !now || element.closest('[inert]')) continue;
+        if (!was || !now || isLeaving(element)) continue;
 
         // A pill whose label changed eases to its width. The margin keeps the
         // room it takes at the final size, so no line rewraps on the way; a
