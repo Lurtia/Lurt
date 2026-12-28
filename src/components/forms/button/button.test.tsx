@@ -28,6 +28,8 @@ describe('Button', () => {
   });
 
   it.each([
+    ['2xs', 'min-h-6', 'text-label-2xs'],
+    ['xs', 'min-h-7', 'text-label-xs'],
     ['sm', 'min-h-8', 'text-label-sm'],
     ['md', 'min-h-10', 'text-label-md'],
     ['lg', 'min-h-12', 'text-label-xl'],
@@ -44,6 +46,8 @@ describe('Button', () => {
     ['ghost', 'text-accent'],
     ['soft', 'bg-accent-soft'],
     ['danger', 'bg-danger'],
+    ['ghost-neutral', 'text-text-muted'],
+    ['ghost-danger', 'text-danger'],
   ] as const)('styles the %s variant', (variant, expected) => {
     render(<Button variant={variant}>Save</Button>);
     expect(screen.getByRole('button')).toHaveClass(expected, 'motion-state');

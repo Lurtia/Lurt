@@ -496,6 +496,14 @@
 @utility button-group {
   --button-group-outer: 16px;
 
+  &[data-size='2xs'] {
+    --button-group-outer: 12px;
+  }
+
+  &[data-size='xs'] {
+    --button-group-outer: 14px;
+  }
+
   &[data-size='md'] {
     --button-group-outer: 20px;
   }

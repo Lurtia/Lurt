@@ -21,9 +21,16 @@ export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
   Named & {
     /** Merged with the button's classes; a conflicting class wins over the built-in one. */
     className?: string;
-    /** @default 'primary' */
+    /**
+     * `ghost` is accent-coloured; `ghost-neutral` and `ghost-danger` are the same
+     * without a fill, in the muted text colour and in the danger colour.
+     * @default 'primary'
+     */
     variant?: ButtonVariant;
-    /** @default 'sm' */
+    /**
+     * 24, 28, 32, 40 or 48px square.
+     * @default 'sm'
+     */
     size?: ButtonSize;
     /**
      * Swaps the icon for a spinner and ignores clicks. Stays focusable.

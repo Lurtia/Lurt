@@ -68,6 +68,25 @@ export const buttonVariantStyles = {
     accentFocus,
     surfaceFocus,
   ],
+  // Not in Figma: ghosts for actions that should not draw the eye, such as a
+  // toolbar, and for destructive ones that are not the main action.
+  'ghost-neutral': [
+    'text-text-muted',
+    'not-data-disabled:hover:bg-surface-hover not-data-disabled:hover:text-text',
+    'not-data-disabled:active:bg-surface-pressed not-data-disabled:active:text-text',
+    'data-disabled:not-data-loading:text-disabled-text',
+    accentFocus,
+    surfaceFocus,
+  ],
+  'ghost-danger': [
+    'text-danger',
+    'not-data-disabled:hover:bg-danger-soft not-data-disabled:hover:text-danger-hover',
+    'not-data-disabled:active:bg-[color-mix(in_srgb,var(--lurt-danger-soft),var(--lurt-danger)_10%)]',
+    'not-data-disabled:active:text-danger-pressed',
+    'data-disabled:not-data-loading:text-disabled-text',
+    'focus-visible:shadow-focus-danger',
+    surfaceFocus,
+  ],
   soft: [
     'bg-accent-soft text-accent',
     tintedHover,
@@ -85,11 +104,13 @@ export const buttonVariantStyles = {
 
 /** The colour and emphasis of a button. */
 export type ButtonVariant = keyof typeof buttonVariantStyles;
-/** 32, 40 or 48px high. */
-export type ButtonSize = 'sm' | 'md' | 'lg';
+/** 24, 28, 32, 40 or 48px high. */
+export type ButtonSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
 /** A square that holds one icon or spinner, so any child gets the specified size. */
 export const iconSlot: Record<ButtonSize, string> = {
+  '2xs': 'grid size-3 shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-3',
+  xs: 'grid size-3.5 shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-3.5',
   sm: 'grid size-4 shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-4',
   md: 'grid size-4 shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-4',
   lg: 'grid size-5 shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-5',
