@@ -892,6 +892,22 @@ describe('TagsInput in a Form', () => {
     });
   });
 
+  it.each(['onSubmit', 'onBlur'] as const)(
+    'drops an error that was there before any send, validating %s',
+    async (validationMode) => {
+      const errors = { topics: 'Not those.' };
+      const user = userEvent.setup();
+      render(
+        <LurtForm errors={errors} validationMode={validationMode}>
+          <TagsInput label="Topics" name="topics" defaultValue={['a', 'b']} />
+        </LurtForm>,
+      );
+      expect(screen.getByText('Not those.')).toBeInTheDocument();
+      await user.click(x('b'));
+      await waitFor(() => expect(screen.queryByText('Not those.')).not.toBeInTheDocument());
+    },
+  );
+
   it('is not satisfied, when required, by text that is not a tag', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const user = userEvent.setup();

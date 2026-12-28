@@ -512,7 +512,7 @@ test('submits, requires and resets in a form', async ({ page }) => {
   // Left in the input, and taken on the way to the button.
   await box.fill('Web');
   await save.click();
-  await expect(page.locator('output')).toHaveText('Design, Web');
+  await expect(page.locator('output').filter({ visible: true })).toHaveText('Design, Web');
 
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(page.locator('[data-slot=tag]')).toHaveCount(0);
@@ -526,7 +526,9 @@ test('joins a Field, which names it, turns it off and submits it', async ({ page
   await box.fill('Web');
   await box.press('Enter');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('output')).toHaveText('Design, Research, Web');
+  await expect(page.locator('output').filter({ visible: true })).toHaveText(
+    'Design, Research, Web',
+  );
   await page.getByRole('button', { name: 'Disable' }).click();
   await expect(box).toBeDisabled();
   await expect(x(page, 'Design')).toBeDisabled();

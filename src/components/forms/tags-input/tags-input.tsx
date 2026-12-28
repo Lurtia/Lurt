@@ -159,10 +159,11 @@ const nameless = ({ name, ...props }: ComponentProps<'input'>) => (
 const Drops = ({ name, tags }: { name: string; tags: string }) => (
   <Field.Root name={name} disabled render={<span hidden />}>
     {/* Without `autoFocus`, which means nothing here and does not survive hydration. */}
+    {/* An `output`: Base UI reads its `validity`, and no selector takes it for an input. */}
     <Field.Control
       value={tags}
       onValueChange={() => {}}
-      render={({ autoFocus, ...props }) => <span {...props} />}
+      render={({ autoFocus, ...props }) => <output {...props} />}
     />
   </Field.Root>
 );
