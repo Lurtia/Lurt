@@ -26,6 +26,7 @@ export function OptionRows({
   shown,
   render,
   ghost,
+  headingClassName = groupLabel,
 }: {
   sections: Section[];
   /** Whether the search keeps the option. */
@@ -34,6 +35,8 @@ export function OptionRows({
   render: (option: SelectOption) => ReactNode;
   /** A picture of the option, for while it leaves. */
   ghost: (option: SelectOption) => ReactNode;
+  /** The look of a group's heading. @default that of a select menu */
+  headingClassName?: string;
 }) {
   const next = toRows(sections);
   const [kept, setKept] = useState(next);
@@ -73,7 +76,7 @@ export function OptionRows({
       };
       if (item === undefined) {
         const heading = (
-          <div aria-hidden className={groupLabel}>
+          <div aria-hidden className={headingClassName}>
             {group}
           </div>
         );
