@@ -8,7 +8,7 @@ Read [design/rules.md](design/rules.md), then the component's page in [design/co
 |---|---|
 | `forms` | 08 Buttons (done), 09 Inputs, 10 Select, 11 Checkbox, 12 Radio, 13 Switch, 28 OTP input, 29 Number input, 31 Date picker, 32 Slider, 43 Combobox, 45 File upload, 49 Time picker, 57 Color picker, 58 Rating |
 | `overlays` | 21 Tooltip, 24 Modal, 30 Menu, 37 Popover, 38 Drawer, 47 Command palette |
-| `navigation` | 17 Tabs, 18 Breadcrumbs, 19 Pagination, 20 Sidebar, 40 Navbar, 41 Bottom navigation, 42 Drawer layout, 44 Segmented control, 46 Stepper, 60 Link |
+| `navigation` | 17 Tabs, 18 Breadcrumbs, 19 Pagination, 20 Sidebar, 40 Navbar, 41 Bottom navigation, 42 Drawer layout, 44 Segmented control, 46 Stepper, 60 Link, 78 Navigation menu |
 | `data` | 14 Avatar, 15 Badge, 16 Card, 25 Table, 26 Divider, 27 Keyboard key, 39 Accordion, 48 Stats and charts, 50 List, 51 Filters and bulk actions, 52 Timeline, 54 Chat, 55 Tree view, 56 Kanban, 59 Carousel, 61 Code block, 63 Pricing |
 | `feedback` | 22 Alert, 23 Toast, 33 Progress, 34 Spinner, 35 Skeleton, 36 Empty state, 53 Notification center, 62 Banner |
 | `typography` | 81 Text and Heading |
