@@ -491,3 +491,25 @@ test.describe('touch', () => {
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('dots of their own colour', () => {
+  const dot = (tag: string) => `${id(tag)} [data-slot=label-dot]`;
+
+  test('are painted in it, grey when disabled, and slide out and in', async ({ page }) => {
+    await openStory(page, 'data-tag--custom-dot');
+    await settle(page);
+    await expect(page.locator(dot('Design'))).toHaveCSS('background-color', 'rgb(217, 70, 239)');
+    await expect(page.locator(dot('Design'))).toHaveCSS('width', '6px');
+    await expect(page.locator(dot('Design'))).toHaveCSS('height', '6px');
+    const text = await page.locator(id('disabled')).evaluate((tag) => getComputedStyle(tag).color);
+    await expect(page.locator(dot('disabled'))).toHaveCSS('background-color', text);
+    for (const count of [0, 1]) {
+      await smooth(
+        page,
+        { first: id('Design'), second: id('Backend'), slot: `${id('Design')} > [aria-hidden]` },
+        () => page.getByRole('button', { name: 'Show colours' }).click(),
+      );
+      await expect(page.locator(dot('Design'))).toHaveCount(count);
+    }
+  });
+});
