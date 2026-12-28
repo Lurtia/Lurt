@@ -11,17 +11,33 @@ export function useScrollTabStop() {
     if (!box || typeof ResizeObserver !== 'function') return;
 
     const update = () => {
+      // Growing to fit what is in it: it does not scroll, it only is not there yet.
+      if (box.hasAttribute('data-resizing')) return;
       if (box.scrollHeight > box.clientHeight) box.setAttribute('tabindex', '0');
-      else box.removeAttribute('tabindex');
+      // Taking it from a box that has focus would drop the focus on <body>.
+      else if (box !== box.ownerDocument.activeElement) box.removeAttribute('tabindex');
     };
     const resize = new ResizeObserver(update);
     resize.observe(box);
     const mutation = new MutationObserver(update);
-    mutation.observe(box, { subtree: true, childList: true, characterData: true });
+    mutation.observe(box, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'open', 'data-resizing'],
+    });
+    // What grows inside without changing a node: a panel opening, an image.
+    box.addEventListener('transitionend', update);
+    box.addEventListener('load', update, true);
+    box.addEventListener('blur', update);
 
     return () => {
       resize.disconnect();
       mutation.disconnect();
+      box.removeEventListener('transitionend', update);
+      box.removeEventListener('load', update, true);
+      box.removeEventListener('blur', update);
     };
   }, []);
 }
