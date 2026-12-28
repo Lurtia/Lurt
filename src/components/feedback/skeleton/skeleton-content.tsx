@@ -57,7 +57,13 @@ export function SkeletonContent({
     if (!loading || !box || !root || !active || !box.contains(active)) return;
     if (!root.hasAttribute('tabindex')) {
       root.setAttribute('tabindex', '-1');
-      root.addEventListener('blur', () => root.removeAttribute('tabindex'), { once: true });
+      const release = () => {
+        // Only the window lost focus: this element still has it, and would lose it.
+        if (root.ownerDocument.activeElement === root) return;
+        root.removeAttribute('tabindex');
+        root.removeEventListener('blur', release);
+      };
+      root.addEventListener('blur', release);
     }
     // Stays, so that the focus ring fades out as well as in.
     root.setAttribute('data-focus-held', '');

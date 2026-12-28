@@ -239,9 +239,11 @@ test('keeps focus when what had it starts loading again', async ({ page }) => {
   await expect(region).toBeFocused();
   await settle(page);
   await expect(region).toBeFocused();
+  // What a browser sends when its window loses focus: the element keeps it.
+  await region.dispatchEvent('blur');
+  await expect(region).toBeFocused();
+  // Leaving it, as this does, takes it out of the focus order again.
   await expectFocusVisible(region);
-  // Leaving it takes it out of the focus order again.
-  await finish(page);
   await expect(region).not.toHaveAttribute('tabindex');
 });
 
