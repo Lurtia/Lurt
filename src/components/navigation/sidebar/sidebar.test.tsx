@@ -653,6 +653,22 @@ describe('Sidebar with nested items', () => {
     expect(link('Sync')).toBeVisible();
   });
 
+  it('names the nested list after an item with an id of its own', () => {
+    render(
+      <Sidebar aria-label="Workspace">
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem id="web" defaultOpen items={<SidebarItem>Sync</SidebarItem>}>
+              Web
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>,
+    );
+    expect(button('Web')).toHaveAttribute('id', 'web');
+    expect(screen.getByRole('list', { name: 'Web' })).toBeInTheDocument();
+  });
+
   it('does not open a disabled item', async () => {
     render(
       <Sidebar aria-label="Workspace">

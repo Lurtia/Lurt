@@ -715,6 +715,8 @@ export function SidebarItem({
   const parent = useContext(SidebarBranchContext);
   const depth = parent?.depth ?? 0;
   const id = useId();
+  // Its own id, when it is given one, is what names the nested list.
+  const itemId = props.id ?? `${id}-item`;
   const key = value ?? href ?? (typeof children === 'string' ? children : id);
   const active = selected === key;
   const tag = href !== undefined && !disabled ? 'a' : 'button';
@@ -798,7 +800,7 @@ export function SidebarItem({
       {
         ...(tag === 'a' ? { href } : { type: 'button', disabled }),
         ...(branch && {
-          id: `${id}-item`,
+          id: itemId,
           // What focus goes back to when the nested items close around it.
           ...(ownToggle && { 'data-slot': 'collapsible-trigger' }),
           ...(rowToggle && disabled && { 'aria-expanded': shown }),
@@ -1047,7 +1049,7 @@ export function SidebarItem({
             {/* Kept while closed: it says whether the current page is inside. */}
             <CollapsiblePanel keepMounted className="pt-(--entry-gap)">
               <ul
-                aria-labelledby={`${id}-item`}
+                aria-labelledby={itemId}
                 className="flex flex-col gap-(--entry-gap) motion-sidebar-gap"
               >
                 <SidebarEntries>{unwrapFragments(items)}</SidebarEntries>
