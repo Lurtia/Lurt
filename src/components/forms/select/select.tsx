@@ -113,7 +113,8 @@ function OptionContent({
   }
   return (
     <>
-      <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
+      {/* The picked option turns medium by degrees. */}
+      <span className="min-w-0 flex-1 wrap-anywhere motion-weight">{item.label}</span>
       <span aria-hidden className="size-4 shrink-0 motion-swap" data-inactive={!selected || undefined}>
         <Check className="size-4" />
       </span>

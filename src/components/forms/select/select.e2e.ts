@@ -360,6 +360,19 @@ test.describe('motion', () => {
     expect(new Set(left).size).toBeGreaterThan(1);
   });
 
+  test('an option picked from outside turns medium by degrees', async ({ page }) => {
+    await openStory(page, 'forms-select--motion');
+    await openMenu(page, combobox(page));
+    await slow(page);
+    const label = page.getByRole('option', { name: 'Banana' }).locator('span').first();
+    for (const weight of ['500', '400']) {
+      const frames = await framesOf(label, 'font-weight', toggle(page, 'value'));
+      expect(new Set(frames).size).toBeGreaterThan(4);
+      await settle(page);
+      await expect(label).toHaveCSS('font-weight', weight);
+    }
+  });
+
   for (const story of ['motion', 'motion-search']) {
     test(`${story}: options that come and go fold in and out`, async ({ page }) => {
       await openStory(page, `forms-select--${story}`);
