@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -226,6 +226,29 @@ describe('Slider', () => {
         </Field>,
       );
       expect(thumb()).toBeDisabled();
+    });
+
+    it('is disabled by a fieldset around it, as long as that lasts', async () => {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 100, 28),
+      );
+      const onValueChange = vi.fn();
+      const example = (disabled: boolean) => (
+        <fieldset disabled={disabled}>
+          <Slider label="Volume" defaultValue={50} onValueChange={onValueChange} />
+        </fieldset>
+      );
+      const { rerender } = render(example(true));
+      // The track is no form control, which the fieldset would disable by itself.
+      const track = () => document.querySelector('[data-slider-fill]')!.parentElement!;
+      const press = () => fireEvent.pointerDown(track(), { button: 0, clientX: 80, clientY: 14 });
+      press();
+      expect(onValueChange).not.toHaveBeenCalled();
+      rerender(example(false));
+      await vi.waitFor(() => expect(track()).not.toHaveAttribute('data-disabled'));
+      press();
+      expect(onValueChange).toHaveBeenCalledOnce();
+      vi.restoreAllMocks();
     });
   });
 

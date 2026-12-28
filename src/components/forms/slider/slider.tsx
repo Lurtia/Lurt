@@ -1,9 +1,10 @@
 'use client';
 
 import { Slider as BaseSlider } from '@base-ui/react/slider';
-import { useContext, useId, useState, type ReactNode, type Ref } from 'react';
+import { useCallback, useContext, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel } from '../field/field-styles';
 import { InField } from '../field/in-field';
@@ -109,7 +110,7 @@ export function Slider<Picked extends Value = number>({
   defaultValue,
   onValueChange,
   onValueCommitted,
-  disabled,
+  disabled: disabledProp = false,
   ref,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -124,7 +125,18 @@ export function Slider<Picked extends Value = number>({
   const [ownValue, setOwnValue] = useState(initial);
   const value = (valueProp ?? ownValue) as Picked;
   const range = Array.isArray(value);
-  const setInput = useFormReset(undefined, () => setOwnValue(initial()));
+  const input = useRef<HTMLInputElement | null>(null);
+  const resetRef = useFormReset(undefined, () => setOwnValue(initial()));
+  const setInput = useCallback(
+    (element: HTMLInputElement | null) => {
+      input.current = element;
+      resetRef(element);
+    },
+    [resetRef],
+  );
+  // The browser turns only the inputs off: the track and the thumbs would still move.
+  const inFieldset = useFieldsetDisabled(input);
+  const disabled = disabledProp || inFieldset;
 
   // A drag is followed at once; anything else glides.
   const [following, setFollowing] = useState(false);
@@ -159,7 +171,7 @@ export function Slider<Picked extends Value = number>({
         max={max}
         step={step}
         value={value}
-        disabled={disabled ?? false}
+        disabled={disabled}
         data-following={following ? '' : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
