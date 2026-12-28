@@ -326,3 +326,70 @@
     }
   }
 }
+
+/* The members of a button group (77): a pill on the outside, half the height of
+   the size, and 6px corners between. The guards and markers Base UI puts next to
+   an open trigger, hidden inputs and a copy that is folding away are not
+   members; use-member-motion leaves out the same. */
+@utility button-group {
+  --button-group-outer: 16px;
+
+  &[data-size='md'] {
+    --button-group-outer: 20px;
+  }
+
+  &[data-size='lg'] {
+    --button-group-outer: 24px;
+  }
+
+  > :nth-child(
+    n of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+  ) {
+    border-radius: 6px;
+  }
+
+  > :nth-child(
+    1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+  ) {
+    border-start-start-radius: var(--button-group-outer);
+  }
+
+  > :nth-last-child(
+    1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+  ) {
+    border-end-end-radius: var(--button-group-outer);
+  }
+
+  &[data-layout='horizontal']
+    > :nth-child(
+      1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+    ) {
+    border-end-start-radius: var(--button-group-outer);
+  }
+
+  &[data-layout='horizontal']
+    > :nth-last-child(
+      1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+    ) {
+    border-start-end-radius: var(--button-group-outer);
+  }
+
+  &[data-layout='vertical']
+    > :nth-child(
+      1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+    ) {
+    border-start-end-radius: var(--button-group-outer);
+  }
+
+  &[data-layout='vertical']
+    > :nth-last-child(
+      1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
+    ) {
+    border-end-start-radius: var(--button-group-outer);
+  }
+
+  /* The focus ring is drawn over the neighbours, not under the later one. */
+  > :focus-visible {
+    z-index: 1;
+  }
+}
