@@ -246,6 +246,13 @@ test.describe('motion', () => {
     }
   });
 
+  test('a fieldset disables and enables its boxes gradually', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--fieldset');
+    for (const name of ['Enable', 'Disable']) {
+      expectGradual(await film(page, () => page.getByRole('button', { name }).click()));
+    }
+  });
+
   test('the box of a multiple select draws and retracts its mark', async ({ page }) => {
     await openStory(page, 'forms-select--menu-types');
     await page.getByRole('combobox').last().click();
@@ -328,6 +335,22 @@ test.describe('keyboard and focus', () => {
 });
 
 test.describe('forms', () => {
+  test('a disabled fieldset keeps its boxes from being changed', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--fieldset');
+    const push = page.getByRole('checkbox', { name: 'Push' });
+    await expect(push).toBeDisabled();
+    await push.click({ force: true });
+    await page.getByText('Push').click({ force: true });
+    await push.focus();
+    await page.keyboard.press('Space');
+    await expect(push).not.toBeChecked();
+
+    await page.getByRole('button', { name: 'Enable' }).click();
+    await expect(push).toBeEnabled();
+    await push.click();
+    await expect(push).toBeChecked();
+  });
+
   test('required blocks the form and reset restores both boxes', async ({ page }) => {
     await openStory(page, 'forms-checkbox--form');
     const terms = page.getByRole('checkbox', { name: 'I accept the terms' });

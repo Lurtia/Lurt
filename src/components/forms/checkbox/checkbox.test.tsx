@@ -336,6 +336,35 @@ describe('Checkbox', () => {
       expect(box()).not.toBeChecked();
     });
 
+    it('is disabled by a disabled fieldset around it, as long as that lasts', async () => {
+      const onCheckedChange = vi.fn();
+      const form = (disabled: boolean) => (
+        <fieldset disabled={disabled}>
+          <legend>
+            <Checkbox label="All" />
+          </legend>
+          <fieldset>
+            <Checkbox label="Terms" onCheckedChange={onCheckedChange} />
+          </fieldset>
+        </fieldset>
+      );
+      const { rerender } = render(form(true));
+      const [all, terms] = screen.getAllByRole('checkbox');
+      expect(terms).toHaveAttribute('aria-disabled', 'true');
+      // What is in the legend stays usable.
+      expect(all).not.toHaveAttribute('aria-disabled');
+
+      await userEvent.click(terms!);
+      await userEvent.click(screen.getByText('Terms'));
+      expect(terms).not.toBeChecked();
+      expect(onCheckedChange).not.toHaveBeenCalled();
+
+      rerender(form(false));
+      await waitFor(() => expect(terms).not.toHaveAttribute('aria-disabled'));
+      await userEvent.click(terms!);
+      expect(terms).toBeChecked();
+    });
+
     it('blocks a required box that is not checked', async () => {
       render(
         <form data-testid="form">

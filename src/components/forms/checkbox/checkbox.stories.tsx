@@ -141,6 +141,25 @@ export const Motion: Story = {
   },
 };
 
+/** A disabled `<fieldset>` disables the boxes in it, as it does native ones. */
+export const Fieldset: Story = {
+  render: function Render() {
+    const [disabled, setDisabled] = useState(true);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <fieldset disabled={disabled} className="flex flex-col items-start gap-4">
+          <legend className="mb-3 text-body-md-semibold">Notifications</legend>
+          <Checkbox size="md" label="Email" description="A summary every morning." defaultChecked />
+          <Checkbox size="md" label="Push" />
+        </fieldset>
+        <Button size="sm" variant="soft" onClick={() => setDisabled(!disabled)}>
+          {disabled ? 'Enable' : 'Disable'}
+        </Button>
+      </div>
+    );
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col items-start gap-4">

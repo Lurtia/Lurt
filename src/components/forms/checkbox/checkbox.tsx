@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { cn } from '../../../lib/cn';
 import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
 import { checkboxBox, CheckboxMark, checkboxSizes, type CheckboxSize } from './checkbox-box';
+import { useFieldsetDisabled } from './use-fieldset-disabled';
 import { useFormReset } from './use-form-reset';
 
 /**
@@ -37,11 +38,13 @@ export function Checkbox({
   defaultChecked = false,
   onCheckedChange,
   inputRef,
+  disabled,
   ...props
 }: CheckboxProps) {
   // Held here rather than by Base UI, which does not hear a form reset.
   const [uncontrolled, setUncontrolled] = useState(defaultChecked);
   const input = useFormReset(inputRef, () => setUncontrolled(defaultChecked));
+  const inFieldset = useFieldsetDisabled(input);
 
   return (
     <Choice className={className} label={label} description={description}>
@@ -49,6 +52,7 @@ export function Checkbox({
         <BaseCheckbox.Root
           {...props}
           {...choiceAria(aria, props)}
+          disabled={disabled || inFieldset}
           checked={checked ?? uncontrolled}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);
