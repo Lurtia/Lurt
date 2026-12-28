@@ -245,6 +245,11 @@ export function Carousel({
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const state = gesture.current;
     if (!state || event.pointerId !== state.pointer) return;
+    // Let go outside, before it was a drag and the pointer was captured.
+    if (!state.dragging && event.buttons === 0) {
+      gesture.current = null;
+      return;
+    }
     const element = event.currentTarget;
     const dx = event.clientX - state.x;
     if (!state.dragging) {
@@ -288,9 +293,10 @@ export function Carousel({
     else if (distance < -slack && (distance < -enough || speed < -0.4)) goTo(index - 1);
   };
 
-  // A neighbour in view takes no pointer of its own, so the press lands here.
+  // A neighbour in view takes no pointer of its own, so the press lands here. Not
+  // one on what is in the slide shown: made with a key it has no place.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (type !== 'peek') return;
+    if (type !== 'peek' || event.target !== event.currentTarget) return;
     const shown = event.currentTarget.querySelector(':scope > [data-current]');
     const box = shown?.getBoundingClientRect();
     if (!box) return;
@@ -369,8 +375,9 @@ export function Carousel({
           onPointerUp={(event) => release(event, true)}
           onPointerCancel={(event) => release(event, false)}
           onClickCapture={(event) => {
-            // The end of a drag is no press.
-            if (!dragged.current) return;
+            // The end of a drag is no press. A key is one (no detail), also after
+            // the drag of a finger, which ends with no click.
+            if (!dragged.current || event.detail === 0) return;
             dragged.current = false;
             event.preventDefault();
             event.stopPropagation();

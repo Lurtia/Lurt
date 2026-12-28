@@ -233,6 +233,15 @@ describe('Carousel', () => {
     expect(onKeyDown).toHaveBeenCalledOnce();
   });
 
+  it('stays where it is when something in the slide shown is pressed', () => {
+    render(<Example type="peek" defaultValue={1} />);
+    // As a key presses it: with no place, so left of the slide.
+    fireEvent.click(screen.getByRole('link', { name: 'Read Two' }), { clientX: -1 });
+    expect(current()).toContain('Two');
+    fireEvent.click(viewport(), { clientX: -1 });
+    expect(current()).toContain('One');
+  });
+
   it('swipes a trackpad one slide at a time', () => {
     vi.useFakeTimers();
     render(<Example />);

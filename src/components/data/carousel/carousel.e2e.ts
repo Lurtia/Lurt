@@ -162,6 +162,20 @@ test('presses nothing at the end of a drag, and follows a link pressed', async (
   expect(page.url()).toContain('#start');
 });
 
+test('forgets a press that is let go outside', async ({ page }) => {
+  await openStory(page, playground);
+  const area = await box(viewport(page));
+  const y = area.y + 50;
+  await page.mouse.move(area.x + area.width - 3, y);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width + 3, y);
+  await page.mouse.up();
+  await page.mouse.move(area.x + 200, y);
+  await page.mouse.move(area.x + 100, y);
+  await expect(viewport(page)).not.toHaveAttribute('data-dragging');
+  expect(await left(page, 1)).toBe(0);
+});
+
 test('swipes with a trackpad', async ({ page }) => {
   await openStory(page, playground);
   await viewport(page).hover();
