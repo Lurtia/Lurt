@@ -338,7 +338,19 @@ test.describe('forced colours', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
   test.use(emulate.forcedColors);
 
-  // The focus ring here is left to the fix shared by every control.
+  test('shows focus from the keyboard', async ({ page }) => {
+    await openStory(page, 'forms-switch--playground', { forcedColors: true });
+    const element = page.getByRole('switch');
+    await tabTo(page, element);
+    // Off, then on, where the ring sits against a highlighted track.
+    for (const on of [false, true]) {
+      await expect(element).toBeChecked({ checked: on });
+      await settle(page);
+      await expectFocusVisible(element);
+      await page.keyboard.press(' ');
+    }
+  });
+
   test('keeps the track, thumb and state visible', async ({ page }) => {
     await openStory(page, 'forms-switch--motion', { forcedColors: true, reducedMotion: true });
     const lg = control(page, 'lg');
