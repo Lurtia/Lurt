@@ -20,6 +20,7 @@ import {
 
 import { usePresence, type TransitionStatus } from '../../../lib/presence';
 import { mergeEntries, type Entry } from '../transition-list';
+import { closedPanelSelector } from './sidebar-branch';
 
 export interface SidebarEntryState {
   /** For the li of an item, or the box of a group. */
@@ -31,7 +32,7 @@ export interface SidebarEntryState {
 
 export const SidebarEntryContext = createContext<SidebarEntryState | null>(null);
 
-const controls = 'li > a[href], li > button:not(:disabled)';
+const controls = '[data-sidebar-row] > a[href], [data-sidebar-row] > button:not(:disabled)';
 
 /** An item or a group on its way out. */
 export const leavingSelector = 'li[data-ending-style], [data-sidebar-section][data-ending-style]';
@@ -42,7 +43,7 @@ function passFocusOn(leaving: HTMLElement) {
   const sidebar = leaving.closest('[data-sidebar]');
   if (!sidebar) return;
   const staying = [...sidebar.querySelectorAll<HTMLElement>(controls)].filter(
-    (control) => !control.closest(leavingSelector),
+    (control) => !control.closest(leavingSelector) && !control.closest(closedPanelSelector),
   );
   const after = staying.find(
     (control) => leaving.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,

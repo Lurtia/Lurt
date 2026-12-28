@@ -78,6 +78,22 @@ export function App() {
 }
 ```
 
+**Markdown and the editors.** `CodeBlock` and `MarkdownEditor` come with the rest and need nothing more. `Markdown` and `RichTextEditor` have entries of their own, and their dependencies are optional peers: add them only if you import that entry.
+
+```tsx
+import { Markdown } from '@lurtia/lurt/markdown';
+import { RichTextEditor } from '@lurtia/lurt/rich-text-editor';
+```
+
+```sh
+# @lurtia/lurt/markdown
+npm install react-markdown remark-gfm
+# @lurtia/lurt/rich-text-editor
+npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/markdown @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image
+```
+
+The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
+
 **Dark theme.** The theme follows the system. To pick one, put `class="dark"` or `class="light"` (or `data-theme`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Your own look.** Colours, corners and spacing are CSS variables: `:root { --lurt-primary-color: #0f766e; }` recolours every component. See [theming](docs/theming.md).

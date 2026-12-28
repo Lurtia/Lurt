@@ -359,6 +359,34 @@
   }
 }
 
+/* A row of a SortableList: how it lifts and settles, and how the others make
+   room. The one under a pointer follows it as it is. */
+@utility sortable-item {
+  transition:
+    background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+    box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+    border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+
+  [data-sorting] > &:not([data-lifted]),
+  [data-sorting='keyboard'] > & {
+    transition:
+      background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+      box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+      border-radius var(--lurt-duration-quick) var(--lurt-ease-standard),
+      translate var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sorting] > &:not([data-lifted]),
+    [data-sorting='keyboard'] > & {
+      transition:
+        background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+        box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+        border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+    }
+  }
+}
+
 /* The colour of a series of a chart, from the --chart-color set on the mark.
    Forced colours would drop it: the mark takes a system colour instead. */
 @utility chart-mark {
@@ -511,5 +539,59 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition-property: opacity;
+  }
+}
+
+/* A slide of a carousel: all of them share a cell, each pushed --slide-offset
+   places from the one shown, and by --carousel-drag in a drag, which it follows
+   at once. Under reduced motion nothing travels: stacked slides cross-fade. */
+@utility motion-carousel-slide {
+  grid-area: 1 / 1;
+  translate: calc(
+      var(--slide-offset, 0) * var(--carousel-direction, 1) * (100% + --spacing(3)) +
+        var(--carousel-drag, 0px)
+    )
+    0;
+  transition-property: translate, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    pointer-events: none;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  [data-dragging] > & {
+    transition-property: opacity, visibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    [data-carousel-stacked] > & {
+      translate: var(--carousel-drag, 0px) 0;
+    }
+
+    [data-carousel-stacked] > &:not([data-current]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* A dot or a bar of a carousel, which widens and colours when its slide is shown. */
+@utility motion-carousel-mark {
+  transition-property: width, background-color, filter;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, filter;
   }
 }

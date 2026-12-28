@@ -32,6 +32,8 @@ src/components/<group>/
     index.ts          the public exports
 ```
 
+A component with a heavy dependency does not join `src/index.ts`: it gets an entry of its own, such as `src/markdown.ts`, listed in `tsdown.config.ts` and in the `exports` of `package.json`, and its dependencies are optional peers. `pnpm check:package` fails if the main entry reaches one.
+
 ## API
 
 - File names in `kebab-case`, components in `PascalCase`. Prop names follow the Figma properties (`variant`, `size`), values in lower case; defaults are the Figma defaults.
