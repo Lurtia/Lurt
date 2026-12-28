@@ -66,29 +66,26 @@ export function TagRowItems({ entries }: { entries: ReturnType<typeof useTagRow>
 
 /**
  * The end of the row, with the input. It is as wide as `sizer`, so that the
- * input moves to a new line when its text does not fit the last one.
+ * input moves to a new line when its text does not fit the last one. `leading`
+ * stands before the text and moves with it.
  */
 export function TagRowField({
   className,
   sizer,
   sizerClassName,
+  leading,
   children,
 }: {
   className?: string;
   sizer: ReactNode;
   sizerClassName?: string | undefined;
+  /** Give it, or nothing, always or never: the input would mount again. */
+  leading?: ReactNode;
   children: ReactNode;
 }) {
-  return (
-    <div
-      data-tag-item=""
-      data-tag-key="input"
-      data-tags-field=""
-      className={cn(
-        'grid max-w-full min-w-1 flex-auto grid-cols-[minmax(0,1fr)] overflow-clip',
-        className,
-      )}
-    >
+  const stack = 'grid grid-cols-[minmax(0,1fr)]';
+  const text = (
+    <>
       <span
         aria-hidden
         data-tags-sizer=""
@@ -100,6 +97,27 @@ export function TagRowField({
         {sizer}
       </span>
       {children}
+    </>
+  );
+  return (
+    <div
+      data-tag-item=""
+      data-tag-key="input"
+      data-tags-field=""
+      className={cn(
+        'max-w-full min-w-1 flex-auto overflow-clip',
+        leading === undefined ? stack : 'flex',
+        className,
+      )}
+    >
+      {leading === undefined ? (
+        text
+      ) : (
+        <>
+          {leading}
+          <div className={cn(stack, 'min-w-0 flex-1')}>{text}</div>
+        </>
+      )}
     </div>
   );
 }

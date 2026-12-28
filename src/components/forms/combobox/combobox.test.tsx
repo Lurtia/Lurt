@@ -803,3 +803,82 @@ describe('Combobox turned off for a while', () => {
     expect(screen.getByRole('button', { name: 'Remove Apple' })).toBeEnabled();
   });
 });
+
+describe('Combobox with something before its labels', () => {
+  const mark = (name: string) => <span data-testid={`mark-${name}`}>{name[0]}</span>;
+  const people = ['Anna', 'Marek', 'Ola'].map((label) => ({
+    value: label.toLowerCase(),
+    label,
+    leading: mark(label.toLowerCase()),
+  }));
+  /** What leads the chips that are there, in their order. */
+  const inChips = () =>
+    [...document.querySelectorAll('[data-tag-value]:not([data-leaving]) [data-slot=tag]')].map(
+      (chip) => chip.querySelector('[data-testid]')?.getAttribute('data-testid') ?? null,
+    );
+  /** What leads the text of the input. */
+  const inInput = () =>
+    document
+      .querySelector('[data-combobox-leading]:not([data-ending-style]) [data-testid]')
+      ?.getAttribute('data-testid') ?? null;
+
+  it('shows it in the menu, hidden from the name of the option', async () => {
+    const { user } = setup({ options: people, onCreate: () => {} });
+    await user.click(input());
+    expect(
+      within(option('Marek')).getByTestId('mark-marek').closest('[data-leading]'),
+    ).toHaveAttribute('aria-hidden', 'true');
+    await expectNoA11yViolations();
+  });
+
+  it('shows it in the chips, which keep their names', async () => {
+    const { user } = setup({ options: people, defaultValue: ['anna'] });
+    expect(inChips()).toEqual(['mark-anna']);
+    expect(screen.getByRole('button', { name: 'Remove Anna' })).toBeInTheDocument();
+    expect(input()).toHaveAccessibleDescription('Anna');
+    await user.click(input());
+    await user.click(option('Ola'));
+    expect(inChips()).toEqual(['mark-anna', 'mark-ola']);
+  });
+
+  it('follows a change of it, and keeps it for a pick whose option has gone', () => {
+    const view = (options: typeof people) => (
+      <Combobox label="People" options={options} value={['anna']} />
+    );
+    const { rerender } = render(view(people));
+    rerender(view([{ ...people[0]!, leading: mark('other') }]));
+    expect(inChips()).toEqual(['mark-other']);
+    rerender(view([]));
+    // As first seen: what is gone cannot change.
+    expect(inChips()).toEqual(['mark-anna']);
+  });
+
+  it('gives a chip the room once its option arrives', () => {
+    const view = (options: typeof people) => (
+      <Combobox label="People" options={options} value={['anna']} />
+    );
+    const { rerender } = render(view([]));
+    expect(inChips()).toEqual([null]);
+    rerender(view(people));
+    expect(inChips()).toEqual(['mark-anna']);
+  });
+
+  it('shows that of a single pick before the text, but not before a search', async () => {
+    const user = userEvent.setup();
+    render(<Combobox label="Assignee" options={people} multiple={false} defaultValue="anna" />);
+    expect(inInput()).toBe('mark-anna');
+    expect(input()).toHaveValue('Anna');
+    await user.clear(input());
+    await user.type(input(), 'Ol');
+    await waitFor(() => expect(inInput()).toBeNull());
+    await user.click(option('Ola'));
+    expect(input()).toHaveValue('Ola');
+    await waitFor(() => expect(inInput()).toBe('mark-ola'));
+  });
+
+  it('leaves the row as it was for options without any', () => {
+    const { container } = render(<Combobox label="People" options={options} multiple={false} />);
+    expect(container.querySelector('[data-combobox-leading]')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-leading]')).not.toBeInTheDocument();
+  });
+});

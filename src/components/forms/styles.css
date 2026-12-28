@@ -939,6 +939,23 @@
   }
 }
 
+/* The thumb and the fill of a slider (32): they glide to a value that a key or a
+   press on the track picks, and follow a drag of a fine slider at once. Without
+   motion they jump. The fill's colour changes with the field's state. */
+@utility slider-position {
+  transition-property: inset-inline-start, width, background-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  [data-following] & {
+    transition-property: background-color;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
+
 /* The document of the RichTextEditor, which is Tiptap's DOM and not ours to put
    classes on. It reads as the Markdown component draws the same text. */
 @utility rich-text {

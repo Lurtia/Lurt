@@ -646,3 +646,64 @@ describe('rows of the list', () => {
     expect(keys([group(x!), a!], [group(x!, y!)])).toEqual(['G', 'x', 'y', 'a!']);
   });
 });
+
+describe('Select with something before its labels', () => {
+  const dot = (name: string) => <span data-testid={`dot-${name}`}>{name[0]}</span>;
+  const statuses: SelectOptions = [
+    { value: 'todo', label: 'To do', leading: dot('todo') },
+    { value: 'done', label: 'Done', leading: dot('done') },
+    { value: 'none', label: 'No status' },
+  ];
+  const status = () => screen.getByRole('combobox', { name: 'Status' });
+  const inTrigger = () =>
+    [...status().querySelectorAll('[data-text]:not([data-ending-style]) [data-testid]')].map(
+      (element) => element.getAttribute('data-testid'),
+    );
+
+  it('shows it in the menu, hidden from the name of the option', async () => {
+    const user = userEvent.setup();
+    render(<Select label="Status" options={statuses} />);
+    await user.click(status());
+    const done = await screen.findByRole('option', { name: 'Done' });
+    expect(within(done).getByTestId('dot-done').closest('[data-leading]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    // A row without one keeps the room, so that the labels line up.
+    const none = screen.getByRole('option', { name: 'No status' });
+    expect(none.querySelector('[data-leading]')).toBeEmptyDOMElement();
+    await expectNoA11yViolations();
+  });
+
+  it('shows that of the picked option in the trigger', async () => {
+    const user = userEvent.setup();
+    render(<Select label="Status" options={statuses} defaultValue="todo" />);
+    expect(inTrigger()).toEqual(['dot-todo']);
+    await user.click(status());
+    await user.click(await screen.findByRole('option', { name: 'Done' }));
+    await waitFor(() => expect(inTrigger()).toEqual(['dot-done']));
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+    await user.click(status());
+    await user.click(await screen.findByRole('option', { name: 'No status' }));
+    await waitFor(() => expect(inTrigger()).toEqual([]));
+    expect(status()).toHaveTextContent('No status');
+  });
+
+  it('shows one before each of several picks', () => {
+    render(<Select label="Status" options={statuses} multiple defaultValue={['todo', 'done']} />);
+    expect(inTrigger()).toEqual(['dot-todo', 'dot-done']);
+  });
+
+  it('keeps it through a search', async () => {
+    const user = userEvent.setup();
+    render(<Select label="Status" options={statuses} searchable />);
+    await user.click(status());
+    await user.type(await screen.findByRole('searchbox', { name: 'Search…' }), 'don');
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'To do' })).not.toBeInTheDocument(),
+    );
+    expect(
+      within(screen.getByRole('option', { name: 'Done' })).getByTestId('dot-done'),
+    ).toBeInTheDocument();
+  });
+});
