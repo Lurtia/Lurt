@@ -1,3 +1,10 @@
+export {
+  NativeTable,
+  NativeTableBody,
+  NativeTableHead,
+  type NativeTableHeadProps,
+  type NativeTableProps,
+} from './native-table';
 export { Table, TableBody, TableHeader, type TableBodyProps, type TableProps } from './table';
 export {
   TableContainer,

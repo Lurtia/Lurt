@@ -2,7 +2,7 @@
 
 import { Button } from '@base-ui/react/button';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
-import { useContext, type ReactNode } from 'react';
+import { useContext, type MouseEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { TableContext, type TableSort } from './table-context';
@@ -23,7 +23,29 @@ export function SortButton({
   children: ReactNode;
 }) {
   const { sort, setSort } = useContext(TableContext);
-  const direction = sort?.column === column ? sort.direction : 'none';
+  return (
+    <SortHeaderButton
+      direction={sort?.column === column ? sort.direction : 'none'}
+      align={align}
+      onClick={() => setSort(nextSort(sort, column))}
+    >
+      {children}
+    </SortHeaderButton>
+  );
+}
+
+/** The look of a sort header, without the table's own sorting. */
+export function SortHeaderButton({
+  direction,
+  align,
+  onClick,
+  children,
+}: {
+  direction: TableSort['direction'] | 'none';
+  align: 'start' | 'end';
+  onClick: (event: MouseEvent<HTMLElement>) => void;
+  children: ReactNode;
+}) {
   return (
     <Button
       className={cn(
@@ -35,7 +57,7 @@ export function SortButton({
         direction === 'none' ? 'text-text-muted' : 'text-text',
         align === 'end' && 'justify-end',
       )}
-      onClick={() => setSort(nextSort(sort, column))}
+      onClick={onClick}
     >
       <span className="truncate">{children}</span>
       {/* The three icons share a spot and cross-fade. */}

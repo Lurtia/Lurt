@@ -62,7 +62,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Radio, SegmentedControl | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
-| Table | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
+| Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
 | Card | a link or button when interactive, otherwise no role |
 | Alert | [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) |
 | Toast | [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) / status live region |
