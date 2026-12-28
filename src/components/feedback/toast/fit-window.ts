@@ -39,3 +39,17 @@ export function outOfRoom(
   const same = out.size === before.size && [...out].every((id) => before.has(id));
   return same ? before : out;
 }
+
+/**
+ * A message too long for the window scrolls in its toast: with the wheel, the
+ * keyboard or a finger, which then drags the text rather than the toast.
+ */
+export function markScrolling(box: HTMLElement) {
+  for (const text of box.querySelectorAll<HTMLElement>('[data-message] > span > :not([inert])')) {
+    const scrolls = text.scrollHeight > text.clientHeight + 1;
+    text.toggleAttribute('data-scrolls', scrolls);
+    text.toggleAttribute('data-base-ui-swipe-ignore', scrolls);
+    if (scrolls) text.tabIndex = 0;
+    else text.removeAttribute('tabindex');
+  }
+}

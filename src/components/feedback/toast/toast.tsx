@@ -19,7 +19,7 @@ import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
-import { outOfRoom } from './fit-window';
+import { markScrolling, outOfRoom } from './fit-window';
 import { KeepMoving } from './keep-moving';
 import { ToastBody, toastMessage, toastRow, toastTitle, type ToastTone } from './toast-card';
 
@@ -89,6 +89,16 @@ const swapping = cn(
   '[&>[inert]]:translate-y-(--lurt-toast-shift,0px)',
 );
 
+// A message stops short of the height of the window: 1rem at each end, the
+// padding of the card and a title of two lines (see markScrolling).
+const scrolling = cn(
+  '[&>*]:max-h-[calc(100dvh-6rem)] [&>[data-scrolls]]:overflow-y-auto',
+  '[&>[data-scrolls]]:overscroll-contain',
+  // An outline, which forced colours keep.
+  '[&>:focus-visible]:outline-2 [&>:focus-visible]:outline-solid',
+  '[&>:focus-visible]:outline-(--lurt-shadow-focus-accent)',
+);
+
 /** A whole line that comes or goes with an update, in its own row of the text. */
 const line = [
   'col-start-1 motion-fade [&[inert]]:absolute [&[inert]]:inset-x-0',
@@ -143,7 +153,10 @@ function ToastList({
     const box = viewport.current;
     const view = box?.ownerDocument.defaultView;
     if (!box || !view) return;
-    const fit = () => setWaiting((before) => outOfRoom(toasts, box, top, before));
+    const fit = () => {
+      markScrolling(box);
+      setWaiting((before) => outOfRoom(toasts, box, top, before));
+    };
     fit();
     view.addEventListener('resize', fit);
     return () => view.removeEventListener('resize', fit);
@@ -252,10 +265,11 @@ function ToastList({
             <Presence present={hasDescription}>
               <Toast.Description
                 id={descriptionId}
+                data-message
                 className={cn(toastMessage, line, 'row-start-2', hasTitle && 'mt-0.5')}
               >
                 <Crossfade
-                  className={swapping}
+                  className={cn(swapping, scrolling)}
                   swapKey={textKey(toast.description, toast.updateKey)}
                 >
                   {toast.description}
