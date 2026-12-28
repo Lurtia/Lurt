@@ -83,23 +83,22 @@ export async function storiesOf(page: Page, title: string): Promise<StoryEntry[]
  * transition begins.
  */
 export async function settle(page: Page) {
-  await page.waitForFunction(
-    () =>
-      new Promise<boolean>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve(
-              !document.querySelector('[data-starting-style]') &&
-                document
-                  .getAnimations()
-                  .every(
-                    (animation) =>
-                      animation.playState !== 'running' ||
-                      animation.effect?.getComputedTiming().endTime === Infinity,
-                  ),
-            );
-          });
-        });
-      }),
-  );
+  type Watched = Window & { __lurtQuiet?: number };
+  await page.evaluate(() => void delete (window as Watched).__lurtQuiet);
+  // Polled once a frame. The predicate must not return a promise, which would
+  // count as true at once.
+  await page.waitForFunction(() => {
+    const watched = window as Watched;
+    const quiet =
+      !document.querySelector('[data-starting-style]') &&
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== 'running' ||
+            animation.effect?.getComputedTiming().endTime === Infinity,
+        );
+    watched.__lurtQuiet = quiet ? (watched.__lurtQuiet ?? 0) + 1 : 0;
+    return watched.__lurtQuiet > 2;
+  });
 }

@@ -12,6 +12,7 @@ import {
   openStory,
   pressTab,
   recordMotion,
+  settle,
   storiesOf,
   tabTo,
   test,
@@ -51,6 +52,16 @@ function slowFrames(page: Page) {
     requestAnimationFrame(busy);
   });
 }
+
+test('settle waits for a transition that is about to start', async ({ page }) => {
+  await page.setContent(fixture(`${slide} :root { --lurt-duration-base: 500ms; }`));
+  await page.evaluate(() => {
+    requestAnimationFrame(() => document.getElementById('box')!.classList.add('go'));
+  });
+  await settle(page);
+  const x = () => page.locator('#box').evaluate((box) => box.getBoundingClientRect().x);
+  expect(await x()).toBe(250);
+});
 
 test.describe('motion recorder', () => {
   test('passes a transition and records its frames', async ({ page }) => {
