@@ -1,7 +1,7 @@
 'use client';
 
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { ChevronDown, Minus, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react';
 import {
   createContext,
   useContext,
@@ -129,6 +129,12 @@ const triggerStyles: Record<AccordionVariant, string> = {
 const disabledIcon =
   'group-data-disabled/trigger:text-disabled-text forced-colors:group-data-disabled/trigger:text-[GrayText]';
 
+/** Either chevron of a tile: muted, accent while open. */
+const chevron = cn(
+  'text-text-muted motion-state group-data-panel-open/trigger:not-group-data-disabled/trigger:text-accent',
+  disabledIcon,
+);
+
 export interface AccordionItemProps extends Omit<BaseAccordion.Item.Props, 'className' | 'title'> {
   /** Added to the item's own classes. */
   className?: string;
@@ -160,35 +166,46 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         >
           <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
           {variant === 'tiles' ? (
-            <ChevronDown
+            // The chevron turns over. With reduced motion, where nothing turns,
+            // one pointing up fades in over it instead.
+            <span
               aria-hidden
-              className={cn(
-                'size-[18px] shrink-0 text-text-muted motion-state group-data-panel-open/trigger:rotate-180 group-data-panel-open/trigger:not-group-data-disabled/trigger:text-accent',
-                disabledIcon,
-              )}
-            />
+              className="grid size-[18px] shrink-0 *:col-start-1 *:row-start-1 *:size-[18px]"
+            >
+              <ChevronDown
+                className={cn(
+                  chevron,
+                  'motion-safe:group-data-panel-open/trigger:rotate-180 motion-reduce:group-data-panel-open/trigger:opacity-0',
+                )}
+              />
+              <ChevronUp
+                className={cn(
+                  chevron,
+                  'opacity-0 group-data-panel-open/trigger:opacity-100 motion-safe:hidden',
+                )}
+              />
+            </span>
           ) : (
-            // Plus and minus cross-fade in one spot. They scale through
-            // `transform`, which motion-swap transitions.
+            // Plus and minus cross-fade in one spot.
             <span
               aria-hidden
               className="grid size-[18px] shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-[18px]"
             >
               <span
                 className={cn(
-                  'text-text-muted motion-swap group-data-panel-open/trigger:opacity-0 motion-safe:group-data-panel-open/trigger:transform-[scale(0.6)]',
+                  'text-text-muted motion-swap group-data-panel-open/trigger:opacity-0 motion-safe:group-data-panel-open/trigger:scale-60',
                   disabledIcon,
                 )}
               >
-                <Plus />
+                <Plus className="motion-state" />
               </span>
               <span
                 className={cn(
-                  'text-accent opacity-0 motion-swap group-data-panel-open/trigger:opacity-100 motion-safe:transform-[scale(0.6)] motion-safe:group-data-panel-open/trigger:transform-[scale(1)]',
+                  'text-accent opacity-0 motion-swap group-data-panel-open/trigger:opacity-100 motion-safe:scale-60 motion-safe:group-data-panel-open/trigger:scale-100',
                   disabledIcon,
                 )}
               >
-                <Minus />
+                <Minus className="motion-state" />
               </span>
             </span>
           )}
@@ -208,7 +225,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
       >
         <div
           className={cn(
-            'text-body-md wrap-anywhere empty:hidden',
+            'text-body-md wrap-anywhere motion-state empty:hidden',
             variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-3.5',
           )}
         >
