@@ -96,6 +96,53 @@ export function enterSegment(element: HTMLElement, state: GroupState) {
   void element.animate([from ?? folded(group), to], timing).finished.then(release, () => {});
 }
 
+/** The label a segment last showed, and the width it needed for it. */
+export interface Label {
+  text: string;
+  width: number;
+}
+
+const resizing = new WeakMap<Element, { animation: Animation; release: () => void }>();
+
+/**
+ * Call after every render of a segment: a new label eases it from the width it
+ * had to the one it needs now. Returns what to pass in next time.
+ */
+export function easeLabel(element: HTMLElement, last: Label | undefined): Label {
+  const text = element.textContent ?? '';
+  const running = resizing.get(element);
+  if (!last || last.text === text) {
+    // Part of the way through a change its width says nothing.
+    const moving = running || element.dataset.moving !== undefined;
+    return { text, width: last && moving ? last.width : element.offsetWidth };
+  }
+  const from = running ? element.offsetWidth : last.width;
+  running?.animation.cancel();
+  running?.release();
+  resizing.delete(element);
+  const width = element.offsetWidth;
+  // A segment that is still joining is measured by its own animation.
+  // No width before means it was in a hidden panel: there is nothing to ease from.
+  const eases = from > 0 && width !== from && element.dataset.moving === undefined;
+  if (eases && canMove(element) && !prefersReducedMotion()) {
+    const to = boxOf(element);
+    const release = hold(element);
+    const animation = element.animate(
+      [{ ...to, minWidth: '0px', width: `${from}px` }, to],
+      motionTiming(element, 'base', 'standard'),
+    );
+    resizing.set(element, { animation, release });
+    void animation.finished.then(
+      () => {
+        resizing.delete(element);
+        release();
+      },
+      () => {},
+    );
+  }
+  return { text, width };
+}
+
 /**
  * Call while a segment that is being removed is still in place. A copy that
  * cannot be reached takes its spot, folds and fades away; the radio itself is

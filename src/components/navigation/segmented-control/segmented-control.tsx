@@ -19,7 +19,13 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
-import { enterSegment, leaveSegment, type GroupState } from './segment-motion';
+import {
+  easeLabel,
+  enterSegment,
+  leaveSegment,
+  type GroupState,
+  type Label,
+} from './segment-motion';
 import { useSegmentPill } from './use-segment-pill';
 
 /** Segments are 24, 32 or 40px high. */
@@ -201,6 +207,13 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
 
   const ref = useRef<HTMLElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current as HTMLButtonElement, []);
+  // Before the effect below, so that a new segment is measured before it starts
+  // to grow.
+  const label = useRef<Label | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (ref.current) label.current = easeLabel(ref.current, label.current);
+  });
+
   // Joining and leaving are animated. Removed while focused, focus goes on to
   // the group's tab stop, not the page.
   const joined = useRef(false);
@@ -234,7 +247,7 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
         'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[20px]',
         'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
-        // Clips the label while the segment grows or folds.
+        // Clips the label while the segment changes width.
         'data-moving:overflow-clip',
         // The track is a tinted fill, where surface-hover does not show.
         'before:absolute before:inset-0 before:-z-20 before:rounded-[20px] before:motion-state',
