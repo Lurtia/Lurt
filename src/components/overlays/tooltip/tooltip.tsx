@@ -152,13 +152,17 @@ export function Tooltip({
   }, [isOpen, popupId]);
 
   // The trigger's own description stays; the tooltip's is added while it is open.
-  const described =
-    isValidElement<{ 'aria-describedby'?: string }>(children) && children.props['aria-describedby']
+  // What an element says about itself wins over the trigger, `undefined`
+  // included, so a description it names at all is merged on the element.
+  const describing =
+    isValidElement<{ 'aria-describedby'?: string }>(children) &&
+    'aria-describedby' in children.props
       ? children
       : undefined;
   const describedBy =
-    [described?.props['aria-describedby'], isOpen ? popupId : undefined].filter(Boolean).join(' ') ||
-    undefined;
+    [describing?.props['aria-describedby'], isOpen && !disabled ? popupId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <BaseTooltip.Root
@@ -179,7 +183,9 @@ export function Tooltip({
         ref={triggerRef}
         // The element's own props win over the trigger's, so merge there.
         render={
-          described ? cloneElement(described, { 'aria-describedby': describedBy }) : children
+          describing
+            ? cloneElement(describing, { 'aria-describedby': describedBy })
+            : children
         }
         delay={delay}
         closeDelay={closeDelay}

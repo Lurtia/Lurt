@@ -83,6 +83,19 @@ describe('Tooltip', () => {
     expect(trigger()).toHaveAccessibleDescription('Public link Copy the link');
   });
 
+  it('describes a trigger whose own description is undefined', async () => {
+    render(
+      <Tooltip label="Copy the link">
+        <button type="button" aria-describedby={undefined}>
+          Copy
+        </button>
+      </Tooltip>,
+    );
+    await userEvent.tab();
+    await screen.findByRole('tooltip');
+    expect(trigger()).toHaveAccessibleDescription('Copy the link');
+  });
+
   it('keeps the ref and the handlers of the trigger', async () => {
     const ref = createRef<HTMLButtonElement>();
     const onFocus = vi.fn();
@@ -184,6 +197,12 @@ describe('Tooltip', () => {
     await userEvent.keyboard('{Enter}');
     expect(tooltip()).not.toBeInTheDocument();
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('does not point at a bubble it keeps from opening', async () => {
+    render(<Example open disabled />);
+    await gone();
+    expect(trigger()).not.toHaveAttribute('aria-describedby');
   });
 
   it.each(['', null, undefined, false])('does not open with the label %o', async (label) => {
