@@ -20,7 +20,9 @@ export interface CardProps extends useRender.ComponentProps<'div'> {
   /**
    * Makes the whole card one control, with hover, press and focus states: a
    * button, or a link with `render={<a href="…" />}`. Do not put other controls
-   * inside it.
+   * inside it. To open a dialog or a menu from a card, give the card to the
+   * trigger (`<ModalTrigger render={<Card interactive />}>`), not the trigger
+   * to the card, which cannot tell that it becomes a button.
    * @default false
    */
   interactive?: boolean;
