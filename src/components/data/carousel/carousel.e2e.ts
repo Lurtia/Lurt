@@ -231,6 +231,24 @@ test('has 24px targets that show keyboard focus', async ({ page, browserName }) 
   await expectTargetSize(pick(page, 1));
 });
 
+test('cuts off no focus ring and no shadow of its controls', async ({ page }) => {
+  for (const story of [playground, peek]) {
+    await openStory(page, story);
+    const clipped = await region(page)
+      .locator('button')
+      .evaluateAll((buttons) =>
+        buttons.some((button) => {
+          for (let box = button.parentElement; box; box = box.parentElement) {
+            if (box.hasAttribute('data-carousel')) return false;
+            if (getComputedStyle(box).overflow !== 'visible') return true;
+          }
+          return false;
+        }),
+      );
+    expect(clipped).toBe(false);
+  }
+});
+
 test('mirrors right to left', async ({ page }) => {
   await openStory(page, playground, { dir: 'rtl' });
   expect(await left(page, 2)).toBe(-372);

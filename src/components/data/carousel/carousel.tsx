@@ -424,13 +424,14 @@ export function Carousel({
 
       {row ? (
         // Nothing to move between, nothing to move with.
-        <div className="w-full motion-fold" data-collapsed={count < 2 ? '' : undefined}>
+        <div
+          className="w-full motion-fold motion-fold-bleed"
+          data-collapsed={count < 2 ? '' : undefined}
+        >
           <div>
             <div
               className={cn(
-                'flex min-h-8 items-center gap-3',
-                // Room for the focus rings, which the fold would clip.
-                'p-1 -m-1',
+                'flex min-h-6 items-center gap-3',
                 type === 'single' && arrows ? 'justify-between' : 'justify-center',
               )}
             >
