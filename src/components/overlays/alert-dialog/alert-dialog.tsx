@@ -49,6 +49,8 @@ interface State {
   opener: RefObject<Element | null>;
   /** Stays pending until `result` settles, and closes if it succeeds. */
   run: (result: PromiseLike<unknown>) => void;
+  /** Closes once `form` is sent with nothing left to correct in it. */
+  closeOnSubmit: (form: HTMLFormElement) => void;
 }
 
 const AlertDialogContext = createContext<State>({
@@ -58,7 +60,15 @@ const AlertDialogContext = createContext<State>({
   pending: { current: false },
   opener: { current: null },
   run: () => {},
+  closeOnSubmit: () => {},
 });
+
+/** Whether the browser, or a `Form` as it was sent, refused something in it. */
+const refusing = (form: HTMLFormElement) =>
+  form.querySelector('[data-invalid]') !== null ||
+  Array.from(form.elements).some(
+    (element) => (element as HTMLInputElement).validity?.valid === false,
+  );
 
 export type AlertDialogProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 
@@ -139,6 +149,21 @@ export function AlertDialog<Payload = unknown>({
     );
   }, []);
 
+  const awaited = useRef<() => void>(undefined);
+  const closeOnSubmit = useCallback((form: HTMLFormElement) => {
+    awaited.current?.();
+    const asked = session.current;
+    const sent = () =>
+      // Once the form's own handlers have run and what they found is drawn.
+      setTimeout(() => {
+        if (session.current !== asked || !openNow.current || refusing(form)) return;
+        awaited.current?.();
+        actions.current?.close();
+      });
+    form.addEventListener('submit', sent, true);
+    awaited.current = () => form.removeEventListener('submit', sent, true);
+  }, []);
+
   const change: AlertDialogProps<Payload>['onOpenChange'] = (next, details) => {
     // The action is under way: Escape must not stand in for a disabled Cancel.
     if (!next && details.reason === 'escape-key' && (running.current || pending.current)) {
@@ -151,7 +176,9 @@ export function AlertDialog<Payload = unknown>({
   };
 
   return (
-    <AlertDialogContext value={{ open: isOpen, working, running, pending, opener, run }}>
+    <AlertDialogContext
+      value={{ open: isOpen, working, running, pending, opener, run, closeOnSubmit }}
+    >
       <BaseAlertDialog.Root
         {...props}
         open={open}
@@ -210,6 +237,8 @@ export interface AlertDialogContentProps extends Omit<
    * it open and pending until the promise resolves: if it rejects, the dialog
    * stays for another try and the error is reported as uncaught. Call
    * `event.preventDefault()` to keep it open and close it yourself with `open`.
+   * A confirm button that submits a form does not run it, nor close the dialog,
+   * while the form is invalid.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -313,11 +342,20 @@ export function AlertDialogContent({
 
   const confirm = (event: ButtonEvent<MouseEvent<HTMLButtonElement>>) => {
     if (event.detail > 1 || running.current) return ignore(event);
+    const button = event.currentTarget;
+    const form = button.type === 'submit' ? button.form : null;
+    // The browser will not send it: the dialog stays, for it to say why.
+    if (form && !form.noValidate && !button.formNoValidate && !form.checkValidity()) {
+      return event.preventBaseUIHandler();
+    }
     const result = onConfirm?.(event);
     if (event.defaultPrevented) event.preventBaseUIHandler();
     else if (isThenable(result)) {
       event.preventBaseUIHandler();
       state.run(result);
+    } else if (form) {
+      event.preventBaseUIHandler();
+      state.closeOnSubmit(form);
     }
   };
 
