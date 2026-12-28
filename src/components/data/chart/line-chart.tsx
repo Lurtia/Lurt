@@ -42,6 +42,12 @@ const bottom = 24;
 /** Room for half a dot and half a label at both ends. */
 const inset = 12;
 
+/** On its own, so that one turned on later starts from the values of then. */
+function Area({ name, points, baseline }: { name: string; points: PathPoint[]; baseline: number }) {
+  const area = useTweenedPath(points, areaPath(baseline), baseline);
+  return <path {...area} data-chart-area={name} className="chart-area" />;
+}
+
 function Line({
   series,
   points,
@@ -52,11 +58,12 @@ function Line({
   baseline: number;
 }) {
   const line = useTweenedPath(points, linePath, baseline);
-  const area = useTweenedPath(points, areaPath(baseline), baseline);
   return (
     <>
       <Presence present={Boolean(series.area)}>
-        <path {...area} data-chart-area={series.key} className="chart-area motion-fade" />
+        <g className="motion-fade">
+          <Area name={series.key} points={points} baseline={baseline} />
+        </g>
       </Presence>
       <path
         {...line}

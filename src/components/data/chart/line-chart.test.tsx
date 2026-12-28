@@ -38,6 +38,23 @@ describe('LineChart', () => {
     expect(document.querySelectorAll('[data-chart-area]')).toHaveLength(1);
   });
 
+  it('fills an area that is turned on after the values changed', () => {
+    const plain = [{ key: 'done', name: 'Done' }];
+    const later = [
+      { label: 'Mon', values: { done: 4 } },
+      { label: 'Tue', values: { done: 1 } },
+    ];
+    const filled = [{ ...plain[0]!, area: true }];
+    const { rerender, unmount } = render(<Example series={plain} />);
+    rerender(<Example series={plain} data={later} />);
+    rerender(<Example series={filled} data={later} />);
+    const area = () => document.querySelector('[data-chart-area=done]')!.getAttribute('d');
+    const turnedOn = area();
+    unmount();
+    render(<Example series={filled} data={later} />);
+    expect(turnedOn).toBe(area());
+  });
+
   it('dots a value that has no neighbours', () => {
     render(
       <Example
