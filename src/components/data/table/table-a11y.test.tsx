@@ -141,6 +141,45 @@ describe('Table accessibility', () => {
     expect(region).toHaveTextContent('Showing 2 of 24');
   });
 
+  it('fades in a summary of elements whose text or numbers change', () => {
+    const summary = (count: number) => (
+      <TableFooter
+        summary={
+          <>
+            Showing <b>{count}</b>
+          </>
+        }
+      />
+    );
+    const { rerender } = render(summary(1));
+    const first = said().querySelector('b');
+    rerender(summary(1));
+    expect(said().querySelectorAll('b')).toHaveLength(1);
+    expect(said().querySelector('b')).toBe(first);
+    rerender(summary(2));
+    // The new one; the old one is gone at once where nothing animates.
+    expect(said()).toHaveTextContent('Showing 2');
+    expect(said().querySelector('b')).not.toBe(first);
+  });
+
+  it('keeps the action of an empty state, and its focus, while its texts change', () => {
+    const state = (title: string, busy: boolean) => (
+      <Members
+        names={[]}
+        body={{
+          empty: (
+            <TableEmpty title={title} action={<button aria-busy={busy}>Clear search</button>} />
+          ),
+        }}
+      />
+    );
+    const { rerender } = render(state('Nothing for a', false));
+    button('Clear search').focus();
+    rerender(state('Nothing for ab', true));
+    expect(button('Clear search')).toHaveFocus();
+    expect(said()).toHaveTextContent(/^Nothing for ab\.$/);
+  });
+
   it('keeps the place of a summary, and takes none without one', () => {
     const { rerender } = render(<TableFooter />);
     expect(said()).not.toHaveClass('flex-1');
@@ -248,6 +287,32 @@ describe('Table focus', () => {
     expect(button('Yes')).toHaveFocus();
     rerender(page(['Anna', 'Julia'], false));
     await waitFor(() => expect(button('Edit Julia')).toHaveFocus());
+  });
+
+  it('moves on from a check column that is taken away', () => {
+    const table = (selecting: boolean, onClick?: () => void) => (
+      <Table aria-label="x" {...(selecting ? { renderCheckbox } : {})}>
+        <TableBody>
+          <TableRow key="a" value="a" label="Anna" {...(onClick ? { onClick } : {})}>
+            <TableCell>
+              <button type="button">Edit</button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const { rerender, unmount } = render(table(true));
+    box('Select Anna').focus();
+    rerender(table(false));
+    expect(button('Edit')).toHaveFocus();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    unmount();
+
+    // A row that can be pressed keeps it.
+    const clickable = render(table(true, () => {}));
+    box('Select Anna').focus();
+    clickable.rerender(table(false, () => {}));
+    expect(screen.getByRole('row')).toHaveFocus();
   });
 
   it('moves on from a selection bar that closes', async () => {

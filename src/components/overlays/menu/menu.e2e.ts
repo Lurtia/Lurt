@@ -251,6 +251,190 @@ test.describe('motion', () => {
     }
   });
 
+  const rows = {
+    menu: '[role=menu]',
+    first: '[role=menu] > div > [role^=menuitem]:first-child',
+    last: '[role=menu] > div > [role^=menuitem]:last-child',
+  };
+
+  /** Records the menu and its first and last rows. */
+  async function folds(page: Page, action: () => Promise<unknown>, options: AnalyzeOptions = {}) {
+    const recording = await recordMotion(page, { targets: rows, action });
+    await expectSmooth(recording, options);
+  }
+
+  test('items fold in and out, and the menu changes size with them', async ({ page }) => {
+    await openStory(page, 'overlays-menu--changing-items');
+    await page.getByRole('button', { name: 'Documents' }).click();
+    await settle(page);
+    const drafts = page.getByRole('menuitemcheckbox', { name: 'Show drafts' });
+    const height = () => menus(page).evaluate((element: HTMLElement) => element.offsetHeight);
+    const closed = await height();
+
+    await folds(page, () => drafts.click());
+    const open = await height();
+    // Two items and a line, with their gaps.
+    expect(open - closed).toBe(44 + 44 + 13);
+    await folds(page, () => drafts.click());
+    expect(await height()).toBe(closed);
+    await expect(page.locator('[data-menu-ghost]')).toHaveCount(0);
+
+    // Turned back and forth before it gets there.
+    await folds(
+      page,
+      async () => {
+        for (let index = 0; index < 5; index++) {
+          await drafts.click();
+          await page.waitForTimeout(60);
+        }
+      },
+      reversed,
+    );
+    await expect(page.locator('[data-menu-ghost]')).toHaveCount(0);
+    expect(await height()).toBe(open);
+  });
+
+  /** The lower edge after each paint, while `name` is clicked away. */
+  const lowerEdges = (page: Page, name: string) =>
+    menus(page).evaluate(async (menu, label) => {
+      const lower = () => menu.getBoundingClientRect().bottom;
+      const seen = [lower()];
+      Array.from(menu.querySelectorAll<HTMLElement>('[role=menuitem]'))
+        .find((element) => element.textContent === label)!
+        .click();
+      for (let frame = 0; frame < 30; frame++) {
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+        seen.push(lower());
+      }
+      return seen;
+    }, name);
+
+  test('a menu that opened upwards stays there as it shrinks', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 420 });
+    await openStory(page, 'overlays-menu--removable-items');
+    // Too low for the menu to open downwards, until it is shorter.
+    await page.addStyleTag({
+      content: '#storybook-root > div { padding-top: 210px !important; height: auto !important }',
+    });
+    const trigger = page.getByRole('button', { name: 'Recent files' });
+    await trigger.click();
+    await settle(page);
+    await expect(menus(page)).toHaveAttribute('data-side', 'top');
+    // The recorder reads a frame before Base UI has moved the menu, so where it is
+    // is checked on painted frames.
+    const recording = await recordMotion(page, {
+      targets: { menu: rows.menu },
+      action: () => item(page, 'Roadmap.pdf').click(),
+    });
+    await expectSmooth(recording, { properties: ['width', 'height', 'opacity'] });
+    await expect(menus(page)).toHaveAttribute('data-side', 'top');
+
+    const edges = await lowerEdges(page, 'Budget.xlsx');
+    expect(Math.max(...edges) - Math.min(...edges), edges.join(' ')).toBeLessThan(1.5);
+    await expect(menus(page)).toHaveAttribute('data-side', 'top');
+    // Placed afresh the next time.
+    await page.keyboard.press('Escape');
+    await expect(menus(page)).toHaveCount(0);
+    await trigger.click();
+    await settle(page);
+    await expect(menus(page)).toHaveAttribute('data-side', 'top');
+  });
+
+  test('a menu without the room to grow moves to the side that has it', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 420 });
+    await openStory(page, 'overlays-menu--changing-items');
+    // Room below for the short menu only.
+    await page.addStyleTag({
+      content: '#storybook-root > div { padding-top: 220px !important; height: auto !important }',
+    });
+    await page.getByRole('button', { name: 'Documents' }).click();
+    await settle(page);
+    await expect(menus(page)).toHaveAttribute('data-side', 'bottom');
+    await page.getByRole('menuitemcheckbox', { name: 'Show drafts' }).click();
+    await settle(page);
+    await expect(menus(page)).toHaveAttribute('data-side', 'top');
+    // All of it shows: it was not squeezed into what was left below.
+    expect(
+      await menus(page).evaluate((menu) => menu.scrollHeight - menu.clientHeight),
+    ).toBeLessThanOrEqual(0);
+  });
+
+  test('a context menu grows in place, and still glides when asked again', async ({ page }) => {
+    await openStory(page, 'overlays-context-menu--changing-items');
+    const area = page.getByText('Roadmap.pdf');
+    await area.click({ button: 'right', position: { x: 90, y: 48 } });
+    await settle(page);
+    const versions = page.getByRole('menuitemcheckbox', { name: 'Show versions' });
+    // The new rows come after the last one, so only the first stays the same.
+    for (let index = 0; index < 2; index++) {
+      const recording = await recordMotion(page, {
+        targets: { menu: rows.menu, first: rows.first },
+        action: () => versions.click(),
+      });
+      await expectSmooth(recording);
+    }
+
+    const before = (await menus(page).boundingBox())!;
+    const box = (await area.boundingBox())!;
+    await smooth(page, async () => {
+      await page.mouse.click(box.x + 10, box.y + 48, { button: 'right' });
+      await expect.poll(async () => (await menus(page).boundingBox())!.x).not.toBe(before.x);
+    });
+    await expect(menus(page)).toHaveCount(1);
+  });
+
+  test('fades away with a button scrolled out of view, and back', async ({ page }) => {
+    await openStory(page, 'overlays-menu--in-scroll-area');
+    await page.getByRole('button', { name: 'Options' }).press('Enter');
+    await expect(item(page, /New file/)).toBeFocused();
+    await settle(page);
+    // The menu follows the scroll at once, as it should: only the fade is judged.
+    const scrollTo = async (top: number, opacity: string) => {
+      const recording = await recordMotion(page, {
+        targets: { menu: rows.menu },
+        action: async () => {
+          await page.getByTestId('area').evaluate((area, value) => (area.scrollTop = value), top);
+          await expect(menus(page)).toHaveCSS('opacity', opacity);
+        },
+      });
+      await expectSmooth(recording, { properties: ['opacity'] });
+    };
+    await scrollTo(200, '0');
+    // Nothing is left in the way of what is under it.
+    const box = (await menus(page).boundingBox())!;
+    expect(
+      await page.evaluate(
+        ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.z-modal'),
+        [box.x + box.width / 2, Math.max(box.y + box.height / 2, 1)],
+      ),
+    ).toBe(false);
+    await scrollTo(0, '1');
+  });
+
+  test('rows only fade under reduced motion', async ({ page }) => {
+    await openStory(page, 'overlays-menu--changing-items', { reducedMotion: true });
+    await page.getByRole('button', { name: 'Documents' }).click();
+    await settle(page);
+    const drafts = page.getByRole('menuitemcheckbox', { name: 'Show drafts' });
+    // Read in the same task as the change: the fades are over in a moment.
+    const animated = () =>
+      drafts.evaluate(async (element: HTMLElement) => {
+        element.click();
+        await new Promise((done) => requestAnimationFrame(done));
+        const running = element.closest('[role=menu]')!.getAnimations({ subtree: true });
+        const names = running
+          .filter((animation) => !('transitionProperty' in animation))
+          .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+          .flatMap((keyframe) => Object.keys(keyframe))
+          .filter((name) => !['offset', 'computedOffset', 'easing', 'composite'].includes(name));
+        return [...new Set(names)];
+      });
+    expect(await animated()).toEqual(['opacity']);
+    await settle(page);
+    expect(await animated()).toEqual(['opacity']);
+    await expect(page.locator('[data-menu-ghost]')).toHaveCount(0);
+  });
+
   test('only fades under reduced motion', async ({ page }) => {
     const still: AnalyzeOptions = { reducedMotion: true };
     await openStory(page, 'overlays-menu--playground', { reducedMotion: true });
@@ -335,6 +519,26 @@ test.describe('keyboard and focus', () => {
       }
     });
   }
+
+  test('an item that removes its own button leaves focus nearby', async ({ page }) => {
+    await openStory(page, 'overlays-menu--removes-its-button');
+    for (const [name, how] of [
+      ['Edit Budget.xlsx', 'keyboard'],
+      ['Edit Notes.md', 'mouse'],
+    ] as const) {
+      const trigger = page.getByRole('button', { name });
+      if (how === 'keyboard') {
+        await trigger.press('Enter');
+        await expect(item(page, 'Delete')).toBeFocused();
+        await page.keyboard.press('Enter');
+      } else {
+        await trigger.click();
+        await item(page, 'Delete').click();
+      }
+      await expect(menus(page)).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Edit Roadmap.pdf' })).toBeFocused();
+    }
+  });
 
   test('Escape in a submenu closes only the submenu; Tab closes all', async ({ page }) => {
     await openOptions(page);
@@ -467,6 +671,9 @@ test.describe('accessibility', () => {
           Selection: 'View',
           'In Dialog': 'Edit file',
           'Removable Items': 'Recent files',
+          'Changing Items': 'Documents',
+          'Key Shortcuts': 'Commands',
+          'Removes Its Button': 'Edit Budget.xlsx',
         };
         const name = names[story.name as keyof typeof names] ?? 'Options';
         await page.getByRole('button', { name }).click();
@@ -501,6 +708,23 @@ test.describe('accessibility', () => {
       });
     });
   }
+
+  test('the keys of a shortcut stand in a row, apart', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, 'overlays-menu--key-shortcuts', { dir });
+      await page.getByRole('button', { name: 'Commands' }).click();
+      await settle(page);
+      const caps = await item(page, /Command menu/)
+        .locator('kbd')
+        .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect()));
+      expect(caps).toHaveLength(3);
+      for (const [index, cap] of caps.slice(1).entries()) {
+        // In the order they are written, in either direction of the page.
+        expect(cap.x - (caps[index]!.x + caps[index]!.width)).toBeCloseTo(4, 0);
+        expect(cap.y).toBe(caps[index]!.y);
+      }
+    }
+  });
 
   test('items are large enough to hit', async ({ page }) => {
     await openOptions(page);

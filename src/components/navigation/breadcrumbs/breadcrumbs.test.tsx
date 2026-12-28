@@ -64,8 +64,9 @@ describe('Breadcrumbs', () => {
     expect(onClick).toHaveBeenCalledOnce();
     // Text: an `a` without `href`, which is no link and takes no focus.
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('Here')).not.toHaveAttribute('href');
-    expect(screen.getByText('Here')).toHaveAttribute('aria-current', 'page');
+    const here = screen.getByText('Here').closest('a');
+    expect(here).not.toHaveAttribute('href');
+    expect(here).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders a router link given as render', () => {
@@ -143,7 +144,7 @@ describe('Breadcrumbs', () => {
     rerender(trail(['Home', 'Team']));
     await waitFor(() => expect(team).toHaveAttribute('tabindex', '-1'));
     expect(team).toHaveFocus();
-    expect(screen.getByText('Team')).toBe(team);
+    expect(screen.getByText('Team').closest('a')).toBe(team);
 
     // Gone again once the focus has moved on.
     act(() => team.blur());
@@ -220,6 +221,61 @@ describe('Breadcrumbs', () => {
     await userEvent.click(link);
     expect(onPill).toHaveBeenCalledOnce();
     expect(onNav).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the style and inert a caller gives a pill', async () => {
+    const trail = (names: string[]) => (
+      <Breadcrumbs>
+        {names.map((name) => (
+          <Breadcrumb key={name} href="#" inert style={{ position: 'relative', zIndex: 1 }}>
+            {name}
+          </Breadcrumb>
+        ))}
+      </Breadcrumbs>
+    );
+    const { rerender } = render(trail(['Home']));
+    rerender(trail(['Home', 'Team']));
+    await act(() => Promise.resolve());
+    const home = screen.getByText('Home').closest('a')!;
+    expect(home).toHaveStyle({ position: 'relative', zIndex: '1' });
+  });
+
+  it('cross-fades a label that is text when it changes', async () => {
+    const trail = (label: string) => (
+      <Breadcrumbs>
+        <Breadcrumb href="#">{label}</Breadcrumb>
+      </Breadcrumbs>
+    );
+    const { rerender } = render(trail('Project 12'));
+    const finish = holdExits();
+    rerender(trail('Atlas'));
+    // The old label stays while it fades, and is no longer part of the name.
+    expect(screen.getByText('Project 12').closest('[inert]')).not.toBeNull();
+    expect(screen.getByText('Atlas').closest('[inert]')).toBeNull();
+    finish();
+    await waitFor(() => expect(screen.queryByText('Project 12')).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Atlas' })).toBeInTheDocument();
+  });
+
+  it('leaves a label that is not text as the pill’s own children', () => {
+    render(
+      <Breadcrumbs>
+        <Breadcrumb href="#">
+          <b>Home</b>
+        </Breadcrumb>
+      </Breadcrumbs>,
+    );
+    expect(screen.getByText('Home').parentElement).toBe(screen.getByRole('link'));
+  });
+
+  it('keeps the focus in the landmark when the trail empties', async () => {
+    const { rerender } = render(<Path names={['Home']} />);
+    act(() => screen.getByRole('link', { name: 'Home' }).focus());
+    rerender(<Path names={[]} />);
+    const nav = screen.getByRole('navigation');
+    await waitFor(() => expect(nav).toHaveFocus());
+    act(() => nav.blur());
+    expect(nav).not.toHaveAttribute('tabindex');
   });
 
   it('is a button when the current crumb has only onClick', () => {

@@ -63,7 +63,7 @@ export function TableRow({
   // Columns are not squeezed until words come apart: past this the table scrolls.
   const cells = Children.toArray(children).length;
   const minWidth =
-    cells > 1 ? `calc(${cells} * ${columnFloor} + ${checkColumn ? '3.5rem' : '0rem'})` : undefined;
+    cells > 1 ? `calc(${cells} * ${columnFloor} + var(--table-check-width, 0px))` : undefined;
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (disabled) return;
@@ -98,7 +98,9 @@ export function TableRow({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       style={{
-        gridTemplateColumns: checkColumn ? `3.5rem ${columns ?? ''}`.trim() : columns,
+        gridTemplateColumns: checkColumn
+          ? `var(--table-check-width) ${columns ?? ''}`.trim()
+          : columns,
         minWidth,
         ...style,
       }}
@@ -112,8 +114,11 @@ export function TableRow({
       {checkColumn ? (
         <div
           role={section === 'header' ? 'columnheader' : 'cell'}
-          className="flex items-center px-4"
+          data-table-check
+          // Cut off at its sides while the column opens and closes.
+          className="flex min-w-0 items-center [clip-path:inset(-6px_0)]"
         >
+          <div className="w-14 shrink-0 px-4 opacity-(--table-check-opacity)">
           {/* The checkbox names its column; what stands in for it does not. */}
           {section === 'header' && check !== undefined ? (
             <span className="sr-only">{selectionColumnLabel}</span>
@@ -128,6 +133,7 @@ export function TableRow({
               <RowCheckbox value={value} label={label ?? value} disabled={disabled} />
             ) : null}
           </CrossFade>
+          </div>
         </div>
       ) : null}
       {children}

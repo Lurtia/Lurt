@@ -530,6 +530,130 @@ export const ClickableRows: Story = {
   },
 };
 
+const wide = (label: string, className?: string) => (
+  <Table aria-label={label} columns="200px 200px 200px" {...(className ? { className } : {})}>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Role</TableHead>
+        <TableHead>Status</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow key="kate">
+        <TableCell>Kate Moore</TableCell>
+        <TableCell>CEO</TableCell>
+        <TableCell>Active</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+);
+
+/** Columns wider than the box, in parents that do not stretch their children. */
+export const Unstretched: Story = {
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-4">
+      <div className="flex flex-col items-start">{wide('In a column')}</div>
+      <div className="flex flex-col items-center">{wide('Centred')}</div>
+      <div className="grid grid-cols-1 justify-items-start">{wide('In a grid')}</div>
+      <div className="flex">{wide('In a row')}</div>
+      <div className="flex flex-col items-start">{wide('With a width of its own', 'w-60')}</div>
+    </div>
+  ),
+};
+
+/** What can change under a table's feet: selecting, the summary, the empty state. */
+export const Changes: Story = {
+  render: function Render() {
+    const [selecting, setSelecting] = useState(false);
+    const [selected, setSelected] = useState<string[]>([]);
+    const [found, setFound] = useState<number>();
+    const [query, setQuery] = useState('');
+    const list = query ? [] : members.slice(0, 3);
+    return (
+      <div className="flex w-230.5 max-w-full flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSelecting(!selecting);
+              setSelected([]);
+            }}
+          >
+            {selecting ? 'Done' : 'Select'}
+          </Button>
+          <Button variant="secondary" onClick={() => setFound((found ?? 23) + 1)}>
+            Load
+          </Button>
+          <Button variant="secondary" onClick={() => setQuery(`${query}z`)}>
+            Search
+          </Button>
+          <Button variant="secondary" onClick={() => setQuery('')}>
+            Reset
+          </Button>
+        </div>
+        <TableContainer>
+          <Table
+            aria-label="Members"
+            columns="minmax(0,1fr) minmax(0,160px)"
+            selectedKeys={selected}
+            onSelectedKeysChange={setSelected}
+            {...(selecting ? { renderCheckbox } : {})}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead column="name">Member</TableHead>
+                <TableHead>Role</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody
+              empty={
+                <TableEmpty
+                  title="No members found"
+                  description={
+                    query.length > 1
+                      ? `Nobody is called "${query}". Check the spelling, try a shorter name, or clear the search to see all 24 members again.`
+                      : 'Try a different name.'
+                  }
+                  {...(query.length > 1
+                    ? {
+                        action: (
+                          <Button size="md" variant="secondary" onClick={() => setQuery('')}>
+                            Clear search
+                          </Button>
+                        ),
+                      }
+                    : {})}
+                />
+              }
+            >
+              {list.map((member) => (
+                <TableRow key={member.id} value={member.id} label={member.name}>
+                  <TableCell>{person(member)}</TableCell>
+                  <TableCell>{member.role}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <TableFooter
+            {...(found === undefined
+              ? {}
+              : {
+                  summary: (
+                    <>
+                      Showing 3 of <strong>{found}</strong> members
+                    </>
+                  ),
+                })}
+          >
+            <Pagination count={6} />
+          </TableFooter>
+        </TableContainer>
+      </div>
+    );
+  },
+};
+
 /** A column of numbers, its header at the end too. */
 export const EndAligned: Story = {
   render: () => (

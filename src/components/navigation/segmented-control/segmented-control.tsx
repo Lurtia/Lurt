@@ -19,7 +19,14 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
-import { useIndicator } from '../../../lib/use-indicator';
+import {
+  easeLabel,
+  enterSegment,
+  leaveSegment,
+  type GroupState,
+  type Label,
+} from './segment-motion';
+import { useSegmentPill } from './use-segment-pill';
 
 /** Segments are 24, 32 or 40px high. */
 export type SegmentedControlSize = 'sm' | 'md' | 'lg';
@@ -29,7 +36,8 @@ const SegmentedContext = createContext<{
   fullWidth: boolean;
   /** The sliding pill is there to show the selection. */
   sliding: boolean;
-}>({ size: 'md', fullWidth: false, sliding: false });
+  group: GroupState;
+}>({ size: 'md', fullWidth: false, sliding: false, group: { started: false, empty: false } });
 
 export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'className' | 'ref'> {
   /** The element of the track. */
@@ -43,13 +51,6 @@ export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'c
    * @default false
    */
   fullWidth?: boolean;
-}
-
-/** Moves the pill to where it now belongs without sliding there; its fade stays. */
-function snap(pill: HTMLElement) {
-  pill.style.transitionProperty = 'opacity';
-  void getComputedStyle(pill).translate;
-  pill.style.transitionProperty = '';
 }
 
 /**
@@ -77,33 +78,21 @@ export function SegmentedControl({
   // null, not undefined: nothing selected is still a value the group is given.
   const selected = (controlled ? value : (uncontrolled ?? null)) as string;
 
-  const { ref, style, hidden } = useIndicator<HTMLDivElement>('[data-checked]');
-  useImperativeHandle(forwardedRef, () => ref.current!, [ref]);
+  const ref = useRef<HTMLDivElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
 
-  // A control inside a hidden panel measures as nothing: no pill until it shows,
-  // or it would grow out of the corner.
-  const sliding =
-    style !== undefined &&
-    parseFloat((style as Record<string, string>)['--indicator-width'] ?? '0') > 0;
+  const [group] = useState<GroupState>(() => ({ started: false, empty: false }));
+  const { pillRef, measured: sliding, hidden } = useSegmentPill(ref, group);
+  // After the segments that are there from the start have mounted.
+  useEffect(() => {
+    group.started = true;
+  }, [group]);
 
   // A first selection made after mounting fades its pill in.
   const [startedEmpty, setStartedEmpty] = useState(false);
   useLayoutEffect(() => {
     setStartedEmpty(!ref.current?.querySelector('[data-checked]'));
-  }, [ref]);
-
-  // The pill slides from one selection to the next. When the segment itself
-  // moved or resized (a new label, a narrower window, one more segment), its
-  // label is already there, so the pill goes with it at once.
-  const pill = useRef<HTMLSpanElement>(null);
-  const previous = useRef<Element | null>(null);
-  const position = style && Object.values(style).join(' ');
-  useLayoutEffect(() => {
-    const checked = ref.current?.querySelector('[data-checked]') ?? null;
-    const appearing = previous.current === null;
-    if (pill.current && checked && (appearing || checked === previous.current)) snap(pill.current);
-    previous.current = checked;
-  }, [ref, position, hidden]);
+  }, []);
 
   // The inputs reset themselves with their form; the selection has to follow.
   useEffect(() => {
@@ -145,7 +134,7 @@ export function SegmentedControl({
   const direction = useDirection();
 
   return (
-    <SegmentedContext.Provider value={{ size, fullWidth, sliding }}>
+    <SegmentedContext.Provider value={{ size, fullWidth, sliding, group }}>
       <RadioGroup
         data-direction={direction}
         {...props}
@@ -170,15 +159,16 @@ export function SegmentedControl({
       >
         {sliding ? (
           <span
-            ref={pill}
+            ref={pillRef}
             aria-hidden
             className={cn(
-              'motion-indicator -z-10 rounded-[20px] bg-accent',
+              // Placed by useSegmentPill; only the fade is a transition.
+              'absolute top-0 left-0 -z-10 rounded-[20px] bg-accent',
+              'motion-fade data-hidden:opacity-0',
               // Under reduced motion and in forced colours the segments show it.
               'motion-reduce:hidden forced-colors:hidden',
               startedEmpty && 'starting:opacity-0',
             )}
-            style={style}
             data-hidden={hidden || undefined}
           />
         ) : null}
@@ -208,7 +198,7 @@ export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className'
 
 /** An option of a `SegmentedControl`; `value` is what selecting it sets. */
 export function Segment({ ref: forwardedRef, className, icon, children, ...props }: SegmentProps) {
-  const { size, fullWidth, sliding } = useContext(SegmentedContext);
+  const { size, fullWidth, sliding, group } = useContext(SegmentedContext);
 
   // Bare text in a flex button cannot get narrower than its longest word, so a
   // text label gets a box that can. Anything else is left as the caller built it.
@@ -217,18 +207,34 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
 
   const ref = useRef<HTMLElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current as HTMLButtonElement, []);
-  // Removed while focused: focus goes on to the group's tab stop, not the page.
+  // Before the effect below, so that a new segment is measured before it starts
+  // to grow.
+  const label = useRef<Label | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (ref.current) label.current = easeLabel(ref.current, label.current);
+  });
+
+  // Joining and leaving are animated. Removed while focused, focus goes on to
+  // the group's tab stop, not the page.
+  const joined = useRef(false);
+  const copy = useRef<HTMLElement | undefined>(undefined);
   useLayoutEffect(() => {
     const element = ref.current;
+    if (!element) return;
+    // Strict Mode mounts twice: drop the copy made in between.
+    copy.current?.remove();
+    if (!joined.current && group.started) enterSegment(element, group);
+    joined.current = true;
     return () => {
-      if (!element || element !== element.ownerDocument.activeElement) return;
-      const group = element.closest('[role=radiogroup]');
+      copy.current = leaveSegment(element);
+      if (element !== element.ownerDocument.activeElement) return;
+      const radios = element.closest('[role=radiogroup]');
       setTimeout(() => {
         if (element.isConnected) return;
-        group?.querySelector<HTMLElement>('[role=radio][tabindex="0"]')?.focus();
+        radios?.querySelector<HTMLElement>('[role=radio][tabindex="0"]')?.focus();
       });
     };
-  }, []);
+  }, [group]);
 
   return (
     <Radio.Root
@@ -236,10 +242,13 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
       ref={ref}
       nativeButton
       render={<button type="button" />}
+      data-segment={String(props.value)}
       className={cn(
         'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[20px]',
         'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
+        // Clips the label while the segment changes width.
+        'data-moving:overflow-clip',
         // The track is a tinted fill, where surface-hover does not show.
         'before:absolute before:inset-0 before:-z-20 before:rounded-[20px] before:motion-state',
         'not-data-disabled:hover:before:bg-row-hover',

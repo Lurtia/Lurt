@@ -9,17 +9,26 @@ import {
   isValidElement,
   useContext,
   useRef,
+  useState,
   type ComponentProps,
   type ReactNode,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { TransitionList } from '../transition-list';
 import { useTrailMotion } from './use-trail-motion';
 
 /** Whether a crumb starts the trail, and so has no separator before it. */
 const FirstCrumb = createContext(false);
+
+/** The label where it is text, which can be told apart from the next one. */
+function textOf(children: ReactNode) {
+  const parts = Children.toArray(children);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  return isText ? parts.join('') : '';
+}
 
 /**
  * The props of `nav`. Its name is "Breadcrumb"; replace it with `aria-label` to
@@ -30,14 +39,21 @@ export type BreadcrumbsProps = ComponentProps<'nav'>;
 /**
  * A trail of `Breadcrumb`s in a `nav` landmark. It wraps onto more lines where
  * it does not fit. Give each crumb a `key` that stays with its page, so that
- * only the crumbs that come and go are animated.
+ * only the crumbs that come and go are animated, and pass each one as a child
+ * of its own, not grouped in a fragment or a component.
  */
 export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps) {
   const trail = useRef<HTMLDivElement>(null);
   useTrailMotion(trail);
 
   return (
-    <nav aria-label="Breadcrumb" {...props} className={cn('w-fit max-w-full min-w-0', className)}>
+    <nav
+      aria-label="Breadcrumb"
+      {...props}
+      // Focused only once the trail has emptied around the focus, and drawn as
+      // nothing then.
+      className={cn('w-fit max-w-full min-w-0 outline-hidden', className)}
+    >
       <div
         ref={trail}
         className={cn(
@@ -82,7 +98,8 @@ export interface BreadcrumbProps extends Omit<useRender.ComponentProps<'a'>, 'cl
 
 /**
  * A link with `href`, a button with only `onClick`, otherwise text. `render`
- * swaps in a router link. `ref` and all other props go to the pill.
+ * swaps in a router link. `ref` and all other props go to the pill. A label
+ * given as text cross-fades when it changes.
  */
 export function Breadcrumb({
   className,
@@ -99,6 +116,14 @@ export function Breadcrumb({
   const tag = href === undefined && props.onClick ? 'button' : 'a';
   const interactive = href !== undefined || tag === 'button' || Boolean(render);
   const first = useContext(FirstCrumb);
+  const text = textOf(children);
+
+  // Becoming the current page, or no longer being it, can swap the element (a
+  // button for text, a router link for an `a`). The new one has no colours to
+  // ease from, so it is told the ones the old one had.
+  const [mountedAs] = useState(current);
+  const [changed, setChanged] = useState(false);
+  if (!changed && current !== mountedAs) setChanged(true);
 
   const pill = useRender({
     render,
@@ -119,6 +144,13 @@ export function Breadcrumb({
           // Forced colours drop the fill that marks the current page.
           current &&
             'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
+          // The focus outline is that colour too, so it stands off the fill.
+          current &&
+            'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-solid',
+          changed &&
+            (current
+              ? 'starting:bg-transparent starting:text-text-muted'
+              : 'starting:bg-accent-soft starting:text-accent'),
           // The trail is a tinted fill, where surface-hover does not show.
           !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text',
           className,
@@ -131,12 +163,20 @@ export function Breadcrumb({
                 className={cn(
                   'grid size-4 shrink-0 place-items-center motion-state [&_svg]:size-4',
                   current ? 'text-accent forced-colors:text-[HighlightText]' : 'text-text-muted',
+                  changed && (current ? 'starting:text-text-muted' : 'starting:text-accent'),
                 )}
               >
                 {icon}
               </span>
             ) : null}
-            {children}
+            {text ? (
+              // At the start, where the pill holds it while it changes width.
+              <span data-crumb-label className="min-w-0 text-start">
+                <Crossfade swapKey={text}>{text}</Crossfade>
+              </span>
+            ) : (
+              children
+            )}
           </>
         ),
       },

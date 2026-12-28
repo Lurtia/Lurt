@@ -273,6 +273,22 @@ describe('Toast', () => {
       expect(trigger()).toHaveFocus();
     });
 
+    it('closes the front toast with Escape while the stack itself has focus', async () => {
+      const outside = vi.fn();
+      const manager = withTrigger();
+      act(() => {
+        manager.add({ title: 'One' });
+        manager.add({ title: 'Two' });
+      });
+      await userEvent.keyboard('{F6}');
+      document.addEventListener('keydown', outside);
+      await userEvent.keyboard('{Escape}');
+      document.removeEventListener('keydown', outside);
+      expect(outside).not.toHaveBeenCalled();
+      await waitFor(() => expect(toasts()).toHaveLength(1));
+      expect(screen.getByRole('dialog', { name: 'One' })).toHaveFocus();
+    });
+
     it('moves on when new toasts push the focused one over the limit', async () => {
       const manager = withTrigger();
       act(() => void manager.add({ title: 'One' }));

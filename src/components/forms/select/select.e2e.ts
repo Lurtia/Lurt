@@ -360,6 +360,19 @@ test.describe('motion', () => {
     expect(new Set(left).size).toBeGreaterThan(1);
   });
 
+  test('an option picked from outside turns medium by degrees', async ({ page }) => {
+    await openStory(page, 'forms-select--motion');
+    await openMenu(page, combobox(page));
+    await slow(page);
+    const label = page.getByRole('option', { name: 'Banana' }).locator('span').first();
+    for (const weight of ['500', '400']) {
+      const frames = await framesOf(label, 'font-weight', toggle(page, 'value'));
+      expect(new Set(frames).size).toBeGreaterThan(4);
+      await settle(page);
+      await expect(label).toHaveCSS('font-weight', weight);
+    }
+  });
+
   for (const story of ['motion', 'motion-search']) {
     test(`${story}: options that come and go fold in and out`, async ({ page }) => {
       await openStory(page, `forms-select--${story}`);
@@ -633,6 +646,38 @@ test.describe('keyboard and focus', () => {
   });
 });
 
+test.describe('in a scroll area', () => {
+  for (const name of ['City', 'Team']) {
+    test(`${name}: fades away with a field scrolled out of view, and back`, async ({ page }) => {
+      await openStory(page, 'forms-select--in-scroll-area');
+      await openMenu(page, combobox(page, name));
+      // The menu follows the scroll at once, as it should: only the fade is judged.
+      const scrollTo = async (top: number, opacity: string) => {
+        const recording = await recordMotion(page, {
+          targets: { popup },
+          action: async () => {
+            await page
+              .getByTestId('area')
+              .evaluate((area, value) => (area.scrollTop = value), top);
+            await expect(menuOf(page)).toHaveCSS('opacity', opacity);
+          },
+        });
+        await expectSmooth(recording, { properties: ['opacity'] });
+      };
+      await scrollTo(300, '0');
+      // Nothing is left in the way of what is under it.
+      await expect(menuOf(page)).toHaveCSS('pointer-events', 'none');
+      await scrollTo(0, '1');
+      await expect(menuOf(page)).toHaveCSS('pointer-events', 'auto');
+      // And it closes as ever.
+      await scrollTo(300, '0');
+      await page.keyboard.press('Escape');
+      await expect(listbox(page)).toBeHidden();
+      await expect(combobox(page, name)).toBeFocused();
+    });
+  }
+});
+
 test.describe('in a dialog', () => {
   test('the menu is on top, Escape closes it alone and focus stays inside', async ({ page }) => {
     await openStory(page, 'forms-select--in-modal');
@@ -682,6 +727,25 @@ test.describe('forms', () => {
     await page.getByRole('button', { name: 'Reset' }).click();
     await expect(city).toHaveText('Choose an option');
     await expect(teams).toHaveText('Design');
+  });
+
+  test('looks disabled in a disabled fieldset', async ({ page }) => {
+    await openStory(page, 'forms-select--in-fieldset');
+    const disabled = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.style.color = 'var(--lurt-disabled-text)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    for (const name of ['City', 'Team']) {
+      const trigger = combobox(page, name);
+      await expect(trigger).toBeDisabled();
+      // The value or the placeholder, and the chevron.
+      await expect(trigger.locator('[data-text]')).toHaveCSS('color', disabled);
+      await expect(trigger.locator('> span').last()).toHaveCSS('color', disabled);
+      await expect(trigger).toHaveCSS('cursor', 'not-allowed');
+    }
   });
 
   test('the browser focuses a required field left empty', async ({ page }) => {

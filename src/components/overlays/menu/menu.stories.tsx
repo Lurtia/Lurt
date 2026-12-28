@@ -17,6 +17,7 @@ import {
 import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
+import { KeyboardKey } from '../../data/keyboard-key';
 import { Button } from '../../forms/button';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
@@ -233,6 +234,63 @@ export const LongContent: Story = {
   ),
 };
 
+/**
+ * Open the menu and scroll its button out of the box: the menu fades away instead
+ * of floating over what is around it, and comes back with its button.
+ */
+export const InScrollArea: Story = {
+  render: () => (
+    <div className="h-[30rem] p-6">
+      <div data-testid="area" className="h-48 w-72 overflow-auto rounded-xl bg-surface">
+        <div className="flex h-[480px] items-start justify-center pt-24">
+          <Menu modal={false}>
+            <MenuTrigger render={<Button variant="secondary" size="md" />}>Options</MenuTrigger>
+            <MenuContent>
+              <FileItems />
+            </MenuContent>
+          </Menu>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+function Files() {
+  const [files, setFiles] = useState(['Roadmap.pdf', 'Budget.xlsx', 'Notes.md']);
+  return (
+    <ul className="flex w-72 flex-col gap-1">
+      {files.map((file) => (
+        <li key={file} className="flex items-center justify-between rounded-xl bg-row p-2 pl-4">
+          <span className="text-body-md">{file}</span>
+          <Menu>
+            <MenuTrigger render={<Button variant="secondary" size="sm" />}>
+              Edit {file}
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem
+                variant="danger"
+                icon={<Trash2 />}
+                onClick={() => setFiles((all) => all.filter((other) => other !== file))}
+              >
+                Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Deleting a row from its own menu takes the button with it; focus stays nearby. */
+export const RemovesItsButton: Story = {
+  render: () => (
+    <div className="flex h-72 items-start justify-center">
+      <Files />
+    </div>
+  ),
+};
+
 /** A menu in a dialog: Escape closes the menu first, then the dialog. */
 export const InDialog: Story = {
   render: () => (
@@ -278,6 +336,57 @@ export const RemovableItems: Story = {
         <MenuTrigger render={<Button variant="secondary" size="md" />}>Recent files</MenuTrigger>
         <MenuContent>
           <RecentFiles />
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
+function Drafts() {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <MenuCheckboxItem checked={shown} onCheckedChange={setShown}>
+        Show drafts
+      </MenuCheckboxItem>
+      {shown ? (
+        <>
+          <MenuSeparator />
+          <MenuItem icon={<File />}>Plan.md</MenuItem>
+          <MenuItem icon={<File />}>Budget.xlsx</MenuItem>
+        </>
+      ) : null}
+      <MenuSeparator />
+      <MenuItem icon={<Settings />}>Settings</MenuItem>
+    </>
+  );
+}
+
+/** Items that come and go fold open and shut, and the menu changes size with them. */
+export const ChangingItems: Story = {
+  render: () => (
+    <div className="flex h-80 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Documents</MenuTrigger>
+        <MenuContent>
+          <Drafts />
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
+const keys = (...caps: string[]) => caps.map((cap) => <KeyboardKey key={cap}>{cap}</KeyboardKey>);
+
+/** A shortcut of several keys, drawn as key caps. */
+export const KeyShortcuts: Story = {
+  render: () => (
+    <div className="flex h-56 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Commands</MenuTrigger>
+        <MenuContent>
+          <MenuItem shortcut={keys('⌘', 'N')}>New project</MenuItem>
+          <MenuItem shortcut={keys('⇧', '⌘', 'P')}>Command menu</MenuItem>
         </MenuContent>
       </Menu>
     </div>

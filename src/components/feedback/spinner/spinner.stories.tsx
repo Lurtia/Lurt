@@ -93,6 +93,44 @@ export const Toggling: Story = {
   },
 };
 
+/**
+ * With something after it in a row, the spinner goes in a box with
+ * `motion-collapse-x`, so its space and the gap ease along with the fade.
+ */
+export const InARow: Story = {
+  render: function Render() {
+    const [busy, setBusy] = useState(false);
+    return (
+      <div className="flex items-center gap-2.5 text-body-md text-text-muted">
+        <Button variant="secondary" size="md" onClick={() => setBusy((value) => !value)}>
+          Save
+        </Button>
+        <Presence present={busy}>
+          <span className="motion-collapse-x flex size-4 shrink-0 [--collapse-gap:0.625rem]">
+            <Spinner tone="neutral" />
+          </span>
+        </Presence>
+        <span data-testid="after">Changes are kept for 30 days</span>
+      </div>
+    );
+  },
+};
+
+/** A new tone or size eases over. */
+export const Changing: Story = {
+  render: function Render() {
+    const [changed, setChanged] = useState(false);
+    return (
+      <div className="flex items-center gap-3">
+        <Button variant="secondary" size="md" onClick={() => setChanged((value) => !value)}>
+          Change
+        </Button>
+        <Spinner size={changed ? 'xl' : 'sm'} tone={changed ? 'neutral' : 'accent'} />
+      </div>
+    );
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col gap-4">

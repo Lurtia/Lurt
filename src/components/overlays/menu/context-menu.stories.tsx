@@ -9,6 +9,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { useState } from 'react';
 
 import { ContextMenu, ContextMenuTrigger } from './context-menu';
 import {
@@ -68,6 +69,41 @@ export const Playground: Story = {
           <MenuItem variant="danger" icon={<Trash2 />}>
             Delete
           </MenuItem>
+        </MenuContent>
+      </ContextMenu>
+    </div>
+  ),
+};
+
+function Versions() {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <MenuItem icon={<ExternalLink />}>Open</MenuItem>
+      <MenuCheckboxItem checked={shown} onCheckedChange={setShown}>
+        Show versions
+      </MenuCheckboxItem>
+      {shown ? (
+        <>
+          <MenuSeparator />
+          <MenuItem icon={<FileText />}>Yesterday</MenuItem>
+          <MenuItem icon={<FileText />}>Last week</MenuItem>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** The menu grows and shrinks where it stands. */
+export const ChangingItems: Story = {
+  render: () => (
+    <div className="flex h-96 items-end">
+      <ContextMenu>
+        <ContextMenuTrigger className="flex h-24 w-90 items-center justify-center rounded-xl bg-row motion-state select-none data-popup-open:bg-row-hover">
+          Roadmap.pdf
+        </ContextMenuTrigger>
+        <MenuContent>
+          <Versions />
         </MenuContent>
       </ContextMenu>
     </div>

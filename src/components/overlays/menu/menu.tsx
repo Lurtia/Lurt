@@ -2,11 +2,21 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Check, ChevronRight } from 'lucide-react';
-import { useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
+import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
+import { FocusRescue } from '../modal/focus-rescue';
 import type { OverlayPlacement } from '../types';
-import { ContextKeyboardContext, MenuKindContext } from './menu-context';
+import { foldRows } from './fold-rows';
+import { ContextRequestContext, MenuKindContext } from './menu-context';
 
 /** `danger` marks a destructive action. */
 export type MenuItemVariant = 'default' | 'danger';
@@ -32,15 +42,22 @@ const itemClass = (variant: MenuItemVariant, className?: string) =>
   cn(itemBase, itemVariants[variant], className);
 
 const slot = 'grid size-4 shrink-0 place-items-center [&_svg]:size-4';
-const trailingIcon =
-  'group-data-disabled/item:text-disabled-text forced-colors:group-data-disabled/item:text-[GrayText]';
+const trailingIcon = [
+  'motion-state group-data-disabled/item:text-disabled-text',
+  'forced-colors:group-data-disabled/item:text-[GrayText]',
+];
 
 interface ItemContentProps {
   /** A 16px icon before the label. */
   icon?: ReactNode;
-  /** A key hint at the end, such as `⌘K`. */
+  /** A key hint at the end, such as `⌘K`, or a row of `KeyboardKey`s. */
   shortcut?: ReactNode;
 }
+
+const shortcutClass = cn(
+  'flex shrink-0 items-center gap-1 text-body-xs text-text-muted',
+  trailingIcon,
+);
 
 const items = '[role^="menuitem"]';
 
@@ -78,7 +95,7 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
       </span>
       {shortcut ? (
         // A key hint keeps its own direction: `⌘N` must not read `N⌘` right to left.
-        <span dir="auto" className={cn('shrink-0 text-body-xs text-text-muted', trailingIcon)}>
+        <span dir="auto" className={shortcutClass}>
           {shortcut}
         </span>
       ) : null}
@@ -131,6 +148,11 @@ const offsets = {
   context: { sideOffset: undefined, alignOffset: undefined },
 };
 
+type Place = Pick<BaseMenu.Positioner.Props, 'side' | 'align'>;
+
+/** Four items and the padding: with less room than this, a growing menu may move. */
+const enoughRoom = 192;
+
 /** The popup of a Menu, ContextMenu or MenuSubmenu. */
 export function MenuContent({
   className,
@@ -141,22 +163,63 @@ export function MenuContent({
   container,
   onContextMenu,
   onFocus,
+  finalFocus,
+  children,
   ...props
 }: MenuContentProps) {
   const kind = useContext(MenuKindContext);
-  const openedByKeyboard = useContext(ContextKeyboardContext);
+  const request = useContext(ContextRequestContext);
+  // Once its content changes, an open menu stays where it is: a shorter one
+  // would otherwise jump back to the side it first had no room on.
+  const [held, setHeld] = useState<Place>();
+  const positioner = useRef<HTMLDivElement>(null);
+  // Nothing to fall back on: the rescue reads what had focus as the menu opened.
+  const opener = useRef<Element>(null);
+  // Base UI drops the offsets of a menu at the pointer once it is told a side,
+  // which holding it does.
+  const pointer = held && kind === 'context' && !placement && align !== 'center';
+  const content = useCallback(
+    (node: HTMLDivElement) => {
+      // A context menu asked for again is placed afresh.
+      if (kind === 'context' && request) request.current.replace = () => setHeld(undefined);
+      const stop = foldRows(node, (grows) => {
+        const element = positioner.current;
+        if (!element) return;
+        const { side, align } = element.dataset;
+        const room = parseFloat(element.style.getPropertyValue('--available-height'));
+        const cramped = grows && room < enoughRoom;
+        // Now, before the first frame of the change in size.
+        flushSync(() =>
+          setHeld((place) => (cramped ? undefined : (place ?? ({ side, align } as Place)))),
+        );
+      });
+      return () => {
+        stop();
+        setHeld(undefined);
+      };
+    },
+    [kind, request],
+  );
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
-        className={cn('z-modal outline-none', kind === 'context' && 'motion-glide')}
-        side={placement}
-        align={align}
-        sideOffset={sideOffset ?? offsets[kind].sideOffset}
-        alignOffset={alignOffset ?? offsets[kind].alignOffset}
+        ref={positioner}
+        // Held in place, it must follow its own size frame by frame.
+        className={cn(
+          // Its anchor scrolled out of sight: what is left of it stays out of the way.
+          'z-modal outline-none data-anchor-hidden:pointer-events-none',
+          kind === 'context' && !held && 'motion-glide',
+        )}
+        side={held?.side ?? placement}
+        align={held?.align ?? align}
+        collisionAvoidance={held ? { side: 'none', align: 'shift' } : undefined}
+        sideOffset={sideOffset ?? (pointer ? -5 : offsets[kind].sideOffset)}
+        alignOffset={alignOffset ?? (pointer ? 2 : offsets[kind].alignOffset)}
         collisionPadding={8}
       >
         <BaseMenu.Popup
           {...props}
+          finalFocus={finalFocus}
           onContextMenu={(event) => {
             onContextMenu?.(event);
             // No browser menu over a context menu.
@@ -166,18 +229,27 @@ export function MenuContent({
             onFocus?.(event);
             // Opened from the keyboard, a context menu starts on its first item.
             if (kind !== 'context' || event.target !== event.currentTarget) return;
-            if (!openedByKeyboard?.current) return;
-            openedByKeyboard.current = false;
+            if (!request?.current.fromKeyboard) return;
+            request.current.fromKeyboard = false;
             event.preventBaseUIHandler();
             event.currentTarget.querySelector<HTMLElement>(items)?.focus();
           }}
           className={cn(
             'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-2',
             'rounded-[28px] bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
+            'in-data-anchor-hidden:pointer-events-none in-data-anchor-hidden:opacity-0',
             kind === 'submenu' ? 'w-58' : 'w-62',
             className,
           )}
-        />
+        >
+          {/* An item may remove the button that opened the menu. A submenu's is in
+              the menu, which goes with it. */}
+          {kind === 'submenu' || finalFocus === false ? null : <FocusRescue opener={opener} />}
+          {/* No box of its own: the rows stay the popup's flex items. */}
+          <div ref={content} className="contents">
+            {children}
+          </div>
+        </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );

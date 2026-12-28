@@ -5,7 +5,7 @@ import { Sun } from 'lucide-react';
 import { createRef, StrictMode, type FormEvent } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import * as stories from './segmented-control.stories';
@@ -344,6 +344,74 @@ describe('SegmentedControl content and accessibility', () => {
   it('is accessible with nothing selected and when disabled', async () => {
     render(<Example defaultValue={undefined} disabled />);
     await expectNoA11yViolations();
+  });
+});
+
+// jsdom has neither layout nor Web Animations: give it enough of both to see
+// which segments are animated and what is left behind. Frames are in the e2e.
+describe('SegmentedControl segments that come and go', () => {
+  let animated: Element[];
+  let finish: () => void;
+
+  beforeEach(() => {
+    animated = [];
+    const finished: (() => void)[] = [];
+    finish = () => finished.splice(0).forEach((done) => done());
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(60);
+    HTMLElement.prototype.animate = function (this: HTMLElement) {
+      animated.push(this);
+      return {
+        finished: new Promise<void>((done) => finished.push(done)),
+        cancel: () => {},
+      } as unknown as Animation;
+    };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+  });
+
+  const Growing = ({ extra }: { extra?: boolean }) => (
+    <StrictMode>
+      <SegmentedControl aria-label="Period" defaultValue="week">
+        {extra ? (
+          <Segment value="hour" id="hour">
+            Hour
+          </Segment>
+        ) : null}
+        <Segment value="week">Week</Segment>
+      </SegmentedControl>
+    </StrictMode>
+  );
+
+  const copies = () => document.querySelectorAll('[data-leaving]');
+
+  it('animates the ones added later, not the first ones', () => {
+    const view = render(<Growing />);
+    expect(animated.filter((element) => element.matches('[role=radio]'))).toEqual([]);
+    view.rerender(<Growing extra />);
+    expect(animated).toContain(segment('Hour'));
+    expect(copies()).toHaveLength(0);
+  });
+
+  it('removes the radio at once, and its copy when that has faded', async () => {
+    const view = render(<Growing extra />);
+    await act(async () => view.rerender(<Growing />));
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    expect(copies()).toHaveLength(1);
+    expect(copies()[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(copies()[0]).not.toHaveAttribute('id');
+    await act(async () => finish());
+    expect(copies()).toHaveLength(0);
+  });
+
+  it('keeps one of a segment that comes back before it has gone', async () => {
+    const view = render(<Growing extra />);
+    await act(async () => view.rerender(<Growing />));
+    await act(async () => view.rerender(<Growing extra />));
+    expect(copies()).toHaveLength(0);
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
 });
 

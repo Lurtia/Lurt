@@ -12,6 +12,7 @@ import {
   expectSmooth,
   openStory,
   recordMotion,
+  settle,
   test,
 } from '../../../test/browser';
 
@@ -131,6 +132,28 @@ for (const reducedMotion of [false, true]) {
   });
 }
 
+test('makes and gives up its room in a row smoothly', async ({ page }) => {
+  await openStory(page, 'feedback-spinner--in-a-row');
+  const toggle = page.getByRole('button', { name: 'Save' });
+  const after = page.getByTestId('after');
+  const start = (await after.boundingBox())!.x;
+
+  for (const [state, room] of [
+    ['visible', 26],
+    ['detached', 0],
+  ] as const) {
+    const recording = await recordMotion(page, {
+      targets: { spinner: status, after: '[data-testid=after]' },
+      action: async () => {
+        await toggle.click();
+        await page.locator(status).waitFor({ state });
+      },
+    });
+    await expectSmooth(recording);
+    expect((await after.boundingBox())!.x - start).toBeCloseTo(room, 0);
+  }
+});
+
 test('comes back halfway through leaving without starting over', async ({ page }) => {
   await openStory(page, toggling);
   const toggle = page.getByRole('button', { name: 'Toggle' });
@@ -181,6 +204,70 @@ test('comes back halfway through leaving without starting over', async ({ page }
       return element.isConnected && element.querySelector('svg')!.getAnimations()[0] === animation;
     }),
   ).toBe(true);
+});
+
+/** The colour and width halfway through a change, and what is being eased. */
+function halfway(page: Page) {
+  return page.locator(status).evaluate(async (spinner) => {
+    const read = () => {
+      const { color, width } = getComputedStyle(spinner);
+      return { color, width: parseFloat(width) };
+    };
+    const before = read();
+    spinner.parentElement!.querySelector('button')!.click();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const transitions = spinner.getAnimations() as CSSTransition[];
+    for (const transition of transitions) {
+      transition.pause();
+      transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
+    }
+    const middle = read();
+    for (const transition of transitions) transition.finish();
+    const properties = transitions.map((transition) => transition.transitionProperty).sort();
+    return { before, middle, after: read(), properties };
+  });
+}
+
+for (const reducedMotion of [false, true]) {
+  const under = reducedMotion ? ' under reduced motion' : '';
+  test(`eases to another tone and size${under}`, async ({ page }) => {
+    await openStory(page, 'feedback-spinner--changing', { reducedMotion });
+    await expect(page.locator(status)).toHaveCSS('opacity', '1');
+
+    for (const [from, to] of [
+      [16, 48],
+      [48, 16],
+    ] as const) {
+      const { before, middle, after, properties } = await halfway(page);
+      expect(properties).toEqual(reducedMotion ? ['color'] : ['color', 'height', 'width']);
+      expect([before.width, after.width]).toEqual([from, to]);
+      expect(middle.color).not.toBe(before.color);
+      expect(middle.color).not.toBe(after.color);
+      if (reducedMotion) {
+        expect(middle.width).toBe(to);
+      } else {
+        expect(middle.width).toBeGreaterThan(16);
+        expect(middle.width).toBeLessThan(48);
+      }
+    }
+  });
+}
+
+test('grows and shrinks frame by frame', async ({ page }) => {
+  await openStory(page, 'feedback-spinner--changing');
+  const spinner = page.locator(status);
+  await expect(spinner).toHaveCSS('opacity', '1');
+
+  for (const width of ['48px', '16px']) {
+    const recording = await recordMotion(page, {
+      targets: { spinner: status },
+      action: async () => {
+        await page.getByRole('button', { name: 'Change' }).click();
+        await expect(spinner).toHaveCSS('width', width);
+      },
+    });
+    await expectSmooth(recording);
+  }
 });
 
 test('appears empty and then says that it is loading, once', async ({ page }) => {
@@ -270,7 +357,8 @@ for (const theme of ['light', 'dark'] as const) {
     ] as const) {
       await openStory(page, `feedback-spinner--${id}`, { theme });
       const spinners = page.locator('#storybook-root span:has(> svg)');
-      // A spinner is still fading in at first, but its colour is already set.
+      // The theme arrives after the story, and the colour eases over to it.
+      await settle(page);
       const ratios = await contrast(spinners);
       expect(ratios).toHaveLength(count);
       for (const [index, ratio] of ratios.entries()) {
@@ -287,6 +375,7 @@ test.describe('forced colours', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`keeps the arc in the colour of the text, ${theme}`, async ({ page }) => {
       await openStory(page, 'feedback-spinner--variants', { theme });
+      await settle(page);
       const system = await page.evaluate(() => {
         const probe = document.body.appendChild(document.createElement('div'));
         probe.style.cssText = 'color: CanvasText';

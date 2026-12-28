@@ -286,6 +286,57 @@ test('fades the outline in and out', async ({ page }) => {
   await expect(page.locator(badge)).not.toHaveCSS('border-top-color', clear);
 });
 
+test('cross-fades a label of icon and text', async ({ page }) => {
+  await open(page, 'element-label');
+  for (let change = 0; change < 2; change++) {
+    await smooth(await record(page, () => click(page, 'Toggle the result'), { truncates: true }));
+  }
+});
+
+test('eases the pixel an outline adds on each side', async ({ page }) => {
+  await open(page, 'motion');
+  // To solid, so that the next change is to outline.
+  await click(page, 'Next style');
+  await settle(page);
+  const recording = await recordMotion(page, {
+    targets: { badge },
+    action: () => click(page, 'Next style'),
+  });
+  const widths = recording.frames.map((frame) => frame.targets.badge!.width);
+  const [from, to] = [widths[0]!, widths.at(-1)!];
+  expect(to - from).toBeCloseTo(2, 1);
+  expect(widths.filter((width) => width > from + 0.2 && width < to - 0.2).length).toBeGreaterThan(3);
+});
+
+test('does not grow from nothing as a hidden place is shown', async ({ page }) => {
+  await open(page, 'motion');
+  const line = page.locator(badge).locator('..');
+  await line.evaluate((element) => (element.style.display = 'none'));
+  // Lets the badge notice that it is gone.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  // Shown and given a new label in one go.
+  const widths = await line.evaluate((element) => {
+    element.style.display = '';
+    [...document.querySelectorAll('button')]
+      .find((button) => button.textContent === 'Next status')!
+      .click();
+    const badge = element.querySelector('[data-testid=badge]')!;
+    return new Promise<number[]>((resolve) => {
+      const seen: number[] = [];
+      const watch = () => {
+        seen.push(badge.getBoundingClientRect().width);
+        if (seen.length < 30) requestAnimationFrame(watch);
+        else resolve(seen);
+      };
+      // From the first frame: the change is committed by then.
+      requestAnimationFrame(watch);
+    });
+  });
+  expect(new Set(widths.map(Math.round)), widths.join(' ')).toHaveProperty('size', 1);
+});
+
 test('stays on the baseline of the text around it', async ({ page }) => {
   await open(page, 'motion');
   const top = async () => (await page.locator(badge).boundingBox())!.y;

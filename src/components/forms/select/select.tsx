@@ -3,7 +3,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import {
-  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -114,7 +113,8 @@ function OptionContent({
   }
   return (
     <>
-      <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
+      {/* The picked option turns medium by degrees. */}
+      <span className="min-w-0 flex-1 wrap-anywhere motion-weight">{item.label}</span>
       <span aria-hidden className="size-4 shrink-0 motion-swap" data-inactive={!selected || undefined}>
         <Check className="size-4" />
       </span>
@@ -212,9 +212,10 @@ function Rows({
   );
 
   const shown = (entry: Row) => !entry.gone && entry.option !== undefined && matches(entry.option);
-  const seen = new Map<string, number>();
 
-  return toRuns(rows).map((run) => {
+  // The options without a group are not wrapped: they are told apart by their
+  // own keys, so none mounts again when a group beside them comes or goes.
+  return toRuns(rows).flatMap((run) => {
     const { section, group } = run[0]!;
     const present = run.some(shown);
     const content = run.map((entry) => {
@@ -256,14 +257,11 @@ function Rows({
       );
     });
 
-    const repeat = seen.get(section) ?? 0;
-    seen.set(section, repeat + 1);
-    const key = `${section} ${repeat}`;
-    if (group === undefined) return <Fragment key={key}>{content}</Fragment>;
+    if (group === undefined) return content;
     // Not Select.Group: that hides itself as soon as its last option is filtered out.
     return (
       <div
-        key={key}
+        key={section}
         role={present ? 'group' : undefined}
         aria-label={present ? group : undefined}
         className="flex shrink-0 flex-col"
@@ -415,8 +413,10 @@ export function Select<Multiple extends boolean | undefined = false>({
         className={cn(
           'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
           'text-start text-text motion-state',
-          'data-placeholder:not-data-disabled:text-text-muted',
+          'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
+          // Also `disabled:`, for a disabled <fieldset> around the field.
           'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+          'disabled:cursor-not-allowed disabled:text-disabled-text',
           fieldSizes[size],
         )}
       >
@@ -424,7 +424,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         <BaseSelect.Icon
           className={cn(
             'grid shrink-0 place-items-center text-text-muted motion-state data-popup-open:rotate-180',
-            'group-data-disabled/trigger:text-disabled-text',
+            'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
             fieldIcons[size],
           )}
         >
@@ -433,7 +433,8 @@ export function Select<Multiple extends boolean | undefined = false>({
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          className="z-modal"
+          // Its field scrolled out of sight: what is left of it stays out of the way.
+          className="z-modal data-anchor-hidden:pointer-events-none"
           sideOffset={8}
           align="center"
           alignItemWithTrigger={false}
@@ -447,7 +448,7 @@ export function Select<Multiple extends boolean | undefined = false>({
               'w-(--anchor-width) min-w-40',
               'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
               // The rows carry the gap below them, hence the smaller bottom padding.
-              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop',
+              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
               popupClassName,
             )}
           >

@@ -7,7 +7,7 @@ export const badgeVariants = cva(
   // Every variant has a border, transparent unless outlined: a change of variant
   // fades it, and forced colours, which drop backgrounds, keep the pill.
   [
-    'inline-flex h-6 w-max max-w-full shrink-0 items-center gap-1.5 overflow-clip whitespace-nowrap rounded-full border text-label-xs motion-state forced-colors:border-[CanvasText]',
+    'inline-flex h-6 w-max max-w-full shrink-0 items-center gap-1.5 overflow-clip whitespace-nowrap rounded-full border text-label-xs motion-badge forced-colors:border-[CanvasText]',
     // A zero-width space, first in the row: the badge takes its baseline from it,
     // so it stays put in a line of text as the dot and the label come and go.
     String.raw`before:-me-1.5 before:content-['\200b']`,

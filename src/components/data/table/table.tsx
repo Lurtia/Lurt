@@ -12,13 +12,16 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type FocusEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { usePresence } from '../../../lib/presence';
 import { CrossFade } from '../internal/cross-fade';
 import { useListMotion } from '../internal/list-motion';
 import {
@@ -28,7 +31,7 @@ import {
   type TableStatus,
   type TableVariant,
 } from './table-context';
-import { focusRescue, leaving, whenPopupDrops } from './table-focus';
+import { focusAround, focusRescue, leaving, whenPopupDrops } from './table-focus';
 import { useTableSelection, type TableSelectionProps } from './table-selection';
 import { useControlledState } from './use-controlled-state';
 
@@ -79,11 +82,14 @@ export function Table({
   children,
   ref,
   tabIndex,
+  style,
+  onTransitionEnd,
   ...props
 }: TableProps) {
   const [sort, setSort] = useControlledState(sortProp, defaultSort, onSortChange);
+  const column = useCheckColumn(renderCheckbox);
   const selection = useTableSelection({
-    renderCheckbox,
+    renderCheckbox: column.draw,
     selectedKeys,
     defaultSelectedKeys,
     onSelectedKeysChange,
@@ -94,7 +100,7 @@ export function Table({
   // that opens in a state is rendered in it, on the server too.
   const [status, setStatus] = useState(() => initialStatus(children));
   const [message, setMessage] = useState('');
-  const { scrolls, scrollRef } = useScrolls<HTMLDivElement>(ref);
+  const { scrolls, scrollRef, measure } = useScrolls<HTMLDivElement>(ref, column.element);
   return (
     <TableContext.Provider
       value={{
@@ -119,12 +125,30 @@ export function Table({
         data-slot="table"
         aria-busy={status === 'loading' || props['aria-busy']}
         data-variant={variant}
+        data-selecting={renderCheckbox ? '' : undefined}
+        // Every row takes the width of its check column from here, so that all
+        // of them grow and shrink it together. See the data group's styles.
+        style={
+          {
+            '--table-check-width': renderCheckbox ? '3.5rem' : '0px',
+            '--table-check-opacity': renderCheckbox ? 1 : 0,
+            ...style,
+          } as CSSProperties
+        }
+        onTransitionEnd={(event) => {
+          onTransitionEnd?.(event);
+          // The wider rows may not fit any more.
+          if (event.propertyName === '--table-check-width') measure();
+        }}
         className={cn(
           'flex w-full min-w-0 flex-col rounded-[20px]',
           'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
           // The padding keeps focus rings from being cut off at the edges. Nothing
-          // scrolls up or down, not even while a row collapses past the end.
-          scrolls && '-m-1 w-auto overflow-x-auto overflow-y-hidden p-1',
+          // scrolls up or down, not even while a row collapses past the end. The
+          // width comes from the parent either way: `auto` would be as wide as
+          // the content wherever the parent does not stretch, which then fits,
+          // stops scrolling and overflows again, for ever.
+          scrolls && '-m-1 w-[calc(100%+0.5rem)] overflow-x-auto overflow-y-hidden p-1',
           className,
         )}
       >
@@ -152,8 +176,42 @@ function initialStatus(children: ReactNode) {
   return body ? statusOf(body.props) : 'rows';
 }
 
+/** Keeps the check column, drawn as it last was, until it has closed. */
+function useCheckColumn(renderCheckbox: TableProps['renderCheckbox']) {
+  const { mounted, status, ref } = usePresence(Boolean(renderCheckbox));
+  const last = useRef(renderCheckbox);
+  useLayoutEffect(() => {
+    if (renderCheckbox) last.current = renderCheckbox;
+  });
+
+  const closing = status === 'ending';
+  useLayoutEffect(() => {
+    const table = ref.current;
+    if (!table) return;
+    const cells = Array.from(table.querySelectorAll<HTMLElement>('[data-table-check]')).filter(
+      (cell) => cell.closest('[data-slot="table"]') === table,
+    );
+    const held = cells.find((cell) => cell.contains(cell.ownerDocument.activeElement));
+    for (const cell of cells) if (cell !== held) cell.inert = closing;
+    if (!held) return;
+    // The focus moves on before this cell stops taking it: to the row where that
+    // can be pressed, or else past the other cells to what follows.
+    if (closing) {
+      const row = held.closest<HTMLElement>('[data-slot="table-row"]');
+      if (row && row.tabIndex >= 0) row.focus();
+      else focusAround(held);
+    }
+    held.inert = closing;
+  }, [closing, ref]);
+
+  return { draw: renderCheckbox ?? (mounted ? last.current : undefined), element: ref };
+}
+
 /** Whether the content is wider than the box, and a ref that also feeds `forwarded`. */
-function useScrolls<T extends HTMLElement>(forwarded: Ref<T> | undefined) {
+function useScrolls<T extends HTMLElement>(
+  forwarded: Ref<T> | undefined,
+  also: RefObject<HTMLElement | null>,
+) {
   const [element, setElement] = useState<T | null>(null);
   const [scrolls, setScrolls] = useState(false);
   const measure = useCallback(() => {
@@ -167,7 +225,14 @@ function useScrolls<T extends HTMLElement>(forwarded: Ref<T> | undefined) {
     return () => observer.disconnect();
   }, [element, measure]);
   useImperativeHandle(forwarded, () => element as T, [element]);
-  return { scrolls, scrollRef: setElement };
+  const scrollRef = useCallback(
+    (node: T | null) => {
+      also.current = node;
+      setElement(node);
+    },
+    [also],
+  );
+  return { scrolls, scrollRef, measure };
 }
 
 /** Folds away while the body shows an error. */
@@ -227,9 +292,10 @@ function messageOf(body: HTMLElement) {
   // The last layer is the one that is here; those before it are on their way out.
   const layer = body.firstElementChild?.lastElementChild;
   if (!layer) return '';
-  const parts = Array.from(layer.querySelectorAll('[data-table-message]'), (part) =>
-    (part.textContent ?? '').trim().replace(/[.!?]?$/, (end) => end || '.'),
-  );
+  const parts = Array.from(layer.querySelectorAll('[data-table-message]'))
+    // Nor is a text that another is fading in over.
+    .filter((part) => !layer.contains(part.closest('[inert]')))
+    .map((part) => (part.textContent ?? '').trim().replace(/[.!?]?$/, (end) => end || '.'));
   return parts.length ? parts.join(' ') : (layer.textContent ?? '');
 }
 

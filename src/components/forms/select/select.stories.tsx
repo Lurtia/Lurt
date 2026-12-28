@@ -310,6 +310,33 @@ export const InForm: Story = {
   render: () => <FormDemo />,
 };
 
+/**
+ * Open a menu and scroll its field out of the box: the menu fades away instead of
+ * floating over what is around it, and comes back with its field.
+ */
+export const InScrollArea: Story = {
+  render: () => (
+    <div className="p-6">
+      <div data-testid="area" className="h-48 w-80 overflow-auto rounded-xl bg-surface px-5">
+        <div className="flex h-[900px] flex-col gap-4 pt-20">
+          <Select label="City" options={cities} modal={false} />
+          <Select label="Team" options={teams} modal={false} searchable />
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+/** A disabled fieldset disables the fields in it, with a value or without. */
+export const InFieldset: Story = {
+  render: () => (
+    <fieldset disabled className="flex w-70 max-w-full flex-col gap-4">
+      <Select label="City" options={cities} />
+      <Select label="Team" options={teams} defaultValue="design" />
+    </fieldset>
+  ),
+};
+
 /** The menu stays above the dialog, and Escape closes only the menu. */
 export const InModal: Story = {
   render: () => (

@@ -148,6 +148,7 @@ test('keeps the stack together while a toast changes height', async ({ page }) =
 test('leaves the outgoing text where it was', async ({ page }) => {
   await open(page, 'motion');
   await add(page, 1);
+  let measured = 0;
   // Two lines to four, four to one, and one to two.
   for (let step = 0; step < 4; step++) {
     const moved = await page.evaluate(async () => {
@@ -172,8 +173,11 @@ test('leaves the outgoing text where it was', async ({ page }) => {
         );
     });
     for (const distance of moved) expect(distance).toBeLessThan(3);
+    measured += moved.length;
     await settle(page);
   }
+  // Or the lines above were never found.
+  expect(measured).toBeGreaterThan(2);
 });
 
 test('takes an update while it is still arriving', async ({ page }) => {
@@ -213,6 +217,29 @@ test('survives being added to and closed over and over', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+for (const slowDown of [1, 4]) {
+  test(`slides the others when an id comes back mid-exit, slowed ${slowDown} times`, async ({
+    page,
+  }) => {
+    await open(page, 'motion');
+    await add(page, 2);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: targets(1, 2),
+        action: async () => {
+          await button(page, 'Close oldest').click();
+          await page.waitForTimeout(100);
+          await button(page, 'Add it again').click();
+        },
+        slowDown,
+      }),
+      // The one coming back turns round half-way out.
+      { ignore: ['jitter', 'backward', 'overshoot'] },
+    );
+    await expect(page.getByRole('dialog')).toHaveCount(2);
+  });
+}
+
 test('closes while it is still arriving', async ({ page }) => {
   await open(page, 'motion');
   await expectSmooth(
@@ -249,6 +276,101 @@ test('is closed on its own over a modal dialog', async ({ page }) => {
   await expect(modal).toBeVisible();
   await expect(save).toBeFocused();
 });
+
+test('closes the front toast, not the dialog, with Escape right after F6', async ({ page }) => {
+  await open(page, 'over-a-modal');
+  await button(page, 'Open dialog').click();
+  const save = button(page, 'Save');
+  await save.click();
+  await save.focus();
+  await page.keyboard.press('F6');
+  await expect(viewport(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-tone][role="dialog"]')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(save).toBeFocused();
+});
+
+for (const position of ['bottom-right', 'top-right'] as const) {
+  test(`keeps the stack inside a short window: ${position}`, async ({ page }) => {
+    await open(page, 'motion', { args: { position, timeout: 0 } });
+    // Room for two toasts, not three.
+    await page.setViewportSize({ width: 1280, height: 200 });
+    await add(page, 2);
+    const press = (name: string) => button(page, name).dispatchEvent('click');
+    const hidden = async (n: number) => {
+      await expect(toast(page, n)).toHaveCSS('opacity', '0');
+      await expect(toast(page, n)).toHaveAttribute('inert', '');
+    };
+
+    for (const name of ['Add', 'Close newest']) {
+      await expectSmooth(
+        await recordMotion(page, { targets: targets(1, 2, 3), action: () => press(name) }),
+        { ignore: ['missing'] },
+      );
+      if (name === 'Add') await hidden(1);
+    }
+    await expect(toast(page, 1)).toHaveCSS('opacity', '1');
+
+    await press('Add');
+    await settle(page);
+    await hidden(1);
+    for (const n of [2, 4]) {
+      const box = (await toast(page, n).boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(200);
+    }
+    // Closing them all does not flash the one that was waiting.
+    await expectSmooth(
+      await recordMotion(page, { targets: targets(1, 2, 4), action: () => press('Close all') }),
+    );
+    await expect(page.locator('[data-tone][role="dialog"]')).toHaveCount(0);
+
+    await add(page, 3);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.getByRole('dialog')).toHaveCount(3);
+  });
+}
+
+test('moves focus on to a toast that there was no room for', async ({ page }) => {
+  await open(page, 'motion');
+  await page.setViewportSize({ width: 1280, height: 120 });
+  await add(page, 2);
+  await toast(page, 2).focus();
+  await page.keyboard.press('Escape');
+  await expect(toast(page, 1)).toHaveCSS('opacity', '1');
+  await expect(toast(page, 1)).toBeFocused();
+});
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`scrolls a message that is taller than the window, ${dir}`, async ({ page }) => {
+    await open(page, 'tall-message', { dir });
+    await page.setViewportSize({ width: 320, height: 256 });
+    await button(page, 'Show a long report').click();
+    await settle(page);
+    const card = (await toast(page, 1).boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(256);
+    await expectTargetSize(x(page, 1));
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+
+    const message = toast(page, 1).locator('[data-scrolls]');
+    await expect(message).toHaveAttribute('data-base-ui-swipe-ignore', '');
+    await button(page, 'Show a long report').focus();
+    await page.keyboard.press('F6');
+    await pressTab(page);
+    await pressTab(page);
+    await expectFocusVisible(message);
+    // Again if need be: WebKit drops a key that follows focus at once.
+    await expect(async () => {
+      await page.keyboard.press('ArrowDown');
+      expect(await message.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    }).toPass();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
 
 test.describe('swipe', () => {
   const drag = async (page: Page, dx: number, dy: number) => {

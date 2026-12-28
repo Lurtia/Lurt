@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Button } from '../../forms/button';
@@ -167,6 +167,7 @@ function MotionControls() {
   const toast = useToastManager();
   const [count, setCount] = useState(0);
   const [step, setStep] = useState(0);
+  const [closed, setClosed] = useState<{ id: string; title: ReactNode }>();
   const newest = toast.toasts.find((item) => item.transitionStatus !== 'ending');
   const oldest = [...toast.toasts].reverse().find((item) => item.transitionStatus !== 'ending');
   return (
@@ -198,8 +199,25 @@ function MotionControls() {
       <Button size="md" variant="secondary" onClick={() => newest && toast.close(newest.id)}>
         Close newest
       </Button>
-      <Button size="md" variant="secondary" onClick={() => oldest && toast.close(oldest.id)}>
+      <Button
+        size="md"
+        variant="secondary"
+        onClick={() => {
+          if (!oldest) return;
+          setClosed({ id: oldest.id, title: oldest.title });
+          toast.close(oldest.id);
+        }}
+      >
         Close oldest
+      </Button>
+      <Button
+        size="md"
+        variant="secondary"
+        onClick={() =>
+          closed && toast.add({ ...closed, description: 'One line of detail.' })
+        }
+      >
+        Add it again
       </Button>
       <Button size="md" variant="ghost" onClick={() => toast.close()}>
         Close all
@@ -248,6 +266,27 @@ export const LongContent: Story = {
               type: 'info',
               title: 'Donaudampfschifffahrtsgesellschaftskapitänsmützenhalter',
               description: 'https://example.com/a/very/long/address/with-no-place-to-break-it-at-all',
+            },
+          ]}
+        />
+      </div>
+    </ToastProvider>
+  ),
+};
+
+/** A message longer than the window is tall scrolls in its toast. */
+export const TallMessage: Story = {
+  args: { timeout: 0 },
+  render: (args) => (
+    <ToastProvider {...args}>
+      <div className="h-96">
+        <ShowButton
+          label="Show a long report"
+          options={[
+            {
+              type: 'danger',
+              title: 'Import failed',
+              description: 'One more row could not be read. '.repeat(80),
             },
           ]}
         />

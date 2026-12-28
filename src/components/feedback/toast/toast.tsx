@@ -6,8 +6,10 @@ import { X } from 'lucide-react';
 import {
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -17,6 +19,8 @@ import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
+import { markScrolling, outOfRoom } from './fit-window';
+import { KeepMoving } from './keep-moving';
 import { ToastBody, toastMessage, toastRow, toastTitle, type ToastTone } from './toast-card';
 
 /**
@@ -85,6 +89,16 @@ const swapping = cn(
   '[&>[inert]]:translate-y-(--lurt-toast-shift,0px)',
 );
 
+// A message stops short of the height of the window: 1rem at each end, the
+// padding of the card and a title of two lines (see markScrolling).
+const scrolling = cn(
+  '[&>*]:max-h-[calc(100dvh-6rem)] [&>[data-scrolls]]:overflow-y-auto',
+  '[&>[data-scrolls]]:overscroll-contain',
+  // An outline, which forced colours keep.
+  '[&>:focus-visible]:outline-2 [&>:focus-visible]:outline-solid',
+  '[&>:focus-visible]:outline-(--lurt-shadow-focus-accent)',
+);
+
 /** A whole line that comes or goes with an update, in its own row of the text. */
 const line = [
   'col-start-1 motion-fade [&[inert]]:absolute [&[inert]]:inset-x-0',
@@ -121,6 +135,7 @@ function ToastList({
   emptyLabel,
   viewport,
   cameFrom,
+  closeFront,
 }: {
   top: boolean;
   swipeSides: ('left' | 'right')[];
@@ -128,8 +143,24 @@ function ToastList({
   emptyLabel: string;
   viewport: RefObject<HTMLDivElement | null>;
   cameFrom: RefObject<HTMLElement | null>;
+  closeFront: RefObject<(() => void) | null>;
 }) {
-  const { toasts } = Toast.useToastManager<ToastData>();
+  const { toasts, close } = Toast.useToastManager<ToastData>();
+
+  // Toasts that would reach past the window wait, like those over the limit.
+  const [waiting, setWaiting] = useState<ReadonlySet<string>>(() => new Set());
+  useLayoutEffect(() => {
+    const box = viewport.current;
+    const view = box?.ownerDocument.defaultView;
+    if (!box || !view) return;
+    const fit = () => {
+      markScrolling(box);
+      setWaiting((before) => outOfRoom(toasts, box, top, before));
+    };
+    fit();
+    view.addEventListener('resize', fit);
+    return () => view.removeEventListener('resize', fit);
+  }, [toasts, top, viewport]);
 
   // Base UI hands focus on when a focused toast closes, but knows where it came
   // from only after F6. Nothing on its way out may keep focus.
@@ -139,7 +170,7 @@ function ToastList({
     if (!box || !active) return;
     const owner = toasts.find((toast) => toast.ref?.current?.contains(active));
     if (!owner) return;
-    if (owner.transitionStatus !== 'ending' && !owner.limited) {
+    if (owner.transitionStatus !== 'ending' && !owner.limited && !waiting.has(owner.id)) {
       // The X of a toast that no longer has one.
       if (active.closest('[inert]')) owner.ref?.current?.focus({ preventScroll: true });
       return;
@@ -148,7 +179,7 @@ function ToastList({
     const next = toasts.findIndex((toast) => toast.transitionStatus !== 'ending' && !toast.limited);
     if (next >= 0) (box.children[next] as HTMLElement).focus({ preventScroll: true });
     else focusElsewhere(box, cameFrom.current);
-  }, [toasts, viewport, cameFrom]);
+  }, [toasts, waiting, viewport, cameFrom]);
 
   // Text is centred on the card, so when an update makes the card taller or
   // shorter, the new text starts half the difference away from the old one.
@@ -166,8 +197,11 @@ function ToastList({
   }, [toasts]);
 
   const front = toasts.find((toast) => toast.transitionStatus !== 'ending')?.id;
+  useLayoutEffect(() => {
+    closeFront.current = front === undefined ? null : () => close(front);
+  });
 
-  return toasts.map((toast) => {
+  const stack = toasts.map((toast) => {
     const tone = toneOf(toast.type);
     const hasTitle = has(toast.title);
     const hasDescription = has(toast.description);
@@ -177,6 +211,7 @@ function ToastList({
         key={toast.id}
         toast={toast}
         data-tone={tone}
+        {...(waiting.has(toast.id) ? { inert: true, 'data-limited': '' } : null)}
         swipeDirection={[top ? 'up' : 'down', ...swipeSides]}
         // Without a title the message names the toast instead of describing it.
         // Without either there is only what the whole stack is called.
@@ -230,10 +265,11 @@ function ToastList({
             <Presence present={hasDescription}>
               <Toast.Description
                 id={descriptionId}
+                data-message
                 className={cn(toastMessage, line, 'row-start-2', hasTitle && 'mt-0.5')}
               >
                 <Crossfade
-                  className={swapping}
+                  className={cn(swapping, scrolling)}
                   swapKey={textKey(toast.description, toast.updateKey)}
                 >
                   {toast.description}
@@ -245,10 +281,17 @@ function ToastList({
       </Toast.Root>
     );
   });
+  return (
+    <KeepMoving box={viewport} ids={toasts.map((toast) => toast.id)}>
+      {stack}
+    </KeepMoving>
+  );
 }
 
 /**
- * Holds the toasts and draws their stack, newest next to the screen edge. Add
+ * Holds the toasts and draws their stack, newest next to the screen edge. Those
+ * over `limit`, and those there is no room for in the window, wait out of sight
+ * and come back as the ones in front close; their timers run meanwhile. Add
  * toasts with `useToastManager` from inside it, or pass a `toastManager` made
  * with `createToastManager` to add them from anywhere.
  *
@@ -258,8 +301,8 @@ function ToastList({
  * `loading`, and neutral when left out. `data: { close: false }` drops the X.
  *
  * A toast is announced politely; with `priority: 'high'` it interrupts. It never
- * takes focus: F6 moves focus to the stack, Escape closes the focused toast, and
- * a swipe towards the nearest edge closes one too.
+ * takes focus: F6 moves focus to the stack, Escape closes the focused toast (the
+ * front one while the stack itself has focus), and a swipe towards the nearest edge closes one too.
  */
 export function ToastProvider({
   position = 'bottom-right',
@@ -270,6 +313,7 @@ export function ToastProvider({
   children,
   className,
   onFocus,
+  onKeyDown,
   ...props
 }: ToastProviderProps) {
   const rtl = useDirection() === 'rtl';
@@ -279,10 +323,20 @@ export function ToastProvider({
 
   const viewport = useRef<HTMLDivElement | null>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
+  const closeFront = useRef<(() => void) | null>(null);
   const rememberOrigin = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event);
     const from = event.relatedTarget as HTMLElement | null;
     if (from && !event.currentTarget.contains(from)) cameFrom.current = from;
+  };
+  // F6 puts the ring on the front toast: Escape there closes that one, not a
+  // dialog behind the stack.
+  const escapeStack = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.key !== 'Escape' || event.target !== event.currentTarget) return;
+    if (!closeFront.current) return;
+    event.stopPropagation();
+    closeFront.current();
   };
 
   return (
@@ -292,6 +346,7 @@ export function ToastProvider({
         <Toast.Viewport
           {...props}
           onFocus={rememberOrigin}
+          onKeyDown={escapeStack}
           className={cn(
             // Not outline-hidden: forced colours would draw it around the empty box.
             'fixed z-toast w-85 max-w-[calc(100vw-2rem)] outline-none',
@@ -308,6 +363,7 @@ export function ToastProvider({
               emptyLabel={props['aria-label'] ?? 'Notifications'}
               viewport={viewport}
               cameFrom={cameFrom}
+              closeFront={closeFront}
             />
           </div>
         </Toast.Viewport>

@@ -14,10 +14,12 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { EaseHeight } from '../../overlays/modal/ease-height';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
 import { ToneIcon } from '../shared/tone-icon';
 import { focusElsewhere } from './focus-elsewhere';
+import { swapKey } from './swap-key';
 
 /** The Figma "Tone" property. */
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
@@ -41,7 +43,7 @@ const cardMark: Record<AlertTone, string> = {
 };
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'children'> {
-  /** The first line. A change of plain text cross-fades. */
+  /** The first line. A change of plain text, or of the element, cross-fades. */
   title: ReactNode;
   /** The explanation under the title. */
   message?: ReactNode;
@@ -75,16 +77,13 @@ const subscribe = () => () => {};
 /** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
 const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
 
-/** Changes when plain text does, so the old line can fade out under the new one. */
-const textKey = (node: ReactNode) =>
-  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
-
 /**
  * A message that stays on the page. `warning` and `danger` are announced at once
  * (`role="alert"`), the others politely (`role="status"`).
  *
  * It never takes focus. When it closes while focus is inside it, focus goes back
- * to where it came from, or to the next control.
+ * to where it came from, or to the next control. When a focused link or action
+ * inside it is replaced, the alert holds focus.
  *
  * In a gapped column, set `--collapse-gap` to the gap (`[--collapse-gap:12px]`)
  * on the alert's parent, so the gap closes with a dismissed alert.
@@ -127,7 +126,19 @@ export function Alert({
     if (!shown && root.current) focusElsewhere(root.current, cameFrom.current);
     else if (!hasAction && actionBox.current) focusElsewhere(actionBox.current);
     else if (!dismiss && dismissBox.current) focusElsewhere(dismissBox.current);
-  }, [shown, hasAction, dismiss]);
+
+    // Content that was replaced is still fading out: the alert takes its focus,
+    // so the next Tab reaches what is there now.
+    const card = root.current?.querySelector<HTMLElement>('[data-variant]');
+    const active = card?.ownerDocument.activeElement;
+    const leaving = active?.closest('[inert]');
+    if (!shown || !card || !leaving || !card.contains(leaving)) return;
+    if (!card.hasAttribute('tabindex')) {
+      card.setAttribute('tabindex', '-1');
+      card.addEventListener('blur', () => card.removeAttribute('tabindex'), { once: true });
+    }
+    card.focus({ preventScroll: true });
+  });
 
   const rememberOrigin = (event: FocusEvent<HTMLDivElement>) => {
     const from = event.relatedTarget as HTMLElement | null;
@@ -152,7 +163,10 @@ export function Alert({
               'relative flex w-full items-start gap-3 rounded-[28px] p-3 motion-state',
               // Forced colours drop the fill and the shadow that bound it.
               'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
+              'focus-visible:outline-hidden forced-colors:focus-visible:outline-2',
+              'forced-colors:focus-visible:outline-[Highlight] forced-colors:focus-visible:outline-solid',
               variant === 'card' ? 'bg-surface-raised shadow-soft-4' : tinted[tone],
+              'focus-visible:shadow-focus-accent',
               className,
             )}
           >
@@ -162,7 +176,7 @@ export function Alert({
                 variant === 'card' ? cardMark[tone] : 'bg-surface-raised',
               )}
             >
-              <Crossfade swapKey={has(icon) ? 'custom' : 'tone'}>
+              <Crossfade swapKey={has(icon) ? swapKey(icon) : 'tone'}>
                 {has(icon) ? (
                   <span aria-hidden className="grid size-4.5 place-items-center [&_svg]:size-4.5">
                     {icon}
@@ -172,31 +186,41 @@ export function Alert({
                 )}
               </Crossfade>
             </span>
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pt-1.5 pb-1 wrap-anywhere">
-              <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
-                <Crossfade as="div" resize swapKey={textKey(title)}>
-                  {title}
-                </Crossfade>
-              </div>
-              <Presence present={has(message)}>
-                <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
-                  <div className="text-body-sm leading-4 text-text-muted">
-                    <Crossfade as="div" resize swapKey={textKey(message)}>
-                      {message}
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              {/* Eases what no part eases itself: new content in the same
+                  element, and text that wraps anew beside the X. */}
+              <EaseHeight>
+                <div className="flex flex-col items-start gap-1 pt-1.5 pb-1">
+                  <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
+                    <Crossfade as="div" resize swapKey={swapKey(title)}>
+                      {title}
                     </Crossfade>
                   </div>
+                  <Presence present={has(message)}>
+                    <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
+                      <div className="text-body-sm leading-4 text-text-muted">
+                        <Crossfade as="div" resize swapKey={swapKey(message)}>
+                          {message}
+                        </Crossfade>
+                      </div>
+                    </div>
+                  </Presence>
+                  <Presence present={hasAction}>
+                    <div
+                      ref={actionBox}
+                      className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]"
+                    >
+                      <div>
+                        <Crossfade as="div" resize swapKey={swapKey(action)}>
+                          <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
+                        </Crossfade>
+                      </div>
+                    </div>
+                  </Presence>
                 </div>
-              </Presence>
-              <Presence present={hasAction}>
-                <div
-                  ref={actionBox}
-                  className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
-                  </div>
-                </div>
-              </Presence>
+                {/* The X narrows the text from outside: tell the measure. */}
+                {dismiss ? <span aria-hidden className="absolute" /> : null}
+              </EaseHeight>
             </div>
             {/* The text takes or gives up the room at once, so that its height is
                 measured at its final width; only the X fades. */}

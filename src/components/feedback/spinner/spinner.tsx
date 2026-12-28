@@ -21,8 +21,8 @@ const subscribe = () => () => {};
 
 /**
  * A status region that arrives with its text already in it is not announced, so
- * one mounted in the browser gets its text a moment later. Text that came from
- * the server stays.
+ * one that appears in the browser, mounted or given a label, gets its text a
+ * moment later. Text that came from the server stays.
  */
 function useAnnounced(text: string | null) {
   const fromServer = useSyncExternalStore(
@@ -30,13 +30,16 @@ function useAnnounced(text: string | null) {
     () => false,
     () => true,
   );
+  const silent = !text;
   const [filled, setFilled] = useState(fromServer);
+  // Without a label there is no region: the next label starts a new one.
+  if (silent && filled) setFilled(false);
 
   useEffect(() => {
-    if (filled) return;
+    if (filled || silent) return;
     const timer = setTimeout(() => setFilled(true), 100);
     return () => clearTimeout(timer);
-  }, [filled]);
+  }, [filled, silent]);
 
   return filled ? text : null;
 }
@@ -59,7 +62,9 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 /**
  * A wait of unknown length. It turns once a second on average, speeding up and
  * slowing down; under reduced motion it turns steadily. It fades in by itself. To
- * fade it out, wrap it in `Presence`. Set `aria-busy` on what is loading.
+ * fade it out, wrap it in `Presence`; with something after it in a row, wrap a
+ * `motion-collapse-x` box around it in that, so the space eases too. Set
+ * `aria-busy` on what is loading.
  */
 export function Spinner({
   tone = 'accent',
@@ -89,7 +94,7 @@ export function Spinner({
       className={cn(
         // `relative` holds the hidden label: left to a further ancestor, it can
         // lengthen the page from inside a scrolling box.
-        'relative inline-block shrink-0 motion-fade starting:opacity-0',
+        'relative inline-block shrink-0 motion-spinner starting:opacity-0',
         tone === 'accent' ? 'text-accent' : 'text-text-muted',
         sizeClass,
         className,

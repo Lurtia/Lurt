@@ -193,6 +193,30 @@
   }
 }
 
+/* A spinner fading in and out, and easing to another tone or size. Under reduced
+   motion its size does not ease. */
+@utility motion-spinner {
+  transition-property: opacity, color, width, height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function:
+    var(--lurt-ease-enter), var(--lurt-ease-standard), var(--lurt-ease-standard),
+    var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, color;
+  }
+}
+
 /* The fill of a progress bar growing and changing tone. Under reduced motion it
    does not grow, so to and from nothing (data-empty) it fades: the width changes
    once the fill can no longer be seen. */

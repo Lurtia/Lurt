@@ -49,6 +49,40 @@ describe('Spinner', () => {
     expect(region).toHaveTextContent('Still saving');
   });
 
+  // Given a label, a hidden spinner turns into a region that has just arrived.
+  it.each([null, ''])('waits with its text again after the label %j', (label) => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Spinner label="Saving" />);
+    wait(100);
+    rerender(<Spinner label={label} />);
+    rerender(<Spinner label="Saving again" />);
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    wait(100);
+    expect(screen.getByRole('status')).toHaveTextContent('Saving again');
+  });
+
+  it('keeps its wait when the label changes during it', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Spinner label="1%" />);
+    wait(60);
+    rerender(<Spinner label="2%" />);
+    wait(40);
+    expect(screen.getByRole('status')).toHaveTextContent('2%');
+  });
+
+  it('waits with its text for a label given after hydration', async () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(<Spinner label={null} />);
+    const root = await act(async () => hydrateRoot(container, <Spinner label={null} />));
+    vi.useFakeTimers();
+    act(() => root.render(<Spinner label="Saving" />));
+    expect(container).toHaveTextContent('');
+    wait(100);
+    expect(container).toHaveTextContent('Saving');
+    act(() => root.unmount());
+    container.remove();
+  });
+
   it('can be removed before it has said anything', () => {
     vi.useFakeTimers();
     const error = vi.spyOn(console, 'error');
@@ -113,7 +147,7 @@ describe('Spinner', () => {
   it('lets a class of the caller win', () => {
     render(<Spinner className="absolute text-on-accent" />);
     const spinner = screen.getByRole('status');
-    expect(spinner).toHaveClass('absolute', 'text-on-accent', 'motion-fade');
+    expect(spinner).toHaveClass('absolute', 'text-on-accent', 'motion-spinner');
     expect(spinner).not.toHaveClass('relative');
     expect(spinner).not.toHaveClass('text-accent');
   });

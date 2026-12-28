@@ -92,7 +92,9 @@ export function CrossFade({
         }
         if (layer) layer.style.width = '';
       }
-      if (typeof element.animate === 'function' && !prefersReducedMotion()) {
+      // Nothing to ease from where it was not rendered, as in a hidden panel.
+      const rendered = width > 0 || height > 0;
+      if (rendered && typeof element.animate === 'function' && !prefersReducedMotion()) {
         // Measure the new size, not one still on its way from the last change.
         for (const animation of running.current) animation.cancel();
         const next = sizeOf(element);

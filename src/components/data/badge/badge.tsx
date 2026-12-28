@@ -1,6 +1,12 @@
 'use client';
 
-import { Children, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import {
+  Children,
+  isValidElement,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -18,10 +24,25 @@ export interface BadgeProps extends ComponentProps<'span'> {
   /** A dot in the text colour before the label. @default false */
   dot?: boolean;
   /**
-   * The label. Plain text cross-fades when it changes and ends in an ellipsis
-   * when it does not fit; elements are shown as they are.
+   * The label. It cross-fades when what it reads changes: its text, and the
+   * elements and icons in it. Plain text that does not fit ends in an ellipsis;
+   * in a flex row that should squeeze the badge, add `min-w-0 shrink`.
    */
   children?: ReactNode;
+}
+
+/**
+ * Tells one label of elements from another by their names and text. What a
+ * component renders by itself is not seen, and changes without a fade.
+ */
+function signature(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(signature).join('');
+  if (!isValidElement<{ children?: ReactNode }>(node)) return '';
+  // A tag name, or the name of a component, such as an icon.
+  const type = node.type as string | { displayName?: string; name?: string };
+  const name = typeof type === 'string' ? type : (type.displayName ?? type.name ?? '');
+  return `<${name}>${signature(node.props.children)}</>`;
 }
 
 export function Badge({
@@ -47,7 +68,7 @@ export function Badge({
         />
       </Presence>
       {/* As high as a line even without a label, or the text would sink while it fades. */}
-      <CrossFade inline clip={false} id={label} className="min-h-4">
+      <CrossFade inline clip={false} id={isText ? label : signature(children)} className="min-h-4">
         {/* One box, so that spaces between parts stay; an icon sits in the line. */}
         <span className="truncate [&>svg]:inline">{label || children}</span>
       </CrossFade>

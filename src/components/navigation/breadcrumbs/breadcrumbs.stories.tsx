@@ -143,6 +143,40 @@ export const ChangingPath: Story = {
   },
 };
 
+/**
+ * Crumbs that are buttons, for an app that navigates by state. The current one
+ * has nothing to do, so it is text.
+ */
+export const Buttons: Story = {
+  render: function Render() {
+    const all = ['Home', 'Projects', 'Lurt'];
+    const [depth, setDepth] = useState(all.length);
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Breadcrumbs>
+          {all.slice(0, depth).map((name, index) => (
+            <Breadcrumb
+              key={name}
+              data-crumb={name}
+              current={index === depth - 1}
+              onClick={index === depth - 1 ? undefined : () => setDepth(index + 1)}
+            >
+              {name}
+            </Breadcrumb>
+          ))}
+        </Breadcrumbs>
+        <button
+          type="button"
+          className="min-h-6 cursor-pointer text-label-sm text-accent"
+          onClick={() => setDepth(all.length)}
+        >
+          Deeper
+        </button>
+      </div>
+    );
+  },
+};
+
 /** A trail wraps where it does not fit, and a long name wraps inside its crumb. */
 export const LongContent: Story = {
   render: () => (

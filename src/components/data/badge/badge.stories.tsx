@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
@@ -129,6 +129,31 @@ export const Content: Story = {
       </div>
     </div>
   ),
+};
+
+/** An icon and elements cross-fade like text when what they read changes. */
+export const ElementLabel: Story = {
+  render: function Render() {
+    const [failed, setFailed] = useState(false);
+    return (
+      <div className="flex w-max max-w-full flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Button variant="secondary" onClick={() => setFailed(!failed)}>
+          Toggle the result
+        </Button>
+        <Badge data-testid="badge" tone={failed ? 'danger' : 'success'}>
+          {failed ? (
+            <>
+              <X aria-hidden className="size-3" /> Failed to verify
+            </>
+          ) : (
+            <>
+              <Check aria-hidden className="size-3" /> Verified
+            </>
+          )}
+        </Badge>
+      </div>
+    );
+  },
 };
 
 /** The label cross-fades, the width and colours ease, the dot slides in and out. */

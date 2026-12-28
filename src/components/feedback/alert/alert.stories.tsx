@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { CloudUpload, Hourglass } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button';
@@ -158,6 +159,61 @@ export const ContentChanges: Story = {
         </Button>
         <div className="self-stretch">
           <Alert {...steps[step]!} title={steps[step]!.title} />
+        </div>
+        <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
+      </div>
+    );
+  },
+};
+
+const unsaved = 'We could not save the changes you made to this project yet.';
+
+/**
+ * The action, a link or the icon is replaced, JSX content changes size and the
+ * X comes and goes. Focus stays in the alert, and the height eases.
+ */
+export const ReplacedContent: Story = {
+  render: function Render() {
+    const [step, setStep] = useState(0);
+    const next = () => setStep((value) => (value + 1) % 5);
+    const queue = (
+      <a href="#queue" className="text-label-sm text-text underline" onClick={next}>
+        Show the queue
+      </a>
+    );
+    const states: Pick<AlertProps, 'title' | 'message' | 'action' | 'icon' | 'dismiss'>[] = [
+      {
+        title: 'Upload failed',
+        message: 'The connection dropped.',
+        action: <Button onClick={next}>Retry</Button>,
+      },
+      {
+        title: 'Uploading',
+        message: (
+          <>
+            Keep this tab open until every file has arrived, or{' '}
+            <a href="#background" className="underline" onClick={next}>
+              carry on in the background
+            </a>
+            . Large files can take a few minutes, and you will get an email when the last one is
+            there.
+          </>
+        ),
+        icon: <CloudUpload />,
+        dismiss: false,
+        action: queue,
+      },
+      { title: 'Uploading', message: <b>Almost there.</b>, icon: <Hourglass />, action: queue },
+      { title: 'Not saved', message: unsaved, action: queue },
+      { title: 'Not saved', message: unsaved, action: queue, dismiss: false },
+    ];
+    return (
+      <div className="flex w-110 flex-col items-start gap-3">
+        <Button variant="secondary" size="md" onClick={next}>
+          Next step
+        </Button>
+        <div className="self-stretch">
+          <Alert {...states[step]!} title={states[step]!.title} />
         </div>
         <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
       </div>
