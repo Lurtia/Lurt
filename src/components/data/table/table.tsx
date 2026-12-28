@@ -123,8 +123,11 @@ export function Table({
           'flex w-full min-w-0 flex-col rounded-[20px]',
           'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
           // The padding keeps focus rings from being cut off at the edges. Nothing
-          // scrolls up or down, not even while a row collapses past the end.
-          scrolls && '-m-1 w-auto overflow-x-auto overflow-y-hidden p-1',
+          // scrolls up or down, not even while a row collapses past the end. The
+          // width comes from the parent either way: `auto` would be as wide as
+          // the content wherever the parent does not stretch, which then fits,
+          // stops scrolling and overflows again, for ever.
+          scrolls && '-m-1 w-[calc(100%+0.5rem)] overflow-x-auto overflow-y-hidden p-1',
           className,
         )}
       >

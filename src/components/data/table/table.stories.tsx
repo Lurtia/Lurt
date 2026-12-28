@@ -530,6 +530,38 @@ export const ClickableRows: Story = {
   },
 };
 
+const wide = (label: string, className?: string) => (
+  <Table aria-label={label} columns="200px 200px 200px" {...(className ? { className } : {})}>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Role</TableHead>
+        <TableHead>Status</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow key="kate">
+        <TableCell>Kate Moore</TableCell>
+        <TableCell>CEO</TableCell>
+        <TableCell>Active</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+);
+
+/** Columns wider than the box, in parents that do not stretch their children. */
+export const Unstretched: Story = {
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-4">
+      <div className="flex flex-col items-start">{wide('In a column')}</div>
+      <div className="flex flex-col items-center">{wide('Centred')}</div>
+      <div className="grid grid-cols-1 justify-items-start">{wide('In a grid')}</div>
+      <div className="flex">{wide('In a row')}</div>
+      <div className="flex flex-col items-start">{wide('With a width of its own', 'w-60')}</div>
+    </div>
+  ),
+};
+
 /** A column of numbers, its header at the end too. */
 export const EndAligned: Story = {
   render: () => (

@@ -582,6 +582,26 @@ test.describe('a sorted number column', () => {
   });
 });
 
+test('scrolls in a parent that does not stretch it, and settles', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // It did not: the story failed to render, or the table kept changing its width.
+  await openStory(page, 'data-table--unstretched');
+  await settle(page);
+  for (const table of await page.getByRole('table').all()) {
+    await expect(table).toHaveAttribute('tabindex', '0');
+    const [width, room] = await table.evaluate((element) => [
+      element.getBoundingClientRect().width,
+      element.parentElement!.getBoundingClientRect().width,
+    ]);
+    // Its own width, or else the parent's and the padding for the focus ring.
+    const label = await table.getAttribute('aria-label');
+    expect(width).toBe(label === 'With a width of its own' ? 240 : room! + 8);
+  }
+  await expectNoHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test.describe('200% zoom', () => {
   test.use(emulate.zoom200);
 
