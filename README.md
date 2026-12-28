@@ -86,7 +86,7 @@ export function App() {
 
 ## Develop
 
-The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`.
+The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`. Releases: `docs/releasing.md`.
 
 ```sh
 pnpm install
