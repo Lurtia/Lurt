@@ -132,6 +132,21 @@ describe('RadioGroup', () => {
     expect(data().get('plan')).toBe('pro');
   });
 
+  it('resets to the default it has by then, as after a save', async () => {
+    const Order = ({ saved }: { saved: string }) => (
+      <form aria-label="Order">
+        <Plans name="plan" defaultValue={saved} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const { rerender } = render(<Order saved="free" />);
+    await userEvent.click(radio('Pro'));
+    rerender(<Order saved="pro" />);
+    await reset();
+    expect(radio('Pro')).toBeChecked();
+    expect(data().get('plan')).toBe('pro');
+  });
+
   it('resets to nothing without a default, and is required again', async () => {
     render(
       <form aria-label="Order">

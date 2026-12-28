@@ -240,6 +240,21 @@ describe('SegmentedControl in a form', () => {
     expect(data(screen.getByRole('form'))).toBe('period,week');
   });
 
+  it('returns to the default it has by then, as after a save', async () => {
+    const Saved = ({ saved }: { saved: string }) => (
+      <form aria-label="Plan">
+        <Example name="period" defaultValue={saved} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const { rerender } = render(<Saved saved="week" />);
+    await userEvent.click(segment('Day'));
+    rerender(<Saved saved="month" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(segment('Month')).toBeChecked());
+    expect(data(screen.getByRole('form'))).toBe('period,month');
+  });
+
   it('stays controlled through a reset, and submits what it shows', async () => {
     const { rerender } = render(<Form value="week" />);
     rerender(<Form value="month" />);

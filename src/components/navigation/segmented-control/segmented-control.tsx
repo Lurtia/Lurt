@@ -72,8 +72,12 @@ export function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   // Held here rather than by Base UI, so that a form reset can bring it back.
-  const [initial] = useState(() => defaultValue);
-  const [uncontrolled, setUncontrolled] = useState(initial);
+  const [uncontrolled, setUncontrolled] = useState(() => defaultValue);
+  // A reset goes back to the default of the last render, as native radios do.
+  const latest = useRef(defaultValue);
+  useLayoutEffect(() => {
+    latest.current = defaultValue;
+  });
   const controlled = value !== undefined;
   // null, not undefined: nothing selected is still a value the group is given.
   const selected = (controlled ? value : (uncontrolled ?? null)) as string;
@@ -106,7 +110,7 @@ export function SegmentedControl({
           (input) => input.form === event.target,
         );
         if (inputs.length === 0) return;
-        if (!controlled) flushSync(() => setUncontrolled(initial));
+        if (!controlled) flushSync(() => setUncontrolled(() => latest.current));
         // The reset unchecks them even where the value stays.
         for (const input of inputs) {
           input.checked = input.previousElementSibling?.getAttribute('aria-checked') === 'true';
@@ -115,7 +119,7 @@ export function SegmentedControl({
     };
     root.addEventListener('reset', onReset, true);
     return () => root.removeEventListener('reset', onReset, true);
-  }, [ref, controlled, initial]);
+  }, [ref, controlled]);
 
   // Base UI moves with the arrows only.
   const handleKeyDown = (event: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
