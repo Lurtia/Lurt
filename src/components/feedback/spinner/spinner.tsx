@@ -21,8 +21,8 @@ const subscribe = () => () => {};
 
 /**
  * A status region that arrives with its text already in it is not announced, so
- * one mounted in the browser gets its text a moment later. Text that came from
- * the server stays.
+ * one that appears in the browser, mounted or given a label, gets its text a
+ * moment later. Text that came from the server stays.
  */
 function useAnnounced(text: string | null) {
   const fromServer = useSyncExternalStore(
@@ -30,13 +30,16 @@ function useAnnounced(text: string | null) {
     () => false,
     () => true,
   );
+  const silent = !text;
   const [filled, setFilled] = useState(fromServer);
+  // Without a label there is no region: the next label starts a new one.
+  if (silent && filled) setFilled(false);
 
   useEffect(() => {
-    if (filled) return;
+    if (filled || silent) return;
     const timer = setTimeout(() => setFilled(true), 100);
     return () => clearTimeout(timer);
-  }, [filled]);
+  }, [filled, silent]);
 
   return filled ? text : null;
 }
