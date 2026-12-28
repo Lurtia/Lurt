@@ -58,6 +58,18 @@ describe('RichTextEditor', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('keeps a value its parent refuses to change', async () => {
+    const onValueChange = vi.fn();
+    const { user, submitted } = await draw({ value: 'one', onValueChange });
+    for (let time = 1; time <= 2; time++) {
+      await user.click(screen.getByRole('button', { name: 'Numbered list' }));
+      await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(time));
+      await waitFor(() => expect(text().querySelector('ol')).toBeNull());
+      expect(submitted()).toBe('one');
+    }
+    expect(onValueChange).toHaveBeenLastCalledWith('1. one');
+  });
+
   it('shows the placeholder while empty', async () => {
     const { rerender, container } = await draw({ value: '', placeholder: 'Write' });
     expect(container.querySelector('[data-placeholder]')).toHaveTextContent('Write');

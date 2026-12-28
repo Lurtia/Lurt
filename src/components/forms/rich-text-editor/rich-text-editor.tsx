@@ -275,9 +275,14 @@ export function RichTextEditor({
     },
     [editor],
   );
+  // After an edit too, so a value the parent refused to change stays put.
   useEffect(() => {
-    if (value !== undefined && value !== markdown.current) replace(value);
-  }, [value, replace]);
+    if (value === undefined || value === markdown.current) return;
+    const at = editor?.state.selection.from ?? 0;
+    replace(value);
+    // The caret stays about where it was, not at the end.
+    editor?.commands.setTextSelection(Math.min(at, editor.state.doc.content.size));
+  }, [value, current, replace, editor]);
 
   useEffect(() => {
     if (editor && editor.isEditable !== editable) editor.setEditable(editable, false);
