@@ -15,6 +15,8 @@ export interface SentForm {
   judge: () => void;
   /** How many times it has been sent: a refused submit does not count. */
   sends: number;
+  /** The `errors` it was last given. */
+  errors: () => Readonly<Record<string, string | string[]>> | undefined;
 }
 
 /** What a dialog can ask of a `Form`, by its element. */

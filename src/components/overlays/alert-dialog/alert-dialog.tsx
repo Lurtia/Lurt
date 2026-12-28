@@ -25,7 +25,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button';
 import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
-import { forms } from '../../forms/field/in-field';
+import { forms, type SentForm } from '../../forms/field/in-field';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
 import { EaseHeight } from '../modal/ease-height';
 import { useFocusKeeper } from '../modal/focus-rescue';
@@ -104,6 +104,17 @@ const failing = (form: HTMLFormElement) =>
     const input = element as HTMLInputElement;
     return input.willValidate && !input.validity.valid && input.closest('[data-invalid]') !== null;
   });
+
+type Errors = ReturnType<SentForm['errors']>;
+
+/**
+ * Whether a `Form` was given `errors` that say something since it had `before`.
+ * One of them on a field its handler also emptied would pass for the emptying.
+ */
+const told = ({ errors }: SentForm, before: Errors) => {
+  const now = errors();
+  return now !== before && Object.values(now ?? {}).some((error) => [error].flat().some(Boolean));
+};
 
 export type AlertDialogProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 
@@ -206,10 +217,14 @@ export function AlertDialog<Payload = unknown>({
     const sent = () => {
       // Heard before the `Form` has judged what is submitted.
       const before = held?.sends;
+      const errors = held?.errors();
       // Once the form's own handlers have run and what they found is drawn.
       setTimeout(() => {
         if (session.current !== asked || !openNow.current) return;
-        if (held ? held.sends === before || complaining(form) : refusing(form)) return;
+        const stays = held
+          ? held.sends === before || told(held, errors) || complaining(form)
+          : refusing(form);
+        if (stays) return;
         awaited.current?.();
         actions.current?.close();
       });
@@ -405,6 +420,7 @@ export function AlertDialogContent({
     const held = form ? forms.get(form) : undefined;
     if (held) flushSync(held.judge);
     const sends = held?.sends;
+    const errors = held?.errors();
     // The form will not be sent: the dialog stays, for it to say why.
     const refused = held
       ? failing(form!)
@@ -418,7 +434,9 @@ export function AlertDialogContent({
     if (event.defaultPrevented) event.preventBaseUIHandler();
     else if (isThenable(result)) {
       event.preventBaseUIHandler();
-      state.run(result, held && (() => held.sends !== sends && !complaining(form!)));
+      const answered =
+        held && (() => held.sends !== sends && !told(held, errors) && !complaining(form!));
+      state.run(result, answered);
     } else if (form) {
       event.preventBaseUIHandler();
       state.closeOnSubmit(form);

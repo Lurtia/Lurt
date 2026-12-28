@@ -1,7 +1,14 @@
 'use client';
 
 import { Form as BaseForm } from '@base-ui/react/form';
-import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import {
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 
 import { cn } from '../../../lib/cn';
 import { forms, FormTags, tagValues } from './in-field';
@@ -23,6 +30,7 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   className,
   onFormSubmit,
   onSubmit,
+  errors,
   ref,
   actionsRef,
   ...props
@@ -31,11 +39,19 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   useImperativeHandle(actionsRef, () => ({
     validate: (name?: string) => actions.current?.validate(name),
   }));
+  const given = useRef(errors);
+  useLayoutEffect(() => {
+    given.current = errors;
+  });
   const element = useCallback(
     (form: HTMLFormElement | null) => {
       // Kept when the ref is taken again, so that no send is forgotten.
       if (form && !forms.has(form)) {
-        forms.set(form, { judge: () => actions.current?.validate(), sends: 0 });
+        forms.set(form, {
+          judge: () => actions.current?.validate(),
+          sends: 0,
+          errors: () => given.current,
+        });
       }
       if (typeof ref === 'function') return ref(form);
       if (ref) ref.current = form;
@@ -47,6 +63,7 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
     <FormTags value={tags}>
       <BaseForm<Values>
         {...props}
+        errors={errors}
         ref={element}
         actionsRef={actions}
         // Base UI calls this for what it lets through, and only for that.

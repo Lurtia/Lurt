@@ -755,6 +755,74 @@ describe('AlertDialog', () => {
     },
   );
 
+  it.each([
+    ['without a promise', false],
+    ['with a promise', true],
+  ])('stays open over new errors of a Form that empties the field, %s', async (_, promise) => {
+    function Password() {
+      const [value, setValue] = useState('guess');
+      const [errors, setErrors] = useState({});
+      const refuse = () => {
+        setErrors({ password: 'Wrong password.' });
+        setValue('');
+      };
+      return (
+        <Example
+          content={{
+            onConfirm: promise
+              ? async () => {
+                  await new Promise((resolve) => setTimeout(resolve, 5));
+                  refuse();
+                }
+              : undefined,
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form id="name" errors={errors} onFormSubmit={promise ? () => {} : refuse}>
+                <TextField
+                  label="Password"
+                  name="password"
+                  required
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                />
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Password />);
+    await open();
+    await userEvent.click(button('Continue'));
+    expect(await screen.findByText('Wrong password.')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it.each([
+    ['an error since typed over', { name: 'Taken.' }],
+    ['errors that say nothing, new each time', undefined],
+  ])('closes after a send, whatever is left of %s', async (_, stands) => {
+    const onFormSubmit = vi.fn();
+    render(
+      <Example
+        content={{
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" errors={stands ?? { name: undefined as never }} onFormSubmit={onFormSubmit}>
+              <TextField label="Name" name="name" defaultValue="Atlas" />
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+  });
+
   it('stays open, with nothing sent, when your error is taken back only later', async () => {
     const onFormSubmit = vi.fn();
     function Late() {
