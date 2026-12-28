@@ -373,8 +373,9 @@ export function Pagination({
                   'forced-colors:aria-[current=page]:bg-transparent',
                   'forced-colors:aria-[current=page]:data-disabled:bg-transparent',
                   // A slot on its way out keeps its last look, but the pill has
-                  // left it.
-                  'in-[[inert]]:overflow-clip in-[[inert]]:text-text',
+                  // left it. Only the slot's own item: an app may make the whole
+                  // region around the pager inert.
+                  '[li[inert]>&]:overflow-clip [li[inert]>&]:text-text',
                   gap && 'data-disabled:cursor-default',
                   gap &&
                     !disabled &&

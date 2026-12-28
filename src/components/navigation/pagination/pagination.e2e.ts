@@ -406,6 +406,17 @@ test.describe('motion', () => {
     }
   });
 
+  test('an inert region around the pager does not restyle the current page', async ({ page }) => {
+    await openStory(page, motion);
+    const current = button(page, 'Page 6');
+    const color = () => current.evaluate((node) => getComputedStyle(node).color);
+    const before = await color();
+    // Such as results made inert while they load.
+    await page.locator('#storybook-root').evaluate((root) => root.setAttribute('inert', ''));
+    await settle(page);
+    expect(await color()).toBe(before);
+  });
+
   test('a hover hint stays under the pill', async ({ page }) => {
     await openStory(page, motion);
     const target = button(page, 'Page 7');
