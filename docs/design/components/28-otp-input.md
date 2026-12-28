@@ -4,18 +4,18 @@
 
 ### Code box
 ```json
-{"name":"Code box","type":"COMPONENT_SET","properties":{"Size":{"type":"VARIANT","defaultValue":"MD","variantOptions":["MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Filled","Focus","Error","Disabled"]}}}
+{"name":"Code box","type":"COMPONENT_SET","properties":{"Size":{"type":"VARIANT","defaultValue":"MD","variantOptions":["MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Filled","Focus","Error","Disabled","Loading","Loading peak"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "OTP input / Light" | 976x920 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "OTP input / Light" | 1116x1508 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "OTP input" | 153x39 | w=hug h=hug | color=text | "OTP input" | font=Inter Semi Bold 32
   - TEXT "One circle per digit, for verification codes." | 277x17 | w=hug h=hug | color=text-muted | "One circle per digit, for verification codes." | font=Inter Regular 14
-  - FRAME "Code box" | 880x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Code box" | 1020x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Code box" | 79x21 | w=hug h=hug | color=text | "Code box" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 752x220 | w=fixed h=fixed
-      - COMPONENT_SET "Code box" | 582x192 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 972x220 | w=fixed h=fixed
+      - COMPONENT_SET "Code box" | 802x192 | at 170,28 | radius=5 | clip
         - COMPONENT "Size=MD, State=Empty" | 44x44 | row gap=0 justify=CENTER align=CENTER | at 16,16 | radius=999 | fill=surface | stroke=line-input 1 inside
           - TEXT "digit" | 0x22 | w=hug h=hug | color=text | " " | font=Inter Semi Bold 18
         - COMPONENT "Size=MD, State=Filled" | 44x44 | row gap=0 justify=CENTER align=CENTER | at 126,16 | radius=999 | fill=surface | stroke=line-input 1 inside
@@ -36,7 +36,82 @@
           - TEXT "digit" | 15x27 | w=hug h=hug | color=text | "4" | font=Inter Semi Bold 22
         - COMPONENT "Size=LG, State=Disabled" | 52x52 | row gap=0 justify=CENTER align=CENTER | at 456,96 | radius=999 | fill=disabled-bg
           - TEXT "digit" | 0x27 | w=hug h=hug | color=text | " " | font=Inter Semi Bold 22
-  - FRAME "Examples" | 880x387 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "Size=MD, State=Loading" | 44x44 | row gap=0 justify=CENTER align=CENTER | at 566,16 | radius=999 | fill=surface | stroke=accent 1 inside
+          - TEXT "digit" | 12x22 | w=hug h=hug | color=text | "4" | font=Inter Semi Bold 18
+        - COMPONENT "Size=LG, State=Loading" | 52x52 | row gap=0 justify=CENTER align=CENTER | at 566,96 | radius=999 | fill=surface | stroke=accent 1 inside
+          - TEXT "digit" | 15x27 | w=hug h=hug | color=text | "4" | font=Inter Semi Bold 22
+        - COMPONENT "Size=MD, State=Loading peak" | 44x44 | row gap=0 justify=CENTER align=CENTER | at 676,16 | radius=999 | fill=surface | stroke=accent 2 inside
+          - TEXT "digit" | 12x22 | w=hug h=hug | color=text | "4" | font=Inter Semi Bold 18
+        - COMPONENT "Size=LG, State=Loading peak" | 52x52 | row gap=0 justify=CENTER align=CENTER | at 676,96 | radius=999 | fill=surface | stroke=accent 2 inside
+          - TEXT "digit" | 15x27 | w=hug h=hug | color=text | "4" | font=Inter Semi Bold 22
+  - FRAME "Loading wave" | 1020x564 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Loading wave" | 114x21 | w=hug h=hug | color=text | "Loading wave" | font=Inter Semi Bold 17
+    - TEXT "note" | 972x51 | w=fill h=hug | color=text-muted | "While the code is checked, the circles light up in the accent colour one after another, left to right, 120ms apart, in a 1.4s loop. Each rises for 120ms (1px border, then a 1px inner accent ring at the peak) and fades for 240ms. Nothing else is added and nothing moves. All circles rest from 960ms to the end of the loop." | font=Inter Regular 14
+    - FRAME "wave" | 832x404 | w=fixed h=fixed
+      - TEXT "120 ms" | 38x13 | at 0,15 | color=text-muted | "120 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,0
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - TEXT "240 ms" | 39x13 | at 0,75 | color=text-muted | "240 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,60
+        - <Code box {"Size": "MD", "State": "Loading"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 1 inside
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - TEXT "360 ms" | 40x13 | at 0,135 | color=text-muted | "360 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,120
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Loading"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 1 inside
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - TEXT "480 ms" | 40x13 | at 0,195 | color=text-muted | "480 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,180
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Loading"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - TEXT "600 ms" | 40x13 | at 0,255 | color=text-muted | "600 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,240
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Loading"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 1 inside
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+      - TEXT "720 ms" | 39x13 | at 0,315 | color=text-muted | "720 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,300
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Loading"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 1 inside
+        - <Code box {"Size": "MD", "State": "Loading peak"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+      - TEXT "960 to 1400 ms" | 82x13 | at 0,375 | color=text-muted | "960 to 1400 ms" | font=Inter Regular 11
+      - FRAME "code" | 322x44 | row gap=8 justify=MIN align=CENTER | at 162,360
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - RECTANGLE "line" | 10x2 | w=fixed h=fixed | fill=line-input
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+        - <Code box {"Size": "MD", "State": "Filled"}> 44x44 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+  - FRAME "Examples" | 1020x387 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
     - FRAME "examples" | 832x298 | row gap=32 justify=MIN align=MIN | w=hug h=hug
       - FRAME "card" | 400x266 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip

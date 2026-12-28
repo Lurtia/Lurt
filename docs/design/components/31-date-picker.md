@@ -9,10 +9,10 @@
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Date picker and calendar / Light" | 1336x968 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Date picker and calendar / Light" | 1368x968 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Date picker and calendar" | 386x39 | w=hug h=hug | color=text | "Date picker and calendar" | font=Inter Semi Bold 32
   - TEXT "Pick a day or a range. Weeks start on Monday." | 307x17 | w=hug h=hug | color=text-muted | "Pick a day or a range. Weeks start on Monday." | font=Inter Regular 14
-  - FRAME "Day" | 1240x217 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Day" | 1272x217 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Day" | 32x21 | w=hug h=hug | color=text | "Day" | font=Inter Semi Bold 17
     - FRAME "matrix" | 1192x128 | w=fixed h=fixed
       - COMPONENT_SET "Day" | 1022x100 | at 170,28 | radius=5 | clip
@@ -38,9 +38,9 @@
           - FRAME "band" | 20x40 | at 0,0 | fill=accent-soft
           - FRAME "dot" | 40x40 | row gap=0 justify=CENTER align=CENTER | at 0,0 | radius=999 | fill=accent
             - TEXT "day" | 17x17 | w=hug h=hug | color=on-accent | "14" | font=Inter Semi Bold 14
-  - FRAME "Examples" | 1240x527 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Examples" | 1272x527 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
-    - FRAME "pickers" | 904x438 | row gap=40 justify=MIN align=MIN | w=hug h=hug
+    - FRAME "pickers" | 1224x438 | row gap=40 justify=MIN align=MIN | w=hug h=hug
       - FRAME "single" | 312x394 | column gap=8 justify=MIN align=MIN | w=hug h=hug
         - <Text field {"Show helper": false, "Trailing icon": false, "Leading icon": true, "Show label": true, "Label": "Due date", "Size": "MD", "State": "Focus"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
         - FRAME "calendar" | 312x324 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=hug h=hug | radius=32 | fill=surface-raised | shadow=soft/5 | clip
@@ -185,3 +185,4 @@
           - TEXT "This month" | 75x17 | w=hug h=hug | color=text | "This month" | font=Inter Regular 14
         - FRAME "preset" | 184x40 | row gap=8 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
           - TEXT "Custom range" | 94x17 | w=hug h=hug | color=text | "Custom range" | font=Inter Regular 14
+      - <Text field {"Trailing icon": false, "Leading icon": true, "Show helper": false, "Show label": true, "Label": "Delivery date", "Size": "MD", "State": "Loading"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug

@@ -4,23 +4,23 @@
 
 ### Text field
 ```json
-{"name":"Text field","type":"COMPONENT_SET","properties":{"Label#7:1022":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1041":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1060":{"type":"BOOLEAN","defaultValue":true},"Leading icon#7:1079":{"type":"BOOLEAN","defaultValue":false},"Leading icon swap#7:1098":{"type":"INSTANCE_SWAP","defaultValue":"6:3414","preferredValues":[]},"Trailing icon#7:1117":{"type":"BOOLEAN","defaultValue":false},"Trailing icon swap#7:1136":{"type":"INSTANCE_SWAP","defaultValue":"6:3619","preferredValues":[]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled"]}}}
+{"name":"Text field","type":"COMPONENT_SET","properties":{"Label#7:1022":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1041":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1060":{"type":"BOOLEAN","defaultValue":true},"Leading icon#7:1079":{"type":"BOOLEAN","defaultValue":false},"Leading icon swap#7:1098":{"type":"INSTANCE_SWAP","defaultValue":"6:3414","preferredValues":[]},"Trailing icon#7:1117":{"type":"BOOLEAN","defaultValue":false},"Trailing icon swap#7:1136":{"type":"INSTANCE_SWAP","defaultValue":"6:3619","preferredValues":[]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled","Loading"]}}}
 ```
 
 ### Textarea
 ```json
-{"name":"Textarea","type":"COMPONENT_SET","properties":{"Label#7:1155":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1162":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1169":{"type":"BOOLEAN","defaultValue":true},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled"]}}}
+{"name":"Textarea","type":"COMPONENT_SET","properties":{"Label#7:1155":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1162":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1169":{"type":"BOOLEAN","defaultValue":true},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled","Loading"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Inputs / Light" | 2146x1265 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Inputs / Light" | 2549x1785 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Inputs" | 98x39 | w=hug h=hug | color=text | "Inputs" | font=Inter Semi Bold 32
   - TEXT "Text field and textarea. Password and search are the text field with an icon switched on." | 583x17 | w=hug h=hug | color=text-muted | "Text field and textarea. Password and search are the text field with an icon switched on." | font=Inter Regular 14
-  - FRAME "Text field" | 2050x479 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Text field" | 2453x479 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Text field" | 77x21 | w=hug h=hug | color=text | "Text field" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 2002x390 | w=fixed h=fixed
-      - COMPONENT_SET "Text field" | 1832x362 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 2302x390 | w=fixed h=fixed
+      - COMPONENT_SET "Text field" | 2132x362 | at 170,28 | radius=5 | clip
         - COMPONENT "Size=SM, State=Default" | 280x76 | column gap=6 justify=MIN align=MIN | at 16,16
           - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
           - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
@@ -147,10 +147,34 @@
             - TEXT "value" | 238x24 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/lg/regular
             - icon/eye 20px color=disabled-text hidden
           - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
-  - FRAME "Textarea" | 2050x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "Size=SM, State=Loading" | 280x76 | column gap=6 justify=MIN align=MIN | at 1816,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 254x18 | w=fill h=hug | color=text | "Lurt" | text=body/sm/regular
+            - icon/eye 16px color=text-muted hidden
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,25 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Loading" | 280x84 | column gap=6 justify=MIN align=MIN | at 1816,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted hidden
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text | "Lurt" | text=body/md/regular
+            - icon/eye 16px color=text-muted hidden
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,33 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Loading" | 280x92 | column gap=6 justify=MIN align=MIN | at 1816,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted hidden
+            - TEXT "value" | 238x24 | w=fill h=hug | color=text | "Lurt" | text=body/lg/regular
+            - icon/eye 20px color=text-muted hidden
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,41 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+  - FRAME "Textarea" | 2453x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Textarea" | 72x21 | w=hug h=hug | color=text | "Textarea" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 2002x220 | w=fixed h=fixed
-      - COMPONENT_SET "Textarea" | 1832x192 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 2302x220 | w=fixed h=fixed
+      - COMPONENT_SET "Textarea" | 2132x192 | at 170,28 | radius=5 | clip
         - COMPONENT "State=Default" | 280x140 | column gap=6 justify=MIN align=MIN | at 16,16
           - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
           - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=line-input 1 inside
@@ -181,9 +205,65 @@
           - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=disabled-bg | stroke=line 1 inside
             - TEXT "value" | 246x20 | w=fill h=hug | color=disabled-text | "Placeholder" | text=body/md/regular
           - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
-  - FRAME "Examples" | 2050x229 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "State=Loading" | 280x140 | column gap=6 justify=MIN align=MIN | at 1816,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x96 | row gap=8 pad=12 16 12 16 justify=MIN align=MIN | w=fill h=fixed | radius=20 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 246x20 | w=fill h=hug | color=text | "Lurt" | text=body/md/regular
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,89 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+  - FRAME "Loading line" | 2453x496 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface | clip
+    - TEXT "Loading line" | 100x21 | w=hug h=hug | color=text | "Loading line" | font=Inter Semi Bold 17
+    - TEXT "note" | 2405x17 | w=hug h=hug | color=text-muted | "One indeterminate line for every field that is loading: 2px, round ends, accent, 24px in from both sides and 5px above the bottom edge, so it stays 3px clear of the focus border and never moves between states. Where pills or filled buttons sit in that strip, it spans only the text area between them. About 35% of the track travels left to right. No track and no spinner." | font=Inter Regular 14
+    - FRAME "stage" | 2405x34 | row gap=0 pad=16 0 16 0 justify=CENTER align=CENTER | w=fill h=hug | clip
+      - COMPONENT "Field loading line" | 232x2 | w=fixed h=fixed | clip
+        - RECTANGLE "segment" | 81x2 | at 58,0 | radius=999 | fill=accent
+    - FRAME "examples" | 2002x316 | w=fixed h=fixed
+      - TEXT "Resting, loading" | 93x15 | at 186,0 | color=text-muted | "Resting, loading" | font=Inter Semi Bold 12
+      - TEXT "Focused, loading" | 99x15 | at 486,0 | color=text-muted | "Focused, loading" | font=Inter Semi Bold 12
+      - TEXT "Error, loading" | 77x15 | at 786,0 | color=text-muted | "Error, loading" | font=Inter Semi Bold 12
+      - TEXT "SM" | 17x13 | at 0,37 | color=text-muted | "SM" | font=Inter Regular 11
+      - FRAME "SM Resting, loading" | 280x32 | at 186,28
+        - <Text field {"Show helper": false, "Leading icon": false, "Show label": false, "Trailing icon": false, "Label": "Label", "Size": "SM", "State": "Filled"}> 280x32 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,25 | clip
+      - FRAME "SM Focused, loading" | 280x32 | at 486,28
+        - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "SM", "State": "Focus"}> 280x32 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,25 | clip
+      - FRAME "SM Error, loading" | 280x32 | at 786,28
+        - <Text field {"Trailing icon": false, "Show helper": false, "Show label": false, "Leading icon": false, "Label": "Label", "Size": "SM", "State": "Error"}> 280x32 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,25 | clip
+      - TEXT "MD" | 18x13 | at 0,93 | color=text-muted | "MD" | font=Inter Regular 11
+      - FRAME "MD Resting, loading" | 280x40 | at 186,80
+        - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 280x40 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,33 | clip
+      - FRAME "MD Focused, loading" | 280x40 | at 486,80
+        - <Text field {"Leading icon": false, "Trailing icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Focus"}> 280x40 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,33 | clip
+      - FRAME "MD Error, loading" | 280x40 | at 786,80
+        - <Text field {"Label": "Label", "Trailing icon": false, "Show helper": false, "Show label": false, "Leading icon": false, "Size": "MD", "State": "Error"}> 280x40 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,33 | clip
+      - TEXT "LG" | 15x13 | at 0,157 | color=text-muted | "LG" | font=Inter Regular 11
+      - FRAME "LG Resting, loading" | 280x48 | at 186,140
+        - <Text field {"Leading icon": false, "Show label": false, "Label": "Label", "Trailing icon": false, "Show helper": false, "Size": "LG", "State": "Filled"}> 280x48 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,41 | clip
+      - FRAME "LG Focused, loading" | 280x48 | at 486,140
+        - <Text field {"Trailing icon": false, "Show helper": false, "Show label": false, "Leading icon": false, "Label": "Label", "Size": "LG", "State": "Focus"}> 280x48 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,41 | clip
+      - FRAME "LG Error, loading" | 280x48 | at 786,140
+        - <Text field {"Leading icon": false, "Show helper": false, "Trailing icon": false, "Show label": false, "Label": "Label", "Size": "LG", "State": "Error"}> 280x48 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,41 | clip
+      - TEXT "Textarea" | 46x13 | at 0,249 | color=text-muted | "Textarea" | font=Inter Regular 11
+      - FRAME "Textarea Resting, loading" | 280x96 | at 186,208
+        - <Textarea {"Show helper": false, "Show label": false, "Label": "Label", "State": "Filled"}> 280x96 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,89 | clip
+      - FRAME "Textarea Focused, loading" | 280x96 | at 486,208
+        - <Textarea {"Show helper": false, "Show label": false, "Label": "Label", "State": "Focus"}> 280x96 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,89 | clip
+      - FRAME "Textarea Error, loading" | 280x96 | at 786,208
+        - <Textarea {"Show helper": false, "Show label": false, "Label": "Label", "State": "Error"}> 280x96 | column gap=6 justify=MIN align=MIN | at 0,0
+        - <Field loading line> 232x2 | at 24,89 | clip
+  - FRAME "Examples" | 2453x229 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
-    - FRAME "form" | 2002x140 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
+    - FRAME "form" | 2405x140 | row gap=20 justify=MIN align=MIN wrap | w=fill h=hug
       - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": false, "Label": "Email", "Size": "MD", "State": "Default"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
       - <Text field {"Show label": true, "Trailing icon": true, "Leading icon": false, "Show helper": true, "Label": "Password", "Size": "MD", "State": "Filled"}> 280x84 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
       - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": true, "Label": "Search", "Size": "MD", "State": "Default"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug

@@ -9,12 +9,12 @@
 
 ### Input group
 ```json
-{"name":"Input group","type":"COMPONENT_SET","properties":{"Label#20:2952":{"type":"TEXT","defaultValue":"Website"},"Show label#20:2971":{"type":"BOOLEAN","defaultValue":true},"Helper#20:2990":{"type":"TEXT","defaultValue":"Where visitors find you."},"Show helper#20:3009":{"type":"BOOLEAN","defaultValue":true},"Value#20:3028":{"type":"TEXT","defaultValue":"lurt.dev"},"Placeholder#20:3047":{"type":"TEXT","defaultValue":"yoursite.com"},"Error message#20:3066":{"type":"TEXT","defaultValue":"Enter a full domain."},"Leading addon#20:3085":{"type":"BOOLEAN","defaultValue":true},"Trailing addon#20:3104":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled"]}}}
+{"name":"Input group","type":"COMPONENT_SET","properties":{"Label#20:2952":{"type":"TEXT","defaultValue":"Website"},"Show label#20:2971":{"type":"BOOLEAN","defaultValue":true},"Helper#20:2990":{"type":"TEXT","defaultValue":"Where visitors find you."},"Show helper#20:3009":{"type":"BOOLEAN","defaultValue":true},"Value#20:3028":{"type":"TEXT","defaultValue":"lurt.dev"},"Placeholder#20:3047":{"type":"TEXT","defaultValue":"yoursite.com"},"Error message#20:3066":{"type":"TEXT","defaultValue":"Enter a full domain."},"Leading addon#20:3085":{"type":"BOOLEAN","defaultValue":true},"Trailing addon#20:3104":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled","Loading"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Input group / Light" | 1408x1986 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Input group / Light" | 1408x2102 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Input group" | 173x40 | w=hug h=hug | color=text | "Input group" | text=display/xs
   - TEXT "A field with addons inside its pill: a prefix, an icon, a bu" | 503x20 | w=hug h=hug | color=text-muted | "A field with addons inside its pill: a prefix, an icon, a button or a small select." | text=body/md/regular
   - FRAME "Input addon" | 1312x436 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
@@ -88,11 +88,11 @@
           - COMPONENT "Type=Select, Size=LG, State=Disabled" | 72x40 | row gap=4 pad=0 8 0 12 justify=MIN align=CENTER | at 487,262 | radius=999
             - TEXT "choice" | 34x24 | w=hug h=hug | color=disabled-text | "USD" | text=body/lg/regular
             - icon/chevron-down 14px color=disabled-text
-  - FRAME "Input group" | 1312x820 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Input group" | 1312x936 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Input group" | 90x24 | w=hug h=hug | color=text | "Input group" | text=heading/h5
-    - FRAME "stage" | 1264x728 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
-      - FRAME "matrix" | 1176x728 | w=fixed h=fixed
-        - COMPONENT_SET "Input group" | 1080x696 | at 96,32 | radius=4
+    - FRAME "stage" | 1264x844 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1176x844 | w=fixed h=fixed
+        - COMPONENT_SET "Input group" | 1080x812 | at 96,32 | radius=4
           - COMPONENT "Size=SM, State=Default" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,20
             - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
             - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
@@ -237,6 +237,33 @@
                 - TEXT "value" | 58x24 | w=hug h=hug | color=disabled-text | "lurt.dev" | text=body/lg/regular
               - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Disabled"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
             - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Loading" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,716
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "SM", "State": "Default"}> 65x24 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 221x18 | row gap=0 pad=0 8 0 8 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 47x18 | w=hug h=hug | color=text | "lurt.dev" | text=body/sm/regular
+                - <Field loading line> 205x2 | w=fixed h=fixed | at 8,18 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "SM", "State": "Default"}> 24x24 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Loading" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,712
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "MD", "State": "Default"}> 69x32 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 209x20 | row gap=0 pad=0 12 0 12 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 51x20 | w=hug h=hug | color=text | "lurt.dev" | text=body/md/regular
+                - <Field loading line> 185x2 | w=fixed h=fixed | at 12,23 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "MD", "State": "Default"}> 32x32 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Loading" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,708
+            - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Website" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Text", "Size": "LG", "State": "Default"}> 75x40 | row gap=0 pad=0 10 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+              - FRAME "value wrap" | 195x24 | row gap=0 pad=0 16 0 16 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "value" | 58x24 | w=hug h=hug | color=text | "lurt.dev" | text=body/lg/regular
+                - <Field loading line> 163x2 | w=fixed h=fixed | at 16,29 absolute | clip
+              - <Input addon {"Choice": "USD", "Text": "https://", "Type": "Icon button", "Size": "LG", "State": "Default"}> 40x40 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Where visitors find you." | text=body/xs/regular
   - FRAME "Examples" | 1312x478 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
     - FRAME "stage" | 1264x386 | column gap=32 justify=MIN align=CENTER | w=fill h=hug

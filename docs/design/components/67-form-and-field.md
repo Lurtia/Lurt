@@ -109,9 +109,8 @@
               - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
               - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
             - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
-            - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
-            - FRAME "message" | 145x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
-              - <Spinner {"Tone": "Neutral", "Size": "SM"}> 14x14 | w=fixed h=fixed
+            - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Loading"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 125x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
               - TEXT "message text" | 125x16 | w=hug h=hug | color=text-muted | "Checking availability…" | text=body/xs/regular
           - COMPONENT "Layout=Horizontal, State=Validating" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,572
             - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
@@ -121,9 +120,8 @@
                 - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
               - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
             - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
-              - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
-              - FRAME "message" | 145x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
-                - <Spinner {"Tone": "Neutral", "Size": "SM"}> 14x14 | w=fixed h=fixed
+              - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Loading"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 125x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
                 - TEXT "message text" | 125x16 | w=hug h=hug | color=text-muted | "Checking availability…" | text=body/xs/regular
           - COMPONENT "Layout=Vertical, State=Disabled" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,684
             - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug

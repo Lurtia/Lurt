@@ -111,7 +111,7 @@
               - TEXT "label" | 38x17 | w=hug h=hug | color=text | "14:00" | font=Inter Medium 14
   - FRAME "Examples" | 1246x729 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
-    - FRAME "examples" | 724x640 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+    - FRAME "examples" | 1036x640 | row gap=32 justify=MIN align=MIN | w=hug h=hug
       - FRAME "booking" | 332x279 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
         - TEXT "Book a call" | 83x19 | w=hug h=hug | color=text | "Book a call" | font=Inter Semi Bold 16
         - TEXT "Tuesday, 29 December" | 142x16 | w=hug h=hug | color=text-muted | "Tuesday, 29 December" | font=Inter Regular 13
@@ -182,3 +182,4 @@
               - FRAME "v" | 40x16 | row gap=0 justify=CENTER align=CENTER | w=fixed h=hug
                 - TEXT "40" | 17x16 | w=hug h=hug | color=text-subtle | "40" | font=Inter Medium 13
           - <Button {"Left icon": false, "Right icon": false, "Label": "Done", "Variant": "Primary", "Size": "MD", "State": "Default"}> 312x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+      - <Text field {"Trailing icon": false, "Leading icon": true, "Show helper": false, "Show label": true, "Label": "Start time", "Size": "MD", "State": "Loading"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug

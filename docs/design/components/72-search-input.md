@@ -11,7 +11,7 @@
 
 - FRAME "Search input / Light" | 1824x1256 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Search input" | 189x40 | w=hug h=hug | color=text | "Search input" | text=display/xs
-  - TEXT "A pill with a search icon. It offers to clear what was typed" | 641x20 | w=hug h=hug | color=text-muted | "A pill with a search icon. It offers to clear what was typed and shows a spinner while results load." | text=body/md/regular
+  - TEXT "A pill with a search icon. It offers to clear what was typed" | 677x20 | w=hug h=hug | color=text-muted | "A pill with a search icon. It offers to clear what was typed and shows a progress line while results load." | text=body/md/regular
   - FRAME "Search input" | 1728x556 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Search input" | 98x24 | w=hug h=hug | color=text | "Search input" | text=heading/h5
     - FRAME "stage" | 1680x464 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
@@ -127,40 +127,34 @@
             - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
           - COMPONENT "Style=Outline, Size=SM, State=Loading" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,308 | radius=999 | fill=surface | stroke=line-input 1 inside
             - icon/search 16px color=text-muted
-            - TEXT "query" | 144x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 170x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,25 absolute | clip
           - COMPONENT "Style=Outline, Size=MD, State=Loading" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,304 | radius=999 | fill=surface | stroke=line-input 1 inside
             - icon/search 16px color=text-muted
-            - TEXT "query" | 126x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 154x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,33 absolute | clip
           - COMPONENT "Style=Outline, Size=LG, State=Loading" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,300 | radius=999 | fill=surface | stroke=line-input 1 inside
             - icon/search 20px color=text-muted
-            - TEXT "query" | 110x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 138x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
             - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,41 absolute | clip
           - COMPONENT "Style=Filled, Size=SM, State=Loading" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,308 | radius=999 | fill=row
             - icon/search 16px color=text-muted
-            - TEXT "query" | 146x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 172x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,25 absolute | clip
           - COMPONENT "Style=Filled, Size=MD, State=Loading" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,304 | radius=999 | fill=row
             - icon/search 16px color=text-muted
-            - TEXT "query" | 128x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 156x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,33 absolute | clip
           - COMPONENT "Style=Filled, Size=LG, State=Loading" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,300 | radius=999 | fill=row
             - icon/search 20px color=text-muted
-            - TEXT "query" | 112x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
-            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
-              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - TEXT "query" | 140x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
             - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - <Field loading line> 192x2 | w=fixed h=fixed | at 24,41 absolute | clip
           - COMPONENT "Style=Outline, Size=SM, State=Disabled" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,380 | radius=999 | fill=disabled-bg | stroke=line 1 inside
             - icon/search 16px color=disabled-text
             - TEXT "placeholder" | 200x18 | w=fill h=hug | color=disabled-text | "Search" | text=body/sm/regular
