@@ -148,6 +148,7 @@ test('keeps the stack together while a toast changes height', async ({ page }) =
 test('leaves the outgoing text where it was', async ({ page }) => {
   await open(page, 'motion');
   await add(page, 1);
+  let measured = 0;
   // Two lines to four, four to one, and one to two.
   for (let step = 0; step < 4; step++) {
     const moved = await page.evaluate(async () => {
@@ -172,8 +173,11 @@ test('leaves the outgoing text where it was', async ({ page }) => {
         );
     });
     for (const distance of moved) expect(distance).toBeLessThan(3);
+    measured += moved.length;
     await settle(page);
   }
+  // Or the lines above were never found.
+  expect(measured).toBeGreaterThan(2);
 });
 
 test('takes an update while it is still arriving', async ({ page }) => {
