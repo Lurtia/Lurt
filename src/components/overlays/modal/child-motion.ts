@@ -7,6 +7,7 @@ const isGhost = (node: Node) => node instanceof Element && node.hasAttribute(gho
 
 /** True when nothing but finished copies went away, which moves nothing. */
 export const onlyGhostsLeft = (records: MutationRecord[]) =>
+  records.length > 0 &&
   records.every(
     (record) =>
       record.type === 'childList' &&
@@ -18,6 +19,41 @@ export const onlyGhostsLeft = (records: MutationRecord[]) =>
 function takesRoom(element: HTMLElement) {
   const { display, position } = getComputedStyle(element);
   return display !== 'none' && position !== 'absolute' && position !== 'fixed';
+}
+
+function setAttributes(element: Element, values: Map<string, string | null>) {
+  for (const [name, value] of values) {
+    if (value === null) element.removeAttribute(name);
+    else element.setAttribute(name, value);
+  }
+}
+
+/** A child hidden or shown where it is, by `hidden`, a class or a style. */
+function toggles(records: MutationRecord[], added: Set<Node>) {
+  const changed = new Map<HTMLElement, Map<string, string | null>>();
+  for (const record of records) {
+    const node = record.target as HTMLElement;
+    if (record.type !== 'attributes' || added.has(node) || isGhost(node)) continue;
+    const name = record.attributeName!;
+    // Only what can hide or show it, not a width that a style animates.
+    const hides =
+      name === 'hidden' ||
+      name === 'class' ||
+      (name === 'style' && /display/.test(`${record.oldValue} ${node.getAttribute(name)}`));
+    if (!hides) continue;
+    const before = changed.get(node) ?? new Map<string, string | null>();
+    // The first record of an attribute has its value from before the change.
+    if (!before.has(name)) before.set(name, record.oldValue);
+    changed.set(node, before);
+  }
+  return Array.from(changed, ([node, before]) => {
+    const now = new Map(Array.from(before.keys(), (name) => [name, node.getAttribute(name)]));
+    const shown = takesRoom(node);
+    setAttributes(node, before);
+    const was = takesRoom(node);
+    setAttributes(node, now);
+    return { node, before, shown, was };
+  }).filter(({ shown, was }) => shown !== was);
 }
 
 /** A picture of a removed child: nothing in it can be used, read or submitted. */
@@ -80,8 +116,8 @@ function sizes(element: HTMLElement, parent: HTMLElement): [Keyframe, Keyframe] 
 }
 
 /**
- * Fades and grows the children added to `parent`, and keeps a copy of each
- * removed one while it fades and closes, so that what is around them moves
+ * Fades and grows the children added to or shown in `parent`, and keeps a copy
+ * of each removed or hidden one while it fades and closes, so that what is around them moves
  * instead of jumping. Under reduced motion they only fade, over what has taken
  * their place. Call it from a MutationObserver, before the browser paints. `entering` remembers what is on
  * its way in, for a child removed before it arrived.
@@ -97,26 +133,36 @@ export function animateChildren(
   const ghosts = new Map<HTMLElement, Animation | undefined>();
   const stands = new Map<Node, Node>();
 
+  // Puts a copy where a child was, to stand for it while it leaves.
+  const stand = (node: HTMLElement, next: Node | null, before?: Map<string, string | null>) => {
+    const ghost = copy(node);
+    if (before) setAttributes(ghost, before);
+    parent.insertBefore(ghost, next?.parentNode === parent ? next : null);
+    // A `starting:` style would fade the copy in.
+    ghost.getAnimations?.({ subtree: true }).forEach((animation) => {
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+    });
+    if (!takesRoom(ghost)) {
+      ghost.remove();
+      return;
+    }
+    ghosts.set(ghost, entering.get(node));
+    return ghost;
+  };
+
   // Backwards, so that what a child stood before is in place again first.
   for (const record of [...records].reverse()) {
     for (const node of Array.from(record.removedNodes).reverse()) {
       // Moved, or added and removed again before it was seen.
       if (!(node instanceof HTMLElement) || added.has(node) || isGhost(node)) continue;
-      const ghost = copy(node);
       const next = record.nextSibling && (stands.get(record.nextSibling) ?? record.nextSibling);
-      parent.insertBefore(ghost, next?.parentNode === parent ? next : null);
-      // A `starting:` style would fade the copy in.
-      ghost.getAnimations?.({ subtree: true }).forEach((animation) => {
-        if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
-      });
-      if (!takesRoom(ghost)) {
-        ghost.remove();
-        continue;
-      }
-      stands.set(node, ghost);
-      ghosts.set(ghost, entering.get(node));
+      const ghost = stand(node, next);
+      if (ghost) stands.set(node, ghost);
     }
   }
+
+  const inPlace = toggles(records, added);
+  for (const { node, before, was } of inPlace) if (was) stand(node, node, before);
 
   const removed = new Set(records.flatMap((record) => Array.from(record.removedNodes)));
   const arriving = Array.from(added).filter(
@@ -129,6 +175,7 @@ export function animateChildren(
       !node.hasAttribute('data-starting-style') &&
       takesRoom(node),
   );
+  arriving.push(...inPlace.filter(({ shown }) => shown).map(({ node }) => node));
 
   const still = prefersReducedMotion();
 

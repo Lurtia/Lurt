@@ -256,6 +256,64 @@ test('leaves a picture of a removed row that cannot be used', async ({ page }) =
   await expect(ghost).toHaveCount(0);
 });
 
+for (const reducedMotion of [false, true]) {
+  test(`follows content shown in place and a picture, reduced motion ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await openStory(page, 'overlays-modal--shown-in-place', { reducedMotion });
+    await button(page, 'Details').click();
+    await opened(page);
+    // Each in, then each out again.
+    for (const name of ['hidden', 'class', 'style', 'inside']) {
+      for (let pass = 0; pass < 2; pass++) {
+        const own = name === 'inside' ? undefined : `[data-row="${name}"]`;
+        await expectSmooth(
+          await recordMotion(page, {
+            // Under reduced motion the rest moves at once, and that is meant.
+            targets: reducedMotion
+              ? own
+                ? { note: own }
+                : { popup: '[role="dialog"]' }
+              : { popup: '[role="dialog"]', ...(own && { note: own }) },
+            action: () => button(page, `Toggle ${name}`).click(),
+          }),
+          { reducedMotion },
+        );
+        await expect(page.locator('[data-leaving]')).toHaveCount(0);
+      }
+    }
+  });
+}
+
+test('eases to a picture that arrives and one that goes', async ({ page }) => {
+  await openStory(page, 'overlays-modal--shown-in-place');
+  await button(page, 'Details').click();
+  await opened(page);
+  for (const grows of [true, false]) {
+    // recordMotion looks before a ResizeObserver has had its say, and a picture
+    // may only be measured there: this looks after each frame has been drawn.
+    await dialog(page).evaluate((element) => {
+      const heights = [(element as HTMLElement).offsetHeight];
+      const sample = () => {
+        heights.push((element as HTMLElement).offsetHeight);
+        if (heights.length < 40) requestAnimationFrame(() => setTimeout(sample));
+        else element.setAttribute('data-heights', heights.join());
+      };
+      requestAnimationFrame(() => setTimeout(sample));
+    });
+    await button(page, 'Toggle picture').click();
+    await expect(dialog(page)).toHaveAttribute('data-heights', /,/);
+    const heights = (await dialog(page).getAttribute('data-heights'))!.split(',').map(Number);
+    await dialog(page).evaluate((element) => element.removeAttribute('data-heights'));
+    const [from, to] = [heights[0]!, heights.at(-1)!];
+    expect(Math.abs(to - from)).toBeGreaterThan(80);
+    expect(Math.sign(to - from)).toBe(grows ? 1 : -1);
+    // One way only, and by way of heights in between.
+    expect(heights).toEqual([...heights].sort((a, b) => (grows ? a - b : b - a)));
+    expect(new Set(heights).size).toBeGreaterThan(3);
+  }
+});
+
 test('keeps focus in the dialog when a button removes itself', async ({ page }) => {
   await openProfile(page);
   await box(page, 'Came from the list').click();

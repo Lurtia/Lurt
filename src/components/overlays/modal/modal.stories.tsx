@@ -252,6 +252,53 @@ function Profile() {
 /** A field joins and leaves the middle of a form, and a button the row of actions. */
 export const RowsComeAndGo: Story = { render: () => <Profile /> };
 
+const picture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" rx="12" fill="gray"/></svg>',
+)}`;
+
+function Reveals() {
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const toggle = (name: string) => () => setOn({ ...on, [name]: !on[name] });
+  const note = 'Only people you invite can open it.';
+  return (
+    <Modal>
+      <ModalTrigger render={<Button variant="secondary" size="md" />}>Details</ModalTrigger>
+      <ModalContent title="Details">
+        <p data-row="hidden" hidden={!on.hidden} className="text-body-sm text-text-muted">
+          {note}
+        </p>
+        <p data-row="class" className={`text-body-sm text-text-muted ${on.class ? '' : 'hidden'}`}>
+          {note}
+        </p>
+        <p
+          data-row="style"
+          className="text-body-sm text-text-muted"
+          style={{ display: on.style ? undefined : 'none' }}
+        >
+          {note}
+        </p>
+        <div>
+          {/* Deeper than a child of the body, which only its height follows. */}
+          <p hidden={!on.inside} className="pb-2 text-body-sm text-text-muted">
+            {note}
+          </p>
+          {on.picture ? <img alt="" src={picture} className="mx-auto block" /> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {['hidden', 'class', 'style', 'inside', 'picture'].map((name) => (
+            <Button key={name} variant="soft" data-toggle={name} onClick={toggle(name)}>
+              Toggle {name}
+            </Button>
+          ))}
+        </div>
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** Content shown by an attribute, a class or a style, and a picture that arrives. */
+export const ShownInPlace: Story = { render: () => <Reveals /> };
+
 /** A select and a second modal inside a modal. Escape closes the top one only. */
 export const Nested: Story = {
   render: () => (
