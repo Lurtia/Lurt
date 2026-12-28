@@ -22,6 +22,7 @@ import { flushSync } from 'react-dom';
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
+import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
 import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
@@ -94,11 +95,13 @@ export function DateField({
   ...props
 }: DateFieldProps) {
   const field = useContext(InField);
-  const disabled = disabledProp || (field?.disabled ?? false);
+  const input = useRef<HTMLInputElement | null>(null);
+  // The browser turns only the input off: a press beside it would still open.
+  const inFieldset = useFieldsetDisabled(input);
+  const disabled = disabledProp || inFieldset || (field?.disabled ?? false);
   const locked = disabled || readOnly;
   const shown = open && !locked;
 
-  const input = useRef<HTMLInputElement | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const popupId = useId();

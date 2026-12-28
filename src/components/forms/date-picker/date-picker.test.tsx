@@ -217,6 +217,24 @@ describe('Calendar', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('is disabled by a fieldset around it, as long as that lasts', async () => {
+    const onValueChange = vi.fn();
+    const example = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <Calendar today={today} onValueChange={onValueChange} />
+      </fieldset>
+    );
+    const { rerender } = render(example(true));
+    expect(day(8)).toHaveAttribute('aria-disabled', 'true');
+    // Not user-event, which sends no events to anything in a disabled fieldset.
+    fireEvent.click(day(8));
+    expect(onValueChange).not.toHaveBeenCalled();
+    rerender(example(false));
+    await waitFor(() => expect(day(8)).not.toHaveAttribute('aria-disabled'));
+    fireEvent.click(day(8));
+    expect(onValueChange).toHaveBeenCalledOnce();
+  });
+
   it('takes the words and the locale it is given', () => {
     render(
       <Calendar
@@ -719,6 +737,27 @@ describe('DatePicker', () => {
     expect(popup()).not.toBeInTheDocument();
   });
 
+  it.each([DatePicker, DateRangePicker])('opens nothing in a disabled fieldset', async (Picker) => {
+    const example = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <Picker label="Due date" today={today} />
+      </fieldset>
+    );
+    const { rerender } = render(example(true));
+    // The padding of the field, which the browser does not disable.
+    const press = () => {
+      const box = field().closest('[data-field-control]')!;
+      fireEvent.pointerDown(box, { button: 0 });
+      fireEvent.click(box);
+    };
+    press();
+    expect(popup()).not.toBeInTheDocument();
+    rerender(example(false));
+    await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
+    press();
+    expect(popup()).toBeInTheDocument();
+  });
+
   it('shows the loading line and keeps working', async () => {
     const user = userEvent.setup();
     render(<DatePicker label="Due date" today={today} loading />);
@@ -936,6 +975,19 @@ describe('DatePresets in a Field', () => {
 });
 
 describe('DatePresets', () => {
+  it('is disabled by a fieldset around it', () => {
+    const onValueChange = vi.fn();
+    render(
+      <fieldset disabled>
+        <DatePresets today={today} onValueChange={onValueChange} />
+      </fieldset>,
+    );
+    const row = screen.getByRole('radio', { name: 'Yesterday' });
+    expect(row).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(row);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('is a group of radios that gives the range of one', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

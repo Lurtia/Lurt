@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { FieldFrame } from '../field/field-frame';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
@@ -146,7 +147,10 @@ export function Calendar({
   ...props
 }: CalendarProps) {
   const field = useContext(InField);
-  const disabled = disabledProp || (field?.disabled ?? false);
+  const panel = useRef<HTMLDivElement | null>(null);
+  // The days are no form controls, which a <fieldset> would disable by itself.
+  const inFieldset = useFieldsetDisabled(panel);
+  const disabled = disabledProp || inFieldset || (field?.disabled ?? false);
   const range = mode === 'range';
   const labels = withDefaults(ownLabels);
   const today = useToday(todayDate);
@@ -229,7 +233,6 @@ export function Calendar({
     () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
     { control: judged },
   );
-  const panel = useRef<HTMLDivElement | null>(null);
   const forwarded = props.ref;
   const setPanel = useCallback(
     (element: HTMLDivElement | null) => {
