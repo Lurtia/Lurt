@@ -255,6 +255,42 @@ export const InScrollArea: Story = {
   ),
 };
 
+function Files() {
+  const [files, setFiles] = useState(['Roadmap.pdf', 'Budget.xlsx', 'Notes.md']);
+  return (
+    <ul className="flex w-72 flex-col gap-1">
+      {files.map((file) => (
+        <li key={file} className="flex items-center justify-between rounded-xl bg-row p-2 pl-4">
+          <span className="text-body-md">{file}</span>
+          <Menu>
+            <MenuTrigger render={<Button variant="secondary" size="sm" />}>
+              Edit {file}
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem
+                variant="danger"
+                icon={<Trash2 />}
+                onClick={() => setFiles((all) => all.filter((other) => other !== file))}
+              >
+                Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Deleting a row from its own menu takes the button with it; focus stays nearby. */
+export const RemovesItsButton: Story = {
+  render: () => (
+    <div className="flex h-72 items-start justify-center">
+      <Files />
+    </div>
+  ),
+};
+
 /** A menu in a dialog: Escape closes the menu first, then the dialog. */
 export const InDialog: Story = {
   render: () => (

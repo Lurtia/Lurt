@@ -416,6 +416,34 @@ describe('Menu content', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
+  it('keeps focus off the page when an item removes its own button', async () => {
+    function Rows() {
+      const [rows, setRows] = useState(['One', 'Two']);
+      return (
+        <ul>
+          {rows.map((row) => (
+            <li key={row}>
+              <Menu>
+                <MenuTrigger>Edit {row}</MenuTrigger>
+                <MenuContent>
+                  <MenuItem onClick={() => setRows((all) => all.filter((other) => other !== row))}>
+                    Delete
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    render(<Rows />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('menuitem')).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Edit Two' })).toHaveFocus());
+  });
+
   it('closes on Escape without closing the dialog around it', async () => {
     render(
       <Modal defaultOpen>

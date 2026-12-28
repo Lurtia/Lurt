@@ -2,9 +2,10 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Check, ChevronRight } from 'lucide-react';
-import { useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { useContext, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { FocusRescue } from '../modal/focus-rescue';
 import type { OverlayPlacement } from '../types';
 import { ContextKeyboardContext, MenuKindContext } from './menu-context';
 
@@ -146,10 +147,14 @@ export function MenuContent({
   container,
   onContextMenu,
   onFocus,
+  finalFocus,
+  children,
   ...props
 }: MenuContentProps) {
   const kind = useContext(MenuKindContext);
   const openedByKeyboard = useContext(ContextKeyboardContext);
+  // Nothing to fall back on: the rescue reads what had focus as the menu opened.
+  const opener = useRef<Element>(null);
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
@@ -166,6 +171,7 @@ export function MenuContent({
       >
         <BaseMenu.Popup
           {...props}
+          finalFocus={finalFocus}
           onContextMenu={(event) => {
             onContextMenu?.(event);
             // No browser menu over a context menu.
@@ -187,7 +193,12 @@ export function MenuContent({
             kind === 'submenu' ? 'w-58' : 'w-62',
             className,
           )}
-        />
+        >
+          {/* An item may remove the button that opened the menu. A submenu's is in
+              the menu, which goes with it. */}
+          {kind === 'submenu' || finalFocus === false ? null : <FocusRescue opener={opener} />}
+          {children}
+        </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );

@@ -364,6 +364,26 @@ test.describe('keyboard and focus', () => {
     });
   }
 
+  test('an item that removes its own button leaves focus nearby', async ({ page }) => {
+    await openStory(page, 'overlays-menu--removes-its-button');
+    for (const [name, how] of [
+      ['Edit Budget.xlsx', 'keyboard'],
+      ['Edit Notes.md', 'mouse'],
+    ] as const) {
+      const trigger = page.getByRole('button', { name });
+      if (how === 'keyboard') {
+        await trigger.press('Enter');
+        await expect(item(page, 'Delete')).toBeFocused();
+        await page.keyboard.press('Enter');
+      } else {
+        await trigger.click();
+        await item(page, 'Delete').click();
+      }
+      await expect(menus(page)).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Edit Roadmap.pdf' })).toBeFocused();
+    }
+  });
+
   test('Escape in a submenu closes only the submenu; Tab closes all', async ({ page }) => {
     await openOptions(page);
     await page.keyboard.press('s');
@@ -496,6 +516,7 @@ test.describe('accessibility', () => {
           'In Dialog': 'Edit file',
           'Removable Items': 'Recent files',
           'Key Shortcuts': 'Commands',
+          'Removes Its Button': 'Edit Budget.xlsx',
         };
         const name = names[story.name as keyof typeof names] ?? 'Options';
         await page.getByRole('button', { name }).click();
