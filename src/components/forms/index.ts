@@ -19,3 +19,4 @@ export * from './number-input';
 export * from './combobox';
 export * from './date-picker';
 export * from './time-picker';
+export * from './file-upload';
