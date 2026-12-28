@@ -194,8 +194,7 @@ test.describe('motion', () => {
     }
   }
 
-  // In real time, with nothing paused: Firefox turns a paused transition around
-  // from where the clock says it is, not from where a test has put it.
+  // In real time, with nothing driven by the test: what a pointer and keyboard do.
   test('turns around from where it is, on hover, press and focus', async ({ page }) => {
     await openStory(page, 'data-card--motion');
     for (const variant of variants) {

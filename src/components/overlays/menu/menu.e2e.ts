@@ -247,8 +247,7 @@ test.describe('motion', () => {
       () => page.keyboard.press('Escape'),
     ]) {
       const recording = await recordMotion(page, { targets, slowDown: 1, action });
-      // At full speed a dropped frame looks like a jump; the slow runs cover those.
-      await expectSmooth(recording, { ignore: ['jump', 'missing'] });
+      await expectSmooth(recording, { ignore: ['missing'] });
     }
   });
 

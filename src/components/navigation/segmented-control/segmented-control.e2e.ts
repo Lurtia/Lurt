@@ -42,19 +42,6 @@ const reversed: AnalyzeOptions = { ignore: ['jitter', 'backward', 'overshoot'] }
 
 const press = (page: Page, name: string) => () => page.getByRole('button', { name }).click();
 
-// WebKit can run two frames a fraction of a millisecond apart. The analysis
-// rounds such a gap up to 1ms, so a steady slide around it reads as a jump.
-// Keeping one of the two loses nothing: the distance stays in the next step.
-const evenly = (recording: Recording): Recording => {
-  let last = -Infinity;
-  const frames = recording.frames.filter((frame) => {
-    if (frame.time - last < 1) return false;
-    last = frame.time;
-    return true;
-  });
-  return { ...recording, frames };
-};
-
 /** The pill covers the selected segment, to the pixel `offset*` rounds to. */
 async function expectPillOn(control: Locator, name: string) {
   await settle(control.page());
@@ -150,7 +137,7 @@ test.describe('motion', () => {
           }
         },
       });
-      await expectSmooth(evenly(recording), reversed);
+      await expectSmooth(recording, reversed);
       await expectPillOn(control, names.at(-1)!);
     }
   });
@@ -166,7 +153,7 @@ test.describe('motion', () => {
       },
     });
     // It wraps around from the last segment to the first.
-    await expectSmooth(evenly(recording), reversed);
+    await expectSmooth(recording, reversed);
     await expectPillOn(control, 'Day');
   });
 
@@ -178,8 +165,7 @@ test.describe('motion', () => {
       slowDown: 1,
       action: () => segment(control, 'Year').click(),
     });
-    // At full speed a dropped frame looks like a jump; the slow runs cover those.
-    await expectSmooth(recording, { ignore: ['jump'] });
+    await expectSmooth(recording);
     await expectPillOn(control, 'Year');
   });
 
@@ -243,7 +229,7 @@ test.describe('motion', () => {
         await press(page, 'Set Year')();
       },
     });
-    await expectSmooth(evenly(turned), reversed);
+    await expectSmooth(turned, reversed);
     await expectPillOn(control, 'Year');
   });
 

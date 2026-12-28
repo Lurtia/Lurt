@@ -13,7 +13,6 @@ import {
   tabTo,
   test,
   type AnalyzeOptions,
-  type Recording,
 } from '../../../test/browser';
 
 const field = '[data-testid=field]';
@@ -59,19 +58,9 @@ const slow = (page: Page) =>
 const style = (element: Locator, property: string) =>
   element.evaluate((node, name) => getComputedStyle(node).getPropertyValue(name), property);
 
-// WebKit can run two frames a fraction of a millisecond apart. The analysis
-// counts that as a whole millisecond, so the ordinary step after it reads as a
-// jump: leave the extra frame out.
-const evenly = ({ frames, ...recording }: Recording): Recording => ({
-  ...recording,
-  frames: frames.filter(
-    (frame, index) => index === 0 || frame.time - frames[index - 1]!.time >= 1,
-  ),
-});
-
 async function smoothToggle(page: Page, name: string, options: AnalyzeOptions = {}) {
   const recording = await recordMotion(page, { targets, action: () => toggle(page, name).click() });
-  await expectSmooth(evenly(recording), { ...options, ignore: ['missing', ...(options.ignore ?? [])] });
+  await expectSmooth(recording, { ...options, ignore: ['missing', ...(options.ignore ?? [])] });
 }
 
 // A change of mind halfway goes back the way it came, on purpose. Jumps, a
@@ -111,7 +100,7 @@ test.describe('motion', () => {
         targets: { control: targets.control, below: targets.below },
         action: () => toggle(page, 'other helper').click(),
       });
-      await expectSmooth(evenly(recording));
+      await expectSmooth(recording);
     }
   });
 
@@ -143,7 +132,7 @@ test.describe('motion', () => {
             }
           },
         });
-        await test.step(`${name} x${times}`, () => expectSmooth(evenly(recording), reversed));
+        await test.step(`${name} x${times}`, () => expectSmooth(recording, reversed));
       }
     }
   });
@@ -176,7 +165,7 @@ test.describe('motion', () => {
       () => input.fill('name@example.com'),
     ]) {
       const recording = await recordMotion(page, { targets: parts, action });
-      await expectSmooth(evenly(recording), { ignore: ['missing'] });
+      await expectSmooth(recording, { ignore: ['missing'] });
     }
   });
 
@@ -189,7 +178,7 @@ test.describe('motion', () => {
     };
     for (const text of ['a', '']) {
       const recording = await recordMotion(page, { targets: parts, action: () => input.fill(text) });
-      await expectSmooth(evenly(recording), { ignore: ['missing'] });
+      await expectSmooth(recording, { ignore: ['missing'] });
     }
   });
 
@@ -204,7 +193,7 @@ test.describe('motion', () => {
         targets: parts,
         action: () => page.getByRole('button', { name: 'Show password' }).click(),
       });
-      await expectSmooth(evenly(recording));
+      await expectSmooth(recording);
     }
   });
 

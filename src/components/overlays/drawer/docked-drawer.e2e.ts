@@ -91,7 +91,7 @@ test.describe('motion', () => {
           await projects(page).hover();
         },
       }),
-      { ignore: ['jitter', 'backward', 'jump'] },
+      { ignore: ['jitter', 'backward'] },
     );
     expect(await width(page, item(2))).toBeGreaterThan(100);
   });

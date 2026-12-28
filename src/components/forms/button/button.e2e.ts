@@ -106,8 +106,7 @@ test.describe('motion', () => {
       slowDown: 1,
       action: () => toggles(page).loading.click(),
     });
-    // At full speed a dropped frame looks like a jump; the slow runs cover those.
-    await expectSmooth(recording, { ignore: ['jump', 'missing'] });
+    await expectSmooth(recording, { ignore: ['missing'] });
   });
 
   for (const variant of variants) {
