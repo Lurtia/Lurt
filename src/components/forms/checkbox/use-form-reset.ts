@@ -3,6 +3,18 @@
 import { useEffect, useImperativeHandle, useRef, type Ref, type RefObject } from 'react';
 
 /**
+ * What the box of this input shows by now: a controlled value may have been
+ * changed by the form's `onReset`. `mixed` says nothing about the input, so it
+ * keeps what it had. Base UI renders the box before its input.
+ */
+function shownBy(input: HTMLInputElement, before: boolean): boolean {
+  let box = input.previousElementSibling;
+  while (box && box.getAttribute('role') !== 'checkbox') box = box.previousElementSibling;
+  const shown = box?.getAttribute('aria-checked');
+  return shown === 'true' || shown === 'false' ? shown === 'true' : before;
+}
+
+/**
  * A form reset puts the hidden input back to its first value without telling
  * React, so the box and what the form would send part ways. This keeps the input
  * on what the box shows and then calls `reset`, which moves them both.
@@ -30,10 +42,10 @@ export function useFormReset(
       if (!element || element.form !== event.target) return;
       // The event comes before the values change, and a later listener may
       // still cancel it.
-      const shown = element.checked;
+      const before = element.checked;
       pending = setTimeout(() => {
         if (event.defaultPrevented) return;
-        element.checked = shown;
+        element.checked = shownBy(element, before);
         latest.current();
       });
     };
