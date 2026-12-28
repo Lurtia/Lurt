@@ -3,9 +3,7 @@
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
 import {
-  Children,
   createContext,
-  isValidElement,
   useContext,
   useImperativeHandle,
   useLayoutEffect,
@@ -14,7 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { useListKey, useListMotion } from '../internal/list-motion';
+import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
 import { AccordionPanelElement } from './accordion-panel';
 import { focusNear } from './focus-near';
 
@@ -59,11 +57,7 @@ export function Accordion<Value = unknown>({
     if (!element || !focused) return;
     const item = [...element.children].find((child) => child.contains(focused));
     if (!item?.hasAttribute('data-list-key')) return;
-    const keys = new Set(
-      Children.toArray(children)
-        .filter(isValidElement)
-        .map((child) => String(child.key)),
-    );
+    const keys = new Set(toEntries(children).map((entry) => entry.key));
     const gone = (other: Element) => !keys.has(other.getAttribute('data-list-key') as string);
     if (gone(item)) focusNear(element, item, gone);
   });

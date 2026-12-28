@@ -282,6 +282,32 @@ describe('Accordion', () => {
     expect(trigger('b')).toHaveFocus();
   });
 
+  it('takes each item of a fragment on its own', () => {
+    const grouped = (values: string[]) => (
+      <Accordion>
+        <AccordionItem key="first" title="first">
+          Answer
+        </AccordionItem>
+        <>
+          {values.map((value) => (
+            <AccordionItem key={value} title={value}>
+              Answer
+            </AccordionItem>
+          ))}
+        </>
+      </Accordion>
+    );
+    const { container, rerender } = render(grouped(['a', 'b']));
+    const keys = () =>
+      [...(container.firstChild as Element).children].map((item) =>
+        item.getAttribute('data-list-key'),
+      );
+    expect(new Set(keys()).size).toBe(3);
+    trigger('a').focus();
+    rerender(grouped(['b']));
+    expect(trigger('b')).toHaveFocus();
+  });
+
   it('survives Strict Mode, fast toggling and unmounting on the way', async () => {
     const error = vi.spyOn(console, 'error');
     const { unmount } = render(
