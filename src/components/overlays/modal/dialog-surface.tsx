@@ -44,8 +44,6 @@ export interface DialogSurfaceProps extends Omit<BaseDialog.Popup.Props, 'classN
   opener: RefObject<Element | null>;
   /** A sheet from the bottom edge on a phone. */
   sheet?: boolean;
-  /** For a popup that fits the screen whatever is in it. */
-  viewportClassName?: string | undefined;
 }
 
 /** The popup, its backdrop included. Goes inside a dialog's root. */
@@ -55,7 +53,6 @@ export function DialogSurface({
   opener,
   finalFocus,
   sheet = false,
-  viewportClassName,
   children,
   onClickCapture,
   onKeyDownCapture,
@@ -87,7 +84,6 @@ export function DialogSurface({
           'fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto',
           'p-4 [scrollbar-gutter:stable_both-edges]',
           sheet && 'sheet-viewport',
-          viewportClassName,
         )}
       >
         <BaseDialog.Popup
@@ -119,7 +115,8 @@ export function DialogSurface({
             'text-text shadow-elevation-6 outline-hidden wrap-break-word motion-dialog',
             'starting:opacity-0 starting:[transform:translateY(8px)_scale(0.96)]',
             'motion-reduce:starting:[transform:none]',
-            sheet && 'sheet-dialog',
+            // Classes, so that a dialog that scrolls inside can take them off.
+            sheet && 'sheet-dialog max-sm:max-h-(--sheet-room) max-sm:overflow-y-auto',
             className,
           )}
         >

@@ -69,6 +69,37 @@ test.describe('on a phone', () => {
     });
   }
 
+  // From the keyboard, focus moves to a control while the sheet is still below the
+  // screen: scrolling to it would skip the slide.
+  for (const name of ['Modal', 'Commands']) {
+    test(`focus moving in does not skip the slide of a sheet: ${name}`, async ({ page }) => {
+      await openStory(page, story);
+      await openers(page, name).focus();
+      const recording = await recordMotion(page, {
+        targets: { sheet: '[role=dialog]' },
+        action: async () => {
+          await page.keyboard.press('Enter');
+          await page.getByRole('dialog').waitFor();
+        },
+      });
+      await expectSmooth(recording);
+      await expectSheet(page, page.getByRole('dialog'));
+      await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
+    });
+  }
+
+  test('a dialog taller than the screen scrolls in its sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 230 });
+    await openStory(page, story);
+    await openers(page, 'Modal').tap();
+    const sheet = page.getByRole('dialog');
+    await expectSheet(page, sheet);
+    expect((await sheet.boundingBox())!.y).toBe(48);
+    const create = sheet.getByRole('button', { name: 'Create' });
+    await create.scrollIntoViewIfNeeded();
+    await expect(create).toBeInViewport({ ratio: 1 });
+  });
+
   test('the options of a select are a sheet, and picking one closes it', async ({ page }) => {
     await openStory(page, story);
     await page.getByRole('combobox', { name: 'Status' }).tap();

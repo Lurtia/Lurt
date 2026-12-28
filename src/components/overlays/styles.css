@@ -159,11 +159,14 @@
   }
 }
 
-/* The viewport of a dialog, which holds it at the bottom. `safe`: a dialog
-   taller than the screen starts at its top and scrolls. */
+/* The viewport of a dialog, which holds it at the bottom. It does not scroll, the
+   dialog does: focusing a field of a sheet on its way up would scroll after it,
+   and the sheet would be there at once instead of sliding. */
 @utility sheet-viewport {
   @media (width < 40rem) {
-    align-items: safe end !important;
+    --sheet-room: calc(100dvh - 3rem - var(--lurt-keyboard-inset, 0px));
+    align-items: end !important;
+    overflow: clip !important;
     padding: 3rem 0 var(--lurt-keyboard-inset, 0px) !important;
     scrollbar-gutter: auto !important;
   }
@@ -176,6 +179,7 @@
     max-width: none !important;
     border-radius: 28px 28px 0 0 !important;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem) !important;
+    overscroll-behavior: contain;
     @apply sheet-motion;
   }
 }
