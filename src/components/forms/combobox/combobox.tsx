@@ -4,6 +4,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Field } from '@base-ui/react/field';
 import { Check, Plus } from 'lucide-react';
 import {
+  createContext,
   useCallback,
   useContext,
   useId,
@@ -20,7 +21,10 @@ import {
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
-import { Tag } from '../../data/tag/tag';
+import { Presence } from '../../../lib/presence';
+import { Label } from '../../data/tag/tag';
+import { TagPill } from '../../data/tag/tag-pill';
+import { tagVariants } from '../../data/tag/tag-variants';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldMenu, listRow, optionRow } from '../field/field-menu';
@@ -28,9 +32,11 @@ import { fieldLabel } from '../field/field-styles';
 import { InField } from '../field/in-field';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { FoldRow } from '../select/fold-row';
+import { Leading } from '../select/leading';
 import { OptionRows } from '../select/option-rows';
 import { toSections, type SelectOption, type SelectOptions } from '../select/options';
 import { useFormReset } from '../select/use-form-reset';
+import { ValueText } from '../select/value-text';
 import {
   handleTagKeys,
   pressTagRow,
@@ -151,9 +157,35 @@ const option = [...optionRow, 'shrink-0 gap-2.5 px-3.5 text-body-md'];
 
 const message = 'px-3.5 py-2.5 text-body-md wrap-anywhere text-text-muted';
 
-function OptionContent({ item, selected }: { item: SelectOption; selected: boolean }) {
+/** The slot of an option's `leading`, as wide in every row so that the labels line up. */
+const optionLeading = 'size-5 in-data-disabled:opacity-50';
+
+/** The same in a chip, 4px from its edge. It opens and closes as the icon of a `Tag` does. */
+const chipLeading = [
+  '-ms-1 size-5 motion-tag-slot in-data-disabled:opacity-50 [&>svg]:size-3.5',
+  'motion-safe:data-starting-style:ms-0 motion-safe:data-ending-style:ms-0',
+];
+
+/** The `leading` of a picked value as it is now, for the chips, which are kept between renders. */
+const LeadingContext = createContext<(value: string) => ReactNode>(() => null);
+
+function ChipLeading({ value }: { value: string }) {
+  return useContext(LeadingContext)(value);
+}
+
+function OptionContent({
+  item,
+  selected,
+  rich,
+}: {
+  item: SelectOption;
+  selected: boolean;
+  /** Some option has a `leading`, so every row keeps room for one. */
+  rich: boolean;
+}) {
   return (
     <>
+      {rich ? <Leading className={optionLeading}>{item.leading}</Leading> : null}
       <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
       <span
         aria-hidden
@@ -166,10 +198,21 @@ function OptionContent({ item, selected }: { item: SelectOption; selected: boole
   );
 }
 
-function CreateContent({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function CreateContent({
+  icon,
+  rich,
+  children,
+}: {
+  icon: ReactNode;
+  rich: boolean;
+  children: ReactNode;
+}) {
   return (
     <>
-      <span aria-hidden className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">
+      <span
+        aria-hidden
+        className={cn('grid size-4 shrink-0 place-items-center [&_svg]:size-4', rich && 'w-5')}
+      >
         {icon}
       </span>
       <span className="min-w-0 flex-1 wrap-anywhere">{children}</span>
@@ -186,20 +229,24 @@ interface Shown {
 }
 
 /**
- * The labels of the picked values, also of those whose option has gone, as with
- * results from a server.
+ * The options of the picked values, also of those that have gone from the list,
+ * as with results from a server.
  */
-function useLabels(options: readonly SelectOption[], values: readonly string[]) {
-  const current = new Map(options.map((entry) => [entry.value, entry.label]));
-  const [kept, setKept] = useState<ReadonlyMap<string, string>>(() => new Map());
-  const news = values.filter((value) => {
-    const label = current.get(value);
-    return label !== undefined && kept.get(value) !== label;
+function usePickedOptions(options: readonly SelectOption[], values: readonly string[]) {
+  const current = new Map(options.map((entry) => [entry.value, entry]));
+  const [kept, setKept] = useState<ReadonlyMap<string, SelectOption>>(() => new Map());
+  // By what can be compared: a `leading` is a new element on every render.
+  const news = values.flatMap((value) => {
+    const entry = current.get(value);
+    const last = kept.get(value);
+    return entry && (last?.label !== entry.label || !last.leading !== !entry.leading)
+      ? [entry]
+      : [];
   });
   if (news.length) {
-    setKept(new Map([...kept, ...news.map((value) => [value, current.get(value)!] as const)]));
+    setKept(new Map([...kept, ...news.map((entry) => [entry.value, entry] as const)]));
   }
-  return (value: string) => current.get(value) ?? kept.get(value) ?? value;
+  return (value: string) => current.get(value) ?? kept.get(value);
 }
 
 function Menu({
@@ -214,6 +261,7 @@ function Menu({
   emptyMessage,
   loadingMessage,
   listName,
+  rich,
   className,
 }: {
   anchor: RefObject<HTMLElement | null>;
@@ -227,6 +275,7 @@ function Menu({
   emptyMessage: ReactNode;
   loadingMessage: ReactNode;
   listName: object;
+  rich: boolean;
   className: string | undefined;
 }) {
   const sections = toSections(view.options);
@@ -275,7 +324,7 @@ function Menu({
                     className={cn(option)}
                     render={(props, state) => (
                       <div {...props}>
-                        <OptionContent item={item} selected={state.selected} />
+                        <OptionContent item={item} selected={state.selected} rich={rich} />
                       </div>
                     )}
                   />
@@ -286,7 +335,11 @@ function Menu({
                     data-highlighted={highlighted.current === item.value ? '' : undefined}
                     data-disabled={item.disabled ? '' : undefined}
                   >
-                    <OptionContent item={item} selected={selected.includes(item.value)} />
+                    <OptionContent
+                      item={item}
+                      selected={selected.includes(item.value)}
+                      rich={rich}
+                    />
                   </div>
                 )}
               />
@@ -299,12 +352,16 @@ function Menu({
                     className={creation}
                     data-highlighted={highlighted.current === createValue ? '' : undefined}
                   >
-                    <CreateContent icon={createIcon}>{createText}</CreateContent>
+                    <CreateContent icon={createIcon} rich={rich}>
+                      {createText}
+                    </CreateContent>
                   </div>
                 }
               >
                 <BaseCombobox.Item value={createValue} data-create="" className={creation}>
-                  <CreateContent icon={createIcon}>{createText}</CreateContent>
+                  <CreateContent icon={createIcon} rich={rich}>
+                    {createText}
+                  </CreateContent>
                 </BaseCombobox.Item>
               </FoldRow>
             </BaseCombobox.List>
@@ -380,7 +437,10 @@ export function Combobox<Multiple extends boolean | undefined = true>({
   const [ownValue, setOwnValue] = useState(initialValue);
   const value = valueProp !== undefined ? valueProp : ownValue;
   const selected = toList(value);
-  const labelOf = useLabels(flat, selected);
+  const optionOf = usePickedOptions(flat, selected);
+  const labelOf = (picked: string) => optionOf(picked)?.label ?? picked;
+  const leadingOf = (picked: string) => optionOf(picked)?.leading;
+  const rich = flat.some((entry) => Boolean(entry.leading));
 
   /** What a single pick puts in the input. */
   const textFor = (picked: unknown) => {
@@ -464,29 +524,58 @@ export function Combobox<Multiple extends boolean | undefined = true>({
 
   const picks = several ? selected : none;
   const pickLabels = picks.map(labelOf);
-  const signature = JSON.stringify([picks, pickLabels]);
+  const led = picks.map((picked) => Boolean(leadingOf(picked)));
+  const signature = JSON.stringify([picks, pickLabels, led]);
   const chips = useMemo(
     () =>
       picks.map((picked, index) => (
-        <Tag
+        <TagPill
           key={picked}
           data-value={picked}
-          tone="accent"
+          data-tone="accent"
           size="md"
+          className={tagVariants({ tone: 'accent', size: 'md' })}
           open
           onOpenChange={() => latestRemove.current(picked)}
           removable={!readOnly}
           disabled={disabled}
           removeLabel={removeLabel}
-        >
-          {pickLabels[index]}
-        </Tag>
+          leading={
+            <Presence present={led[index]!}>
+              <Leading className={cn(chipLeading)}>
+                <ChipLeading value={picked} />
+              </Leading>
+            </Presence>
+          }
+          renderLabel={(labelId) => <Label id={labelId}>{pickLabels[index]}</Label>}
+        />
       )),
     // The signature stands for the picks and their labels, which are new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [signature, readOnly, disabled, removeLabel],
   );
   const { entries, measure } = useTagRow(control, chips);
+
+  // With one pick, what leads it stands before the text, while the text is its
+  // label: a search is not of anyone.
+  const only = several ? undefined : selected[0];
+  const onlyLeading = only === undefined ? undefined : leadingOf(only);
+  const showLeading = only !== undefined && Boolean(onlyLeading) && text === labelOf(only);
+  const inputLeading = several ? undefined : (
+    <Presence present={showLeading}>
+      <span
+        data-combobox-leading=""
+        aria-hidden
+        className="w-6.5 shrink-0 self-center motion-collapse-x"
+      >
+        <ValueText id={only ?? ''}>
+          <Leading className="ms-1.5 size-5 group-has-[input:disabled]/field:opacity-50">
+            {onlyLeading}
+          </Leading>
+        </ValueText>
+      </span>
+    </Presence>
+  );
 
   const { contains } = BaseCombobox.useFilter();
   const query = several || typed ? text.trim() : '';
@@ -640,59 +729,62 @@ export function Combobox<Multiple extends boolean | undefined = true>({
         id={id}
         inputRef={setHiddenInput}
       >
-        <BaseCombobox.InputGroup
-          ref={control}
-          data-field-control=""
-          aria-labelledby={namedBy}
-          aria-label={label ? undefined : ariaLabel}
-          // The design: 44px on one line, 8px before a chip, and 6px between.
-          className={cn(
-            'field-border relative flex w-full cursor-text flex-wrap content-start items-center gap-1.5 motion-tags-input',
-            'min-h-11 rounded-[22px] bg-surface-raised py-[7px] ps-2 pe-3 text-body-md data-wrapped:rounded-[24px]',
-            // Clips a line that the field has not grown around yet, but no focus ring.
-            'overflow-clip has-[button:focus-visible]:overflow-visible',
-            'has-[input:disabled]:cursor-not-allowed',
-          )}
-          onMouseDown={(event) => pressTagRow(event, input.current)}
-          onKeyDown={handleChipKeys}
-        >
-          <BeforeUpdate take={measure} />
-          <TagRowItems entries={entries} />
-          <TagRowField
-            key="input"
-            className="h-7"
-            sizer={text || placeholder}
-            sizerClassName="ps-1.5 pe-0.5"
+        <LeadingContext.Provider value={leadingOf}>
+          <BaseCombobox.InputGroup
+            ref={control}
+            data-field-control=""
+            aria-labelledby={namedBy}
+            aria-label={label ? undefined : ariaLabel}
+            // The design: 44px on one line, 8px before a chip, and 6px between.
+            className={cn(
+              'field-border relative flex w-full cursor-text flex-wrap content-start items-center gap-1.5 motion-tags-input',
+              'min-h-11 rounded-[22px] bg-surface-raised py-[7px] ps-2 pe-3 text-body-md data-wrapped:rounded-[24px]',
+              // Clips a line that the field has not grown around yet, but no focus ring.
+              'overflow-clip has-[button:focus-visible]:overflow-visible',
+              'has-[input:disabled]:cursor-not-allowed',
+            )}
+            onMouseDown={(event) => pressTagRow(event, input.current)}
+            onKeyDown={handleChipKeys}
           >
-            <BaseCombobox.Input
-              {...inputProps}
-              ref={inputRef}
-              aria-busy={busy.loading || ariaBusy}
-              placeholder={placeholder}
-              size={1}
-              {...(ariaLabel && { 'aria-label': ariaLabel })}
-              {...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy })}
-              aria-describedby={cn(picks.length > 0 && picksId, describedBy) || undefined}
-              onKeyDown={handleKeyDown}
-              onBlur={handleBlur}
-              className={cn(
-                // outline-none, not outline-hidden: the border shows focus, and a
-                // transparent outline would box the input in forced colours.
-                // No width of its own, only the line's: the sizer says how much the text needs.
-                'col-start-1 row-start-1 w-0 min-w-full bg-transparent ps-1.5 text-text outline-none field-text-motion',
-                'disabled:cursor-not-allowed disabled:text-disabled-text',
-                'forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]',
-              )}
+            <BeforeUpdate take={measure} />
+            <TagRowItems entries={entries} />
+            <TagRowField
+              key="input"
+              className="h-7"
+              sizer={text || placeholder}
+              sizerClassName="ps-1.5 pe-0.5"
+              leading={inputLeading}
+            >
+              <BaseCombobox.Input
+                {...inputProps}
+                ref={inputRef}
+                aria-busy={busy.loading || ariaBusy}
+                placeholder={placeholder}
+                size={1}
+                {...(ariaLabel && { 'aria-label': ariaLabel })}
+                {...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy })}
+                aria-describedby={cn(picks.length > 0 && picksId, describedBy) || undefined}
+                onKeyDown={handleKeyDown}
+                onBlur={handleBlur}
+                className={cn(
+                  // outline-none, not outline-hidden: the border shows focus, and a
+                  // transparent outline would box the input in forced colours.
+                  // No width of its own, only the line's: the sizer says how much the text needs.
+                  'col-start-1 row-start-1 w-0 min-w-full bg-transparent ps-1.5 text-text outline-none field-text-motion',
+                  'disabled:cursor-not-allowed disabled:text-disabled-text',
+                  'forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]',
+                )}
+              />
+            </TagRowField>
+            <LoadingLine
+              key="loading"
+              loading={busy.loading}
+              label={busy.loadingLabel}
+              area="[data-tags-field] input"
+              slides
             />
-          </TagRowField>
-          <LoadingLine
-            key="loading"
-            loading={busy.loading}
-            label={busy.loadingLabel}
-            area="[data-tags-field] input"
-            slides
-          />
-        </BaseCombobox.InputGroup>
+          </BaseCombobox.InputGroup>
+        </LeadingContext.Provider>
         <Menu
           anchor={control}
           view={view}
@@ -705,6 +797,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
           emptyMessage={emptyMessage}
           loadingMessage={loadingMessage}
           listName={listName}
+          rich={rich}
           className={popupClassName}
         />
       </BaseCombobox.Root>

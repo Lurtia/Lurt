@@ -3,10 +3,11 @@
 import { Field } from '@base-ui/react/field';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
-import { useContext, useState, type ComponentProps } from 'react';
+import { useCallback, useContext, useRef, useState, type ComponentProps } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { InField } from '../field/in-field';
 import { fromDay, toDay } from './dates';
 import { withDefaults } from './labels';
@@ -68,14 +69,26 @@ export function DatePresets({
   onCustomRange,
   customLabel = withDefaults(undefined).customRange,
   today: todayDate,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
+  ref,
   ...props
 }: DatePresetsProps) {
   const inField = useContext(InField) !== null;
   const today = useToday(todayDate);
+  const group = useRef<HTMLDivElement | null>(null);
+  const setGroup = useCallback(
+    (element: HTMLDivElement | null) => {
+      group.current = element;
+      if (typeof ref === 'function') return ref(element);
+      if (ref) ref.current = element;
+    },
+    [ref],
+  );
+  // The rows are no form controls, which a <fieldset> would disable by itself.
+  const disabled = useFieldsetDisabled(group) || disabledProp;
   const [own, setOwn] = useState<DateRange | DateRangeSelection | null>(defaultValue);
   const range = value === undefined ? own : value;
   const start = toDay(range?.start);
@@ -98,6 +111,7 @@ export function DatePresets({
   return (
     <RadioGroup
       {...props}
+      ref={setGroup}
       aria-label={labelledBy ? ariaLabel : (ariaLabel ?? withDefaults(undefined).presets)}
       aria-labelledby={labelledBy}
       value={picked}

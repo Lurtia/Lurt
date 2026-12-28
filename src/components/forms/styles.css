@@ -32,7 +32,7 @@
   }
 
   &[data-invalid],
-  &:has(input[data-invalid]) {
+  &:has(input[data-invalid], [data-editor-text][data-invalid]) {
     border-color: var(--lurt-danger);
     outline-color: var(--lurt-danger);
     background-color: var(--lurt-danger-field);
@@ -40,7 +40,7 @@
 
   /* Focus wins over error: an invalid select trigger has no caret, so the
      border is all that shows where the keyboard is. */
-  &:has(input:focus),
+  &:has(input:focus, [data-editor-text]:focus),
   &:is(textarea):focus,
   &:is(button):focus-visible,
   &[data-popup-open] {
@@ -51,7 +51,7 @@
   /* Not the hidden input of a disabled select in an addon of the field. */
   &[data-disabled],
   &:disabled,
-  &:has(input:disabled:not(:where([data-field-addon] *))) {
+  &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
     border-color: var(--lurt-line);
     outline-color: transparent;
     background-color: var(--lurt-disabled-bg);
@@ -105,12 +105,12 @@
     outline-style: none;
 
     &[data-invalid],
-    &:has(input[data-invalid]) {
+    &:has(input[data-invalid], [data-editor-text][data-invalid]) {
       outline-style: solid;
       outline-color: CanvasText;
     }
 
-    &:has(input:focus),
+    &:has(input:focus, [data-editor-text]:focus),
     &:is(textarea):focus,
     &:is(button):focus-visible,
     &[data-popup-open] {
@@ -120,7 +120,7 @@
 
     &[data-disabled],
     &:disabled,
-    &:has(input:disabled:not(:where([data-field-addon] *))) {
+    &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
       border-color: GrayText;
       outline-style: none;
     }
@@ -936,5 +936,252 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+
+/* The thumb and the fill of a slider (32): they glide to a value that a key or a
+   press on the track picks, and follow a drag of a fine slider at once. Without
+   motion they jump. The fill's colour changes with the field's state. */
+@utility slider-position {
+  transition-property: inset-inline-start, width, background-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  [data-following] & {
+    transition-property: background-color;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
+
+/* The document of the RichTextEditor, which is Tiptap's DOM and not ours to put
+   classes on. It reads as the Markdown component draws the same text. */
+@utility rich-text {
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--lurt-text);
+
+    &:not(:first-child) {
+      margin-top: 1.25rem;
+    }
+  }
+
+  & h1 {
+    @apply text-heading-h3;
+  }
+
+  & h2 {
+    @apply text-heading-h4;
+  }
+
+  & h3 {
+    @apply text-heading-h5;
+  }
+
+  & :is(h4, h5, h6) {
+    @apply text-heading-h6;
+  }
+
+  & :is(ul, ol) {
+    padding-inline-start: 1.5rem;
+  }
+
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & li + li,
+  & li > p + *,
+  & li > div > * + * {
+    margin-top: 0.25rem;
+  }
+
+  & ul[data-type='taskList'] {
+    padding-inline-start: 0.125rem;
+    list-style: none;
+
+    & li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    & li > label {
+      display: flex;
+      height: 1rem;
+      margin-block: 0.125rem;
+      flex-shrink: 0;
+      border-radius: 5px;
+    }
+
+    & li > label:has(input:focus-visible) {
+      box-shadow: 0 0 0 2px var(--lurt-shadow-focus-accent);
+    }
+
+    & li > div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* The box of the Checkbox: 16px drawn in a target of 24px. */
+    & input[type='checkbox'] {
+      box-sizing: border-box;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: -0.25rem;
+      appearance: none;
+      cursor: pointer;
+      border: 4px solid transparent;
+      border-radius: 9px;
+      background: var(--lurt-surface) padding-box;
+      box-shadow: inset 0 0 0 1.5px var(--lurt-line-input);
+      outline: none;
+      transition: background-color var(--lurt-duration-quick) var(--lurt-ease-standard);
+
+      /* The tick is a hole in the fill, so it takes the colour of the surface
+         in either theme. */
+      &:checked {
+        border: 0;
+        border-radius: 0;
+        background: var(--lurt-accent);
+        box-shadow: none;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M7.5 12.2l3 3 6-6.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect x='4' y='4' width='16' height='16' rx='5' mask='url(%23m)'/%3E%3C/svg%3E")
+          center / 100% no-repeat;
+      }
+    }
+
+    @media (forced-colors: active) {
+      & input[type='checkbox'] {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        border: 0;
+        appearance: auto;
+        mask: none;
+      }
+    }
+  }
+
+  &[contenteditable='false'] ul[data-type='taskList'] input[type='checkbox'] {
+    cursor: default;
+  }
+
+  & blockquote {
+    border-inline-start: 4px solid var(--lurt-divider);
+    padding-inline-start: 0.75rem;
+    color: var(--lurt-text-muted);
+
+    & > * + * {
+      margin-top: 0.75rem;
+    }
+  }
+
+  & :is(code, pre) {
+    @apply font-mono;
+  }
+
+  & :not(pre) > code {
+    border-radius: 6px;
+    background-color: var(--lurt-row);
+    padding: 1px 0.25rem;
+    font-size: 0.9em;
+    box-decoration-break: clone;
+  }
+
+  & pre {
+    overflow-x: auto;
+    border-radius: 16px;
+    background-color: var(--lurt-row);
+    padding: 0.875rem;
+    direction: ltr;
+    @apply text-code-sm;
+
+    & code {
+      white-space: pre;
+    }
+  }
+
+  & a {
+    color: var(--lurt-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--lurt-divider);
+    margin-block: 1rem;
+  }
+
+  & img {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 30rem;
+    border-radius: 12px;
+    vertical-align: bottom;
+  }
+
+  & [data-mention] {
+    border-radius: 6px;
+    background-color: var(--lurt-accent-soft);
+    padding-inline: 0.25rem;
+    font-weight: 500;
+    color: var(--lurt-accent);
+    box-decoration-break: clone;
+  }
+
+  /* The table scrolls in its wrapper, which Tiptap makes. */
+  & .tableWrapper {
+    overflow-x: auto;
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+
+    & :is(td, th) {
+      min-width: 6rem;
+      border-bottom: 1px solid var(--lurt-table-line);
+      padding: 0.5rem 0.75rem;
+      vertical-align: top;
+      text-align: start;
+    }
+
+    & th {
+      @apply text-label-sm;
+      font-weight: 600;
+    }
+
+    & .selectedCell {
+      background-color: var(--lurt-accent-soft);
+    }
+  }
+
+  /* An image, a divider or a mention selected as one thing. */
+  & .ProseMirror-selectednode {
+    outline: 2px solid var(--lurt-accent);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    & [data-mention],
+    & :not(pre) > code,
+    & pre {
+      outline: 1px solid CanvasText;
+    }
+
+    & .ProseMirror-selectednode,
+    & .selectedCell {
+      outline: 2px solid Highlight;
+    }
   }
 }

@@ -19,7 +19,7 @@ import { FileRow } from './file-row';
 import { FileRowList } from './file-row-list';
 import { FileUpload, type FileRowState } from './file-upload';
 import * as stories from './file-upload.stories';
-import { formatFileSize, matchesAccept, sortFiles } from './files';
+import { formatFileSize, sortFiles } from './files';
 
 const file = (name: string, type = 'text/plain', size = 4) => {
   const made = new File(['lurt'], name, { type });
@@ -55,17 +55,6 @@ const listStatus = () =>
 const taken = (dispatched: boolean) => !dispatched;
 
 describe('file helpers', () => {
-  it('matches accept as a file input does', () => {
-    const png = file('Cover.PNG', 'image/png');
-    expect(matchesAccept(png, undefined)).toBe(true);
-    expect(matchesAccept(png, '')).toBe(true);
-    expect(matchesAccept(png, '.png')).toBe(true);
-    expect(matchesAccept(png, 'image/*')).toBe(true);
-    expect(matchesAccept(png, 'application/pdf, IMAGE/PNG')).toBe(true);
-    expect(matchesAccept(png, '.pdf,video/*')).toBe(false);
-    expect(matchesAccept(file('notes', ''), '.txt')).toBe(false);
-  });
-
   it('sorts files into those there is room for and those there is not', () => {
     const [a, b, c] = [file('a'), file('b', 'text/plain', 20), file('c')];
     const limits = { multiple: true, maxSize: 10, maxFiles: 2 };

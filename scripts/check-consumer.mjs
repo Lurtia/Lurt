@@ -59,7 +59,7 @@ function createApp(name, template, { dependencies = {}, dev = {}, files = {} }) 
     private: true,
     type: 'module',
     dependencies: {
-      lurt: `file:../${tarball}`,
+      '@lurtia/lurt': `file:../${tarball}`,
       ...versions('react', 'react-dom'),
       ...dependencies,
     },
@@ -89,7 +89,7 @@ function viteApp(name, { css, tailwind }) {
       'src/styles.css': css,
       // What an app exports, it has to be able to name in its own declarations.
       'src/toasts.ts': [
-        "import { createToastManager, useToastManager } from 'lurt';",
+        "import { createToastManager, useToastManager } from '@lurtia/lurt';",
         'export const toasts = createToastManager();',
         'export const useToasts = () => useToastManager();',
       ].join('\n'),
@@ -207,10 +207,10 @@ try {
     'Vite with Tailwind': () =>
       viteApp('tailwind-app', {
         tailwind: true,
-        css: "@import 'tailwindcss';\n@import 'lurt/theme.css';\n@import 'lurt/fonts.css';\n",
+        css: "@import 'tailwindcss';\n@import '@lurtia/lurt/theme.css';\n@import '@lurtia/lurt/fonts.css';\n",
       }),
     'Vite without Tailwind': () =>
-      viteApp('plain-app', { tailwind: false, css: "@import 'lurt/styles.css';\n" }),
+      viteApp('plain-app', { tailwind: false, css: "@import '@lurtia/lurt/styles.css';\n" }),
     'Next.js Server Component': nextApp,
   };
   for (const [name, buildApp] of Object.entries(apps)) {

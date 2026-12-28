@@ -5,8 +5,6 @@
 import { dayOf, daysInMonth, instantOf, mod } from './dates';
 import type { Weekday } from './types';
 
-export const defaultLocale = 'en-GB';
-
 export const defaultFormat: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'long',
@@ -39,11 +37,12 @@ export interface DateFormat {
 
 const cache = new Map<string, DateFormat>();
 
+/** `locale` as `useLocale` gives it: `undefined` is the visitor's. */
 export function dateFormat(
-  locale: string = defaultLocale,
+  locale: string | undefined,
   options: Intl.DateTimeFormatOptions = defaultFormat,
 ): DateFormat {
-  const key = `${locale} ${JSON.stringify(options)}`;
+  const key = `${locale ?? ''} ${JSON.stringify(options)}`;
   let result = cache.get(key);
   if (!result) {
     result = createFormat(locale, options);
@@ -58,7 +57,7 @@ const sunday = dayOf(2006, 0, 1);
 const sample = dayOf(2006, 10, 22);
 
 /** Lower case, without the dots, abbreviation signs and direction marks. */
-const fold = (text: string, locale: string) =>
+const fold = (text: string, locale: string | undefined) =>
   text
     .toLocaleLowerCase(locale)
     .replace(/[\u200e\u200f\u061c.'’׳॰]/g, '')
@@ -67,7 +66,10 @@ const fold = (text: string, locale: string) =>
 const words = (text: string) => text.match(/[\p{L}\p{M}]+|\d+/gu) ?? [];
 const letters = (text: string) => text.match(/[\p{L}\p{M}]+/gu) ?? [];
 
-function createFormat(locale: string, options: Intl.DateTimeFormatOptions): DateFormat {
+function createFormat(
+  locale: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): DateFormat {
   // The grid is Gregorian, so is the text, whatever the locale counts in.
   const intl = (format: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...format, calendar: 'gregory', timeZone: 'UTC' });

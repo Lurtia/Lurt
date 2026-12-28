@@ -1,5 +1,5 @@
 {
-  "name": "lurt",
+  "name": "@lurtia/lurt",
   "version": "0.1.0",
   "description": "Lurt, a React UI library built on Base UI and Tailwind CSS.",
   "keywords": [
@@ -14,6 +14,10 @@
   ],
   "license": "MIT",
   "author": "Lurtia",
+  "homepage": "https://github.com/Lurtia/Lurt#readme",
+  "bugs": {
+    "url": "https://github.com/Lurtia/Lurt/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lurtia/Lurt.git"
@@ -37,6 +41,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "default": "./dist/markdown.js"
+    },
+    "./rich-text-editor": {
+      "types": "./dist/rich-text-editor.d.ts",
+      "default": "./dist/rich-text-editor.js"
     },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
@@ -84,6 +96,14 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "@types/node": "^25.9.13",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -94,6 +114,8 @@
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "storybook": "^11.1.0",
     "storybook-addon-pseudo-states": "^11.1.0",
     "tailwindcss": "^4.3.5",
@@ -103,11 +125,51 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-image": "^3.35.0",
+    "@tiptap/extension-list": "^3.35.0",
+    "@tiptap/extension-table": "^3.35.0",
+    "@tiptap/markdown": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-markdown": "^10.0.0",
+    "remark-gfm": "^4.0.0",
     "tailwindcss": "^4.3.0"
   },
   "peerDependenciesMeta": {
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-image": {
+      "optional": true
+    },
+    "@tiptap/extension-list": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/markdown": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    },
     "tailwindcss": {
       "optional": true
     }

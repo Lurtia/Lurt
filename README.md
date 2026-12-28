@@ -7,9 +7,9 @@ A React UI library built on [Base UI](https://base-ui.com) and Tailwind CSS v4: 
 Lurt needs React 19. It is ESM only.
 
 ```sh
-npm install lurt react react-dom
-# or: pnpm add lurt react react-dom
-# or: yarn add lurt react react-dom
+npm install @lurtia/lurt react react-dom
+# or: pnpm add @lurtia/lurt react react-dom
+# or: yarn add @lurtia/lurt react react-dom
 ```
 
 Tailwind CSS is optional. If your app uses it, it needs to be version 4.3 or later.
@@ -20,18 +20,18 @@ Load the styles once, in one of two ways. With Tailwind CSS v4, so that your uti
 
 ```css
 @import 'tailwindcss';
-@import 'lurt/theme.css';
-@import 'lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
+@import '@lurtia/lurt/theme.css';
+@import '@lurtia/lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
 ```
 
 Without Tailwind, one compiled stylesheet with the fonts:
 
 ```ts
-import 'lurt/styles.css';
+import '@lurtia/lurt/styles.css';
 ```
 
 ```tsx
-import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from 'lurt';
+import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from '@lurtia/lurt';
 
 export function Rename() {
   return (
@@ -62,7 +62,7 @@ State works controlled or uncontrolled, as in [Base UI](https://base-ui.com): `v
 Toasts need a provider around the app:
 
 ```tsx
-import { Button, ToastProvider, useToastManager } from 'lurt';
+import { Button, ToastProvider, useToastManager } from '@lurtia/lurt';
 
 function Save() {
   const toasts = useToastManager();
@@ -78,9 +78,27 @@ export function App() {
 }
 ```
 
+**Markdown and the editors.** `CodeBlock` and `MarkdownEditor` come with the rest and need nothing more. `Markdown` and `RichTextEditor` have entries of their own, and their dependencies are optional peers: add them only if you import that entry.
+
+```tsx
+import { Markdown } from '@lurtia/lurt/markdown';
+import { RichTextEditor } from '@lurtia/lurt/rich-text-editor';
+```
+
+```sh
+# @lurtia/lurt/markdown
+npm install react-markdown remark-gfm
+# @lurtia/lurt/rich-text-editor
+npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/markdown @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image
+```
+
+The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
+
 **Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
+
+**Languages.** Dates, times and the figure of a `ProgressCircle` are written in the visitor's language unless you pass `locale`. A server does not know it, so it writes `en-US`, and the visitor's follows once the page has hydrated. Pass `locale` for text that never changes like this. The words of the components themselves are English; replace them with their `labels` and label props.
 
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 

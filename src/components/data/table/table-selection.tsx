@@ -19,8 +19,8 @@ export interface TableCheckboxProps {
 export interface TableSelection {
   selected: ReadonlySet<string>;
   setSelected: (keys: string[]) => void;
-  /** The rows on screen, and whether each is disabled. */
-  rows: ReadonlyMap<string, boolean>;
+  /** What "select all" works through. */
+  selectable: readonly string[];
   register: (key: string, disabled: boolean) => () => void;
   renderCheckbox: ((props: TableCheckboxProps) => ReactNode) | undefined;
   selectAllLabel: string;
@@ -37,6 +37,12 @@ export interface TableSelectionProps {
   selectedKeys?: string[];
   /** The rows selected at first, when `selectedKeys` is not given. @default [] */
   defaultSelectedKeys?: string[];
+  /**
+   * The `value` of every row "select all" works through, for a table that does
+   * not draw all of its rows, as in a `VirtualList`. Leave out the disabled
+   * ones. Without it, "select all" works through the rows that are drawn.
+   */
+  allKeys?: readonly string[];
   /** A checkbox changed. Keys of rows that are not on screen are kept. */
   onSelectedKeysChange?: (keys: string[]) => void;
   /** Names the checkbox in the header. @default 'Select all rows' */
@@ -49,6 +55,7 @@ export function useTableSelection({
   renderCheckbox,
   selectedKeys,
   defaultSelectedKeys,
+  allKeys,
   onSelectedKeysChange,
   selectAllLabel = 'Select all rows',
   selectRowLabel = (label) => `Select ${label}`,
@@ -70,7 +77,7 @@ export function useTableSelection({
   return {
     selected: new Set(keys),
     setSelected,
-    rows,
+    selectable: allKeys ?? [...rows].filter(([, disabled]) => !disabled).map(([key]) => key),
     register,
     renderCheckbox,
     selectAllLabel,
@@ -90,22 +97,21 @@ export function useSelectableRow(value: string | undefined, disabled: boolean) {
 export function SelectAllCheckbox() {
   const { selection, status } = useContext(TableContext);
   if (!selection?.renderCheckbox) return null;
-  const { selected, setSelected, rows, renderCheckbox } = selection;
-  const enabled = [...rows].filter(([, disabled]) => !disabled).map(([key]) => key);
-  const count = enabled.filter((key) => selected.has(key)).length;
-  const checked = count > 0 && count === enabled.length;
+  const { selected, setSelected, selectable, renderCheckbox } = selection;
+  const count = selectable.filter((key) => selected.has(key)).length;
+  const checked = count > 0 && count === selectable.length;
 
   return renderCheckbox({
     checked,
     indeterminate: count > 0 && !checked,
-    disabled: enabled.length === 0 || status !== 'rows',
+    disabled: selectable.length === 0 || status !== 'rows',
     // Rows selected elsewhere, on another page, stay selected.
-    onCheckedChange: (next) =>
+    onCheckedChange: (next) => {
+      const all = new Set(selectable);
       setSelected(
-        next
-          ? [...new Set([...selected, ...enabled])]
-          : [...selected].filter((key) => !enabled.includes(key)),
-      ),
+        next ? [...new Set([...selected, ...all])] : [...selected].filter((key) => !all.has(key)),
+      );
+    },
     'aria-label': selection.selectAllLabel,
   });
 }

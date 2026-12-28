@@ -9,8 +9,8 @@ import { createContext, type ReactNode } from 'react';
 export interface SelectLook {
   trigger: string;
   icon: string;
-  /** The text in the trigger, which is as wide as this. */
-  value: (text: string) => ReactNode;
+  /** The value in the trigger: its text, and the same with what leads each option. */
+  value: (text: string, content: ReactNode) => ReactNode;
 }
 
 export const SelectLookContext = createContext<SelectLook | null>(null);

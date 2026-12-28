@@ -12,12 +12,14 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useLocale } from '../../../lib/use-locale';
+import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { FieldFrame } from '../field/field-frame';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { CalendarView } from './calendar-view';
-import { fromDay, isoDay, monthOf, toDay } from './dates';
+import { fromDay, isoDay, monthOf, runsOver, toDay } from './dates';
 import { dateFormat } from './format';
 import { withDefaults } from './labels';
 import { RangeFooter } from './range-footer';
@@ -37,11 +39,18 @@ export interface CalendarOptions {
   min?: Date;
   /** The last day that can be picked. */
   max?: Date;
-  /** Refuses single days, such as weekends. They stay readable and in reach of the keys. */
+  /**
+   * Refuses single days, such as weekends. They stay readable and in reach of
+   * the keys, and a range cannot run over one.
+   */
   isDateDisabled?: (date: Date) => boolean;
   /** The first day of a week: 0 for Sunday to 6 for Saturday. @default 1 */
   weekStartsOn?: Weekday;
-  /** A BCP 47 tag, for names, digits and typed dates. @default 'en-GB' */
+  /**
+   * A BCP 47 tag, for names, digits and typed dates. A server does not know the
+   * visitor's, so without one it writes `en-US` until the page has hydrated.
+   * @default the visitor's
+   */
   locale?: string;
   /** Replaces the built-in words, for translation. */
   labels?: Partial<DatePickerLabels>;
@@ -74,6 +83,7 @@ export interface SingleCalendarProps extends CalendarBaseProps {
   onValueChange?: (value: Date) => void;
   confirm?: never;
   onCancel?: never;
+  allowUnavailableInRange?: never;
 }
 
 export interface RangeCalendarProps extends CalendarBaseProps {
@@ -89,6 +99,13 @@ export interface RangeCalendarProps extends CalendarBaseProps {
   confirm?: boolean;
   /** Called by Cancel, after the calendar has gone back to the value. */
   onCancel?: () => void;
+  /**
+   * Lets a range run over days that `isDateDisabled` refuses, such as a stay
+   * across a weekend nobody can arrive on. Without it, a day picked beyond one
+   * starts a new range there.
+   * @default false
+   */
+  allowUnavailableInRange?: boolean;
 }
 
 export type CalendarProps = SingleCalendarProps | RangeCalendarProps;
@@ -128,6 +145,7 @@ export function Calendar({
   onValueChange,
   confirm = false,
   onCancel,
+  allowUnavailableInRange = false,
   month,
   defaultMonth,
   onMonthChange,
@@ -146,12 +164,22 @@ export function Calendar({
   ...props
 }: CalendarProps) {
   const field = useContext(InField);
-  const disabled = disabledProp || (field?.disabled ?? false);
+  const panel = useRef<HTMLDivElement | null>(null);
+  // The days are no form controls, which a <fieldset> would disable by itself.
+  const inFieldset = useFieldsetDisabled(panel);
+  const disabled = disabledProp || inFieldset || (field?.disabled ?? false);
   const range = mode === 'range';
   const labels = withDefaults(ownLabels);
+  const used = useLocale(locale);
   const today = useToday(todayDate);
   const min = toDay(minDate);
   const max = toDay(maxDate);
+  const isDisabledDay = isDateDisabled && ((day: number) => isDateDisabled(fromDay(day)));
+  /** Whether a range may not run from one day to the other. */
+  const blocked =
+    range && !allowUnavailableInRange
+      ? (from: number, to: number) => runsOver(from, to, isDisabledDay)
+      : undefined;
 
   const [own, setOwn] = useState(() => daysOf(defaultValue, range));
   const committed = value === undefined ? own : daysOf(value, range);
@@ -188,7 +216,7 @@ export function Calendar({
     moveMonth(monthOf(day));
     if (!range) return emit({ start: day, end: day });
     const next =
-      shown.start === null || shown.end !== null
+      shown.start === null || shown.end !== null || blocked?.(shown.start, day)
         ? { start: day, end: null }
         : { start: Math.min(shown.start, day), end: Math.max(shown.start, day) };
     if (confirm) return setDraft({ ...next, of: key });
@@ -229,7 +257,6 @@ export function Calendar({
     () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
     { control: judged },
   );
-  const panel = useRef<HTMLDivElement | null>(null);
   const forwarded = props.ref;
   const setPanel = useCallback(
     (element: HTMLDivElement | null) => {
@@ -262,9 +289,10 @@ export function Calendar({
         today={today}
         min={min}
         max={max}
-        isDisabledDay={isDateDisabled && ((day) => isDateDisabled(fromDay(day)))}
+        isDisabledDay={isDisabledDay}
+        blocked={blocked}
         weekStartsOn={weekStartsOn}
-        format={dateFormat(locale)}
+        format={dateFormat(used)}
         labels={labels}
         disabled={disabled}
         readOnly={readOnly}
@@ -275,6 +303,11 @@ export function Calendar({
           end={shown.end}
           labels={labels}
           disabled={disabled || readOnly}
+          blocked={
+            shown.start !== null &&
+            shown.end !== null &&
+            Boolean(blocked?.(shown.start, shown.end))
+          }
           onCancel={() => {
             setDraft(null);
             onCancel?.();
