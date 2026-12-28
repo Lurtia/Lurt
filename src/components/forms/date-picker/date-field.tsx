@@ -266,7 +266,7 @@ export function DateField({
             disabled={locked}
             aria-label={triggerLabel}
             className={cn(
-              'grid cursor-pointer place-items-center rounded-full disabled:cursor-not-allowed',
+              'grid cursor-pointer place-items-center rounded-control disabled:cursor-not-allowed',
               ...rowFocusRing,
             )}
           >

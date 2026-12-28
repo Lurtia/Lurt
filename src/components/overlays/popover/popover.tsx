@@ -125,7 +125,7 @@ export function PopoverContent({
             'flex max-h-(--available-height) max-w-(--available-width) flex-col',
             'bg-surface-raised text-text wrap-anywhere shadow-soft-5 outline-hidden motion-pop',
             'in-data-anchor-hidden:opacity-0',
-            arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-[28px] p-5',
+            arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-xl p-5',
             className,
           )}
         >
@@ -138,7 +138,7 @@ export function PopoverContent({
           {/* The arrow hangs outside the panel, so this scrolls, not the panel. */}
           <div
             className={cn(
-              'relative isolate -m-1 flex min-h-0 flex-col self-stretch rounded-lg motion-popover-resize',
+              'relative isolate -m-1 flex min-h-0 flex-col self-stretch rounded-md motion-popover-resize',
               'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               '[align-items:inherit] [gap:inherit]',

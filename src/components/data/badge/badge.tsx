@@ -64,7 +64,7 @@ export function Badge({
           aria-hidden
           // Under reduced motion it keeps its width while it fades.
           className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x motion-reduce:data-ending-style:me-0 motion-reduce:data-ending-style:w-1.5 forced-colors:bg-[CanvasText]"
-          style={{ '--collapse-gap': '6px' } as CSSProperties}
+          style={{ '--collapse-gap': 'calc(var(--lurt-spacing, 0.25rem) * 1.5)' } as CSSProperties}
         />
       </Presence>
       {/* As high as a line even without a label, or the text would sink while it fades. */}

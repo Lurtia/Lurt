@@ -20,7 +20,7 @@ const rootStyles: Record<CollapsibleVariant, string> = {
   tile: 'rounded-xl bg-row text-text *:data-[slot=collapsible-panel]:rounded-b-xl',
   // The header and the content keep 4px from the edge, so their corners are
   // concentric with the card's: 24px less 4px.
-  card: 'rounded-xl bg-surface-raised p-1 text-text shadow-elevation-1 *:data-[slot=collapsible-panel]:rounded-b-[20px]',
+  card: 'rounded-xl bg-surface-raised p-1 text-text shadow-elevation-1 *:data-[slot=collapsible-panel]:rounded-b-snug',
 };
 
 // Forced colours drop the fill and the shadow.
@@ -49,7 +49,7 @@ const headerStyles = cn(
 
 const headerVariantStyles: Record<'tile' | 'card', string> = {
   tile: 'rounded-xl ps-5 pe-4 not-disabled:hover:bg-row-hover not-disabled:active:bg-neutral-soft',
-  card: 'rounded-[20px] px-4 not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-pressed',
+  card: 'rounded-snug px-4 not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-pressed',
 };
 
 /** Points down while closed; turns up, in the accent colour, while open. */
@@ -109,11 +109,11 @@ export interface CollapsibleTriggerProps extends Omit<BaseCollapsible.Trigger.Pr
 const triggerVariantStyles: Record<CollapsibleTriggerVariant, string> = {
   button: cn(
     // 16px is a pill at its height of 32px, and stays clear of a wrapped label.
-    'inline-flex min-h-8 max-w-full gap-1.5 self-start rounded-[16px] py-[7px] ps-3.5 pe-3 text-label-md',
+    'inline-flex min-h-8 max-w-full gap-1.5 self-start rounded-control-sm py-[calc(--spacing(2)-1px)] ps-3.5 pe-3 text-label-md',
     'not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-pressed',
   ),
   row: cn(
-    'flex min-h-12 w-full justify-between gap-3 rounded-[24px] bg-row py-3 ps-4.5 pe-3.5 text-body-md-medium',
+    'flex min-h-12 w-full justify-between gap-3 rounded-control-lg bg-row py-3 ps-4.5 pe-3.5 text-body-md-medium',
     'not-disabled:hover:bg-row-hover not-disabled:active:bg-neutral-soft',
   ),
 };
@@ -248,7 +248,7 @@ export function Collapsible({
                 className={cn(
                   triggerBase,
                   // Its hit area is the whole header.
-                  'flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-hover after:absolute after:inset-0',
+                  'flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-hover after:absolute after:inset-0',
                   'not-disabled:hover:bg-surface-pressed not-disabled:active:bg-neutral-soft',
                 )}
               >

@@ -11,7 +11,7 @@ export const buttonVariants = cva(
   // A label too long for its container wraps between words; a word never breaks,
   // so the button is at least as wide as its longest one. 24px is a pill up to
   // 48px high, and stays clear of the text on a taller button.
-  [buttonBase, 'max-w-full min-w-min rounded-[24px] text-center'],
+  [buttonBase, 'max-w-full min-w-min rounded-control-lg text-center'],
   {
     variants: {
       variant: buttonVariantStyles,
@@ -26,7 +26,7 @@ export const buttonVariants = cva(
 );
 
 /** The classes of an `IconButton`, for another element that should look like one. */
-export const iconButtonVariants = cva([buttonBase, 'rounded-full'], {
+export const iconButtonVariants = cva([buttonBase, 'rounded-control'], {
   variants: {
     variant: buttonVariantStyles,
     size: { sm: 'size-8', md: 'size-10', lg: 'size-12' },

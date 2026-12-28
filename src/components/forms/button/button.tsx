@@ -12,7 +12,11 @@ import { buttonVariants } from './button-variants';
 import { IconSwap } from './icon-swap';
 import { useLoadingAnnouncement } from './use-loading-announcement';
 
-const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
+const gap: Record<ButtonSize, string> = {
+  sm: 'calc(var(--lurt-spacing, 0.25rem) * 1.5)',
+  md: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
+  lg: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
+};
 
 // A word this long may not fit on any line, so this one may break anywhere.
 const longWord = /\S{20,}/;

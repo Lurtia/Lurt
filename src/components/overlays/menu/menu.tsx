@@ -22,7 +22,7 @@ import { ContextRequestContext, MenuKindContext } from './menu-context';
 export type MenuItemVariant = 'default' | 'danger';
 
 const itemBase = [
-  'group/item flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-[20px]',
+  'group/item flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-lg',
   'px-3.5 text-body-md outline-none motion-state',
   'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
   // Forced colours drop the background that marks the highlighted item.
@@ -236,7 +236,7 @@ export function MenuContent({
           }}
           className={cn(
             'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-2',
-            'rounded-[28px] bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
+            'rounded-xl bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
             'in-data-anchor-hidden:pointer-events-none in-data-anchor-hidden:opacity-0',
             kind === 'submenu' ? 'w-58' : 'w-62',
             className,

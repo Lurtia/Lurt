@@ -248,7 +248,7 @@ export function Calendar({
       {...props}
       ref={setPanel}
       className={cn(
-        'flex w-78 max-w-full flex-col gap-3 rounded-2xl bg-surface-raised p-4 text-text',
+        'flex w-78 max-w-full flex-col gap-3 rounded-xl bg-surface-raised p-4 text-text',
         // A transparent outline: the edge of the panel in forced colours.
         'shadow-soft-5 outline-hidden',
         className,

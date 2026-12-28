@@ -109,7 +109,7 @@ export function Sidebar({
         data-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
         className={cn(
-          'relative flex shrink-0 flex-col gap-5 rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
+          'relative flex shrink-0 flex-col gap-5 rounded-xl bg-surface-raised p-surface shadow-soft-4 motion-resize',
           // Forced colours drop the shadow, which is all that bounds the sidebar.
           'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
           // The rail's hover pills reach over the page.
@@ -232,7 +232,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
         className: render
           ? className
           : cn(
-              'grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden',
+              'grid size-8 cursor-pointer place-items-center rounded-control text-text-muted outline-hidden',
               'motion-state hover:bg-surface-hover hover:text-text focus-visible:shadow-focus-accent',
               className,
             ),
@@ -277,11 +277,11 @@ export function SidebarSearch({
       {
         ...(!render && { type: 'button' as const }),
         className: cn(
-          'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
+          'flex h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-control',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted',
           'motion-resize hover:bg-row-hover hover:text-text',
           rowFocusRing,
-          collapsed ? 'ps-[13px] pe-0' : 'px-4',
+          collapsed ? 'ps-3.25 pe-0' : 'px-4',
           'forced-colors:border forced-colors:border-[ButtonText]',
           className,
         ),
@@ -346,7 +346,7 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         aria-hidden
         ref={pill}
         data-hidden=""
-        className="motion-indicator rounded-full bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
+        className="motion-indicator rounded-control bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
       />
       <SidebarEntries>
         {Children.map(children, (child) =>
@@ -452,7 +452,7 @@ export function SidebarItem({
           if (!elsewhere) select(key);
         },
         className: cn(
-          'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-start',
+          'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-control text-start',
           'text-label-md whitespace-nowrap select-none',
           'motion-rail-item',
           rowFocusRing,
@@ -584,8 +584,8 @@ export function SidebarAccount({
       className={cn(
         'mt-auto flex shrink-0 items-center overflow-hidden motion-resize',
         collapsed
-          ? 'h-11 gap-0 rounded-[22px] bg-transparent ps-0.5 pe-0'
-          : 'h-16 gap-3 rounded-[20px] bg-surface-inset ps-3 pe-2',
+          ? 'h-11 gap-0 rounded-control-lg bg-transparent ps-0.5 pe-0'
+          : 'h-16 gap-3 rounded-lg bg-surface-inset ps-3 pe-2',
         className,
       )}
     >

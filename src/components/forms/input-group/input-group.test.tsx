@@ -150,7 +150,7 @@ describe('InputGroup', () => {
         }
       />,
     );
-    expect(control()).toHaveClass(height, 'rounded-full', 'field-border');
+    expect(control()).toHaveClass(height, 'rounded-control', 'field-border');
     expect(input()).toHaveClass(text);
     expect(screen.getByTestId('text')).toHaveClass(addonHeight, text);
     expect(screen.getByRole('button')).toHaveClass(addonHeight);

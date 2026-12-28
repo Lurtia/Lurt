@@ -7,13 +7,17 @@ export const fieldLabel =
 
 /** A pill control. The padding is one less than in Figma: the border takes that pixel. */
 export const fieldSizes: Record<FieldSize, string> = {
-  sm: 'h-8 gap-1.5 px-[11px] text-body-sm',
-  md: 'h-10 gap-2 px-[15px] text-body-md',
-  lg: 'h-12 gap-2 px-[19px] text-body-lg',
+  sm: 'h-8 gap-1.5 px-[calc(--spacing(3)-1px)] text-body-sm',
+  md: 'h-10 gap-2 px-[calc(--spacing(4)-1px)] text-body-md',
+  lg: 'h-12 gap-2 px-[calc(--spacing(5)-1px)] text-body-lg',
 };
 
 /** The gap of `fieldSizes`, for items that collapse out of the row. */
-export const fieldGaps: Record<FieldSize, string> = { sm: '6px', md: '8px', lg: '8px' };
+export const fieldGaps: Record<FieldSize, string> = {
+  sm: 'calc(var(--lurt-spacing, 0.25rem) * 1.5)',
+  md: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
+  lg: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
+};
 
 /** A square for one icon, so any child gets the specified size. */
 export const fieldIcons: Record<FieldSize, string> = {

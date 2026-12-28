@@ -44,8 +44,8 @@ export function RangeBand({ band, rest }: { band: Band | null; rest: number }) {
         'pointer-events-none absolute inset-y-0 bg-accent-soft motion-range-band',
         // Forced colours drop the fill.
         'forced-colors:border-y forced-colors:border-[Highlight]',
-        shown.capStart && 'rounded-s-full',
-        shown.capEnd && 'rounded-e-full',
+        shown.capStart && 'rounded-s-control',
+        shown.capEnd && 'rounded-e-control',
       )}
       style={
         {

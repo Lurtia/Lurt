@@ -98,7 +98,7 @@ export function PasswordInput({
         size={size}
         disabled={disabled}
         leadingIcon={lockIcon ? <Lock /> : null}
-        controlClassName="pe-[3px]"
+        controlClassName="pe-[calc(--spacing(1)-1px)]"
         renderInput={(inputProps: Input.Props) => <PasswordField.Input {...inputProps} />}
         end={
           <PasswordField.Toggle

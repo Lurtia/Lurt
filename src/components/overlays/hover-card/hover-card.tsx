@@ -248,7 +248,7 @@ export function HoverCardContent({
           {/* The arrow hangs outside the card, so this scrolls, not the card. */}
           <div
             className={cn(
-              'relative isolate -m-1 flex min-h-0 flex-col rounded-lg motion-popover-resize',
+              'relative isolate -m-1 flex min-h-0 flex-col rounded-md motion-popover-resize',
               'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
             )}

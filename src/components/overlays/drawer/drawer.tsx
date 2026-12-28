@@ -50,25 +50,25 @@ const sides: Record<
   right: {
     viewport: 'justify-end',
     popup: 'w-70 motion-drawer-right',
-    edge: 'rounded-l-2xl',
+    edge: 'rounded-l-xl',
     closed: 'translateX(calc(100% + 12px))',
   },
   left: {
     viewport: 'justify-start',
     popup: 'w-70 motion-drawer-left',
-    edge: 'rounded-r-2xl',
+    edge: 'rounded-r-xl',
     closed: 'translateX(calc(-100% - 12px))',
   },
   bottom: {
     viewport: 'flex-col justify-end',
     popup: 'max-h-[calc(100%-3rem)] w-full motion-drawer-bottom',
-    edge: 'rounded-t-2xl',
+    edge: 'rounded-t-xl',
     closed: 'translateY(calc(100% + 12px))',
   },
   top: {
     viewport: 'flex-col justify-start',
     popup: 'max-h-[calc(100%-3rem)] w-full motion-drawer-top',
-    edge: 'rounded-b-2xl',
+    edge: 'rounded-b-xl',
     closed: 'translateY(calc(-100% - 12px))',
   },
 };
@@ -258,7 +258,7 @@ export function DrawerContent({
             'bg-surface-raised p-5 text-text shadow-soft-6 outline-hidden wrap-break-word',
             'starting:opacity-0 starting:[transform:var(--lurt-drawer-closed)]',
             'motion-reduce:starting:[transform:var(--lurt-drawer-rest)]',
-            floating ? 'rounded-2xl' : sides[side].edge,
+            floating ? 'rounded-xl' : sides[side].edge,
             sides[side].popup,
             // On a narrow screen a strip of the page stays in sight.
             !sheet && (floating ? 'max-w-[calc(100%-1.5rem)]' : 'max-w-[calc(100%-2.5rem)]'),

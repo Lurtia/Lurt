@@ -65,8 +65,9 @@
   }
 }
 
-/* A ghost button on the selection bar: the accent on row-selected is 3.64:1 in
-   dark, its hover shade 5.3:1. In light the accent already passes. */
+/* A ghost button on the selection bar: under the pointer its fill is lighter,
+   and in dark the accent text on it falls below 4.5:1, so it takes the pressed
+   shade there. In light it already passes. */
 @utility table-bar-contrast {
   & .text-accent:not([data-disabled]) {
     color: light-dark(var(--lurt-accent-text), var(--lurt-accent-pressed));
@@ -257,7 +258,9 @@
    2px border of focus is an outline, so nothing shifts. Not motion-state, which
    leaves out the corners. */
 @utility chat-composer {
-  border-radius: 22px;
+  border-radius: calc(
+    min(var(--lurt-radius-control, 9999px), 1rem) + var(--lurt-spacing, 0.25rem) * 1.5
+  );
   background-color: var(--lurt-surface-raised);
   outline: 2px solid transparent;
   outline-offset: -2px;
@@ -266,7 +269,9 @@
   transition-timing-function: var(--lurt-ease-standard);
 
   &[data-attaching] {
-    border-radius: 28px;
+    border-radius: calc(
+      min(var(--lurt-radius-control, 9999px), 1.375rem) + var(--lurt-spacing, 0.25rem) * 1.5
+    );
   }
 
   &:has(textarea:focus),
@@ -305,14 +310,14 @@
   transition: padding-bottom var(--lurt-duration-base) var(--lurt-ease-standard);
 
   &:has([data-tag-item]:not([data-exiting], [data-gone])) {
-    padding-bottom: 8px;
+    padding-bottom: calc(var(--lurt-spacing, 0.25rem) * 2);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
 
     &:has([data-tag-item]:not([data-gone])) {
-      padding-bottom: 8px;
+      padding-bottom: calc(var(--lurt-spacing, 0.25rem) * 2);
     }
   }
 }

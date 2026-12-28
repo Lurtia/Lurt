@@ -7,7 +7,7 @@ import { rowFocusRing } from '../../../lib/focus-ring';
 
 const cell = [
   'relative z-10 flex aspect-square w-full max-w-10 items-center justify-center justify-self-center',
-  'rounded-full border-2 border-transparent text-body-md-medium select-none motion-state',
+  'rounded-control border-2 border-transparent text-body-md-medium select-none motion-state',
   // Not outline-hidden, whose outline forced colours draw round every day.
   ...rowFocusRing,
   // Forced colours paint a transparent border too.

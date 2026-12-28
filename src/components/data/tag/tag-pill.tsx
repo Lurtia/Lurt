@@ -128,7 +128,7 @@ export function TagPill({
               disabled={disabled}
               onClick={remove}
               className={cn(
-                'absolute grid cursor-pointer place-items-center rounded-full outline-none',
+                'absolute grid cursor-pointer place-items-center rounded-control outline-none',
                 'data-disabled:cursor-not-allowed',
                 slot[size].target,
               )}

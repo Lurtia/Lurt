@@ -133,7 +133,7 @@ export function InputGroup({
           data-field-control=""
           className={cn(
             // With the border, the addons are 4px from the edge of the pill.
-            'field-border relative flex w-full cursor-text items-center rounded-full px-[3px] motion-state',
+            'field-border relative flex w-full cursor-text items-center rounded-control px-[calc(--spacing(1)-1px)] motion-state',
             'has-[[data-input-group-input]:disabled]:cursor-not-allowed',
             controlHeights[size],
           )}

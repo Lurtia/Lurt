@@ -395,7 +395,8 @@ export function ToastProvider({
           )}
         >
           {/* A box of its own for the focus logic: the ref of the viewport is the caller's. */}
-          <div ref={viewport} className="contents">
+          {/* No box, but its computed gap is the space fit-window counts. */}
+          <div ref={viewport} className="contents gap-y-3">
             <ToastList
               top={edge === 'top'}
               swipeSides={[side === 'left' ? start : end]}

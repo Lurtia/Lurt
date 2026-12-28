@@ -41,7 +41,7 @@ describe('TextField', () => {
     ['lg', 'h-12', 'text-body-lg'],
   ] as const)('sizes %s', (size, height, text) => {
     render(<TextField aria-label="Name" size={size} />);
-    expect(control()).toHaveClass(height, text, 'rounded-full', 'field-border', 'motion-state');
+    expect(control()).toHaveClass(height, text, 'rounded-control', 'field-border', 'motion-state');
   });
 
   it('puts className on the outermost element', () => {

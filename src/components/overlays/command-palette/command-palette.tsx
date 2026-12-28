@@ -152,7 +152,7 @@ const heading =
   'flex min-h-8 items-center px-3.5 pt-2 text-body-xs-semibold wrap-anywhere text-text-muted';
 
 const hintKey = cn(
-  'inline-flex h-6 items-center justify-center rounded-full bg-key px-2 font-sans text-label-2xs text-text-muted shadow-soft-1',
+  'inline-flex h-6 items-center justify-center rounded-control bg-key px-2 font-sans text-label-2xs text-text-muted shadow-soft-1',
   'forced-colors:border forced-colors:border-[CanvasText]',
 );
 
@@ -514,7 +514,7 @@ export function CommandPalette({
           if (!event.target.closest('input, button')) input.current?.focus({ preventScroll: true });
         }}
         className={cn(
-          'w-110 overflow-clip rounded-2xl p-0 shadow-soft-6',
+          'w-110 overflow-clip rounded-xl p-0 shadow-soft-6',
           // Near the top, so the search field stays put while the height changes.
           '[--palette-top:clamp(0px,8.75dvh_-_1rem,5rem)] mt-(--palette-top) self-start',
           'max-h-[max(15rem,min(35rem,100dvh_-_2rem_-_var(--palette-top)))]',
@@ -543,7 +543,7 @@ export function CommandPalette({
             <div
               data-command-search=""
               className={cn(
-                'relative flex h-12 items-center gap-3 rounded-full bg-row ps-4.5 pe-2.5',
+                'relative flex h-12 items-center gap-3 rounded-control bg-row ps-4.5 pe-2.5',
                 '[--field-loading-edge:0px]',
                 // The fill that bounds it is dropped there, and the caret is all
                 // the focus it shows otherwise.
@@ -564,7 +564,7 @@ export function CommandPalette({
               <BaseDialog.Close
                 aria-label={`${closeLabel}, ${escapeKey}`}
                 className={cn(
-                  'inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-key px-2.5',
+                  'inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key px-2.5',
                   'text-label-xs text-text-muted outline-hidden motion-state',
                   'hover:text-text focus-visible:shadow-focus-accent',
                   'forced-colors:border forced-colors:border-[CanvasText]',

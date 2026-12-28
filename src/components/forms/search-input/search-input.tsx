@@ -143,7 +143,7 @@ export function SearchInput({
       disabled={disabled}
       readOnly={readOnly}
       filled={variant === 'filled'}
-      controlClassName="pe-[3px]"
+      controlClassName="pe-[calc(--spacing(1)-1px)]"
       leadingIcon={<Search />}
       end={
         <span

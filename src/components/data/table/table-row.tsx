@@ -146,11 +146,11 @@ const columnFloor = '8rem';
 
 const headerRow = {
   tiled: 'min-h-11',
-  simple: 'min-h-10 rounded-[16px] bg-table-header',
+  simple: 'min-h-10 rounded-lg bg-table-header',
 };
 
 const bodyRow = [
-  'rounded-[6px] outline-hidden motion-tile',
+  'rounded-xs outline-hidden motion-tile',
   'not-data-disabled:hover:bg-row-hover',
   'data-selected:bg-row-selected data-selected:not-data-disabled:hover:bg-row-selected-hover',
   // Muted text is too faint on the darker blue of a selected row under the pointer.
@@ -168,7 +168,7 @@ const bodyRow = [
 
 const bodyRowVariant = {
   tiled: [
-    'min-h-17 bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    'min-h-17 bg-row first:rounded-t-lg last:rounded-b-lg',
     // The tile's edge, where its fill is dropped.
     'forced-colors:[outline:1px_solid_CanvasText] forced-colors:[outline-offset:-1px]',
   ],

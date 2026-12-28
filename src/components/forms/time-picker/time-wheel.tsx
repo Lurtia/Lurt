@@ -241,7 +241,7 @@ export function TimeWheel({
         aria-hidden
         data-wheel-pill=""
         className={cn(
-          'absolute inset-x-0 top-[72px] h-11 rounded-full motion-state',
+          'absolute inset-x-0 top-[72px] h-[44px] rounded-control motion-state',
           disabled ? 'bg-disabled-bg' : 'bg-accent',
           'forced-colors:border-2 forced-colors:border-[Highlight]',
           disabled && 'forced-colors:border-[GrayText]',

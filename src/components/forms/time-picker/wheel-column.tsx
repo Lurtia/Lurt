@@ -524,7 +524,7 @@ export function WheelColumn(props: WheelColumnProps) {
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-0.5 top-[76px] h-9 rounded-full motion-state',
+            'pointer-events-none absolute inset-x-0.5 top-[76px] h-[36px] rounded-control motion-state',
             'group-focus-visible/column:shadow-[inset_0_0_0_2px_var(--lurt-on-accent)]',
             'forced-colors:group-focus-visible/column:outline-2',
             'forced-colors:group-focus-visible/column:outline-[Highlight]',

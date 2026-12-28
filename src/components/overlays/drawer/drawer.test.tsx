@@ -57,10 +57,10 @@ describe('Drawer', () => {
   });
 
   it.each([
-    ['right', 'motion-drawer-right', 'rounded-l-2xl', 'right'],
-    ['left', 'motion-drawer-left', 'rounded-r-2xl', 'left'],
-    ['bottom', 'motion-drawer-bottom', 'rounded-t-2xl', 'down'],
-    ['top', 'motion-drawer-top', 'rounded-b-2xl', 'up'],
+    ['right', 'motion-drawer-right', 'rounded-l-xl', 'right'],
+    ['left', 'motion-drawer-left', 'rounded-r-xl', 'left'],
+    ['bottom', 'motion-drawer-bottom', 'rounded-t-xl', 'down'],
+    ['top', 'motion-drawer-top', 'rounded-b-xl', 'up'],
   ] as const)('slides in from the %s edge', (side, motion, radius, swipe) => {
     render(<Example side={side} open />);
     const dialog = screen.getByRole('dialog');
@@ -71,7 +71,7 @@ describe('Drawer', () => {
   it('is rounded all round and travels further when floating', () => {
     render(<Example variant="floating" open />);
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveClass('rounded-2xl');
+    expect(dialog).toHaveClass('rounded-xl');
     expect(dialog.style.getPropertyValue('--lurt-drawer-closed')).toBe(
       'translateX(calc(100% + 12px))',
     );

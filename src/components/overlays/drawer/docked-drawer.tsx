@@ -90,7 +90,7 @@ export function DockedDrawer({
         data-mode={mode}
         className={cn(
           // Above the page, which the hovered item of a rail reaches into.
-          'relative z-sticky flex h-max min-h-full shrink-0 flex-col gap-4 rounded-2xl',
+          'relative z-sticky flex h-max min-h-full shrink-0 flex-col gap-4 rounded-xl',
           'bg-surface-raised p-3 text-text shadow-soft-4 motion-rail-width',
           // The shadow is its only edge, and forced colours drop it.
           'forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1',
@@ -103,7 +103,7 @@ export function DockedDrawer({
             <span
               aria-hidden
               className={cn(
-                'grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent',
+                'grid size-10 shrink-0 place-items-center rounded-control bg-accent text-on-accent',
                 'text-[17px] font-semibold motion-state',
                 rail && 'translate-x-0.5 rtl:-translate-x-0.5',
               )}
@@ -191,7 +191,7 @@ export function DockedDrawerItem({
         'aria-current': active ? 'page' : undefined,
         className: cn(
           'group/rail-item absolute top-0 start-0 flex h-11 select-none items-center',
-          'rounded-full px-3 text-body-md-medium motion-state',
+          'rounded-control px-3 text-body-md-medium motion-state',
           rowFocusRing,
           disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           rail

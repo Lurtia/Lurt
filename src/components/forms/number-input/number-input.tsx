@@ -126,10 +126,10 @@ const buttons: Record<FieldSize, string> = {
 };
 
 const stepper = [
-  'relative grid shrink-0 touch-manipulation place-items-center rounded-full bg-surface-hover text-text select-none',
+  'relative grid shrink-0 touch-manipulation place-items-center rounded-control bg-surface-hover text-text select-none',
   'outline-hidden [-webkit-touch-callout:none] motion-state focus-visible:shadow-focus-accent',
   // 8px more to hit than to see.
-  'after:absolute after:-inset-1 after:rounded-full',
+  'after:absolute after:-inset-1 after:rounded-control',
   'enabled:not-aria-disabled:cursor-pointer enabled:not-aria-disabled:hover:bg-surface-pressed',
   'enabled:not-aria-disabled:active:bg-[color-mix(in_srgb,var(--lurt-surface-pressed),var(--lurt-text)_8%)]',
   // At a limit, read-only or disabled: no fill, a faint icon. A <fieldset
@@ -277,7 +277,7 @@ export function NumberInput({
           data-field-control=""
           className={cn(
             // With the border, the buttons are 4px from the edge of the pill.
-            'field-border relative flex w-full cursor-text items-center rounded-full px-[3px] motion-state',
+            'field-border relative flex w-full cursor-text items-center rounded-control px-[calc(--spacing(1)-1px)] motion-state',
             'has-[input:disabled]:cursor-not-allowed',
             // Unlike other fields, a disabled one has a fill and no edge.
             'not-forced-colors:has-[input:disabled]:border-transparent',
@@ -325,7 +325,7 @@ export function NumberInput({
             <span
               aria-hidden
               data-number-input-line=""
-              className="pointer-events-none absolute inset-x-[5px] inset-y-0"
+              className="pointer-events-none absolute inset-x-[calc(--spacing(1)+1px)] inset-y-0"
             />
           </span>
           <NumberField.Increment aria-label={incrementLabel} {...button}>

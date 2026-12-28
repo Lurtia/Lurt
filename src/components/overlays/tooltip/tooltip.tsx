@@ -205,7 +205,7 @@ export function Tooltip({
             {...props}
             id={popupId}
             className={cn(
-              'flex min-h-8.5 max-w-64 items-center rounded-[17px] px-3.5 py-2 text-label-sm',
+              'flex min-h-8.5 max-w-64 items-center rounded-[min(var(--lurt-radius-control,9999px),1.0625rem)] px-3.5 py-2 text-label-sm',
               'shadow-float-label motion-pop in-data-anchor-hidden:opacity-0',
               // Another `variant` on an open bubble cross-fades like the rest.
               '[transition-property:opacity,transform,background-color,color]',

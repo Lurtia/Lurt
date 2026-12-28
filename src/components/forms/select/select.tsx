@@ -320,7 +320,7 @@ export function Select<Multiple extends boolean | undefined = false>({
           look
             ? look.trigger
             : cn(
-                'field-border group/trigger relative flex w-full cursor-pointer select-none items-center rounded-full',
+                'field-border group/trigger relative flex w-full cursor-pointer select-none items-center rounded-control',
                 'text-start text-text motion-state',
                 'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
                 // Also `disabled:`, for a disabled <fieldset> around the field.
@@ -365,7 +365,7 @@ export function Select<Multiple extends boolean | undefined = false>({
             {searchable ? (
               <div
                 className={cn(
-                  'relative flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  'relative flex h-10 shrink-0 items-center gap-2 rounded-control bg-surface-inset ps-4 pe-3.5',
                   // No border to measure the loading line from.
                   '[--field-loading-edge:0px]',
                   'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid',
