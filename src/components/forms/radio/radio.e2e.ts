@@ -276,17 +276,24 @@ test.describe('keyboard and focus', () => {
     await page.setViewportSize({ width: 600, height: 120 });
     await openStory(page, 'forms-radiogroup--playground');
     await tabTo(page, radio(page, 'Pro'));
-    const scrolled = () => page.evaluate(() => window.scrollY);
-    await page.keyboard.press('Home');
-    const top = await scrolled();
-    await page.keyboard.press('End');
-    // Focus brings the last radio into view; the key itself goes no further.
-    await expect(radio(page, 'Team')).toBeInViewport();
-    await page.keyboard.press('End');
-    const end = await scrolled();
-    await page.keyboard.press('End');
-    expect(await scrolled()).toBe(end);
-    expect(top).toBeLessThanOrEqual(end);
+    // From the far end of the page, with the key's radio already focused: only
+    // the browser's own scrolling could move it.
+    for (const [key, name, from] of [
+      ['End', 'Team', 0],
+      ['Home', 'Free', 10_000],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect(radio(page, name)).toBeFocused();
+      await settle(page);
+      const before = await page.evaluate((y) => {
+        window.scrollTo(0, y);
+        return window.scrollY;
+      }, from);
+      await page.keyboard.press(key);
+      // Time for a scroll the key would start.
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.scrollY), key).toBe(before);
+    }
   });
 
   test('Home and End pass over hidden radios, as the arrows do', async ({ page }) => {
