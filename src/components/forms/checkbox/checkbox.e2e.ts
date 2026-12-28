@@ -385,6 +385,7 @@ test.describe('forms', () => {
     await page.getByText('Version 2, changed in May.').click();
     await expect(control).toBeChecked();
     await expect(control).toBeFocused();
+    expect(await control.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
     await page.getByText('Accept the terms').click();
     await expect(control).not.toBeChecked();
   });

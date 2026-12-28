@@ -54,14 +54,15 @@ function Line({ text, className }: { text: ReactNode; className?: string | false
 }
 
 /**
- * A click on a description that is not inside a `<label>` still reaches the
- * control.
+ * A click on a row that is not a `<label>` still reaches the control, which
+ * answers for itself, as whatever is interactive in the text does.
  */
 function clickControl(event: MouseEvent<HTMLElement>) {
-  if ((event.target as Element).closest('a, button, input, select, textarea')) return;
-  const control = event.currentTarget
-    .closest('[data-choice]')
-    ?.querySelector<HTMLElement>('[role=checkbox], [role=radio], [role=switch]');
+  const controls = '[role=checkbox], [role=radio], [role=switch]';
+  const row = event.currentTarget;
+  const own = (event.target as Element).closest(`${controls}, a, button, input, select, textarea`);
+  if (own && row.contains(own)) return;
+  const control = row.querySelector<HTMLElement>(controls);
   if (!control || control.hasAttribute('data-disabled')) return;
   // Or a <label> of the caller's around the row would toggle it back.
   event.preventDefault();
@@ -91,7 +92,6 @@ function Text({
       </span>
       <span
         id={`${id}description`}
-        onClick={present(label) ? undefined : clickControl}
         className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
       >
         {/* The space between the lines is the description's, to ease with it. */}
@@ -102,10 +102,10 @@ function Text({
 }
 
 /**
- * A checkbox, radio or switch with its text. With a label the whole row is a
- * `<label>`, so it all toggles the control and hovers it (`group-hover/choice`).
- * A description alone is not one: it would be read as the name, over a label of
- * the caller's own.
+ * A checkbox, radio or switch with its text, all of which toggles the control and
+ * hovers it (`group-hover/choice`). A row that starts with a label is a
+ * `<label>`. A description alone is no label: it would be read as the name, over
+ * a label of the caller's own.
  */
 export function Choice({
   label,
@@ -130,12 +130,14 @@ export function Choice({
     ...(hasLabel && { 'aria-labelledby': `${id}label` }),
     ...(hasDescription && { 'aria-describedby': `${id}description` }),
   };
-  const Root = hasLabel ? 'label' : 'span';
+  // It stays what it was at first: another element would remount the control,
+  // and its focus would be lost.
+  const [Root] = useState<'label' | 'span'>(() => (hasLabel ? 'label' : 'span'));
 
   return (
     <Root
       ref={row}
-      data-choice=""
+      onClick={Root === 'span' && hasText ? clickControl : undefined}
       className={cn(
         // Relative, or the control's hidden input, which is absolute, escapes a
         // scrolling box around the row and makes the whole page scroll.

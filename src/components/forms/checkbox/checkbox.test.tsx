@@ -236,13 +236,27 @@ describe('Checkbox', () => {
     expect(box()).not.toHaveFocus();
   });
 
-  it('keeps the same control as a description comes and goes', () => {
+  it('keeps the same control, and its focus, as text comes and goes', async () => {
     const { rerender } = render(<Checkbox aria-label="Push" />);
     const control = box();
-    rerender(<Checkbox aria-label="Push" description="Version 2." />);
-    expect(box()).toBe(control);
-    rerender(<Checkbox aria-label="Push" />);
-    expect(box()).toBe(control);
+    control.focus();
+    for (const text of [{ description: 'Some.' }, { label: 'Push' }, {}]) {
+      rerender(<Checkbox aria-label="Push" {...text} />);
+      expect(box()).toBe(control);
+      expect(control).toHaveFocus();
+    }
+  });
+
+  it('toggles once on the text a row gained, or on the box beside it', async () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(<Checkbox aria-label="Push" onCheckedChange={onCheckedChange} />);
+    rerender(<Checkbox label="Push" onCheckedChange={onCheckedChange} />);
+    await userEvent.click(await screen.findByText('Push'));
+    expect(box()).toBeChecked();
+    await userEvent.click(box());
+    expect(box()).not.toBeChecked();
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    expect(box()).toHaveAccessibleName('Push');
   });
 
   it('takes empty text for none', () => {
