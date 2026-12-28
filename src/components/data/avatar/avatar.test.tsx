@@ -100,6 +100,16 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: '5 more' })).toBeInTheDocument();
   });
 
+  it('keeps naming a member of a group under a loaded picture', async () => {
+    const { container } = render(
+      <AvatarGroup>
+        <Avatar initials="AK" src="/anna.png" />
+      </AvatarGroup>,
+    );
+    await waitFor(() => expect(container.querySelector('img')).toBeInTheDocument());
+    expect(screen.getByText('AK').closest('[aria-hidden]')).toBeNull();
+  });
+
   it('shows the icon for empty initials', () => {
     const { container } = render(<Avatar initials="" data-testid="avatar" />);
     expect(container.querySelector('.lucide-user')).toBeInTheDocument();

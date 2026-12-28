@@ -86,8 +86,9 @@ export function Avatar({
   const picture = src || imageProps?.srcSet;
   const isLoaded = picture !== undefined && loaded.includes(picture);
   const unload = (gone: string) => setLoaded((list) => list.filter((entry) => entry !== gone));
-  // Read once: a name already says who this is, here or written next to it.
-  const unread = alt !== undefined || !group || !initials || isLoaded;
+  // Read once: a name already says who this is, here or written next to it. In a
+  // group without one they stay read, also under a picture, which has no name.
+  const unread = alt !== undefined || !group || !initials;
   const content = initials || (icon ? ':icon' : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
