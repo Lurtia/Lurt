@@ -301,8 +301,13 @@ export function SidebarSearch({
 /** Every prop of a `<nav>`. It is named "Main"; replace `aria-label` to translate it. */
 export type SidebarNavProps = ComponentProps<'nav'>;
 
-/** Holds the groups, and the pill that slides to the active item. */
+/**
+ * Holds the groups, and the pill that slides to the active item. Groups added or
+ * removed later animate in and out. In a sidebar with a set height that is too
+ * short for them they scroll, and the header and account stay.
+ */
 export function SidebarNav({ className, children, ref, ...props }: SidebarNavProps) {
+  const { collapsed } = useSidebarContext();
   const { nav, pill } = useSidebarIndicator();
   const setRefs = useCallback<RefCallback<HTMLElement>>(
     (element) => {
@@ -318,7 +323,21 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
       aria-label="Main"
       {...props}
       ref={setRefs}
-      className={cn('relative flex flex-col gap-5', className)}
+      className={cn(
+        'relative flex min-h-0 flex-col gap-5',
+        // At least two items stay in view. They have to be at rest, or the floor
+        // would be there before they have grown.
+        'has-[[data-sidebar-section]:not([data-moving])_li:not([data-moving])~li:not([data-moving])]:min-h-22',
+        // Set by useSidebarIndicator. The padding is room for the focus ring.
+        'data-scrolls:-mx-3 data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-3 data-scrolls:py-1',
+        'data-scrolls:overflow-x-hidden data-scrolls:overflow-y-auto',
+        'data-scrolls:[scrollbar-width:none] data-scrolls:[&::-webkit-scrollbar]:hidden',
+        // A scroller clips sideways too, so in the rail it is made wide enough
+        // for the hover pill, and lets the page through where it has nothing.
+        collapsed &&
+          'data-scrolls:pointer-events-none data-scrolls:-me-56 data-scrolls:pe-56 data-scrolls:*:pointer-events-auto',
+        className,
+      )}
     >
       <span
         aria-hidden

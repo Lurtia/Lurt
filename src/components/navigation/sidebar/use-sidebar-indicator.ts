@@ -17,6 +17,9 @@ const placed = 'data-sidebar-pill';
  * - the same item moves (rail, items joining or leaving): the pill follows at
  *   once, or the slide in progress is retargeted;
  * - there was no active item: the pill takes its place and fades in.
+ *
+ * It watches the same sizes to tell when the items no longer fit the sidebar, and
+ * the nav has to scroll.
  */
 export function useSidebarIndicator() {
   const nav = useRef<HTMLElement>(null);
@@ -28,6 +31,32 @@ export function useSidebarIndicator() {
     if (!container || !indicator) return;
     let last: HTMLElement | null = null;
     let first = true;
+    const ownTabIndex = !container.hasAttribute('tabindex');
+
+    // The nav becomes a scroller only when the sidebar is too short for it: at
+    // any other time nothing may clip what reaches out of the rail.
+    const fit = () => {
+      // By the boxes, as what a folding group still paints does not count, and
+      // with their margins: a moving one has a negative one to close its gap.
+      const bottom = Math.max(
+        0,
+        ...Array.from(container.children, (child) => {
+          const element = child as HTMLElement;
+          const margin = parseFloat(getComputedStyle(element).marginBottom || '0');
+          return element.offsetTop + element.offsetHeight + Math.min(0, margin);
+        }),
+      );
+      const room =
+        container.clientHeight - parseFloat(getComputedStyle(container).paddingBottom || '0');
+      // Offsets are whole pixels, so a rounding error is not an overflow.
+      const scrolls = container.clientHeight > 0 && bottom > room + 2;
+      if (container.hasAttribute('data-scrolls') === scrolls) return;
+      container.toggleAttribute('data-scrolls', scrolls);
+      // Firefox would add a Tab stop for the scroller; its items scroll it.
+      if (!ownTabIndex) return;
+      if (scrolls) container.setAttribute('tabindex', '-1');
+      else container.removeAttribute('tabindex');
+    };
 
     // Only what differs, so that watching the nav does not wake itself.
     const set = (property: string, value: string) => {
@@ -83,6 +112,7 @@ export function useSidebarIndicator() {
     };
 
     const update = () => {
+      fit();
       const active = container.querySelector<HTMLElement>('li[data-active]');
       // A leaving item or group takes the pill with it: both fade at the pace of
       // the exit.
@@ -135,6 +165,16 @@ export function useSidebarIndicator() {
       update();
     });
 
+    // Firefox leaves an item that is partly in view where it is, with its focus
+    // ring cut off.
+    const reveal = ({ target }: FocusEvent) => {
+      const control = target as HTMLElement;
+      if (container.hasAttribute('data-scrolls') && control.matches(':focus-visible')) {
+        control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    container.addEventListener('focusin', reveal);
+
     update();
     observe();
     mutation.observe(container, {
@@ -145,6 +185,10 @@ export function useSidebarIndicator() {
     return () => {
       resize.disconnect();
       mutation.disconnect();
+      container.removeEventListener('focusin', reveal);
+      // Or the next run would take the tabindex for the caller's.
+      container.removeAttribute('data-scrolls');
+      if (ownTabIndex) container.removeAttribute('tabindex');
     };
   }, []);
 
