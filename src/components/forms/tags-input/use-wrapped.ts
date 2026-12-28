@@ -2,9 +2,6 @@
 
 import { useLayoutEffect, type RefObject } from 'react';
 
-// The padding and gap of the field on one line, which data-wrapped replaces.
-const gap = 4;
-
 /**
  * Sets `data-wrapped` when the tags and the input do not fit one line. It asks
  * what one line would need, not where things are now, so the wider padding of a
@@ -21,6 +18,8 @@ function check(row: HTMLElement) {
   if (wrapped) row.removeAttribute('data-wrapped');
   const style = getComputedStyle(row);
   const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  // The gap on one line, which data-wrapped may replace.
+  const gap = parseFloat(style.columnGap) || 0;
   if (wrapped) row.setAttribute('data-wrapped', '');
 
   const { minWidth, marginInlineEnd } = getComputedStyle(field);
