@@ -29,8 +29,8 @@ export interface SkeletonContentProps extends ComponentProps<'div'> {
 
 /**
  * Cross-fades from skeletons to the content in the same spot, and back. Where the
- * two differ in height, the height eases too; the width is the container's to set.
- * The area is `aria-busy` while loading. If focus was in the content when loading
+ * two differ in height, or in width in a container that takes its width from
+ * them, the box eases to the new size. The area is `aria-busy` while loading. If focus was in the content when loading
  * starts again, it stays on this element.
  */
 export function SkeletonContent({
@@ -84,7 +84,7 @@ export function SkeletonContent({
         data-slot="skeleton-content"
         className="min-w-0"
       >
-        <Crossfade as="div" resize swapKey={loading ? 'skeleton' : 'content'}>
+        <Crossfade as="div" resize="both" swapKey={loading ? 'skeleton' : 'content'}>
           {loading ? (
             <div aria-hidden data-slot="skeleton-placeholder">
               {skeleton}
