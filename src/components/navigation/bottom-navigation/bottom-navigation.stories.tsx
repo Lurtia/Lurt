@@ -213,6 +213,42 @@ export const LongContent: Story = {
   ),
 };
 
+/**
+ * Destinations that come and go, as a role or a setting might have it: at
+ * either end, in the middle and the current one.
+ */
+export const ItemsComingAndGoing: Story = {
+  args: { defaultValue: undefined },
+  render: function Render(args) {
+    const [value, setValue] = useState('Home');
+    const [names, setNames] = useState(['Home', 'Alerts']);
+    const toggle = (name: string) =>
+      setNames((shown) =>
+        places.filter((place) => (place === name) !== shown.includes(place)),
+      );
+    return (
+      <div className="flex w-90 max-w-full flex-col items-start gap-4">
+        <div className="flex flex-wrap gap-2">
+          {places.map((name) => (
+            <Button key={name} size="sm" variant="outline" onClick={() => toggle(name)}>
+              Toggle {name}
+            </Button>
+          ))}
+        </div>
+        <BottomNavigation {...args} value={value} onValueChange={setValue}>
+          {destinations
+            .filter(({ name }) => names.includes(name))
+            .map(({ name, icon }) => (
+              <BottomNavigationItem key={name} data-name={name} icon={icon}>
+                {name}
+              </BottomNavigationItem>
+            ))}
+        </BottomNavigation>
+      </div>
+    );
+  },
+};
+
 /** With `href` the destinations are links. */
 export const Links: Story = {
   render: () => (
