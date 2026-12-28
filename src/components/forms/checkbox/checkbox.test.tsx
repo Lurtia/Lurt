@@ -413,6 +413,33 @@ describe('Checkbox', () => {
       expect(data().get('news')).toBe('on');
     });
 
+    it.each([
+      ['on the value', true],
+      ['off the value', false],
+    ])('keeps a mixed box %s it was given when onReset brings it back', async (_, restored) => {
+      function Restored() {
+        const [state, setState] = useState({ checked: restored, indeterminate: true });
+        return (
+          <form data-testid="form" onReset={() => setState({ checked: restored, indeterminate: true })}>
+            <Checkbox
+              label="All"
+              name="all"
+              {...state}
+              onCheckedChange={(checked) => setState({ checked, indeterminate: false })}
+            />
+            <button type="button" onClick={() => setState({ checked: !restored, indeterminate: false })}>
+              Other
+            </button>
+          </form>
+        );
+      }
+      render(<Restored />);
+      await userEvent.click(screen.getByRole('button', { name: 'Other' }));
+      await reset();
+      expect(box()).toBePartiallyChecked();
+      expect(data().get('all')).toBe(restored ? 'on' : null);
+    });
+
     it('stays when the reset is cancelled', async () => {
       render(
         <form data-testid="form" onReset={(event) => event.preventDefault()}>

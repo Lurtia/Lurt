@@ -42,7 +42,10 @@ export function Checkbox({
 }: CheckboxProps) {
   // Held here rather than by Base UI, which does not hear a form reset.
   const [uncontrolled, setUncontrolled] = useState(defaultChecked);
-  const input = useFormReset(inputRef, () => setUncontrolled(defaultChecked));
+  const input = useFormReset(inputRef, () => {
+    setUncontrolled(defaultChecked);
+    return checked;
+  });
 
   return (
     <Choice className={className} label={label} description={description}>
