@@ -9,15 +9,15 @@
 
 ### Combobox
 ```json
-{"name":"Combobox","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Focus","Filled","Error","Disabled"]}}}
+{"name":"Combobox","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Focus","Filled","Error","Disabled","Loading"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Combobox / Light" | 2106x1026 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Combobox / Light" | 2458x1026 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Combobox" | 169x39 | w=hug h=hug | color=text | "Combobox" | font=Inter Semi Bold 32
   - TEXT "A text field that searches a list. Picked items become chips." | 393x17 | w=hug h=hug | color=text-muted | "A text field that searches a list. Picked items become chips." | font=Inter Regular 14
-  - FRAME "Chip" | 2010x205 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Chip" | 2362x205 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Chip" | 39x21 | w=hug h=hug | color=text | "Chip" | font=Inter Semi Bold 17
     - FRAME "matrix" | 682x116 | w=fixed h=fixed
       - COMPONENT_SET "Chip" | 512x88 | at 170,28 | radius=5 | clip
@@ -33,10 +33,10 @@
         - COMPONENT "State=Disabled" | 84x28 | row gap=6 pad=0 8 0 12 justify=MIN align=CENTER | at 376,16 | radius=999 | fill=disabled-bg
           - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | font=Inter Medium 13
           - icon/x 14px color=disabled-text
-  - FRAME "Combobox" | 2010x264 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Combobox" | 2362x264 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Combobox" | 90x21 | w=hug h=hug | color=text | "Combobox" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 1962x175 | w=fixed h=fixed
-      - COMPONENT_SET "Combobox" | 1792x147 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 2314x175 | w=fixed h=fixed
+      - COMPONENT_SET "Combobox" | 2144x147 | at 170,28 | radius=5 | clip
         - COMPONENT "State=Default" | 320x66 | column gap=6 justify=MIN align=MIN | at 16,26
           - TEXT "label" | 96x16 | w=hug h=hug | color=text | "Team members" | font=Inter Medium 13
           - FRAME "input" | 320x44 | row gap=6 pad=7 12 7 8 justify=MIN align=CENTER wrap | w=fixed h=hug | radius=999 | fill=surface-raised | stroke=line-input 1 inside
@@ -81,7 +81,19 @@
               - icon/x 14px color=disabled-text
             - FRAME "query" | 113x28 | row gap=4 pad=0 0 0 6 justify=MIN align=CENTER | w=hug h=fixed
               - TEXT "query" | 107x17 | w=hug h=hug | color=disabled-text | "Search people…" | font=Inter Regular 14
-  - FRAME "Examples" | 2010x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "State=Loading" | 320x66 | column gap=6 justify=MIN align=MIN | at 1776,26
+          - TEXT "label" | 96x16 | w=hug h=hug | color=text | "Team members" | font=Inter Medium 13
+          - FRAME "input" | 320x44 | row gap=6 pad=7 12 7 8 justify=MIN align=CENTER wrap | w=fixed h=hug | radius=999 | fill=surface-raised | stroke=line-input 1 inside
+            - FRAME "chip" | 73x28 | row gap=6 pad=0 8 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - TEXT "label" | 33x16 | w=hug h=hug | color=accent | "Anna" | font=Inter Medium 13
+              - icon/x 14px color=accent
+            - FRAME "chip" | 79x28 | row gap=6 pad=0 8 0 12 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - TEXT "label" | 39x16 | w=hug h=hug | color=accent | "Marek" | font=Inter Medium 13
+              - icon/x 14px color=accent
+            - FRAME "query" | 113x28 | row gap=4 pad=0 0 0 6 justify=MIN align=CENTER | w=hug h=fixed
+              - TEXT "query" | 107x17 | w=hug h=hug | color=text-muted | "Search people…" | font=Inter Regular 14
+              - <Field loading line> 107x2 | w=fixed h=fixed | at 6,29 absolute | clip
+  - FRAME "Examples" | 2362x309 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
     - FRAME "combos" | 1024x220 | row gap=32 justify=MIN align=MIN | w=hug h=hug
       - FRAME "search" | 320x220 | column gap=8 justify=MIN align=MIN | w=hug h=hug

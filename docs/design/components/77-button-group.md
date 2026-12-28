@@ -1,0 +1,165 @@
+# 77 Button group
+
+## Component API
+
+### Button group
+```json
+{"name":"Button group","type":"COMPONENT_SET","properties":{"Variant":{"type":"VARIANT","defaultValue":"Primary","variantOptions":["Primary","Secondary","Soft"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"Layout":{"type":"VARIANT","defaultValue":"Horizontal","variantOptions":["Horizontal","Vertical","Split"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Button group / Light" | 2833x1132 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Button group" | 196x40 | w=hug h=hug | color=text | "Button group" | text=display/xs
+  - TEXT "Related actions that sit together: full pill on the outside," | 572x20 | w=hug h=hug | color=text-muted | "Related actions that sit together: full pill on the outside, small inner corners, a 2px gap." | text=body/md/regular
+  - FRAME "Button group" | 2737x464 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Button group" | 102x24 | w=hug h=hug | color=text | "Button group" | text=heading/h5
+    - FRAME "stage" | 2689x372 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 2689x372 | w=fixed h=fixed
+        - COMPONENT_SET "Button group" | 2577x340 | at 112,32 | radius=4
+          - COMPONENT "Variant=Primary, Size=SM, Layout=Horizontal" | 216x32 | row gap=2 justify=MIN align=MIN | at 16,24
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Primary", "Size": "SM", "State": "Default"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "SM", "State": "Default"}> 83x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Primary", "Size": "SM", "State": "Default"}> 72x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=accent
+          - COMPONENT "Variant=Primary, Size=MD, Layout=Horizontal" | 251x40 | row gap=2 justify=MIN align=MIN | at 264,20
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Primary", "Size": "MD", "State": "Default"}> 68x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "MD", "State": "Default"}> 96x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Primary", "Size": "MD", "State": "Default"}> 83x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent
+          - COMPONENT "Variant=Primary, Size=LG, Layout=Horizontal" | 296x48 | row gap=2 justify=MIN align=MIN | at 547,16
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Primary", "Size": "LG", "State": "Default"}> 81x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=accent
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "LG", "State": "Default"}> 113x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Primary", "Size": "LG", "State": "Default"}> 98x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=accent
+          - COMPONENT "Variant=Secondary, Size=SM, Layout=Horizontal" | 216x32 | row gap=2 justify=MIN align=MIN | at 875,24
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 83x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 72x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=MD, Layout=Horizontal" | 251x40 | row gap=2 justify=MIN align=MIN | at 1123,20
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 68x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 96x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 83x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=LG, Layout=Horizontal" | 296x48 | row gap=2 justify=MIN align=MIN | at 1406,16
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 81x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 113x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 98x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Soft, Size=SM, Layout=Horizontal" | 216x32 | row gap=2 justify=MIN align=MIN | at 1734,24
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Default"}> 57x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "SM", "State": "Default"}> 83x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "SM", "State": "Default"}> 72x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=MD, Layout=Horizontal" | 251x40 | row gap=2 justify=MIN align=MIN | at 1982,20
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "MD", "State": "Default"}> 68x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "MD", "State": "Default"}> 96x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "MD", "State": "Default"}> 83x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=LG, Layout=Horizontal" | 296x48 | row gap=2 justify=MIN align=MIN | at 2265,16
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "LG", "State": "Default"}> 81x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "LG", "State": "Default"}> 113x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "LG", "State": "Default"}> 98x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=accent-soft
+          - COMPONENT "Variant=Primary, Size=SM, Layout=Vertical" | 160x100 | column gap=2 justify=MIN align=MIN | at 44,120
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Primary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Primary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=accent
+          - COMPONENT "Variant=Primary, Size=MD, Layout=Vertical" | 160x124 | column gap=2 justify=MIN align=MIN | at 310,108
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Primary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Primary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=accent
+          - COMPONENT "Variant=Primary, Size=LG, Layout=Vertical" | 160x148 | column gap=2 justify=MIN align=MIN | at 615,96
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Primary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=24 24 6 6 | fill=accent
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Primary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Primary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 24 24 | fill=accent
+          - COMPONENT "Variant=Secondary, Size=SM, Layout=Vertical" | 160x100 | column gap=2 justify=MIN align=MIN | at 903,120
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=MD, Layout=Vertical" | 160x124 | column gap=2 justify=MIN align=MIN | at 1168,108
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=LG, Layout=Vertical" | 160x148 | column gap=2 justify=MIN align=MIN | at 1474,96
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=24 24 6 6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 24 24 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Soft, Size=SM, Layout=Vertical" | 160x100 | column gap=2 justify=MIN align=MIN | at 1762,120
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "SM", "State": "Default"}> 160x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=MD, Layout=Vertical" | 160x124 | column gap=2 justify=MIN align=MIN | at 2028,108
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "MD", "State": "Default"}> 160x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=LG, Layout=Vertical" | 160x148 | column gap=2 justify=MIN align=MIN | at 2333,96
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Copy", "Variant": "Soft", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=24 24 6 6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Duplicate", "Variant": "Soft", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Archive", "Variant": "Soft", "Size": "LG", "State": "Default"}> 160x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 24 24 | fill=accent-soft
+          - COMPONENT "Variant=Primary, Size=SM, Layout=Split" | 104x32 | row gap=2 justify=MIN align=MIN | at 72,284
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Publish", "Variant": "Primary", "Size": "SM", "State": "Default"}> 70x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=accent
+            - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=accent
+          - COMPONENT "Variant=Primary, Size=MD, Layout=Split" | 123x40 | row gap=2 justify=MIN align=MIN | at 328,280
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Publish", "Variant": "Primary", "Size": "MD", "State": "Default"}> 81x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent
+            - <Icon button {"Variant": "Primary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent
+          - COMPONENT "Variant=Primary, Size=LG, Layout=Split" | 146x48 | row gap=2 justify=MIN align=MIN | at 622,276
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Primary", "Size": "LG", "State": "Default"}> 96x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=accent
+            - <Icon button {"Variant": "Primary", "Size": "LG", "State": "Default"}> 48x48 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=accent
+          - COMPONENT "Variant=Secondary, Size=SM, Layout=Split" | 104x32 | row gap=2 justify=MIN align=MIN | at 931,284
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Publish", "Variant": "Secondary", "Size": "SM", "State": "Default"}> 70x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Icon button {"Variant": "Secondary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=MD, Layout=Split" | 123x40 | row gap=2 justify=MIN align=MIN | at 1187,280
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 81x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Secondary, Size=LG, Layout=Split" | 146x48 | row gap=2 justify=MIN align=MIN | at 1481,276
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Secondary", "Size": "LG", "State": "Default"}> 96x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Icon button {"Variant": "Secondary", "Size": "LG", "State": "Default"}> 48x48 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - COMPONENT "Variant=Soft, Size=SM, Layout=Split" | 104x32 | row gap=2 justify=MIN align=MIN | at 1790,284
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Soft", "Size": "SM", "State": "Default"}> 70x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=accent-soft
+            - <Icon button {"Variant": "Soft", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=MD, Layout=Split" | 123x40 | row gap=2 justify=MIN align=MIN | at 2046,280
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Soft", "Size": "MD", "State": "Default"}> 81x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent-soft
+            - <Icon button {"Variant": "Soft", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent-soft
+          - COMPONENT "Variant=Soft, Size=LG, Layout=Split" | 146x48 | row gap=2 justify=MIN align=MIN | at 2340,276
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Publish", "Variant": "Soft", "Size": "LG", "State": "Default"}> 96x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=24 6 6 24 | fill=accent-soft
+            - <Icon button {"Variant": "Soft", "Size": "LG", "State": "Default"}> 48x48 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 24 24 6 | fill=accent-soft
+  - FRAME "Examples" | 2737x440 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 2689x348 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "toolbar" | 760x56 | row gap=12 pad=0 8 0 24 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=soft/4
+        - TEXT "Quarterly report" | 126x24 | w=hug h=hug | color=text | "Quarterly report" | text=heading/h5
+        - FRAME "spacer" | 127x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+        - FRAME "icon group" | 124x40 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+          - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=button-secondary | shadow=elevation/1 | clip
+          - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+          - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=button-secondary | shadow=elevation/1 | clip
+        - FRAME "group" | 180x40 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+          - <Button {"Right icon": false, "Left icon": true, "Label": "Previous", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 114x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=button-secondary | shadow=elevation/1 | clip
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Next", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 64x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=button-secondary | shadow=elevation/1 | clip
+        - FRAME "split" | 123x40 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Publish", "Variant": "Primary", "Size": "MD", "State": "Default"}> 81x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent
+          - <Icon button {"Variant": "Primary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent
+      - FRAME "cards" | 1032x260 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "split with menu" | 240x192 | column gap=8 justify=MIN align=MAX | w=hug h=hug
+          - FRAME "split" | 200x40 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Merge pull request", "Variant": "Primary", "Size": "MD", "State": "Default"}> 158x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=accent
+            - <Icon button {"Variant": "Primary", "Size": "MD", "State": "Pressed"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=accent-pressed
+          - FRAME "merge menu" | 240x144 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5
+            - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Create a merge commit", "Type": "Action", "State": "Hover"}> 224x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Squash and merge", "Type": "Action", "State": "Default"}> 224x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Rebase and merge", "Type": "Action", "State": "Default"}> 224x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - FRAME "canvas" | 368x260 | w=fixed h=fixed | radius=24 | fill=surface-raised | shadow=elevation/1 | clip
+          - RECTANGLE "shape one" | 72x72 | at 56,44 | radius=24 | fill=accent-soft
+          - RECTANGLE "shape two" | 96x56 | at 170,96 | radius=16 | fill=success-soft
+          - RECTANGLE "shape three" | 64x64 | at 96,168 | radius=999 | fill=warning-soft
+          - FRAME "zoom control" | 40x82 | row gap=0 justify=MIN align=MIN | at 304,160
+            - FRAME "zoom" | 40x82 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=button-secondary | shadow=elevation/1 | clip
+              - <Icon button {"Variant": "Secondary", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=button-secondary | shadow=elevation/1 | clip
+        - FRAME "export" | 360x256 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 191x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Export data" | 102x26 | w=hug h=hug | color=text | "Export data" | text=heading/h4
+            - TEXT "Choose a range, then a format." | 191x18 | w=hug h=hug | color=text-muted | "Choose a range, then a format." | text=body/sm/regular
+          - FRAME "range" | 259x32 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+            - <Button {"Right icon": false, "Left icon": false, "Label": "7 days", "Variant": "Soft", "Size": "SM", "State": "Default"}> 65x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=16 6 6 16 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "30 days", "Variant": "Soft", "Size": "SM", "State": "Default"}> 74x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "90 days", "Variant": "Soft", "Size": "SM", "State": "Default"}> 74x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "All", "Variant": "Soft", "Size": "SM", "State": "Default"}> 40x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 16 16 6 | fill=accent-soft
+          - FRAME "format" | 268x40 | row gap=2 justify=MIN align=MIN | w=hug h=hug
+            - <Button {"Right icon": false, "Left icon": true, "Label": "CSV", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 86x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=20 6 6 20 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": true, "Label": "JSON", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 94x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=button-secondary | shadow=elevation/1 | clip
+            - <Button {"Right icon": false, "Left icon": true, "Label": "PDF", "Variant": "Secondary", "Size": "MD", "State": "Default"}> 84x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius(tl tr br bl)=6 20 20 6 | fill=button-secondary | shadow=elevation/1 | clip
+          - <Button {"Left icon": true, "Right icon": false, "Label": "Download", "Variant": "Primary", "Size": "MD", "State": "Default"}> 312x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent

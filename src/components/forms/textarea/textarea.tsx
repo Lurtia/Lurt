@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '../../../lib/cn';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel } from '../field/field-styles';
+import { LoadingLine, useFieldLoading } from '../field/loading-line';
 
 export interface TextareaProps
   extends Omit<ComponentProps<'textarea'>, 'className' | 'children'>, FieldProps {
@@ -32,10 +33,19 @@ export function Textarea({
   value,
   defaultValue,
   onValueChange,
+  loading: loadingProp,
+  loadingLabel,
+  'aria-busy': ariaBusy,
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
   ...props
 }: TextareaProps) {
+  const busy = useFieldLoading(loadingProp, loadingLabel);
+  // A width in percent is measured against the wrapper, which then must not
+  // shrink to the textarea.
+  const width = props.style?.width;
+  const ownWidth = width !== undefined && width !== '' && !String(width).includes('%');
+
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
       {label ? (
@@ -51,24 +61,31 @@ export function Textarea({
           {label}
         </Field.Label>
       ) : null}
-      <Field.Control
-        id={id}
-        name={name}
-        disabled={disabled}
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange}
-        // Here and not on the textarea, so they add to what the field says
-        // instead of replacing it.
-        aria-describedby={describedBy}
-        aria-invalid={ariaInvalid}
-        render={<textarea {...props} />}
-        className={cn(
-          'field-border field-text-motion block min-h-24 w-full resize-none rounded-xl px-[15px] py-[11px]',
-          'text-body-md text-text',
-          'disabled:cursor-not-allowed disabled:text-disabled-text',
-        )}
-      />
+      {/* For the loading line. It is as wide as a textarea given a width of its own. */}
+      <div className={cn('relative flex flex-col [--field-loading-edge:0px]', ownWidth && 'w-fit')}>
+        <Field.Control
+          id={id}
+          name={name}
+          disabled={disabled}
+          value={value}
+          defaultValue={defaultValue}
+          onValueChange={onValueChange}
+          // Here and not on the textarea, so they add to what the field says
+          // instead of replacing it.
+          aria-busy={busy.loading || ariaBusy}
+          aria-describedby={describedBy}
+          aria-invalid={ariaInvalid}
+          render={<textarea {...props} />}
+          className={cn(
+            // field-border keeps a strip under a textarea for the loading line,
+            // so that scrolled text never passes behind it.
+            'field-border field-text-motion block min-h-24 w-full resize-none rounded-xl px-[15px] pt-[11px] pb-[3px]',
+            'text-body-md text-text',
+            'disabled:cursor-not-allowed disabled:text-disabled-text',
+          )}
+        />
+        <LoadingLine loading={busy.loading} label={busy.loadingLabel} />
+      </div>
     </FieldFrame>
   );
 }

@@ -4,12 +4,12 @@
 
 ### Select
 ```json
-{"name":"Select","type":"COMPONENT_SET","properties":{"Label#7:1181":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1200":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1219":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Open","Filled","Error","Disabled"]}}}
+{"name":"Select","type":"COMPONENT_SET","properties":{"Label#7:1181":{"type":"TEXT","defaultValue":"Label"},"Show label#7:1200":{"type":"BOOLEAN","defaultValue":true},"Show helper#7:1219":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Open","Filled","Error","Disabled","Loading"]}}}
 ```
 
 ### Select menu
 ```json
-{"name":"Select menu","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Simple","variantOptions":["Simple","Grouped","Search","Multiple"]}}}
+{"name":"Select menu","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Simple","variantOptions":["Simple","Grouped","Search","Multiple","Search loading"]}}}
 ```
 
 ### Option
@@ -19,13 +19,13 @@
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Select / Light" | 2146x1748 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Select / Light" | 2446x1748 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Select" | 98x39 | w=hug h=hug | color=text | "Select" | font=Inter Semi Bold 32
   - TEXT "Trigger, option and menu. The menu comes in four types." | 378x17 | w=hug h=hug | color=text-muted | "Trigger, option and menu. The menu comes in four types." | font=Inter Regular 14
-  - FRAME "Trigger" | 2050x479 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Trigger" | 2350x479 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Trigger" | 60x21 | w=hug h=hug | color=text | "Trigger" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 2002x390 | w=fixed h=fixed
-      - COMPONENT_SET "Select" | 1832x362 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 2302x390 | w=fixed h=fixed
+      - COMPONENT_SET "Select" | 2132x362 | at 170,28 | radius=5 | clip
         - COMPONENT "Size=SM, State=Default" | 280x76 | column gap=6 justify=MIN align=MIN | at 16,16
           - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
           - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
@@ -134,10 +134,31 @@
             - TEXT "value" | 210x24 | w=fill h=hug | color=disabled-text | "Choose an option" | text=body/lg/regular
             - icon/chevron-down 20px color=disabled-text
           - TEXT "helper" | 63x16 | w=hug h=hug | color=disabled-text | "Helper text" | text=body/xs/regular
-  - FRAME "Menu" | 2050x489 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "Size=SM, State=Loading" | 280x76 | column gap=6 justify=MIN align=MIN | at 1816,16
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x32 | row gap=6 pad=0 12 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 232x18 | w=fill h=hug | color=text | "Lurt" | text=body/sm/regular
+            - icon/chevron-down 16px color=text-muted
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,25 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=MD, State=Loading" | 280x84 | column gap=6 justify=MIN align=MIN | at 1816,126
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x40 | row gap=8 pad=0 16 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 222x20 | w=fill h=hug | color=text | "Lurt" | text=body/md/regular
+            - icon/chevron-down 16px color=text-muted
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,33 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+        - COMPONENT "Size=LG, State=Loading" | 280x92 | column gap=6 justify=MIN align=MIN | at 1816,236
+          - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Label" | text=label/sm
+          - FRAME "control" | 280x48 | row gap=8 pad=0 20 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+            - TEXT "value" | 210x24 | w=fill h=hug | color=text | "Lurt" | text=body/lg/regular
+            - icon/chevron-down 20px color=text-muted
+            - <Field loading line> 232x2 | w=fixed h=fixed | at 24,41 absolute | clip
+          - TEXT "helper" | 63x16 | w=hug h=hug | color=text-muted | "Helper text" | text=body/xs/regular
+  - FRAME "Menu" | 2350x489 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Menu" | 47x21 | w=hug h=hug | color=text | "Menu" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 1290x400 | w=fixed h=fixed
-      - COMPONENT_SET "Select menu" | 1120x340 | at 170,28 | radius=5
+    - FRAME "matrix" | 1562x400 | w=fixed h=fixed
+      - COMPONENT_SET "Select menu" | 1392x340 | at 170,28 | radius=5
         - COMPONENT "Type=Simple" | 240x188 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | at 16,16 | radius=28 | fill=surface-raised | shadow=elevation/4 | clip
           - <Option {"Label": "Newest first", "State": "Selected"}> 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
           - <Option {"Label": "Oldest first", "State": "Hover"}> 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
@@ -168,13 +189,21 @@
             - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Backend", "Size": "SM", "Checked": "Off", "State": "Default"}> 84x17 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
           - FRAME "row" | 224x40 | row gap=0 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed
             - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Mobile", "Size": "SM", "Checked": "Off", "State": "Default"}> 71x17 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
-  - FRAME "Examples" | 2050x347 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "Type=Search loading" | 240x188 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | at 1104,16 | radius=28 | fill=surface-raised | shadow=elevation/4 | clip
+          - FRAME "search" | 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-inset
+            - icon/search 16px color=text-muted
+            - TEXT "Search…" | 58x17 | w=hug h=hug | color=text-muted | "Search…" | font=Inter Regular 14
+            - <Field loading line> 176x2 | w=fixed h=fixed | at 24,33 absolute | clip
+          - <Option {"Label": "Berlin", "State": "Hover"}> 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+          - <Option {"Label": "Lisbon", "State": "Default"}> 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+          - <Option {"Label": "Warsaw", "State": "Default"}> 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999
+  - FRAME "Examples" | 2350x347 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
-    - FRAME "example" | 2002x258 | row gap=24 justify=MIN align=MIN wrap | w=fill h=hug
+    - FRAME "example" | 2302x258 | row gap=24 justify=MIN align=MIN wrap | w=fill h=hug
       - FRAME "dropdown" | 280x258 | column gap=8 justify=MIN align=MIN | w=hug h=hug
         - <Select {"Show helper": false, "Show label": true, "Label": "Sort by", "Size": "MD", "State": "Open"}> 280x62 | column gap=6 justify=MIN align=MIN | w=fixed h=hug
         - <Select menu {"Type": "Simple"}> 240x188 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=hug h=hug | radius=28 | fill=surface-raised | shadow=elevation/4 | clip
-  - FRAME "Option" | 2050x161 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Option" | 2350x161 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Option" | 56x21 | w=hug h=hug | color=text | "Option" | font=Inter Semi Bold 17
     - COMPONENT_SET "Option" | 1024x72 | w=fixed h=fixed | radius=5 | clip
       - COMPONENT "State=Default" | 224x40 | row gap=8 pad=0 14 0 16 justify=MIN align=CENTER | at 16,16 | radius=999

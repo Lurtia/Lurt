@@ -1,7 +1,15 @@
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-import { blurKeys, durationKeys, easeKeys, shadowKeys, textKeys, zKeys } from './theme-keys';
+import {
+  blurKeys,
+  containerKeys,
+  durationKeys,
+  easeKeys,
+  shadowKeys,
+  textKeys,
+  zKeys,
+} from './theme-keys';
 
 // Without this, tailwind-merge reads `text-label-sm` as a text colour and drops
 // it next to `text-on-accent`.
@@ -9,6 +17,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: [...textKeys],
+      container: [...containerKeys],
       shadow: [...shadowKeys],
       blur: [...blurKeys],
       ease: [...easeKeys],

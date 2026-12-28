@@ -1,0 +1,199 @@
+# 67 Form and Field
+
+## Component API
+
+### Field
+```json
+{"name":"Field","type":"COMPONENT_SET","properties":{"Label#18:156":{"type":"TEXT","defaultValue":"Email"},"Description#18:169":{"type":"TEXT","defaultValue":"Your work address."},"Show description#18:182":{"type":"BOOLEAN","defaultValue":true},"Required#18:195":{"type":"BOOLEAN","defaultValue":false},"Optional#18:208":{"type":"BOOLEAN","defaultValue":false},"Show message#18:221":{"type":"BOOLEAN","defaultValue":true},"Layout":{"type":"VARIANT","defaultValue":"Vertical","variantOptions":["Vertical","Horizontal"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Invalid","Valid","Warning","Validating","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Form and Field / Light" | 1608x2113 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Form and Field" | 219x40 | w=hug h=hug | color=text | "Form and Field" | text=display/xs
+  - TEXT "Label, description, message and validation states around any" | 796x20 | w=hug h=hug | color=text-muted | "Label, description, message and validation states around any control. A form is a column of fields with 16 between them." | text=body/md/regular
+  - FRAME "Field" | 1512x928 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Field" | 38x24 | w=hug h=hug | color=text | "Field" | text=heading/h5
+    - FRAME "stage" | 1464x836 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1008x836 | w=fixed h=fixed
+        - COMPONENT_SET "Field" | 896x804 | at 112,32 | radius=4
+          - COMPONENT "Layout=Vertical, State=Default" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,14
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - <Text field {"Show helper": false, "Trailing icon": false, "Show label": false, "Leading icon": false, "Label": "Label", "Size": "MD", "State": "Default"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 162x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "message text" | 162x16 | w=hug h=hug | color=text-muted | "We only use it to sign you in." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Default" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,36
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Show helper": false, "Trailing icon": false, "Show label": false, "Leading icon": false, "Label": "Label", "Size": "MD", "State": "Default"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 162x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "message text" | 162x16 | w=hug h=hug | color=text-muted | "We only use it to sign you in." | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Invalid" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,148
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - <Text field {"Label": "Label", "Trailing icon": false, "Show helper": false, "Show label": false, "Leading icon": false, "Size": "MD", "State": "Error"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 176x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-x 14px color=danger
+              - TEXT "message text" | 156x16 | w=hug h=hug | color=danger | "Enter a valid email address." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Invalid" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,170
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Label": "Label", "Trailing icon": false, "Show helper": false, "Show label": false, "Leading icon": false, "Size": "MD", "State": "Error"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 176x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - icon/circle-x 14px color=danger
+                - TEXT "message text" | 156x16 | w=hug h=hug | color=danger | "Enter a valid email address." | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Valid" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,282
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 162x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/circle-check 14px color=success
+              - TEXT "message text" | 142x16 | w=hug h=hug | color=success | "This address is available." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Valid" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,304
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 162x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - icon/circle-check 14px color=success
+                - TEXT "message text" | 142x16 | w=hug h=hug | color=success | "This address is available." | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Warning" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,416
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 248x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - icon/triangle-alert 14px color=warning
+              - TEXT "message text" | 228x16 | w=hug h=hug | color=warning | "This address is outside your workspace." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Warning" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,438
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Show label": false, "Trailing icon": false, "Leading icon": false, "Show helper": false, "Label": "Label", "Size": "MD", "State": "Filled"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 248x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - icon/triangle-alert 14px color=warning
+                - TEXT "message text" | 228x16 | w=hug h=hug | color=warning | "This address is outside your workspace." | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Validating" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,550
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Loading"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 125x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "message text" | 125x16 | w=hug h=hug | color=text-muted | "Checking availability…" | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Validating" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,572
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=danger | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=text-muted | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=text-muted | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Loading"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 125x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "message text" | 125x16 | w=hug h=hug | color=text-muted | "Checking availability…" | text=body/xs/regular
+          - COMPONENT "Layout=Vertical, State=Disabled" | 280x106 | column gap=6 justify=MIN align=MIN | at 24,684
+            - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Email" | text=label/sm
+              - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=disabled-text | "*" | text=label/sm
+              - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=disabled-text | "Optional" | text=body/xs/regular
+            - TEXT "description" | 109x16 | w=hug h=hug | color=disabled-text | "Your work address." | text=body/xs/regular
+            - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Disabled"}> 280x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "message" | 146x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - TEXT "message text" | 146x16 | w=hug h=hug | color=disabled-text | "Set by your administrator." | text=body/xs/regular
+          - COMPONENT "Layout=Horizontal, State=Disabled" | 520x62 | row gap=24 justify=MIN align=MIN | at 352,706
+            - FRAME "label column" | 200x36 | column gap=2 pad=2 0 0 0 justify=MIN align=MIN | w=fixed h=hug
+              - FRAME "label row" | 34x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "label" | 34x16 | w=hug h=hug | color=disabled-text | "Email" | text=label/sm
+                - TEXT "required" | 7x16 | hidden | w=fixed h=fixed | color=disabled-text | "*" | text=label/sm
+                - TEXT "optional" | 48x16 | hidden | w=fixed h=fixed | color=disabled-text | "Optional" | text=body/xs/regular
+              - TEXT "description" | 200x16 | w=fill h=hug | color=disabled-text | "Your work address." | text=body/xs/regular
+            - FRAME "control column" | 296x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - <Text field {"Trailing icon": false, "Leading icon": false, "Show helper": false, "Show label": false, "Label": "Label", "Size": "MD", "State": "Disabled"}> 296x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "message" | 146x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - TEXT "message text" | 146x16 | w=hug h=hug | color=disabled-text | "Set by your administrator." | text=body/xs/regular
+  - FRAME "Around any control" | 1512x370 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Around any control" | 148x24 | w=hug h=hug | color=text | "Around any control" | text=heading/h5
+    - FRAME "stage" | 1464x278 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "row 1" | 964x162 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "cell" | 300x84 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": false, "Show description": true, "Required": false, "Label": "Country", "Optional": false, "Description": "Used for invoices.", "Layout": "Vertical", "State": "Default"}> 300x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "cell" | 300x162 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": true, "Show description": true, "Required": false, "Label": "About", "Optional": true, "Description": "Shown on your profile.", "Layout": "Vertical", "State": "Default"}> 300x162 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "cell" | 300x84 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": false, "Show description": true, "Required": false, "Label": "Seats", "Optional": false, "Description": "You can add more later.", "Layout": "Vertical", "State": "Default"}> 300x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+      - FRAME "row 2" | 1296x84 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "cell" | 300x64 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": true, "Show description": false, "Required": false, "Label": "Reports", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 300x64 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "cell" | 300x42 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": false, "Show description": false, "Required": true, "Label": "Terms", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 300x42 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "cell" | 300x64 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": true, "Show description": false, "Required": false, "Label": "Billing", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 300x64 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "cell" | 300x84 | column gap=0 justify=MIN align=MIN | w=fixed h=hug
+          - <Field {"Show message": false, "Show description": true, "Required": false, "Label": "Storage limit", "Optional": false, "Description": "In gigabytes.", "Layout": "Vertical", "State": "Default"}> 300x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+  - FRAME "Forms" | 1512x563 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Forms" | 48x24 | w=hug h=hug | color=text | "Forms" | text=heading/h5
+    - FRAME "stage" | 1464x471 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "forms" | 1464x471 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "card" | 420x468 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "intro" | 372x50 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Create your account" | 178x26 | w=hug h=hug | color=text | "Create your account" | text=heading/h4
+            - TEXT "Free for teams of up to five." | 184x20 | w=hug h=hug | color=text-muted | "Free for teams of up to five." | text=body/md/regular
+          - FRAME "two columns" | 372x62 | row gap=12 justify=MIN align=MIN | w=fill h=hug
+            - <Field {"Show message": false, "Show description": false, "Required": true, "Label": "First name", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 180x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - <Field {"Show message": false, "Show description": false, "Required": true, "Label": "Last name", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 180x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Field {"Show message": true, "Optional": false, "Required": true, "Show description": false, "Description": "Your work address.", "Label": "Work email", "Layout": "Vertical", "State": "Valid"}> 372x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Text field {"Show label": true, "Trailing icon": true, "Leading icon": false, "Show helper": true, "Label": "Password", "Size": "MD", "State": "Filled"}> 372x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Send me product news", "Size": "MD", "Checked": "On", "State": "Default"}> 185x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Create account", "Variant": "Primary", "Size": "MD", "State": "Default"}> 372x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "card" | 400x453 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - <Alert {"Dismiss": false, "Action": false, "Message": "Email and team size need a change.", "Title": "Check 2 fields", "Style": "Tinted", "Tone": "Danger"}> 352x71 | row gap=12 pad=12 12 12 12 justify=MIN align=MIN | w=fill h=hug | radius=28 | fill=alert-danger
+          - <Field {"Show message": false, "Show description": false, "Required": false, "Label": "Team name", "Optional": false, "Description": "Your work address.", "Layout": "Vertical", "State": "Default"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Field {"Show message": true, "Optional": false, "Description": "Your work address.", "Required": false, "Show description": false, "Label": "Email", "Layout": "Vertical", "State": "Invalid"}> 352x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Field {"Show message": true, "Optional": false, "Description": "Your work address.", "Required": false, "Show description": false, "Label": "Team size", "Layout": "Vertical", "State": "Invalid"}> 352x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "MD", "State": "Default"}> 65x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "card" | 580x471 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Workspace" | 98x26 | w=hug h=hug | color=text | "Workspace" | text=heading/h4
+          - <Field {"Required": false, "Show message": false, "Optional": false, "Show description": true, "Description": "Shown in the sidebar.", "Label": "Name", "Layout": "Horizontal", "State": "Default"}> 532x40 | row gap=24 justify=MIN align=MIN | w=fill h=hug
+          - <Divider {"Label": "Label", "Type": "Full"}> 532x1 | row gap=12 justify=MIN align=CENTER | w=fill h=fixed
+          - <Field {"Show message": true, "Optional": false, "Show description": true, "Required": false, "Description": "Your public link.", "Label": "Address", "Layout": "Horizontal", "State": "Validating"}> 532x62 | row gap=24 justify=MIN align=MIN | w=fill h=hug
+          - <Divider {"Label": "Label", "Type": "Full"}> 532x1 | row gap=12 justify=MIN align=CENTER | w=fill h=fixed
+          - <Field {"Optional": false, "Show message": true, "Description": "Gets the invoices.", "Required": false, "Show description": true, "Label": "Billing email", "Layout": "Horizontal", "State": "Warning"}> 532x62 | row gap=24 justify=MIN align=MIN | w=fill h=hug
+          - <Divider {"Label": "Label", "Type": "Full"}> 532x1 | row gap=12 justify=MIN align=CENTER | w=fill h=fixed
+          - <Field {"Optional": false, "Required": false, "Show description": true, "Show message": true, "Description": "Set when created.", "Label": "Region", "Layout": "Horizontal", "State": "Disabled"}> 532x62 | row gap=24 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "actions" | 532x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Discard", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 83x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save changes", "Variant": "Primary", "Size": "MD", "State": "Default"}> 126x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent

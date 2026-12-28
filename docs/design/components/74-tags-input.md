@@ -1,0 +1,255 @@
+# 74 Tags input
+
+## Component API
+
+### Tags input
+```json
+{"name":"Tags input","type":"COMPONENT_SET","properties":{"Label#18:2272":{"type":"TEXT","defaultValue":"Topics"},"Show label#18:2291":{"type":"BOOLEAN","defaultValue":true},"Helper#18:2310":{"type":"TEXT","defaultValue":"Press Enter to add a tag."},"Show helper#18:2329":{"type":"BOOLEAN","defaultValue":true},"Error message#18:2348":{"type":"TEXT","defaultValue":"Add at most five tags."},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Error","Disabled","Loading"]}}}
+```
+
+### Tags input wrapped
+```json
+{"name":"Tags input wrapped","type":"COMPONENT_SET","properties":{"Label#18:2367":{"type":"TEXT","defaultValue":"Topics"},"Show label#18:2372":{"type":"BOOLEAN","defaultValue":true},"Helper#18:2377":{"type":"TEXT","defaultValue":"Press Enter to add a tag."},"Show helper#18:2382":{"type":"BOOLEAN","defaultValue":true},"Error message#18:2387":{"type":"TEXT","defaultValue":"Add at most five tags."},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Focus","Error","Disabled","Loading"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Tags input / Light" | 1878x2000 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Tags input" | 157x40 | w=hug h=hug | color=text | "Tags input" | text=display/xs
+  - TEXT "A field that turns what you type into removable tags. It sta" | 664x20 | w=hug h=hug | color=text-muted | "A field that turns what you type into removable tags. It stays one line, or grows with a smaller radius." | text=body/md/regular
+  - FRAME "Tags input" | 1782x936 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Tags input" | 82x24 | w=hug h=hug | color=text | "Tags input" | text=heading/h5
+    - FRAME "stage" | 1734x844 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1176x844 | w=fixed h=fixed
+        - COMPONENT_SET "Tags input" | 1080x812 | at 96,32 | radius=4
+          - COMPONENT "Size=SM, State=Default" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,20
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - TEXT "placeholder" | 67x18 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/sm/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Default" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,16
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - TEXT "placeholder" | 72x20 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/md/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Default" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,12
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - TEXT "placeholder" | 82x24 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/lg/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Hover" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,136
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - TEXT "placeholder" | 67x18 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/sm/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Hover" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,132
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - TEXT "placeholder" | 72x20 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/md/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Hover" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,128
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - TEXT "placeholder" | 82x24 | w=hug h=hug | color=text-muted | "Add tags…" | text=body/lg/regular
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Focus" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,252
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "SM", "State": "Default"}> 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "SM", "State": "Default"}> 88x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "caret wrap" | 5x16 | row gap=0 pad=0 2 0 2 justify=MIN align=MIN | w=hug h=hug
+                - RECTANGLE "caret" | 1x16 | w=fixed h=fixed | fill=accent
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Focus" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,248
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 6 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "caret wrap" | 5x16 | row gap=0 pad=0 2 0 2 justify=MIN align=MIN | w=hug h=hug
+                - RECTANGLE "caret" | 1x16 | w=fixed h=fixed | fill=accent
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Focus" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,244
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "LG", "State": "Default"}> 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "LG", "State": "Default"}> 109x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "caret wrap" | 5x16 | row gap=0 pad=0 2 0 2 justify=MIN align=MIN | w=hug h=hug
+                - RECTANGLE "caret" | 1x16 | w=fixed h=fixed | fill=accent
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Filled" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,368
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "SM", "State": "Default"}> 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "SM", "State": "Default"}> 88x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "SM", "State": "Default"}> 73x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Filled" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,364
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 6 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Filled" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,360
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "LG", "State": "Default"}> 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "LG", "State": "Default"}> 109x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "LG", "State": "Default"}> 91x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Error" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,484
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "SM", "State": "Default"}> 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "SM", "State": "Default"}> 88x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "SM", "State": "Default"}> 73x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Add at most five tags." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Error" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,480
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 6 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Add at most five tags." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Error" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,476
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "LG", "State": "Default"}> 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "LG", "State": "Default"}> 109x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "LG", "State": "Default"}> 91x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Add at most five tags." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Disabled" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,600
+            - TEXT "label" | 41x16 | w=hug h=hug | color=disabled-text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "SM", "State": "Disabled"}> 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "SM", "State": "Disabled"}> 88x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "SM", "State": "Disabled"}> 73x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Disabled" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,596
+            - TEXT "label" | 41x16 | w=hug h=hug | color=disabled-text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 6 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Disabled" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,592
+            - TEXT "label" | 41x16 | w=hug h=hug | color=disabled-text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "LG", "State": "Disabled"}> 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "LG", "State": "Disabled"}> 109x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "LG", "State": "Disabled"}> 91x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Loading" | 320x76 | column gap=6 justify=MIN align=MIN | at 20,716
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x32 | row gap=4 pad=0 4 0 4 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "SM", "State": "Default"}> 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "SM", "State": "Default"}> 88x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "query" | 140x32 | row gap=0 pad=0 0 0 6 justify=MIN align=CENTER | w=fill h=fixed
+                - TEXT "query" | 134x18 | w=fill h=hug | color=text | "Prod|" | text=body/sm/regular
+                - <Field loading line> 134x2 | w=fixed h=fixed | at 6,25 absolute | clip
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Loading" | 320x84 | column gap=6 justify=MIN align=MIN | at 380,712
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x40 | row gap=4 pad=0 6 0 6 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "query" | 116x40 | row gap=0 pad=0 0 0 6 justify=MIN align=CENTER | w=fill h=fixed
+                - TEXT "query" | 110x20 | w=fill h=hug | color=text | "Prod|" | text=body/md/regular
+                - <Field loading line> 110x2 | w=fixed h=fixed | at 6,33 absolute | clip
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Loading" | 320x92 | column gap=6 justify=MIN align=MIN | at 740,708
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x48 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "LG", "State": "Default"}> 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "LG", "State": "Default"}> 109x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "query" | 92x48 | row gap=0 pad=0 0 0 6 justify=MIN align=CENTER | w=fill h=fixed
+                - TEXT "query" | 86x24 | w=fill h=hug | color=text | "Prod|" | text=body/lg/regular
+                - <Field loading line> 86x2 | w=fixed h=fixed | at 6,41 absolute | clip
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+  - FRAME "Tags input wrapped" | 1782x312 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Tags input wrapped" | 154x24 | w=hug h=hug | color=text | "Tags input wrapped" | text=heading/h5
+    - FRAME "stage" | 1734x220 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1784x220 | w=fixed h=fixed
+        - COMPONENT_SET "Tags input wrapped" | 1720x188 | at 64,32 | radius=4
+          - COMPONENT "State=Default" | 320x162 | column gap=6 justify=MIN align=MIN | at 12,13
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x118 | row gap=6 pad=10 10 10 10 justify=MIN align=CENTER wrap | w=fill h=hug | radius=24 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Accessibility", "Tone": "Accent", "Size": "MD", "State": "Default"}> 119x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Onboarding", "Tone": "Accent", "Size": "MD", "State": "Default"}> 114x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Web", "Tone": "Accent", "Size": "MD", "State": "Default"}> 68x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "State=Focus" | 320x164 | column gap=6 justify=MIN align=MIN | at 356,12
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x120 | row gap=6 pad=10 10 10 10 justify=MIN align=CENTER wrap | w=fill h=hug | radius=24 | fill=surface | stroke=accent 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Accessibility", "Tone": "Accent", "Size": "MD", "State": "Default"}> 119x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Onboarding", "Tone": "Accent", "Size": "MD", "State": "Default"}> 114x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Web", "Tone": "Accent", "Size": "MD", "State": "Default"}> 68x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - FRAME "caret wrap" | 5x16 | row gap=0 pad=0 2 0 2 justify=MIN align=MIN | w=hug h=hug
+                - RECTANGLE "caret" | 1x16 | w=fixed h=fixed | fill=accent
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "State=Error" | 320x164 | column gap=6 justify=MIN align=MIN | at 700,12
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x120 | row gap=6 pad=10 10 10 10 justify=MIN align=CENTER wrap | w=fill h=hug | radius=24 | fill=danger-field | stroke=danger 2 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Accessibility", "Tone": "Accent", "Size": "MD", "State": "Default"}> 119x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Onboarding", "Tone": "Accent", "Size": "MD", "State": "Default"}> 114x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Web", "Tone": "Accent", "Size": "MD", "State": "Default"}> 68x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "error message" | 320x16 | w=fill h=hug | color=danger | "Add at most five tags." | text=body/xs/regular
+          - COMPONENT "State=Disabled" | 320x162 | column gap=6 justify=MIN align=MIN | at 1044,13
+            - TEXT "label" | 41x16 | w=hug h=hug | color=disabled-text | "Topics" | text=label/sm
+            - FRAME "control" | 320x118 | row gap=6 pad=10 10 10 10 justify=MIN align=CENTER wrap | w=fill h=hug | radius=24 | fill=disabled-bg | stroke=line 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Accessibility", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 119x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Onboarding", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 114x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Web", "Tone": "Accent", "Size": "MD", "State": "Disabled"}> 68x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=disabled-text | "Press Enter to add a tag." | text=body/xs/regular
+          - COMPONENT "State=Loading" | 320x162 | column gap=6 justify=MIN align=MIN | at 1388,13
+            - TEXT "label" | 41x16 | w=hug h=hug | color=text | "Topics" | text=label/sm
+            - FRAME "control" | 320x118 | row gap=6 pad=10 10 10 10 justify=MIN align=CENTER wrap | w=fill h=hug | radius=24 | fill=surface | stroke=line-input 1 inside
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Design", "Tone": "Accent", "Size": "MD", "State": "Default"}> 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Research", "Tone": "Accent", "Size": "MD", "State": "Default"}> 98x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Mobile", "Tone": "Accent", "Size": "MD", "State": "Default"}> 82x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Accessibility", "Tone": "Accent", "Size": "MD", "State": "Default"}> 119x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Onboarding", "Tone": "Accent", "Size": "MD", "State": "Default"}> 114x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Tag {"Leading icon": false, "Removable": true, "Label": "Web", "Tone": "Accent", "Size": "MD", "State": "Default"}> 68x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - <Field loading line> 272x2 | w=fixed h=fixed | at 24,111 absolute | clip
+            - TEXT "helper" | 320x16 | w=fill h=hug | color=text-muted | "Press Enter to add a tag." | text=body/xs/regular
+  - FRAME "Examples" | 1782x500 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1734x408 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1184x408 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "article" | 360x408 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Publish article" | 124x26 | w=hug h=hug | color=text | "Publish article" | text=heading/h4
+          - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": false, "Label": "Title", "Size": "MD", "State": "Default"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "topics" | 312x240 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - <Tags input {"Error message": "Add at most five tags.", "Show helper": false, "Helper": "Press Enter to add a tag.", "Show label": true, "Label": "Topics", "Size": "MD", "State": "Focus"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "suggestions" | 312x172 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5
+              - FRAME "section title" | 96x24 | row gap=0 pad=6 12 2 12 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "Suggestions" | 72x16 | w=hug h=hug | color=text-muted | "Suggestions" | text=label/xs
+              - <Menu item {"Shortcut": false, "Icon visible": true, "Label": "Accessibility", "Type": "Action", "State": "Hover"}> 296x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+              - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Accounts", "Type": "Action", "State": "Default"}> 296x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+              - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Activity", "Type": "Action", "State": "Default"}> 296x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - FRAME "invite" | 400x386 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 203x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Invite your team" | 140x26 | w=hug h=hug | color=text | "Invite your team" | text=heading/h4
+            - TEXT "Paste several addresses at once." | 203x18 | w=hug h=hug | color=text-muted | "Paste several addresses at once." | text=body/sm/regular
+          - <Tags input wrapped {"Helper": "Press Enter to add a tag.", "Error message": "Add at most five tags.", "Show label": true, "Show helper": false, "Label": "Email addresses", "State": "Default"}> 352x140 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Select {"Show helper": false, "Show label": true, "Label": "Role", "Size": "MD", "State": "Filled"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Button {"Left icon": true, "Right icon": false, "Label": "Send invites", "Variant": "Primary", "Size": "MD", "State": "Default"}> 352x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "rules" | 360x338 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Filter rules" | 93x26 | w=hug h=hug | color=text | "Filter rules" | text=heading/h4
+          - <Tags input {"Show helper": true, "Helper": "Press Enter to add a tag.", "Error message": "“spam” is already on the list.", "Show label": true, "Label": "Blocked words", "Size": "MD", "State": "Error"}> 312x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Tags input {"Error message": "Add at most five tags.", "Helper": "For example lurt.dev", "Show label": true, "Show helper": true, "Label": "Allowed domains", "Size": "LG", "State": "Default"}> 312x92 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "actions" | 312x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save rules", "Variant": "Primary", "Size": "MD", "State": "Default"}> 102x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent

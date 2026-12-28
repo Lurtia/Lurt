@@ -2,10 +2,11 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { LoaderCircle } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useContext, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { ButtonGroupContext } from './button-group-context';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { buttonVariants } from './button-variants';
 import { IconSwap } from './icon-swap';
@@ -53,8 +54,8 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
  */
 export function Button({
   className,
-  variant = 'primary',
-  size = 'sm',
+  variant: ownVariant,
+  size: ownSize,
   leftIcon,
   rightIcon,
   loading = false,
@@ -65,6 +66,9 @@ export function Button({
   'aria-busy': busy,
   ...props
 }: ButtonProps) {
+  const group = useContext(ButtonGroupContext);
+  const variant = ownVariant ?? group?.variant ?? 'primary';
+  const size = ownSize ?? group?.size ?? 'sm';
   const spinner = useLoadingAnnouncement(loading, loadingLabel);
   const hasLabel = children != null && typeof children !== 'boolean' && children !== '';
   const breaks = [children].flat().some((part) => typeof part === 'string' && longWord.test(part));
@@ -75,8 +79,14 @@ export function Button({
   return (
     <BaseButton
       {...props}
-      className={cn(buttonVariants({ variant, size }), breaks && 'wrap-anywhere', className)}
-      disabled={disabled || loading}
+      className={cn(
+        buttonVariants({ variant, size }),
+        // In a row that is too narrow, the labels of a group wrap.
+        group && 'shrink',
+        breaks && 'wrap-anywhere',
+        className,
+      )}
+      disabled={disabled || group?.disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
       aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}

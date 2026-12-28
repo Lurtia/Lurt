@@ -21,7 +21,8 @@ function announce(message: string, from: Element) {
 /**
  * Announces an error message once when it appears or changes, after the label of
  * its field, but not one that is there from the start. Attach the returned ref
- * to what holds the messages, and `data-field-error` to each error message.
+ * to what holds the messages, and `data-field-error` to each error message, or
+ * `data-field-status` to another message that is worth hearing.
  */
 export function useErrorAnnouncement() {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,15 +32,20 @@ export function useErrorAnnouncement() {
     const field = messages?.closest('[data-field]');
     if (!messages || !field) return;
 
-    // A message on its way out has been replaced or taken back, and so has the
-    // inert text still fading behind a changed one.
-    const read = () => {
-      const message = messages
-        .querySelector('[data-field-error]:not([data-ending-style], [data-leaving])')
-        ?.cloneNode(true) as Element | undefined;
-      message?.querySelectorAll('[inert]').forEach((old) => old.remove());
-      return message?.textContent ?? '';
+    // What is read: not the inert text still fading behind a changed one, nor
+    // what is only for the eye, such as a required field's asterisk.
+    const textOf = (element: Element | null) => {
+      const copy = element?.cloneNode(true) as Element | undefined;
+      copy?.querySelectorAll('[inert], [aria-hidden="true"]').forEach((hidden) => hidden.remove());
+      return copy?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     };
+    // A message on its way out has been replaced or taken back.
+    const read = () =>
+      textOf(
+        messages.querySelector(
+          ':is([data-field-error], [data-field-status]):not([data-ending-style], [data-leaving])',
+        ),
+      );
     let shown = read();
 
     let focused = 0;
@@ -60,7 +66,7 @@ export function useErrorAnnouncement() {
         const active = field.ownerDocument.activeElement;
         if (field.contains(active) && Date.now() - focused < 500) return;
         // A select's label is not a <label>.
-        const name = field.querySelector('label, [data-field-label]')?.textContent;
+        const name = textOf(field.querySelector('label, [data-field-label]'));
         announce(name ? `${name}: ${next}` : next, field);
       }, 100);
     });

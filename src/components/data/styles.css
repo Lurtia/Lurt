@@ -142,3 +142,112 @@
     transition-duration: var(--lurt-duration-instant);
   }
 }
+
+/* A scrollbar: its track fills under the pointer, and it fades in and out with
+   the overflow (visibility turns at the end of the fade out). */
+@utility motion-scrollbar {
+  transition-property: background-color, outline-color, opacity, visibility;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+}
+
+/* Its thumb grows across the track under the pointer. Only that axis: the other
+   one must answer a scroll at once, see useThumbGlide. */
+@utility motion-scroll-thumb {
+  transition-property: background-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-orientation='vertical'] {
+    transition-property: width, background-color;
+  }
+
+  &[data-orientation='horizontal'] {
+    transition-property: height, background-color;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-orientation] {
+      transition-property: background-color;
+    }
+  }
+}
+
+/* A collapsible's panel: motion-collapse, which stops clipping while it rests
+   open, or the focus rings of the controls at its edges would be cut off. Base
+   UI and the resize easing set the height to `auto` only then; a server render
+   writes it without the space. */
+@utility motion-collapse-rest {
+  @apply motion-collapse;
+
+  &:is(
+      [style*='--collapsible-panel-height: auto'],
+      [style*='--collapsible-panel-height:auto']
+    ):not([data-starting-style], [data-ending-style]) {
+    overflow: visible;
+  }
+}
+
+/* The icon and the X of a tag, which join and leave it: motion-collapse-x for a
+   row with a 2px gap, except that it clips only on its way, so that the X can
+   have a target wider than its icon. */
+@utility motion-tag-slot {
+  transition-property: opacity, width, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      overflow: clip;
+      width: 0;
+      margin-inline-end: -2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+/* A choice chip: motion-state, plus the padding, which gives way to the tick.
+   Without motion the padding changes at once, but only after the tick has faded
+   when it is going. */
+@utility motion-chip {
+  transition-property: color, background-color, outline-color, box-shadow, padding;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+      var(--lurt-duration-quick), 0s;
+    transition-delay: 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
+
+    &[data-pressed] {
+      transition-delay: 0s;
+    }
+  }
+}
+
+/* The tick of a choice chip: it makes room and fades in as the chip is selected. */
+@utility motion-chip-check {
+  transition-property: opacity, width, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: var(--lurt-duration-quick), 0s, 0s;
+    transition-delay: 0s, var(--lurt-duration-quick), var(--lurt-duration-quick);
+
+    [data-pressed] > & {
+      transition-delay: 0s;
+    }
+  }
+}

@@ -1,0 +1,291 @@
+# 71 Password input
+
+## Component API
+
+### Password input
+```json
+{"name":"Password input","type":"COMPONENT_SET","properties":{"Label#18:1832":{"type":"TEXT","defaultValue":"Password"},"Show label#18:1854":{"type":"BOOLEAN","defaultValue":true},"Helper#18:1876":{"type":"TEXT","defaultValue":"At least 8 characters."},"Show helper#18:1898":{"type":"BOOLEAN","defaultValue":true},"Error message#18:1920":{"type":"TEXT","defaultValue":"That password is not correct."},"Lock icon#18:1942":{"type":"BOOLEAN","defaultValue":true},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Revealed","Error","Disabled","Loading"]}}}
+```
+
+### Password strength
+```json
+{"name":"Password strength","type":"COMPONENT_SET","properties":{"Level":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Weak","Fair","Good","Strong"]}}}
+```
+
+### Password requirement
+```json
+{"name":"Password requirement","type":"COMPONENT_SET","properties":{"Label#18:1964":{"type":"TEXT","defaultValue":"At least 8 characters"},"Met":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Password input / Light" | 1392x2200 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Password input" | 231x40 | w=hug h=hug | color=text | "Password input" | text=display/xs
+  - TEXT "A password field with a button that shows what was typed, a " | 627x20 | w=hug h=hug | color=text-muted | "A password field with a button that shows what was typed, a strength meter and a list of rules." | text=body/md/regular
+  - FRAME "Password input" | 1296x1052 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Password input" | 120x24 | w=hug h=hug | color=text | "Password input" | text=heading/h5
+    - FRAME "stage" | 1248x960 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1080x960 | w=fixed h=fixed
+        - COMPONENT_SET "Password input" | 984x928 | at 96,32 | radius=4
+          - COMPONENT "Size=SM, State=Default" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,20
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 210x18 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Default" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,16
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 194x20 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Default" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,12
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 178x24 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Hover" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,136
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 210x18 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Hover" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,132
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 194x20 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Hover" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,128
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=text-muted 1 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 178x24 | w=fill h=hug | color=text-muted | "Enter a password" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Focus" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,252
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 208x18 | w=fill h=hug | color=text | "••••••••••" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Focus" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,248
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 192x20 | w=fill h=hug | color=text | "••••••••••" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Focus" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,244
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 176x24 | w=fill h=hug | color=text | "••••••••••" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Filled" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,368
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 210x18 | w=fill h=hug | color=text | "••••••••••" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Filled" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,364
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 194x20 | w=fill h=hug | color=text | "••••••••••" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Filled" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,360
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 178x24 | w=fill h=hug | color=text | "••••••••••" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Revealed" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,484
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 210x18 | w=fill h=hug | color=text | "Tr4il-mix-92" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Revealed" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,480
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 194x20 | w=fill h=hug | color=text | "Tr4il-mix-92" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Revealed" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,476
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 178x24 | w=fill h=hug | color=text | "Tr4il-mix-92" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Error" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,600
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 208x18 | w=fill h=hug | color=text | "••••••••••" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "error message" | 280x16 | w=fill h=hug | color=danger | "That password is not correct." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Error" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,596
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 192x20 | w=fill h=hug | color=text | "••••••••••" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "error message" | 280x16 | w=fill h=hug | color=danger | "That password is not correct." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Error" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,592
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=danger-field | stroke=danger 2 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 176x24 | w=fill h=hug | color=text | "••••••••••" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "error message" | 280x16 | w=fill h=hug | color=danger | "That password is not correct." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Disabled" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,716
+            - TEXT "label" | 61x16 | w=hug h=hug | color=disabled-text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - icon/lock 16px color=disabled-text
+              - TEXT "value" | 210x18 | w=fill h=hug | color=disabled-text | "••••••••••" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Disabled"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=disabled-text | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Disabled" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,712
+            - TEXT "label" | 61x16 | w=hug h=hug | color=disabled-text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - icon/lock 16px color=disabled-text
+              - TEXT "value" | 194x20 | w=fill h=hug | color=disabled-text | "••••••••••" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Disabled"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=disabled-text | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Disabled" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,708
+            - TEXT "label" | 61x16 | w=hug h=hug | color=disabled-text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=disabled-bg | stroke=line 1 inside
+              - icon/lock 20px color=disabled-text
+              - TEXT "value" | 178x24 | w=fill h=hug | color=disabled-text | "••••••••••" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=disabled-text | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=SM, State=Loading" | 280x76 | column gap=6 justify=MIN align=MIN | at 24,832
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 210x18 | w=fill h=hug | color=text | "••••••••••" | text=body/sm/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Field loading line> 232x2 | w=fixed h=fixed | at 24,25 absolute | clip
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=MD, State=Loading" | 280x84 | column gap=6 justify=MIN align=MIN | at 352,828
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 16px color=text-muted
+              - TEXT "value" | 194x20 | w=fill h=hug | color=text | "••••••••••" | text=body/md/regular
+              - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Field loading line> 232x2 | w=fixed h=fixed | at 24,33 absolute | clip
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+          - COMPONENT "Size=LG, State=Loading" | 280x92 | column gap=6 justify=MIN align=MIN | at 680,824
+            - TEXT "label" | 61x16 | w=hug h=hug | color=text | "Password" | text=label/sm
+            - FRAME "control" | 280x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=line-input 1 inside
+              - icon/lock 20px color=text-muted
+              - TEXT "value" | 178x24 | w=fill h=hug | color=text | "••••••••••" | text=body/lg/regular
+              - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+              - <Field loading line> 232x2 | w=fixed h=fixed | at 24,41 absolute | clip
+            - TEXT "helper" | 280x16 | w=fill h=hug | color=text-muted | "At least 8 characters." | text=body/xs/regular
+  - FRAME "Password strength" | 1296x174 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Password strength" | 146x24 | w=hug h=hug | color=text | "Password strength" | text=heading/h5
+    - FRAME "stage" | 1248x82 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1224x82 | w=fixed h=fixed
+        - COMPONENT_SET "Password strength" | 1160x50 | at 64,32 | radius=4
+          - COMPONENT "Level=Empty" | 200x26 | column gap=6 justify=MIN align=MIN | at 16,12
+            - FRAME "bars" | 200x4 | row gap=4 justify=MIN align=MIN | w=fill h=hug
+              - RECTANGLE "bar 1" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 2" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 3" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 4" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+            - TEXT "caption" | 148x16 | w=hug h=hug | color=text-muted | "Use 8 characters or more." | text=body/xs/regular
+          - COMPONENT "Level=Weak" | 200x26 | column gap=6 justify=MIN align=MIN | at 248,12
+            - FRAME "bars" | 200x4 | row gap=4 justify=MIN align=MIN | w=fill h=hug
+              - RECTANGLE "bar 1" | 47x4 | w=fill h=fixed | radius=999 | fill=danger
+              - RECTANGLE "bar 2" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 3" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 4" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+            - TEXT "caption" | 120x16 | w=hug h=hug | color=danger | "Weak: easy to guess." | text=body/xs/regular
+          - COMPONENT "Level=Fair" | 200x26 | column gap=6 justify=MIN align=MIN | at 480,12
+            - FRAME "bars" | 200x4 | row gap=4 justify=MIN align=MIN | w=fill h=hug
+              - RECTANGLE "bar 1" | 47x4 | w=fill h=fixed | radius=999 | fill=warning
+              - RECTANGLE "bar 2" | 47x4 | w=fill h=fixed | radius=999 | fill=warning
+              - RECTANGLE "bar 3" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+              - RECTANGLE "bar 4" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+            - TEXT "caption" | 179x16 | w=hug h=hug | color=warning | "Fair: add a number or a symbol." | text=body/xs/regular
+          - COMPONENT "Level=Good" | 200x26 | column gap=6 justify=MIN align=MIN | at 712,12
+            - FRAME "bars" | 200x4 | row gap=4 justify=MIN align=MIN | w=fill h=hug
+              - RECTANGLE "bar 1" | 47x4 | w=fill h=fixed | radius=999 | fill=accent
+              - RECTANGLE "bar 2" | 47x4 | w=fill h=fixed | radius=999 | fill=accent
+              - RECTANGLE "bar 3" | 47x4 | w=fill h=fixed | radius=999 | fill=accent
+              - RECTANGLE "bar 4" | 47x4 | w=fill h=fixed | radius=999 | fill=neutral-soft
+            - TEXT "caption" | 93x16 | w=hug h=hug | color=accent | "Good password." | text=body/xs/regular
+          - COMPONENT "Level=Strong" | 200x26 | column gap=6 justify=MIN align=MIN | at 944,12
+            - FRAME "bars" | 200x4 | row gap=4 justify=MIN align=MIN | w=fill h=hug
+              - RECTANGLE "bar 1" | 47x4 | w=fill h=fixed | radius=999 | fill=success
+              - RECTANGLE "bar 2" | 47x4 | w=fill h=fixed | radius=999 | fill=success
+              - RECTANGLE "bar 3" | 47x4 | w=fill h=fixed | radius=999 | fill=success
+              - RECTANGLE "bar 4" | 47x4 | w=fill h=fixed | radius=999 | fill=success
+            - TEXT "caption" | 100x16 | w=hug h=hug | color=success | "Strong password." | text=body/xs/regular
+  - FRAME "Password requirement" | 1296x164 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Password requirement" | 175x24 | w=hug h=hug | color=text | "Password requirement" | text=heading/h5
+    - FRAME "stage" | 1248x72 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 420x72 | w=fixed h=fixed
+        - COMPONENT_SET "Password requirement" | 356x40 | at 64,32 | radius=4
+          - COMPONENT "Met=No" | 138x16 | row gap=6 justify=MIN align=CENTER | at 20,12
+            - icon/minus 14px color=text-muted
+            - TEXT "label" | 118x16 | w=hug h=hug | color=text-muted | "At least 8 characters" | text=body/xs/regular
+          - COMPONENT "Met=Yes" | 138x16 | row gap=6 justify=MIN align=CENTER | at 198,12
+            - icon/check 14px color=success
+            - TEXT "label" | 118x16 | w=hug h=hug | color=text | "At least 8 characters" | text=body/xs/regular
+  - FRAME "Examples" | 1296x534 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1248x442 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1144x442 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "sign up" | 360x434 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 178x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Create your account" | 178x26 | w=hug h=hug | color=text | "Create your account" | text=heading/h4
+            - TEXT "Free for up to five people." | 159x18 | w=hug h=hug | color=text-muted | "Free for up to five people." | text=body/sm/regular
+          - <Text field {"Trailing icon": false, "Show helper": false, "Show label": true, "Leading icon": true, "Label": "Work email", "Size": "MD", "State": "Default"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "password block" | 312x188 | column gap=12 justify=MIN align=MIN | w=fill h=hug
+            - <Password input {"Error message": "That password is not correct.", "Lock icon": true, "Helper": "At least 8 characters.", "Show helper": false, "Show label": true, "Label": "Password", "Size": "MD", "State": "Filled"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - <Password strength {"Level": "Good"}> 312x26 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "rules" | 138x76 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+              - <Password requirement {"Label": "At least 8 characters", "Met": "Yes"}> 138x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - <Password requirement {"Label": "A number", "Met": "Yes"}> 75x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - <Password requirement {"Label": "An upper case letter", "Met": "Yes"}> 135x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+              - <Password requirement {"Label": "A symbol", "Met": "No"}> 73x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Create account", "Variant": "Primary", "Size": "MD", "State": "Default"}> 312x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "change password" | 360x442 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 228x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Change password" | 158x26 | w=hug h=hug | color=text | "Change password" | text=heading/h4
+            - TEXT "You will stay signed in on this device." | 228x18 | w=hug h=hug | color=text-muted | "You will stay signed in on this device." | text=body/sm/regular
+          - <Password input {"Lock icon": true, "Error message": "That password is not correct.", "Show label": true, "Helper": "At least 8 characters.", "Show helper": false, "Label": "Current password", "Size": "MD", "State": "Error"}> 312x84 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "new block" | 312x96 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+            - <Password input {"Error message": "That password is not correct.", "Lock icon": true, "Show helper": false, "Show label": true, "Helper": "At least 8 characters.", "Label": "New password", "Size": "MD", "State": "Revealed"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+            - <Password strength {"Level": "Strong"}> 312x26 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Password input {"Error message": "That password is not correct.", "Lock icon": true, "Show helper": false, "Helper": "At least 8 characters.", "Show label": true, "Label": "Repeat new password", "Size": "MD", "State": "Focus"}> 312x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "actions" | 312x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save password", "Variant": "Primary", "Size": "MD", "State": "Default"}> 134x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "sign in" | 360x376 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 143x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Welcome back" | 128x26 | w=hug h=hug | color=text | "Welcome back" | text=heading/h4
+            - TEXT "Sign in to Acme Studio." | 143x18 | w=hug h=hug | color=text-muted | "Sign in to Acme Studio." | text=body/sm/regular
+          - <Text field {"Show helper": false, "Show label": true, "Trailing icon": false, "Leading icon": false, "Label": "Email", "Size": "LG", "State": "Default"}> 312x70 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - <Password input {"Error message": "That password is not correct.", "Lock icon": false, "Helper": "At least 8 characters.", "Show label": true, "Show helper": false, "Label": "Password", "Size": "LG", "State": "Filled"}> 312x70 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "row" | 312x28 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - <Checkbox {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Remember me", "Size": "MD", "Checked": "On", "State": "Default"}> 127x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - <Link {"Label": "Forgot password?", "Type": "Quiet", "State": "Default"}> 136x28 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+          - <Button {"Right icon": false, "Left icon": false, "Label": "Sign in", "Variant": "Primary", "Size": "LG", "State": "Default"}> 312x48 | row gap=8 pad=0 20 0 20 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent

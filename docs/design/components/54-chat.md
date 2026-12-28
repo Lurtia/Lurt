@@ -9,15 +9,15 @@
 
 ### Composer
 ```json
-{"name":"Composer","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Typing","Attaching"]}}}
+{"name":"Composer","type":"COMPONENT_SET","properties":{"State":{"type":"VARIANT","defaultValue":"Empty","variantOptions":["Empty","Typing","Attaching","Loading"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Chat / Light" | 1416x1575 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Chat / Light" | 1754x1575 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Chat" | 74x39 | w=hug h=hug | color=text | "Chat" | font=Inter Semi Bold 32
   - TEXT "Messages, typing, attachments and the composer." | 335x17 | w=hug h=hug | color=text-muted | "Messages, typing, attachments and the composer." | font=Inter Regular 14
-  - FRAME "Message" | 1320x325 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Message" | 1658x325 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Message" | 75x21 | w=hug h=hug | color=text | "Message" | font=Inter Semi Bold 17
     - FRAME "matrix" | 746x236 | w=fixed h=fixed
       - COMPONENT_SET "Message" | 576x208 | at 170,28 | radius=5 | clip
@@ -37,10 +37,10 @@
           - FRAME "info" | 65x33 | column gap=2 justify=MIN align=MIN | w=hug h=hug
             - TEXT "report.pdf" | 65x16 | w=hug h=hug | color=on-accent | "report.pdf" | font=Inter Semi Bold 13
             - TEXT "2.4 MB" | 41x15 | w=hug h=hug | color=on-accent | "2.4 MB" | font=Inter Regular 12
-  - FRAME "Composer" | 1320x273 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Composer" | 1658x273 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Composer" | 86x21 | w=hug h=hug | color=text | "Composer" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 1258x184 | w=fixed h=fixed
-      - COMPONENT_SET "Composer" | 1088x156 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 1610x184 | w=fixed h=fixed
+      - COMPONENT_SET "Composer" | 1440x156 | at 170,28 | radius=5 | clip
         - COMPONENT "State=Empty" | 320x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 16,42 | radius=28 | fill=surface-raised | shadow=soft/4
           - FRAME "row" | 308x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
@@ -60,7 +60,13 @@
             - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
             - TEXT "Here is the report" | 232x17 | w=fill h=hug | color=text | "Here is the report" | font=Inter Regular 14
             - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
-  - FRAME "Examples" | 1320x729 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "State=Loading" | 320x44 | column gap=8 pad=6 6 6 6 justify=MIN align=MIN | at 1072,42 | radius=28 | fill=surface-raised | shadow=soft/4
+          - FRAME "row" | 308x32 | row gap=6 justify=MIN align=CENTER | w=fixed h=hug
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+            - TEXT "I'll look at it now" | 232x17 | w=fill h=hug | color=text | "I'll look at it now" | font=Inter Regular 14
+            - <Icon button {"Variant": "Primary", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - <Field loading line> 232x2 | w=fixed h=fixed | at 44,37 absolute | clip
+  - FRAME "Examples" | 1658x729 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
     - FRAME "examples" | 1272x640 | row gap=32 justify=MIN align=MIN | w=hug h=hug
       - FRAME "window" | 880x640 | row gap=0 justify=MIN align=MIN | w=fixed h=fixed | radius=32 | fill=surface-raised | shadow=soft/4 | clip

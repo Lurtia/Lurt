@@ -1,12 +1,13 @@
 'use client';
 
 import { Field } from '@base-ui/react/field';
-import type { ReactNode, Ref } from 'react';
+import { useContext, type ReactNode, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
+import { InField } from './in-field';
 import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
@@ -20,6 +21,19 @@ export interface FieldProps {
    * the helper text red and keeps it.
    */
   error?: ReactNode;
+  /**
+   * Shows the loading line along the bottom of the field and marks the control
+   * `aria-busy`. Nothing else changes, and the field can still be used. Inside a
+   * `Field`, its `validating` state does the same.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * What a screen reader announces when loading starts. An empty string says
+   * nothing.
+   * @default 'Loading'
+   */
+  loadingLabel?: string;
 }
 
 const present = (node: ReactNode) =>
@@ -38,15 +52,21 @@ const changing = (text: ReactNode) => (
  * Label, control and message of a field. The helper text and the error message
  * cross-fade in one spot; `Field.Error` shows what a `Form` or the browser's
  * validation reports.
+ *
+ * Inside a `Field` the control joins that field instead: its label, description
+ * and message are the field's, and `helper` and `error` are not shown.
  */
 export function FieldFrame({
   helper,
   error,
   disabled,
+  name,
   className,
   children,
 }: Pick<FieldProps, 'helper' | 'error'> & {
   disabled?: boolean | undefined;
+  /** For a control that does not give its input a name itself. */
+  name?: string | undefined;
   className?: string | undefined;
   children: ReactNode;
 }) {
@@ -56,6 +76,15 @@ export function FieldFrame({
   // fade both ways: that message alone would come and go at once.
   const native = usePresence(!invalid);
   const messages = useErrorAnnouncement();
+  const joined = useContext(InField);
+
+  if (joined) {
+    return (
+      <div className={cn('flex w-full flex-col wrap-anywhere', className)}>
+        <InField value={null}>{children}</InField>
+      </div>
+    );
+  }
 
   return (
     <Field.Root
@@ -64,6 +93,7 @@ export function FieldFrame({
       className={cn('group/field flex w-full flex-col wrap-anywhere', className)}
       disabled={disabled ?? false}
       invalid={invalid || undefined}
+      name={name}
     >
       {children}
       <AutoHeight>
@@ -95,10 +125,10 @@ export function FieldFrame({
                   // Not by data-invalid: a helper on its way out would turn red.
                   error === true && 'text-danger',
                   'group-data-disabled/field:text-disabled-text',
-                  // A disabled <fieldset> around the field.
-                  'group-has-[input:disabled,textarea:disabled]/field:text-disabled-text',
+                  // A disabled <fieldset> around the field; a disabled addon alone is not it.
+                  'group-has-[input:disabled:not(:where([data-field-addon]_*)),textarea:disabled]/field:text-disabled-text',
                   'forced-colors:group-data-disabled/field:text-[GrayText]',
-                  'forced-colors:group-has-[input:disabled,textarea:disabled]/field:text-[GrayText]',
+                  'forced-colors:group-has-[input:disabled:not(:where([data-field-addon]_*)),textarea:disabled]/field:text-[GrayText]',
                 )}
               >
                 {changing(helper)}

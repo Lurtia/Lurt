@@ -4,18 +4,18 @@
 
 ### Number input
 ```json
-{"name":"Number input","type":"COMPONENT_SET","properties":{"Value#11:1713":{"type":"TEXT","defaultValue":"1"},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Error","Disabled"]}}}
+{"name":"Number input","type":"COMPONENT_SET","properties":{"Value#11:1713":{"type":"TEXT","defaultValue":"1"},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Error","Disabled","Loading"]}}}
 ```
 
 ## Layout tree (light; dark swaps tokens only)
 
-- FRAME "Number input / Light" | 1306x900 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+- FRAME "Number input / Light" | 1498x900 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
   - TEXT "Number input" | 212x39 | w=hug h=hug | color=text | "Number input" | font=Inter Semi Bold 32
   - TEXT "A value with minus and plus, for quantities and small ranges." | 399x17 | w=hug h=hug | color=text-muted | "A value with minus and plus, for quantities and small ranges." | font=Inter Regular 14
-  - FRAME "Number input" | 1210x377 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+  - FRAME "Number input" | 1402x377 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Number input" | 113x21 | w=hug h=hug | color=text | "Number input" | font=Inter Semi Bold 17
-    - FRAME "matrix" | 1162x288 | w=fixed h=fixed
-      - COMPONENT_SET "Number input" | 992x260 | at 170,28 | radius=5 | clip
+    - FRAME "matrix" | 1354x288 | w=fixed h=fixed
+      - COMPONENT_SET "Number input" | 1184x260 | at 170,28 | radius=5 | clip
         - COMPONENT "Size=SM, State=Default" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 16,16 | radius=999 | fill=surface | stroke=line-input 1 inside
           - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
             - icon/minus 14px color=text
@@ -106,7 +106,28 @@
           - TEXT "value" | 72x19 | w=fill h=hug | color=disabled-text | "1" | font=Inter Semi Bold 16
           - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
             - icon/plus 16px color=disabled-text
-  - FRAME "Examples" | 1210x299 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+        - COMPONENT "Size=SM, State=Loading" | 112x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 976,16 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 14px color=text
+          - TEXT "value" | 54x16 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 13
+          - FRAME "increase" | 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 14px color=text
+          - <Field loading line> 46x2 | w=fixed h=fixed | at 33,25 absolute | clip
+        - COMPONENT "Size=MD, State=Loading" | 136x40 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 976,92 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 62x17 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 14
+          - FRAME "increase" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+          - <Field loading line> 54x2 | w=fixed h=fixed | at 41,33 absolute | clip
+        - COMPONENT "Size=LG, State=Loading" | 160x48 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | at 976,168 | radius=999 | fill=surface | stroke=line-input 1 inside
+          - FRAME "decrease" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/minus 16px color=text
+          - TEXT "value" | 70x19 | w=fill h=hug | color=text | "1" | font=Inter Semi Bold 16
+          - FRAME "increase" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+            - icon/plus 16px color=text
+          - <Field loading line> 62x2 | w=fixed h=fixed | at 49,41 absolute | clip
+  - FRAME "Examples" | 1402x299 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
     - TEXT "Examples" | 80x21 | w=hug h=hug | color=text | "Examples" | font=Inter Semi Bold 17
     - FRAME "card" | 420x210 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=soft/4 | clip
       - FRAME "setting" | 380x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug

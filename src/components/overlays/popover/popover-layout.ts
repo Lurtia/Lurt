@@ -16,6 +16,8 @@ export function fitPopup(
   content: HTMLDivElement | null,
   hold: (side: OverlayPlacement | undefined) => void,
   fade: ReturnType<typeof createFade>,
+  // The trigger the popup is open on, for one that no `aria-controls` points at.
+  openTrigger?: (popup: HTMLElement) => Element | null | undefined,
 ) {
   if (!content) return;
   const body = content.parentElement!;
@@ -78,15 +80,19 @@ export function fitPopup(
   };
 
   const findTrigger = () =>
-    Array.from(root.querySelectorAll('[aria-controls]')).find(
-      (element) => element.getAttribute('aria-controls') === popup.id,
-    );
+    openTrigger
+      ? openTrigger(popup)
+      : Array.from(root.querySelectorAll('[aria-controls]')).find(
+          (element) => element.getAttribute('aria-controls') === popup.id,
+        );
 
   // A dialog needs a name: without a title or a label it takes its trigger's.
+  // A popup with no role must not have one.
   let borrowed: string | undefined;
   const name = () => {
     const current = popup.getAttribute('aria-labelledby');
-    if (popup.hasAttribute('aria-label') || (current && current !== borrowed)) return;
+    if (!popup.hasAttribute('role') || popup.hasAttribute('aria-label')) return;
+    if (current && current !== borrowed) return;
     const id = findTrigger()?.id;
     if (!id || id === current) return;
     borrowed = id;
@@ -158,7 +164,10 @@ export function fitPopup(
   space.observe(positioner, { attributeFilter: ['style'] });
 
   const triggers = new MutationObserver(follow);
-  triggers.observe(popup.ownerDocument.body, { subtree: true, attributeFilter: ['aria-controls'] });
+  triggers.observe(popup.ownerDocument.body, {
+    subtree: true,
+    attributeFilter: ['aria-controls', 'data-popup-open'],
+  });
   // Base UI takes the name away when a title goes.
   const names = new MutationObserver(name);
   names.observe(popup, { attributeFilter: ['aria-labelledby', 'aria-label'] });

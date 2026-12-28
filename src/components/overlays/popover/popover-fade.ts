@@ -6,13 +6,28 @@
 // itself, which the easing of its height here would fight.
 import { motionTiming } from '../../../lib/motion-timing';
 
+// A copy starts its animations over, and a skeleton would light up as it left:
+// it goes on from where the original is.
+function keepPhase(original: Element, copy: Element) {
+  const originals = Array.from(original.querySelectorAll('*'));
+  const copies = copy.querySelectorAll('*');
+  for (const animation of original.getAnimations?.({ subtree: true }) ?? []) {
+    const { target } = animation.effect as KeyframeEffect;
+    const element = copies[originals.indexOf(target!)];
+    // Only CSS animations start by themselves on the copy.
+    if (!('animationName' in animation) || !element) continue;
+    (element as HTMLElement).style.animationDelay = `-${Number(animation.currentTime)}ms`;
+  }
+}
+
 /** What the title and the description say. */
 const wording = (content: Element) =>
   Array.from(content.querySelectorAll(':scope > [data-part]'), (part) => part.textContent).join(
     '\n',
   );
 
-export function createFade() {
+/** `read` tells what is shown: a change of it cross-fades. */
+export function createFade(read: (content: Element) => string = wording) {
   let content: HTMLElement | null = null;
   // What was on screen before the changes of this frame.
   let before: { copy: HTMLElement; scrolled: number } | null = null;
@@ -76,6 +91,7 @@ export function createFade() {
       const body = content?.parentElement;
       if (before || !body) return;
       const taken = { copy: content!.cloneNode(true) as HTMLElement, scrolled: body.scrollTop };
+      keepPhase(content!, taken.copy);
       before = taken;
       // Good until this frame has been painted.
       requestAnimationFrame(() => setTimeout(() => before === taken && (before = null)));
@@ -85,7 +101,7 @@ export function createFade() {
       content = element;
       done = ended;
       const words = new MutationObserver(() => {
-        if (before && wording(before.copy) !== wording(element)) run();
+        if (before && read(before.copy) !== read(element)) run();
       });
       words.observe(element, { subtree: true, childList: true, characterData: true });
       return () => {

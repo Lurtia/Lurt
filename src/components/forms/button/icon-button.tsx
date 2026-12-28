@@ -2,9 +2,11 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { LoaderCircle } from 'lucide-react';
+import { useContext } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { ButtonGroupContext, groupedIconButton } from './button-group-context';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { iconButtonVariants } from './button-variants';
 import { IconSwap } from './icon-swap';
@@ -41,8 +43,8 @@ export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
  */
 export function IconButton({
   className,
-  variant = 'primary',
-  size = 'sm',
+  variant: ownVariant,
+  size: ownSize,
   loading = false,
   loadingLabel = 'Loading',
   disabled,
@@ -51,13 +53,20 @@ export function IconButton({
   'aria-busy': busy,
   ...props
 }: IconButtonProps) {
+  const group = useContext(ButtonGroupContext);
+  const variant = ownVariant ?? group?.variant ?? 'primary';
+  const size = ownSize ?? group?.size ?? 'sm';
   const spinner = useLoadingAnnouncement(loading, loadingLabel);
 
   return (
     <BaseButton
       {...props}
-      className={cn(iconButtonVariants({ variant, size }), className)}
-      disabled={disabled || loading}
+      className={cn(
+        iconButtonVariants({ variant, size }),
+        group && groupedIconButton[size],
+        className,
+      )}
+      disabled={disabled || group?.disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
       aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}

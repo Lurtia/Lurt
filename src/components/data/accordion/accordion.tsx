@@ -14,8 +14,8 @@ import {
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Crossfade } from '../../feedback/shared/crossfade';
+import { CollapsePanel } from '../internal/collapse-panel';
 import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
-import { AccordionPanelElement } from './accordion-panel';
 import { focusNear } from './focus-near';
 
 /** Separate tiles, or rows with dividers on one card. */
@@ -91,6 +91,13 @@ export function Accordion<Value = unknown>({
       </BaseAccordion.Root>
     </AccordionContext.Provider>
   );
+}
+
+/** Focus goes from a closing answer to its title, or to the nearest one. */
+function focusTitle(panel: HTMLElement) {
+  const item = panel.parentElement;
+  const list = item?.parentElement;
+  if (item && list) focusNear(list, item);
 }
 
 const itemStyles: Record<AccordionVariant, string> = {
@@ -235,10 +242,13 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         )}
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (
-          <AccordionPanelElement
+          <CollapsePanel
             {...panelProps}
             aria-disabled={state.disabled || undefined}
             open={state.open}
+            heightVariable="--accordion-panel-height"
+            onClosingWithFocus={focusTitle}
+            takesTurns
           />
         )}
       >
