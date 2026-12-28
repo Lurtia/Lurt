@@ -1,5 +1,6 @@
-// The shared focus outline of forced colours (base.css), on the controls that
-// rely on it. Components that draw their own test it themselves.
+// The focus outline of forced colours: the shared one (base.css), and the
+// classes that match it where a control may not carry outline-hidden. Components
+// that draw another one test it themselves.
 import type { Locator, Page } from '@playwright/test';
 
 import {
@@ -8,6 +9,7 @@ import {
   expectFocusVisible,
   openStory,
   settle,
+  systemColor,
   tabTo,
   test,
 } from '../test/browser';
@@ -33,8 +35,11 @@ async function expectOutlinedFocus(element: Locator, line = 'solid 4px 0px') {
   await element.blur();
   await settle(page);
   const resting = await outline(element);
-  expect(resting.line).not.toBe(focused.line);
   expect(resting.color, 'the highlight colour, not only a wider line').not.toBe(focused.color);
+  // The same line at rest is a control's edge, which must be unseen.
+  if (resting.line === focused.line) {
+    expect(resting.color).toBe(await systemColor(page, 'Canvas'));
+  }
   await element.focus();
 }
 
