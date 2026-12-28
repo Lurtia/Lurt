@@ -2,12 +2,14 @@
 
 import {
   cloneElement,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
+  type FocusEvent,
   type MouseEvent,
   type ReactElement,
 } from 'react';
@@ -17,6 +19,7 @@ import { cn } from '../../../lib/cn';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { useListEntries } from '../internal/list-motion';
 import type { TableDensity, TableSort, TableVariant } from './table-context';
+import { focusRescue, leaving, whenPopupDrops } from './table-focus';
 import { SortHeaderButton } from './table-sort';
 
 export interface NativeTableProps extends ComponentProps<'table'> {
@@ -102,7 +105,11 @@ export function NativeTable({
         id={tableId}
         data-variant={variant}
         data-density={density}
-        className={cn('native-table', className)}
+        className={cn(
+          // It takes the focus when the last row goes with what had it.
+          'native-table rounded-[20px] focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+          className,
+        )}
       />
     </div>
   );
@@ -144,6 +151,8 @@ export function NativeTableHead({
   );
 }
 
+const nativeRow = 'tr[data-list-key]';
+
 const rowsOf = (body: HTMLElement) =>
   Array.from(body.children).filter(
     (row): row is HTMLElement => row instanceof HTMLElement && 'listKey' in row.dataset,
@@ -158,10 +167,11 @@ function drawnTop(row: HTMLElement) {
 
 /**
  * A `<tbody>` whose rows fade as they are added and removed, and slide as they
- * are sorted. Give every row a `key`; a row of your own component has to pass
+ * are sorted. Focus in a row that is removed moves on to the next one. Give
+ * every row a `key`; a row of your own component has to pass
  * `data-*` props and `ref` on to its `<tr>`.
  */
-export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbody'>) {
+export function NativeTableBody({ children, ref, onFocus, ...props }: ComponentProps<'tbody'>) {
   const list = useListEntries(children);
   const body = useRef<HTMLTableSectionElement>(null);
   useImperativeHandle(ref, () => body.current as HTMLTableSectionElement, []);
@@ -169,6 +179,11 @@ export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbo
   const fades = useRef(new Map<string, Animation>());
   const resize = useRef<Animation>(undefined);
   const before = useRef({ tops: new Map<string, number>(), height: 0 });
+
+  // The last control of a row that had focus, for a popup opened from it.
+  const opener = useRef<HTMLElement | null>(null);
+  const stopWaiting = useRef<() => void>(undefined);
+  useEffect(() => () => stopWaiting.current?.(), []);
 
   const boxOf = () => body.current?.closest<HTMLElement>('[data-slot="native-table"]');
 
@@ -190,13 +205,16 @@ export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbo
     if (!element) return;
     const rows = new Map(rowsOf(element).map((row) => [row.dataset.listKey!, row]));
     const still = prefersReducedMotion();
+    // Read before its row turns inert, which takes the focus off it.
+    const active = element.ownerDocument.activeElement as HTMLElement | null;
+    const held = active && element.contains(active) ? active : null;
 
     for (const { key, exiting } of list.entries) {
       const row = rows.get(key);
       const fading = fades.current.get(key);
       const canAnimate = typeof row?.animate === 'function';
       if (exiting) {
-        if (!row || !canAnimate) {
+        if (!row) {
           list.remove(key);
           continue;
         }
@@ -204,6 +222,10 @@ export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbo
         row.inert = true;
         row.setAttribute('aria-hidden', 'true');
         row.setAttribute('data-exiting', '');
+        if (!canAnimate) {
+          list.remove(key);
+          continue;
+        }
         const from = getComputedStyle(row).opacity || '1';
         fading?.cancel();
         const exit = row.animate([{ opacity: from }, { opacity: 0 }], {
@@ -233,6 +255,17 @@ export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbo
       }
     }
     known.current = new Set(list.entries.map((entry) => entry.key));
+
+    const from = opener.current;
+    if (held?.closest(leaving)) {
+      opener.current = null;
+      focusRescue(element, held, nativeRow)();
+    } else if (!held && from && element.contains(from) && from.closest(leaving)) {
+      // The focus is in a menu or dialog of a row that is now leaving.
+      opener.current = null;
+      stopWaiting.current?.();
+      stopWaiting.current = whenPopupDrops(element, focusRescue(element, from, nativeRow));
+    }
 
     if (still) return;
     // A table cannot animate the height of a row, so the cells slide from where
@@ -267,7 +300,15 @@ export function NativeTableBody({ children, ref, ...props }: ComponentProps<'tbo
   });
 
   return (
-    <tbody {...props} ref={body}>
+    <tbody
+      {...props}
+      ref={body}
+      onFocus={(event: FocusEvent<HTMLTableSectionElement>) => {
+        onFocus?.(event);
+        // Focus in a popup of a row bubbles to here as well.
+        if (event.currentTarget.contains(event.target)) opener.current = event.target;
+      }}
+    >
       <BeforeUpdate take={measure} />
       {list.entries.map((entry) =>
         cloneElement(entry.element as ReactElement<{ 'data-list-key': string }>, {

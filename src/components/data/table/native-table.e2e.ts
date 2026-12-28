@@ -99,6 +99,20 @@ test('a removed row fades, then the rows below and the box close up', async ({ p
   );
 });
 
+test('focus moves on from a removed row, and to the table after the last one', async ({ page }) => {
+  await open(page);
+  await button(page, 'Delete LUR-31').focus();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Delete LUR-7')).toBeFocused();
+  await expect(page.locator(rows.second)).toHaveCount(0);
+  await expect(button(page, 'Delete LUR-7')).toBeFocused();
+  for (const id of ['LUR-7', 'LUR-44', 'LUR-12']) {
+    await expect(button(page, `Delete ${id}`)).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByRole('table', { name: 'Issues' })).toBeFocused();
+});
+
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
 
@@ -120,8 +134,13 @@ test('a narrow table scrolls in its own box, from the keyboard too', async ({ pa
   const scroller = page.getByRole('group', { name: 'Deployments' });
   await tabTo(page, scroller);
   await expectFocusVisible(scroller);
-  await page.keyboard.press('ArrowRight');
-  await expect.poll(() => scroller.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  // WebKit lets the first arrow key after a focus go by, in any scrolling box.
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => scroller.evaluate((node) => node.scrollLeft), { timeout: 500 })
+      .toBeGreaterThan(0);
+  }).toPass();
   await expectNoAxeViolations(page);
 });
 
