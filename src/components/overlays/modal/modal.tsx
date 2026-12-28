@@ -3,7 +3,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Trash2, X } from 'lucide-react';
 import {
-  Children,
   createContext,
   useContext,
   useLayoutEffect,
@@ -16,8 +15,9 @@ import {
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
+import { DialogSurface, firstFieldIn, has, textKey } from './dialog-surface';
 import { EaseHeight } from './ease-height';
-import { FocusRescue, useFocusKeeper } from './focus-rescue';
+import { useFocusKeeper } from './focus-rescue';
 
 /** The Figma "Type" property. */
 export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
@@ -100,27 +100,6 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   container?: BaseDialog.Portal.Props['container'];
 }
 
-/** Whether there is anything to draw: `0` is content, `''` and `[false]` are not. */
-const has = (node: ReactNode) => Children.toArray(node).some((part) => part !== '');
-
-/** Changes when plain text does, so the old line can fade out under the new one. */
-const textKey = (node: ReactNode) =>
-  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
-
-// What a `form` modal may put focus in, the custom controls of Base UI included.
-const fields = [
-  'input:not([type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"])',
-  'textarea',
-  'select',
-  '[contenteditable="true"]',
-  '[role="combobox"]',
-  '[role="checkbox"]',
-  '[role="radio"]',
-  '[role="switch"]',
-  '[role="slider"]',
-  '[role="spinbutton"]',
-].join();
-
 /** The content of the dialog, its backdrop included. */
 export function ModalContent({
   className,
@@ -133,9 +112,6 @@ export function ModalContent({
   initialFocus,
   finalFocus,
   children,
-  onClickCapture,
-  onKeyDownCapture,
-  onSubmitCapture,
   ...props
 }: ModalContentProps) {
   const { type, opener } = useContext(ModalContext);
@@ -160,133 +136,84 @@ export function ModalContent({
     }
   }, [hasDescription, hasBody, hasActions]);
 
-  // True from a press made while the dialog is open until what it sets off has
-  // happened: the button that submits a form may close the dialog first.
-  const pressed = useRef(false);
-  const press = () => {
-    pressed.current = true;
-    // Not a microtask, which would run before the browser submits.
-    setTimeout(() => {
-      pressed.current = false;
-    });
-  };
-
-  // Skips the hidden inputs behind custom controls, which are not Tab stops.
-  const firstField = () =>
-    Array.from(bodyRef.current?.querySelectorAll<HTMLElement>(fields) ?? []).find(
-      (field) => field.tabIndex >= 0 && !field.matches(':disabled, [aria-disabled="true"]'),
-    ) ?? true;
+  const firstField = () => firstFieldIn(bodyRef.current) ?? true;
 
   return (
-    <BaseDialog.Portal container={container}>
-      {/* The `starting:` classes fade it in when it is open from its first render. */}
-      <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
-      {/* The gutter is kept, or a scrollbar that takes room would push the
-          dialog aside as its content outgrows the screen. */}
-      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4 [scrollbar-gutter:stable_both-edges]">
-        <BaseDialog.Popup
-          // An explicit `role={undefined}` would erase Base UI's own.
-          {...(type === 'danger' && { role: 'alertdialog' })}
-          initialFocus={initialFocus ?? (type === 'form' ? firstField : undefined)}
-          {...props}
-          finalFocus={finalFocus}
-          // A dialog on its way out still has focus: a second Enter or click
-          // must not run its action again.
-          onClickCapture={(event) => {
-            if (event.currentTarget.hasAttribute('data-closed')) {
-              event.preventDefault();
-              event.stopPropagation();
-            } else {
-              press();
-              onClickCapture?.(event);
-            }
-          }}
-          onKeyDownCapture={(event) => {
-            if (!event.currentTarget.hasAttribute('data-closed')) press();
-            onKeyDownCapture?.(event);
-          }}
-          onSubmitCapture={(event) => {
-            if (event.currentTarget.hasAttribute('data-closed') && !pressed.current) {
-              event.preventDefault();
-              event.stopPropagation();
-            } else onSubmitCapture?.(event);
-          }}
+    <DialogSurface
+      // An explicit `role={undefined}` would erase Base UI's own.
+      {...(type === 'danger' && { role: 'alertdialog' })}
+      initialFocus={initialFocus ?? (type === 'form' ? firstField : undefined)}
+      {...props}
+      finalFocus={finalFocus}
+      container={container}
+      opener={opener}
+      className={cn('w-105', className)}
+    >
+      <div ref={focusKeeper} className="flex items-center">
+        <Presence present={type === 'danger' && has(icon)}>
+          <span
+            aria-hidden
+            className={cn(
+              'me-3 grid size-10 shrink-0 place-items-center rounded-full bg-danger-soft text-danger',
+              'motion-collapse-x [&_svg]:size-5',
+              // It keeps its size while it fades, under reduced motion.
+              'motion-reduce:data-starting-style:me-3 motion-reduce:data-starting-style:w-10',
+              'motion-reduce:data-ending-style:me-3 motion-reduce:data-ending-style:w-10',
+            )}
+            style={{ '--collapse-gap': '0px' } as CSSProperties}
+          >
+            {icon}
+          </span>
+        </Presence>
+        <BaseDialog.Title className="me-3 min-w-0 flex-1 text-heading-h4 leading-[normal]">
+          <Crossfade resize swapKey={textKey(title)}>
+            {title}
+          </Crossfade>
+        </BaseDialog.Title>
+        <BaseDialog.Close
+          ref={closeRef}
+          aria-label={closeLabel}
           className={cn(
-            'relative flex w-105 max-w-full flex-col rounded-xl bg-surface-raised p-6',
-            'text-text shadow-elevation-6 outline-hidden wrap-break-word motion-dialog',
-            'starting:opacity-0 starting:[transform:translateY(8px)_scale(0.96)]',
-            'motion-reduce:starting:[transform:none]',
-            className,
+            // 18px to the eye, 32px to the pointer.
+            'relative grid size-4.5 shrink-0 cursor-pointer place-items-center rounded-full',
+            'text-text-muted outline-hidden motion-state after:absolute after:-inset-[7px]',
+            'hover:text-text focus-visible:shadow-focus-accent',
           )}
         >
-          {finalFocus === false ? null : <FocusRescue opener={opener} />}
-          <div ref={focusKeeper} className="flex items-center">
-            <Presence present={type === 'danger' && has(icon)}>
-              <span
-                aria-hidden
-                className={cn(
-                  'me-3 grid size-10 shrink-0 place-items-center rounded-full bg-danger-soft text-danger',
-                  'motion-collapse-x [&_svg]:size-5',
-                  // It keeps its size while it fades, under reduced motion.
-                  'motion-reduce:data-starting-style:me-3 motion-reduce:data-starting-style:w-10',
-                  'motion-reduce:data-ending-style:me-3 motion-reduce:data-ending-style:w-10',
-                )}
-                style={{ '--collapse-gap': '0px' } as CSSProperties}
-              >
-                {icon}
-              </span>
-            </Presence>
-            <BaseDialog.Title className="me-3 min-w-0 flex-1 text-heading-h4 leading-[normal]">
-              <Crossfade resize swapKey={textKey(title)}>
-                {title}
+          <X aria-hidden className="size-4.5" />
+        </BaseDialog.Close>
+      </div>
+      {/* The 16px above each part is inside it, so it opens and closes with it.
+          Each part eases by itself, or one would be measured mid-way through
+          the change of another. */}
+      <EaseHeight>
+        <Presence present={hasDescription}>
+          <div ref={descriptionRef} className="pt-4 motion-fade">
+            <BaseDialog.Description className="text-body-md leading-[normal] text-text-muted">
+              <Crossfade resize swapKey={textKey(description)}>
+                {description}
               </Crossfade>
-            </BaseDialog.Title>
-            <BaseDialog.Close
-              ref={closeRef}
-              aria-label={closeLabel}
-              className={cn(
-                // 18px to the eye, 32px to the pointer.
-                'relative grid size-4.5 shrink-0 cursor-pointer place-items-center rounded-full',
-                'text-text-muted outline-hidden motion-state after:absolute after:-inset-[7px]',
-                'hover:text-text focus-visible:shadow-focus-accent',
-              )}
-            >
-              <X aria-hidden className="size-4.5" />
-            </BaseDialog.Close>
+            </BaseDialog.Description>
           </div>
-          {/* The 16px above each part is inside it, so it opens and closes with it.
-              Each part eases by itself, or one would be measured mid-way through
-              the change of another. */}
-          <EaseHeight>
-            <Presence present={hasDescription}>
-              <div ref={descriptionRef} className="pt-4 motion-fade">
-                <BaseDialog.Description className="text-body-md leading-[normal] text-text-muted">
-                  <Crossfade resize swapKey={textKey(description)}>
-                    {description}
-                  </Crossfade>
-                </BaseDialog.Description>
-              </div>
-            </Presence>
-          </EaseHeight>
-          <EaseHeight>
-            <Presence present={hasBody}>
-              <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
-                {children}
-              </div>
-            </Presence>
-          </EaseHeight>
-          <EaseHeight>
-            <Presence present={hasActions}>
-              <div
-                ref={actionsRef}
-                className="relative flex flex-wrap justify-end gap-2 pt-4 motion-fade"
-              >
-                {actions}
-              </div>
-            </Presence>
-          </EaseHeight>
-        </BaseDialog.Popup>
-      </BaseDialog.Viewport>
-    </BaseDialog.Portal>
+        </Presence>
+      </EaseHeight>
+      <EaseHeight>
+        <Presence present={hasBody}>
+          <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
+            {children}
+          </div>
+        </Presence>
+      </EaseHeight>
+      <EaseHeight>
+        <Presence present={hasActions}>
+          <div
+            ref={actionsRef}
+            className="relative flex flex-wrap justify-end gap-2 pt-4 motion-fade"
+          >
+            {actions}
+          </div>
+        </Presence>
+      </EaseHeight>
+    </DialogSurface>
   );
 }
