@@ -48,6 +48,21 @@ describe('Presence', () => {
     await waitFor(() => expect(screen.queryByText('Saved')).not.toBeInTheDocument());
   });
 
+  it('runs the cleanup a ref of the child returns, and hands it no null', async () => {
+    const cleanup = vi.fn();
+    const ref = vi.fn(() => cleanup);
+    const tree = (present: boolean) => (
+      <Presence present={present}>
+        <p ref={ref}>Saved</p>
+      </Presence>
+    );
+    const { rerender } = render(tree(true));
+    rerender(tree(false));
+    await waitFor(() => expect(screen.queryByText('Saved')).not.toBeInTheDocument());
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(ref).toHaveBeenCalledOnce();
+  });
+
   it('cancels the exit when it becomes present again', async () => {
     const finish = fakeTransition();
     const { rerender } = render(<Note present text="Saved" />);
