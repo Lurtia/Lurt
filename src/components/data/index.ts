@@ -5,6 +5,7 @@ export * from './card';
 export * from './chat-composer';
 export * from './collapsible';
 export * from './divider';
+export * from './filter-bar';
 export * from './keyboard-key';
 export * from './scroll-area';
 export * from './sortable-list';
