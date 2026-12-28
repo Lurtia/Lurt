@@ -300,6 +300,22 @@ describe('Button announcing that it is loading', () => {
     expect(screen.getByRole('dialog')).toContainElement(screen.getByRole('status'));
     wait(5000);
   });
+
+  // Tailwind's space-* and divide-* style every child but the last.
+  it('leaves the last child of the dialog last', () => {
+    vi.useFakeTimers();
+    const dialog = (loading: boolean) => (
+      <div role="dialog" aria-label="Edit">
+        <p>Name</p>
+        <Button loading={loading}>Save</Button>
+      </div>
+    );
+    const { rerender } = render(dialog(false));
+    const last = screen.getByRole('button');
+    rerender(dialog(true));
+    expect(screen.getByRole('dialog').lastElementChild).toBe(last);
+    wait(5000);
+  });
 });
 
 describe('Button edge cases', () => {
