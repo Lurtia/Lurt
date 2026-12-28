@@ -2,11 +2,13 @@
 
 import { Toggle as BaseToggle } from '@base-ui/react/toggle';
 import { Check } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { swapKey } from '../../feedback/alert/swap-key';
+import { ToggleGroupContext } from '../../forms/toggle/toggle-group-context';
 import { CrossFade } from '../internal/cross-fade';
+import { useListKey } from '../internal/list-motion';
 import { choiceChipVariants } from './tag-variants';
 
 export type ChoiceChipSize = 'sm' | 'md';
@@ -25,13 +27,20 @@ const checkSize: Record<ChoiceChipSize, { slot: string; icon: string }> = {
 };
 
 /**
- * A small on/off filter: a toggle button, selected when `pressed`. Inside a Base
- * UI `ToggleGroup`, give each a `value`.
+ * A small on/off filter: a toggle button, selected when `pressed`. In a
+ * `ToggleGroup` of `type="separate"`, give each a `value`; a chip that joins or
+ * leaves the group unfolds or folds away. A wrapping group whose chips come and
+ * go should also `render={<TagGroup />}`, so that none jumps between lines.
  */
 export function ChoiceChip({ className, size = 'sm', children, ...props }: ChoiceChipProps) {
+  // The library's group animates the children that carry their list key.
+  const group = useContext(ToggleGroupContext);
+  const listKey = useListKey();
+
   return (
     <BaseToggle
       data-slot="choice-chip"
+      data-list-key={group ? listKey : undefined}
       {...props}
       className={cn(choiceChipVariants({ size }), className)}
     >

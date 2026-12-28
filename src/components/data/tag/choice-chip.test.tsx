@@ -1,10 +1,11 @@
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { ToggleGroup as LurtToggleGroup } from '../../forms/toggle';
 import { ChoiceChip } from './choice-chip';
 import * as stories from './choice-chip.stories';
 import { TagGroup } from './tag-group';
@@ -102,5 +103,24 @@ describe('ChoiceChip', () => {
     await user.keyboard(' ');
     expect(onValueChange.mock.lastCall![0]).toEqual(['sales']);
     await expectNoA11yViolations();
+  });
+
+  it('leaves a ToggleGroup only after folding away, and hands focus on', async () => {
+    const user = userEvent.setup();
+    const list = (teams: string[]) => (
+      <LurtToggleGroup type="separate" aria-label="Teams">
+        {teams.map((team) => (
+          <ChoiceChip key={team} value={team}>
+            {team}
+          </ChoiceChip>
+        ))}
+      </LurtToggleGroup>
+    );
+    const { rerender } = render(list(['Design', 'Sales']));
+    await user.tab();
+    expect(chip('Design')).toHaveFocus();
+    rerender(list(['Sales']));
+    expect(chip('Sales')).toHaveFocus();
+    await waitFor(() => expect(screen.queryByText('Design')).not.toBeInTheDocument());
   });
 });

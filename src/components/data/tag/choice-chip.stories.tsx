@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { useState } from 'react';
 
 import { pseudoStates, StateMatrix } from '../../../stories/state-matrix';
+import { Button } from '../../forms/button';
+import { ToggleGroup } from '../../forms/toggle';
 import { ChoiceChip, type ChoiceChipSize } from './choice-chip';
 import { TagGroup } from './tag-group';
 
@@ -59,21 +60,31 @@ export const Filters: Story = {
   ),
 };
 
-/** In a Base UI `ToggleGroup` the chips are one Tab stop, moved in with arrows. */
+/**
+ * In a `ToggleGroup` the chips are one Tab stop, moved in with arrows. Rendered
+ * as a `TagGroup`, a chip that changes line glides there.
+ */
 export const InToggleGroup: Story = {
   render: function Render() {
     const [value, setValue] = useState<string[]>(['Design']);
+    const [list, setList] = useState(teams.slice(1));
+    const toggle = () =>
+      setList(teams.slice(1).filter((t) => list.includes(t) !== (t === 'Engineering')));
     return (
-      <div className="flex w-90 max-w-full flex-col gap-4 rounded-xl bg-surface p-6">
+      <div className="flex w-90 max-w-full flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Button variant="secondary" onClick={toggle}>
+          Toggle Engineering
+        </Button>
         <ToggleGroup
+          type="separate"
           multiple
           value={value}
           onValueChange={setValue}
           aria-label="Teams"
           render={<TagGroup className="gap-2" />}
         >
-          {teams.slice(1).map((team) => (
-            <ChoiceChip key={team} value={team}>
+          {list.map((team) => (
+            <ChoiceChip key={team} value={team} data-testid={team}>
               {team}
             </ChoiceChip>
           ))}

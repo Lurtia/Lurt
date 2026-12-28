@@ -322,6 +322,18 @@ test.describe('in a toggle group', () => {
     await page.keyboard.press('Space');
     await expect(page.getByText('2 selected')).toBeVisible();
   });
+
+  test('a chip leaves and joins the group smoothly', async ({ page }) => {
+    await openStory(page, 'data-choice-chip--in-toggle-group');
+    await settle(page);
+    const names = ['Design', 'Marketing', 'Sales'];
+    const targets = Object.fromEntries(names.map((name) => [name, id(name)]));
+    const toggle = page.getByRole('button', { name: 'Toggle Engineering' });
+    for (const count of [4, 5]) {
+      await smooth(page, targets, () => toggle.click());
+      await expect(page.locator('[data-slot=choice-chip]')).toHaveCount(count);
+    }
+  });
 });
 
 test.describe('focus and targets', () => {
