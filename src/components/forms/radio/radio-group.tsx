@@ -1,7 +1,14 @@
 'use client';
 
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
@@ -56,7 +63,12 @@ export function RadioGroup<Value = string>({
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
 
   // Base UI does not follow a form reset, so the uncontrolled value lives here.
-  const [initial] = useState(() => defaultValue);
+  // A reset goes back to the default of the last render, as native radios do:
+  // after a form action of React that is what has just been saved.
+  const latest = useRef(defaultValue);
+  useLayoutEffect(() => {
+    latest.current = defaultValue;
+  });
   const [ownValue, setOwnValue] = useState(() => defaultValue);
   const current = value !== undefined ? value : ownValue;
 
@@ -72,7 +84,7 @@ export function RadioGroup<Value = string>({
           (input) => input.form === event.target,
         );
         if (inputs.length === 0) return;
-        flushSync(() => setOwnValue(() => initial));
+        flushSync(() => setOwnValue(() => latest.current));
         // The reset unchecks them even where the value stays.
         for (const input of inputs) {
           input.checked = input.previousElementSibling?.getAttribute('aria-checked') === 'true';
@@ -81,7 +93,7 @@ export function RadioGroup<Value = string>({
     };
     scope.addEventListener('reset', onReset, true);
     return () => scope.removeEventListener('reset', onReset, true);
-  }, [initial]);
+  }, []);
 
   return (
     <BaseRadioGroup
