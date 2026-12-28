@@ -99,6 +99,79 @@ export const PanelHeights: Story = {
   ),
 };
 
+function Rows() {
+  const [count, setCount] = useState(1);
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {Array.from({ length: count }, (_, index) => (
+        <p key={index}>Row {index + 1}</p>
+      ))}
+      <button type="button" className="underline" onClick={() => setCount(count + 4)}>
+        More rows
+      </button>
+      <button type="button" className="underline" onClick={() => setCount(1)}>
+        Fewer rows
+      </button>
+    </div>
+  );
+}
+
+const report = (
+  <>
+    <TabsPanel value="Rows">
+      <Rows />
+    </TabsPanel>
+    <TabsPanel value="About">About this report.</TabsPanel>
+  </>
+);
+
+/** The height eases when what a panel holds changes, with a card around the panels too. */
+export const ChangingContent: Story = {
+  render: () => (
+    <div className="flex w-96 max-w-full flex-col gap-8">
+      {[false, true].map((card) => (
+        <div key={String(card)} data-testid={card ? 'in-card' : 'plain'}>
+          <Tabs defaultValue="Rows">
+            <TabsList aria-label={card ? 'Report in a card' : 'Report'}>
+              <Tab value="Rows">Rows</Tab>
+              <Tab value="About">About</Tab>
+            </TabsList>
+            {card ? <div className="w-full rounded-xl bg-surface p-6">{report}</div> : report}
+          </Tabs>
+          <p className="pt-4 text-label-md">Below the tabs</p>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+function ArrangedTabs() {
+  const [files, setFiles] = useState(['One', 'Two', 'Three']);
+  const [value, setValue] = useState('One');
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Tabs value={value} onValueChange={(next) => setValue(String(next))}>
+        <TabsList aria-label="Arranged">
+          {files.map((name) => (
+            <Tab key={name} value={name}>
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
+      </Tabs>
+      <button type="button" className="underline" onClick={() => setFiles([...files].reverse())}>
+        Reverse the order
+      </button>
+      <button type="button" className="underline" onClick={() => setValue(value ? '' : 'Two')}>
+        {value ? 'Clear the selection' : 'Select two'}
+      </button>
+    </div>
+  );
+}
+
+/** Tabs put in another order slide, and the indicator fades when nothing is selected. */
+export const Arranged: Story = { render: () => <ArrangedTabs /> };
+
 /** A list that does not fit scrolls inside itself, and the selected tab comes into view. */
 export const LongList: Story = {
   args: { defaultValue: 'Integrations' },
