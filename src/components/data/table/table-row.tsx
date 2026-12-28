@@ -10,17 +10,11 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { controls } from '../internal/controls';
 import { CrossFade } from '../internal/cross-fade';
 import { useListExiting, useListKey } from '../internal/list-motion';
 import { StackedRowContext, TableContext, TableSectionContext } from './table-context';
 import { RowCheckbox, SelectAllCheckbox, useSelectableRow } from './table-selection';
-
-// Clicks on these are theirs, not the row's.
-const controls = [
-  'a, button, input, label, select, textarea, summary, [contenteditable="true"]',
-  '[role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"]',
-  '[role="combobox"], [role="slider"], [role="tab"], [role^="menuitem"]',
-].join(', ');
 
 export interface TableRowProps extends ComponentProps<'div'> {
   /** The row's key in `selectedKeys`. */
