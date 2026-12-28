@@ -519,6 +519,26 @@ test.describe('touch', () => {
 });
 
 test.describe('typed', () => {
+  test('keeps only the keys it takes from the browser', async ({ page }) => {
+    await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
+    await hour(page).focus();
+    await page.evaluate(() => {
+      const kept: string[] = [];
+      window.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented) kept.push(event.key);
+      });
+      Object.assign(window, { kept });
+    });
+    for (const key of ['F1', 'F5', 'F12', 'ContextMenu', 'x', 'ArrowUp']) {
+      await page.keyboard.press(key);
+    }
+    expect(await page.evaluate(() => (window as unknown as { kept: string[] }).kept)).toEqual([
+      'x',
+      'ArrowUp',
+    ]);
+    await expect(hour(page)).toHaveValue('15');
+  });
+
   test('cross-fades its digits and the box that is active', async ({ page }) => {
     await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
     await hour(page).focus();
