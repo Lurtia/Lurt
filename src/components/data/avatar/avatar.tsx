@@ -147,7 +147,9 @@ export function Avatar({
           {...imageProps}
           src={src}
           alt=""
-          className="motion-fade size-full rounded-full object-cover"
+          // With `keepMounted` it is there before it has loaded: unseen until then,
+          // or what has arrived of it would show and then fade in from nothing.
+          className="motion-fade size-full rounded-full object-cover data-error:opacity-0 data-loading:opacity-0"
           onLoadingStatusChange={(next) => {
             if (!picture) return;
             if (next === 'loaded') setLoaded((list) => [...list, picture]);

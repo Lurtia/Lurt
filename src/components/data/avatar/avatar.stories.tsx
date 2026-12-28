@@ -161,6 +161,31 @@ export const Motion: Story = {
   },
 };
 
+/**
+ * `keepMounted` puts the picture in the page before it has loaded, which lazy
+ * loading needs. It is not seen until it has.
+ */
+export const Lazy: Story = {
+  render: function Render() {
+    const [shown, setShown] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Avatar
+          data-testid="lazy"
+          size="2xl"
+          initials="AK"
+          // The tests answer this address, slowly. Nothing else does.
+          src={shown ? 'lazy-picture.svg' : undefined}
+          imageProps={{ keepMounted: true, loading: 'lazy' }}
+        />
+        <Button variant="secondary" onClick={() => setShown(!shown)}>
+          Toggle picture
+        </Button>
+      </div>
+    );
+  },
+};
+
 /** Missing, empty and too much: what a list of real people brings. */
 export const Content: Story = {
   render: () => (

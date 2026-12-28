@@ -138,6 +138,14 @@ describe('Avatar', () => {
     expect(container.querySelectorAll('[data-layer]')).toHaveLength(1);
   });
 
+  it('does not show a kept picture before it has loaded', () => {
+    const { container } = render(<Avatar src="/anna.png" imageProps={{ keepMounted: true }} />);
+    expect(container.querySelector('img')).toHaveClass(
+      'data-loading:opacity-0',
+      'data-error:opacity-0',
+    );
+  });
+
   it('shows the icon for empty initials', () => {
     const { container } = render(<Avatar initials="" data-testid="avatar" />);
     expect(container.querySelector('.lucide-user')).toBeInTheDocument();

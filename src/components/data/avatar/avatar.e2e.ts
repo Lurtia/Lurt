@@ -274,6 +274,28 @@ test('new content fades over the old', async ({ page }) => {
   );
 });
 
+test('a kept picture is not seen before it has loaded', async ({ page }) => {
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/lazy-picture.svg', async (route) => {
+    await asked;
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#7a9e7e"/></svg>',
+    });
+  });
+  await openStory(page, 'data-avatar--lazy');
+  await press(page, 'Toggle picture');
+  const picture = page.getByTestId('lazy').locator('img');
+  await expect(picture).toHaveAttribute('data-loading');
+  await expect(picture).toHaveCSS('opacity', '0');
+  await record(page, { picture: '[data-testid=lazy] img' }, async () => {
+    answer();
+    await expect(picture).not.toHaveAttribute('data-loading');
+  });
+  await expect(picture).toHaveCSS('opacity', '1');
+});
+
 test('a count reads left to right in a right-to-left row', async ({ page }) => {
   await openStory(page, 'data-avatar--examples', { dir: 'rtl' });
   // Where the plus is drawn, against the digit.
