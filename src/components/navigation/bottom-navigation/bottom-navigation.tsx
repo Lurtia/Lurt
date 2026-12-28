@@ -18,6 +18,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { Presence } from '../../../lib/presence';
 import { Destinations, destinationToFocus } from './destinations';
 import { usePill } from './use-pill';
@@ -363,8 +364,15 @@ export type BottomNavigationActionProps = Omit<BaseButton.Props, 'className'> & 
   className?: string;
 } & ({ 'aria-label': string } | { 'aria-labelledby': string });
 
-/** The one main action beside the bar, with a 24px icon. */
-export function BottomNavigationAction({ className, ...props }: BottomNavigationActionProps) {
+/**
+ * The one main action beside the bar, with a 24px icon. When its name changes,
+ * as from one screen to the next, the old icon fades into the new one.
+ */
+export function BottomNavigationAction({
+  className,
+  children,
+  ...props
+}: BottomNavigationActionProps) {
   const { shape } = useContext(BottomNavigationContext);
   return (
     <BaseButton
@@ -378,6 +386,10 @@ export function BottomNavigationAction({ className, ...props }: BottomNavigation
         shape === 'full' ? 'size-15 rounded-full' : 'h-15 w-19 rounded-[20px]',
         className,
       )}
-    />
+    >
+      <Crossfade swapKey={props['aria-label'] ?? props['aria-labelledby'] ?? ''}>
+        {children}
+      </Crossfade>
+    </BaseButton>
   );
 }
