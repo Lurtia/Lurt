@@ -15,6 +15,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
+import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import { DialogSurface, firstFieldIn, has, textKey } from './dialog-surface';
 import { EaseHeight } from './ease-height';
 import { useFocusKeeper } from './focus-rescue';
@@ -98,6 +99,12 @@ export interface ModalContentProps extends Omit<BaseDialog.Popup.Props, 'classNa
   closeLabel?: string;
   /** Where the dialog is portalled to. @default document.body */
   container?: BaseDialog.Portal.Props['container'];
+  /**
+   * On a screen narrower than 40rem, a sheet from the bottom edge, as wide as
+   * the screen.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
 }
 
 /** The content of the dialog, its backdrop included. */
@@ -111,10 +118,12 @@ export function ModalContent({
   container,
   initialFocus,
   finalFocus,
+  sheetOnPhones,
   children,
   ...props
 }: ModalContentProps) {
   const { type, opener } = useContext(ModalContext);
+  const sheet = useSheetOnPhones(sheetOnPhones);
   const closeRef = useRef<HTMLButtonElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -147,6 +156,7 @@ export function ModalContent({
       finalFocus={finalFocus}
       container={container}
       opener={opener}
+      sheet={sheet}
       className={cn('w-105', className)}
     >
       <div ref={focusKeeper} className="flex items-center">

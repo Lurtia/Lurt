@@ -17,6 +17,7 @@ import { FocusRescue } from '../modal/focus-rescue';
 import type { OverlayPlacement } from '../types';
 import { foldRows } from './fold-rows';
 import { ContextRequestContext, MenuKindContext } from './menu-context';
+import { sheetBackdrop, useSheetOnPhones } from '../sheet/sheet-on-phones';
 
 /** `danger` marks a destructive action. */
 export type MenuItemVariant = 'default' | 'danger';
@@ -137,6 +138,12 @@ export interface MenuContentProps extends Omit<BaseMenu.Popup.Props, 'className'
   alignOffset?: number;
   /** Where the popup is portalled to. */
   container?: BaseMenu.Portal.Props['container'];
+  /**
+   * On a screen narrower than 40rem, a sheet from the bottom edge over a dimmed
+   * page, instead of a menu by the trigger. A submenu stays a popup, by its item.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
 }
 
 // Figma puts 8px between a menu and its button, and between a menu and its
@@ -164,10 +171,13 @@ export function MenuContent({
   onContextMenu,
   onFocus,
   finalFocus,
+  sheetOnPhones,
   children,
   ...props
 }: MenuContentProps) {
   const kind = useContext(MenuKindContext);
+  const inSheet = useSheetOnPhones(sheetOnPhones);
+  const sheet = inSheet && kind !== 'submenu';
   const request = useContext(ContextRequestContext);
   // Once its content changes, an open menu stays where it is: a shorter one
   // would otherwise jump back to the side it first had no room on.
@@ -202,6 +212,7 @@ export function MenuContent({
   );
   return (
     <BaseMenu.Portal container={container}>
+      {sheet ? <BaseMenu.Backdrop className={sheetBackdrop} /> : null}
       <BaseMenu.Positioner
         ref={positioner}
         // Held in place, it must follow its own size frame by frame.
@@ -209,6 +220,7 @@ export function MenuContent({
           // Its anchor scrolled out of sight: what is left of it stays out of the way.
           'z-modal outline-none data-anchor-hidden:pointer-events-none',
           kind === 'context' && !held && 'motion-glide',
+          sheet && 'sheet-positioner',
         )}
         side={held?.side ?? placement}
         align={held?.align ?? align}
@@ -239,6 +251,7 @@ export function MenuContent({
             'rounded-[28px] bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
             'in-data-anchor-hidden:pointer-events-none in-data-anchor-hidden:opacity-0',
             kind === 'submenu' ? 'w-58' : 'w-62',
+            sheet && 'sheet-popup',
             className,
           )}
         >

@@ -22,6 +22,7 @@ import { flushSync } from 'react-dom';
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
+import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
@@ -94,6 +95,7 @@ export function DateField({
   onKeyDown,
   ...props
 }: DateFieldProps) {
+  const sheet = useSheetOnPhones(undefined);
   const field = useContext(InField);
   const input = useRef<HTMLInputElement | null>(null);
   // The browser turns only the input off: a press beside it would still open.
@@ -309,7 +311,8 @@ export function DateField({
         placement="bottom"
         arrow={false}
         anchor={control}
-        className={popupClassName}
+        // A calendar is narrower than the sheet a phone may show it in.
+        className={cn(popupClassName, sheet && 'max-sm:items-center')}
         initialFocus={() => (entered ? (dayInFocus() ?? true) : false)}
         finalFocus={(closedBy) => {
           // Focus that is in the field already, or gone elsewhere, stays there.

@@ -17,6 +17,7 @@ import { flushSync } from 'react-dom';
 import { cn } from '../../../lib/cn';
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../../overlays/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
+import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Button } from '../button';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
@@ -207,6 +208,8 @@ export function TimeField({
   const locked = disabled || inField?.disabled || readOnly;
   const shown = open && !locked;
   const sheet = popup === 'sheet';
+  // The popover by the field is a sheet too under a `SheetOnPhonesProvider`.
+  const onPhones = useSheetOnPhones(undefined);
   const show = () => {
     if (locked) return;
     opener.current = input.current;
@@ -383,7 +386,7 @@ export function TimeField({
         aria-label={typeof title === 'string' ? title : labels.choose}
         finalFocus={opener}
         container={container}
-        className="w-auto gap-0 rounded-xl p-0 shadow-soft-4"
+        className={cn('w-auto gap-0 rounded-xl p-0 shadow-soft-4', onPhones && 'max-sm:items-center')}
       >
         {panel(panelWidths[type])}
       </PopoverContent>

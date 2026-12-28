@@ -14,6 +14,11 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import {
+  sheetBackdrop,
+  useKeyboardInset,
+  useSheetOnPhones,
+} from '../../overlays/sheet/sheet-on-phones';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { InField } from '../field/in-field';
@@ -58,6 +63,12 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   className?: string;
   /** Goes on the menu. */
   popupClassName?: string;
+  /**
+   * On a screen narrower than 40rem, the options come up as a sheet from the
+   * bottom edge over a dimmed page.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
   /** The trigger button. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -195,6 +206,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   loadingLabel,
   className,
   popupClassName,
+  sheetOnPhones,
   ref,
   // Base UI's Select.Root.
   actionsRef,
@@ -228,6 +240,8 @@ export function Select<Multiple extends boolean | undefined = false>({
   const look = useContext(SelectLookContext);
   const busy = useFieldLoading(loadingProp, loadingLabel);
   const [query, setQuery] = useState('');
+  const sheet = useSheetOnPhones(sheetOnPhones);
+  const aboveKeyboard = useKeyboardInset(sheet);
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
@@ -347,9 +361,14 @@ export function Select<Multiple extends boolean | undefined = false>({
         {look ? null : <LoadingLine loading={busy.loading} label={busy.loadingLabel} />}
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
+        {sheet ? <BaseSelect.Backdrop className={sheetBackdrop} /> : null}
         <BaseSelect.Positioner
+          ref={aboveKeyboard}
           // Its field scrolled out of sight: what is left of it stays out of the way.
-          className="z-modal data-anchor-hidden:pointer-events-none"
+          className={cn(
+            'z-modal data-anchor-hidden:pointer-events-none',
+            sheet && 'sheet-positioner',
+          )}
           sideOffset={8}
           align="center"
           alignItemWithTrigger={false}
@@ -359,6 +378,7 @@ export function Select<Multiple extends boolean | undefined = false>({
             className={cn(
               fieldMenu,
               'gap-1 shadow-elevation-4',
+              sheet && 'sheet-popup',
               popupClassName,
             )}
           >
