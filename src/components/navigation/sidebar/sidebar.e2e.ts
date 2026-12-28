@@ -7,6 +7,7 @@ import {
   expectFocusVisible,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
+  expectOutlineOnFocusAlone,
   expectSmooth,
   expectTargetSize,
   openStory,
@@ -617,6 +618,15 @@ test.describe('forced colours', () => {
     await settle(page);
     const edge = await team.evaluate((element) => getComputedStyle(element, '::after').borderStyle);
     expect(edge).toBe('solid');
+  });
+
+  test('draws an outline on a row or the search pill on focus alone', async ({ page }) => {
+    await openStory(page, playground);
+    await expect(item(page, 'Home')).toHaveCSS('outline-style', 'none');
+    for (const control of [page.getByRole('button', { name: 'Search' }), item(page, 'Settings')]) {
+      await expectOutlineOnFocusAlone(control, () => tabTo(page, control));
+      await expectFocusVisible(control);
+    }
   });
 });
 

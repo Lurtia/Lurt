@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode, useState } from 'react';
+import { createRef, StrictMode, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Presence } from '../../../lib/presence';
@@ -197,6 +197,105 @@ describe('EmptyState', () => {
     for (const title of ['Two', 'Three', 'Two', 'One', 'Four']) rerender(view(title));
     await waitFor(() => expect(screen.getAllByRole('heading')).toHaveLength(1));
     expect(screen.getByRole('heading')).toHaveTextContent('Four');
+  });
+
+  // A new layer is how the new words fade in over the old ones.
+  it('cross-fades new words also when they come with elements', () => {
+    const view = (query: string) => (
+      <EmptyState
+        title={[query, ' not found']}
+        description={
+          <>
+            No match for <strong data-testid="query">{query}</strong>.
+          </>
+        }
+      />
+    );
+    const { rerender } = render(view('roadmap'));
+    const first = screen.getByTestId('query');
+    rerender(view('roadmap'));
+    expect(screen.getByTestId('query')).toBe(first);
+    rerender(view('budget'));
+    const shown = screen.getAllByTestId('query').filter((node) => !node.closest('[inert]'));
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).not.toBe(first);
+    expect(screen.getByRole('heading', { name: 'budget not found' })).toBeInTheDocument();
+  });
+
+  it('keeps its icon until it is another one', () => {
+    const First = () => <svg data-testid="first" />;
+    const Second = () => <svg data-testid="second" />;
+    const view = (icon: ReactNode) => <EmptyState title="Title" icon={icon} />;
+    const { rerender } = render(view(<First />));
+    const shown = screen.getByTestId('first');
+    rerender(view(<First />));
+    expect(screen.getByTestId('first')).toBe(shown);
+    rerender(view(<Second />));
+    expect(screen.getByTestId('second').closest('[inert]')).toBeNull();
+    expect(screen.queryByTestId('first')?.closest('[inert]')).not.toBeNull();
+  });
+
+  it('cross-fades another action, not new props of the same one', () => {
+    const view = (key: string, label: string) => (
+      <EmptyState title="Title" action={<button key={key}>{label}</button>} />
+    );
+    const { rerender } = render(view('add', 'Add'));
+    const first = screen.getByRole('button', { name: 'Add' });
+    rerender(view('add', 'Adding'));
+    expect(screen.getByRole('button', { name: 'Adding' })).toBe(first);
+    rerender(view('clear', 'Clear'));
+    const second = screen.getByRole('button', { name: 'Clear' });
+    expect(second).not.toBe(first);
+    expect(second.closest('[inert]')).toBeNull();
+  });
+
+  it('cross-fades one element of your own for another', () => {
+    const view = (content: ReactNode) => <EmptyState title="Title">{content}</EmptyState>;
+    const { rerender } = render(view(<p>Recent</p>));
+    const first = screen.getByText('Recent');
+    rerender(view(<p>Recently</p>));
+    expect(screen.getByText('Recently')).toBe(first);
+    rerender(view(<div>Archived</div>));
+    expect(screen.getByText('Archived').closest('[inert]')).toBeNull();
+    expect(screen.queryByText('Recently')?.closest('[inert]')).not.toBeNull();
+  });
+
+  it('leaves your own content in place when more joins it', async () => {
+    const view = (error: boolean) => (
+      <EmptyState title="Title">
+        <input aria-label="Name" />
+        {error && <p>Taken</p>}
+      </EmptyState>
+    );
+    const { rerender } = render(view(false));
+    await userEvent.type(screen.getByRole('textbox'), 'Lurt');
+    rerender(view(true));
+    expect(screen.getByRole('textbox')).toHaveValue('Lurt');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('stays focusable while the window is away', async () => {
+    function Once() {
+      const [done, setDone] = useState(false);
+      return (
+        <>
+          <EmptyState
+            data-testid="empty"
+            title="Title"
+            action={done ? null : <button onClick={() => setDone(true)}>Once</button>}
+          />
+          <button>Next</button>
+        </>
+      );
+    }
+    render(<Once />);
+    await userEvent.click(screen.getByRole('button', { name: 'Once' }));
+    const root = screen.getByTestId('empty');
+    // What a browser sends when its window loses focus: the element keeps it.
+    fireEvent.blur(root);
+    expect(root).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(root).not.toHaveAttribute('tabindex');
   });
 
   it('forwards its ref and the props of a div', async () => {

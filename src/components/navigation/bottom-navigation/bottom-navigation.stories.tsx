@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Bell, Folder, House, Plus, User } from 'lucide-react';
+import { Bell, Check, Folder, House, Plus, User } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '../../forms/button';
@@ -213,6 +213,42 @@ export const LongContent: Story = {
   ),
 };
 
+/**
+ * Destinations that come and go, as a role or a setting might have it: at
+ * either end, in the middle and the current one.
+ */
+export const ItemsComingAndGoing: Story = {
+  args: { defaultValue: undefined },
+  render: function Render(args) {
+    const [value, setValue] = useState('Home');
+    const [names, setNames] = useState(['Home', 'Alerts']);
+    const toggle = (name: string) =>
+      setNames((shown) =>
+        places.filter((place) => (place === name) !== shown.includes(place)),
+      );
+    return (
+      <div className="flex w-90 max-w-full flex-col items-start gap-4">
+        <div className="flex flex-wrap gap-2">
+          {places.map((name) => (
+            <Button key={name} size="sm" variant="outline" onClick={() => toggle(name)}>
+              Toggle {name}
+            </Button>
+          ))}
+        </div>
+        <BottomNavigation {...args} value={value} onValueChange={setValue}>
+          {destinations
+            .filter(({ name }) => names.includes(name))
+            .map(({ name, icon }) => (
+              <BottomNavigationItem key={name} data-name={name} icon={icon}>
+                {name}
+              </BottomNavigationItem>
+            ))}
+        </BottomNavigation>
+      </div>
+    );
+  },
+};
+
 /** With `href` the destinations are links. */
 export const Links: Story = {
   render: () => (
@@ -245,7 +281,7 @@ export const DisabledAction: Story = {
   ),
 };
 
-/** The action joins the bar on some screens and leaves on others. */
+/** The action joins the bar, changes and leaves from screen to screen. */
 export const ActionComingAndGoing: Story = {
   render: function Render() {
     const [value, setValue] = useState('Home');
@@ -254,7 +290,15 @@ export const ActionComingAndGoing: Story = {
         value={value}
         onValueChange={setValue}
         count={3}
-        action={value === 'Projects' ? action : undefined}
+        action={
+          value === 'Projects' ? (
+            action
+          ) : value === 'Alerts' ? (
+            <BottomNavigationAction aria-label="Mark all read">
+              <Check />
+            </BottomNavigationAction>
+          ) : undefined
+        }
       />
     );
   },

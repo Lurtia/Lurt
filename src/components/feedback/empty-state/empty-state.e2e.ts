@@ -32,7 +32,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const turning: AnalyzeOptions = { ignore: ['jitter', 'backward', 'overshoot'] };
 
 // The content of one type, old or new, found by its icon.
-const layer = (icon: string) => `${root} > div > div:has(svg.lucide-${icon})`;
+const layer = (icon: string) => `${root} > div > div > div:has(svg.lucide-${icon})`;
 const layers = {
   data: layer('folder'),
   error: layer('triangle-exclamation-point'),
@@ -49,9 +49,27 @@ const partOf = {
   icon: part('> div > [aria-hidden]'),
   title: part('h3'),
   description: part('> div.text-text-muted'),
-  children: part('> div > .bg-row'),
-  action: part('> div > div > button'),
+  children: part('.bg-row'),
+  action: part('button'),
 };
+
+// Counts the layers that fade, by the part they are in.
+const watchFades = (page: Page) =>
+  page.evaluate(() => {
+    const faded = { title: 0, description: 0, icon: 0, children: 0, action: 0 };
+    Object.assign(window, { faded });
+    document.addEventListener('transitionrun', (event) => {
+      const target = event.target as Element;
+      if (event.propertyName !== 'opacity' || !target.matches('.motion-fade')) return;
+      if (target.closest('h3')) faded.title++;
+      else if (target.closest('[aria-hidden]')) faded.icon++;
+      else if (target.closest('.text-text-muted')) faded.description++;
+      else if (target.querySelector('button')) faded.action++;
+      else if (target.querySelector('.bg-row')) faded.children++;
+    });
+  });
+const fades = (page: Page) =>
+  page.evaluate(() => (window as unknown as { faded: Record<string, number> }).faded);
 
 test('is as high as drawn', async ({ page }) => {
   await openStory(page, story('variants'));
@@ -141,30 +159,49 @@ test('lays custom content between the description and the action', async ({ page
 });
 
 for (const slowDown of [1, 4]) {
-  test(`fades in and out, slowed ${slowDown} times`, async ({ page }) => {
+  test(`fades and takes its room with it, slowed ${slowDown} times`, async ({ page }) => {
     await openStory(page, story('appearing'));
-    const targets = { box: root };
+    const targets = { box: root, after: parts.after };
+    // At real speed, the last frame the box can be seen in is the first big step
+    // of its closing room: its height is read from what follows it.
+    const options: AnalyzeOptions = slowDown === 1 ? { properties: ['y', 'opacity'] } : {};
     for (const name of ['Add a project', 'Remove the project']) {
       await expectSmooth(
-        await recordMotion(page, {
-          targets,
-          slowDown,
-          action: () => button(page, name).click(),
-        }),
+        await recordMotion(page, { targets, slowDown, action: () => button(page, name).click() }),
+        options,
       );
     }
     await expect(emptyState(page)).toHaveCount(1);
   });
 }
 
+test('releases its room also without padding of its own', async ({ page }) => {
+  await openStory(page, story('appearing'));
+  await emptyState(page).evaluate((element) => element.classList.replace('p-8', 'p-0'));
+  await settle(page);
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { box: root, after: parts.after },
+      action: () => button(page, 'Add a project').click(),
+    }),
+  );
+});
+
 test('turns around halfway through leaving', async ({ page }) => {
   await openStory(page, story('appearing'));
   const action = async () => {
     await button(page, 'Add a project').click();
-    await page.waitForTimeout(120);
+    // Halfway by what is on screen: a sleep reaches another point on a busy machine.
+    await page.waitForFunction(
+      (selector) => Number(getComputedStyle(document.querySelector(selector)!).opacity) < 0.7,
+      root,
+    );
     await button(page, 'Remove the project').click();
   };
-  await expectSmooth(await recordMotion(page, { targets: { box: root }, action }), turning);
+  await expectSmooth(
+    await recordMotion(page, { targets: { box: root, after: parts.after }, action }),
+    turning,
+  );
   await expect(emptyState(page)).toHaveCSS('opacity', '1');
 });
 
@@ -245,23 +282,35 @@ test('cross-fades new text and eases to its height', async ({ page }) => {
   for (let step = 0; step < 2; step++) {
     await expectSmooth(await recordMotion(page, { targets: parts, action: change }));
   }
-  // The old line fades out while the new one fades in.
-  await page.evaluate(() => {
-    const faded: EventTarget[] = [];
-    Object.assign(window, { faded });
-    document.addEventListener('transitionrun', (event) => {
-      const target = event.target as Element;
-      if (event.propertyName === 'opacity' && target.closest('h3')) faded.push(target);
-    });
-  });
+  // The old line fades out while the new one fades in: the title, which is plain
+  // text, and the description, which has elements among its words.
+  await watchFades(page);
   await change();
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as { faded: unknown[] }).faded.length))
-    .toBe(2);
+    .poll(() => fades(page))
+    .toEqual({ title: 2, description: 2, icon: 0, children: 0, action: 0 });
+});
+
+test('cross-fades a replaced icon, content and action in the same state', async ({ page }) => {
+  await openStory(page, story('parts-changing'));
+  await button(page, 'Toggle children').click();
+  await settle(page);
+  await watchFades(page);
+  const replace = () => button(page, 'Replace parts').click();
+  await replace();
+  await expect
+    .poll(() => fades(page))
+    .toEqual({ title: 0, description: 0, icon: 2, children: 2, action: 2 });
+  await settle(page);
+  // There and back: the new content is taller, and the old button narrower.
+  for (let step = 0; step < 2; step++) {
+    await expectSmooth(await recordMotion(page, { targets: parts, action: replace }));
+  }
 });
 
 test('only fades under reduced motion', async ({ page }) => {
   await openStory(page, story('appearing'), { reducedMotion: true });
+  // What follows takes the room at once, and nothing of the empty state moves.
   for (const name of ['Add a project', 'Remove the project']) {
     await expectSmooth(
       await recordMotion(page, {
@@ -309,7 +358,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(heading(page)).toHaveText('No projects yet');
     await settle(page);
     // The ring eases in and out.
-    await expect(emptyState(page)).toHaveCSS('transition-property', 'opacity, box-shadow');
+    await expect(emptyState(page)).toHaveCSS('transition-property', /^opacity, box-shadow,/);
     await expectFocusVisible(emptyState(page));
     await emptyState(page).focus();
     await expectNoAxeViolations(page);

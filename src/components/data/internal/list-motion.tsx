@@ -7,6 +7,7 @@
 import {
   Children,
   createContext,
+  Fragment,
   isValidElement,
   useContext,
   useLayoutEffect,
@@ -32,10 +33,16 @@ interface Entry {
   exiting: boolean;
 }
 
-function toEntries(children: ReactNode): Entry[] {
+/** The items by key, those grouped in a fragment each on their own. */
+export function toEntries(children: ReactNode, prefix = ''): Entry[] {
   return Children.toArray(children)
     .filter(isValidElement)
-    .map((element) => ({ key: String(element.key), element, exiting: false }));
+    .flatMap((element) => {
+      const key = prefix + String(element.key);
+      return element.type === Fragment
+        ? toEntries((element.props as { children?: ReactNode }).children, key)
+        : [{ key, element, exiting: false }];
+    });
 }
 
 /** The new items, with the removed ones left where they were. */

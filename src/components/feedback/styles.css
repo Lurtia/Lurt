@@ -256,7 +256,10 @@
 }
 
 /* An empty state fading in and out, and its focus ring easing: motion-fade with
-   the shadow added. */
+   the shadow added. Under Presence it opens and closes its room too, like
+   motion-reflow: its padding and the gap here, its content in the room below.
+   On `standard`, as an accordion: over a block this tall, `emphasized` covers
+   half the way in its first frame. */
 @utility motion-empty-state {
   transition-property: opacity, box-shadow;
   transition-duration: var(--lurt-duration-quick);
@@ -274,5 +277,72 @@
   &[data-ending-style] {
     transition-duration: var(--lurt-duration-fast);
     transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: opacity, box-shadow, padding, margin, min-height;
+    transition-duration:
+      var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-base),
+      var(--lurt-duration-base), var(--lurt-duration-base);
+    transition-timing-function:
+      var(--lurt-ease-enter), var(--lurt-ease-enter), var(--lurt-ease-standard),
+      var(--lurt-ease-standard), var(--lurt-ease-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      min-height: 0;
+      margin-block-end: calc(-1 * var(--collapse-gap, 0px));
+      padding-block: 0;
+    }
+
+    /* The content leaves before the room closes. `visibility` runs for as long
+       as the room does, also without padding here, and Presence waits for it.
+       A margin of `auto` cannot ease, so it changes when nothing is seen. */
+    &[data-ending-style] {
+      visibility: hidden;
+      transition-behavior: allow-discrete;
+      transition-property: opacity, visibility, padding, margin, min-height;
+      transition-duration:
+        var(--lurt-duration-fast), var(--lurt-duration-quick), var(--lurt-duration-quick),
+        var(--lurt-duration-quick), var(--lurt-duration-quick);
+      transition-delay:
+        0s, var(--lurt-duration-instant), var(--lurt-duration-instant),
+        var(--lurt-duration-instant), var(--lurt-duration-instant);
+      transition-timing-function: var(--lurt-ease-exit);
+    }
+  }
+}
+
+/* What is in an empty state: its room, which follows the data attributes on the
+   empty state itself. Takes one child. */
+@utility motion-empty-state-room {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  /* min-width, not grid-template-columns: see motion-reflow. */
+  & > * {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The content fades once its room has opened, not over what follows. Here,
+       not on the empty state, which also fades in where no room has to open. */
+    transition-property: grid-template-rows, opacity;
+    transition-duration: var(--lurt-duration-base), var(--lurt-duration-quick);
+    transition-delay: 0s, var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-standard), var(--lurt-ease-enter);
+
+    [data-starting-style] > &,
+    [data-ending-style] > & {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+
+    [data-ending-style] > & {
+      transition-duration: var(--lurt-duration-quick), var(--lurt-duration-fast);
+      transition-delay: var(--lurt-duration-instant), 0s;
+      transition-timing-function: var(--lurt-ease-exit);
+    }
   }
 }

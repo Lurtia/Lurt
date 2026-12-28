@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MailCheck, Plus, RefreshCw, Rocket, Upload, UserPlus, X } from 'lucide-react';
+import { Archive, MailCheck, Plus, RefreshCw, Rocket, Upload, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Presence } from '../../../lib/presence';
@@ -240,6 +240,7 @@ export const PartsChanging: Story = {
       action: true,
     });
     const [long, setLong] = useState(false);
+    const [other, setOther] = useState(false);
     const toggle = (part: keyof typeof parts) =>
       setParts((current) => ({ ...current, [part]: !current[part] }));
     return (
@@ -253,28 +254,46 @@ export const PartsChanging: Story = {
           <Button size="sm" variant="secondary" onClick={() => setLong((value) => !value)}>
             Change text
           </Button>
+          <Button size="sm" variant="secondary" onClick={() => setOther((value) => !value)}>
+            Replace parts
+          </Button>
         </div>
         <div className={card}>
           <EmptyState
-            icon={parts.icon ? undefined : null}
+            icon={parts.icon ? other ? <Archive /> : undefined : null}
             title={parts.title && (long ? 'Nothing found for this search' : 'Nothing found')}
             description={
               parts.description &&
-              (long
-                ? 'Try another word, clear the filters or look in the archive, where old projects are kept.'
-                : 'Try another word.')
+              // Elements among the words, as a search term in bold.
+              (long ? (
+                <>
+                  Try another word, clear the filters or look in the <strong>archive</strong>, where
+                  old projects are kept.
+                </>
+              ) : (
+                <>
+                  Try <strong>another word</strong>.
+                </>
+              ))
             }
             action={
+              // Another `key`, so another button: a new label alone would not be.
               parts.action && (
-                <Button variant="secondary" size="md">
-                  Clear filters
+                <Button key={other ? 'archive' : 'clear'} variant="secondary" size="md">
+                  {other ? 'Search the archive' : 'Clear filters'}
                 </Button>
               )
             }
           >
-            {parts.children && (
-              <div className="rounded-md bg-row px-3 py-2 text-body-sm">Recent: roadmap</div>
-            )}
+            {parts.children &&
+              (other ? (
+                <ul className="rounded-md bg-row px-3 py-2 text-body-sm">
+                  <li>Archived: roadmap</li>
+                  <li>Archived: budget</li>
+                </ul>
+              ) : (
+                <div className="rounded-md bg-row px-3 py-2 text-body-sm">Recent: roadmap</div>
+              ))}
           </EmptyState>
         </div>
         <p className="text-body-md text-text-muted">What follows.</p>
@@ -283,12 +302,12 @@ export const PartsChanging: Story = {
   },
 };
 
-/** Fades in by itself, and out when wrapped in `Presence`. */
+/** Fades in by itself. Wrapped in `Presence`, its room opens and closes with it. */
 export const Appearing: Story = {
   render: function Render() {
     const [shown, setShown] = useState(true);
     return (
-      <div className="flex w-full max-w-90 flex-col items-center gap-3">
+      <div className="flex w-full max-w-90 flex-col items-center gap-3 [--collapse-gap:12px]">
         <Button variant="secondary" onClick={() => setShown((value) => !value)}>
           {shown ? 'Add a project' : 'Remove the project'}
         </Button>
@@ -302,6 +321,7 @@ export const Appearing: Story = {
             }
           />
         </Presence>
+        <p className="text-body-md text-text-muted">What follows.</p>
       </div>
     );
   },

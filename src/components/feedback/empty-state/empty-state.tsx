@@ -3,6 +3,8 @@
 import { Folder, Search, TriangleAlert } from 'lucide-react';
 import {
   Children,
+  Fragment,
+  isValidElement,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -13,6 +15,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
+import { swapKey as elementKey } from '../alert/swap-key';
 import { Crossfade } from '../shared/crossfade';
 
 /** The Figma "Size" property. */
@@ -69,16 +72,28 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   iconColor?: string;
   /**
    * Replaces the icon of the type; `null` drops the icon and its circle. It is
-   * decorative: say what matters in the text.
+   * decorative: say what matters in the text. Another icon in its place
+   * cross-fades.
    */
   icon?: ReactNode;
-  /** The first line, a heading. A change of plain text cross-fades. */
+  /** The first line, a heading. A change of its words cross-fades. */
   title?: ReactNode;
-  /** The explanation under the title. A change of plain text cross-fades. */
+  /**
+   * The explanation under the title. A change of its words cross-fades, also of
+   * those in elements such as `<strong>`. For a component that builds its own
+   * text, change `swapKey` with it.
+   */
   description?: ReactNode;
-  /** Your own content, between the description and the action. */
+  /**
+   * Your own content, between the description and the action. One element of
+   * another component or `key` in its place cross-fades.
+   */
   children?: ReactNode;
-  /** What to do next: a Button, `md` in the default size and `sm` in compact. */
+  /**
+   * What to do next: a Button, `md` in the default size and `sm` in compact. An
+   * element of another component or `key` in its place cross-fades. New props,
+   * such as another label, change the one that is there, which keeps its focus.
+   */
   action?: ReactNode;
   /**
    * The level of the title's heading: one below the heading of the page or card
@@ -99,14 +114,32 @@ const inside = '[--collapse-gap:initial] [--reflow-slide:initial]';
 /** Whether there is anything to draw: `0` is content, `''`, `false` and `[]` are not. */
 const has = (node: ReactNode) => Children.toArray(node).some((child) => child !== '');
 
-/** Changes when plain text does, so the old line can fade out under the new one. */
-const textKey = (node: ReactNode) =>
-  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
+/** The text of a node: what is in elements counts, what a component writes itself cannot. */
+const words = (node: ReactNode): string =>
+  Children.toArray(node)
+    .map((child) =>
+      isValidElement<{ children?: ReactNode }>(child) ? words(child.props.children) : String(child),
+    )
+    .join('');
+
+/** Changes with the words of a line, or with the elements that hold them. */
+const textKey = (node: ReactNode) => `${elementKey(node)}|${words(node)}`;
+
+/**
+ * Only one element in the place of another cross-fades your own content: a list
+ * that gains a row, or a field with a message after it, stays where it is.
+ */
+const contentKey = (node: ReactNode) =>
+  isValidElement(node) && node.type !== Fragment ? elementKey(node) : 'content';
 
 /**
  * What to show when there is nothing yet. It fades in by itself, cross-fades
  * when `type` (or `swapKey`) changes, and opens or closes the room for a part
- * that is added or removed. To fade all of it out, wrap it in `Presence`.
+ * that is added or removed.
+ *
+ * To fade all of it out, wrap it in `Presence`: it then opens and closes its own
+ * room as it comes and goes. In a gapped column, set `--collapse-gap` to the gap
+ * (`[--collapse-gap:12px]`) on its parent, so the gap closes with it.
  *
  * When focus is on something that is replaced, the empty state takes it, so the
  * next Tab reaches the new action.
@@ -155,67 +188,78 @@ export function EmptyState({
         className,
       )}
     >
-      <Crossfade as="div" resize swapKey={swapKey}>
-        <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
-          <Presence present={has(glyph)}>
-            <div className={part}>
-              <div className={cn('flex justify-center', inside)}>
-                <span
-                  aria-hidden
-                  className={cn(
-                    'grid shrink-0 place-items-center rounded-full motion-state',
-                    tones[tone],
-                    style.circle,
-                  )}
-                  style={
-                    iconColor
-                      ? {
-                          color: iconColor,
-                          backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
-                        }
-                      : undefined
-                  }
-                >
-                  {glyph}
-                </span>
+      {/* The room that opens and closes under `Presence`. */}
+      <div className="motion-empty-state-room">
+        <Crossfade as="div" resize swapKey={swapKey}>
+          <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
+            <Presence present={has(glyph)}>
+              <div className={part}>
+                <div className={cn('flex justify-center', inside)}>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'grid shrink-0 place-items-center rounded-full motion-state',
+                      tones[tone],
+                      style.circle,
+                    )}
+                    style={
+                      iconColor
+                        ? {
+                            color: iconColor,
+                            backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <Crossfade swapKey={elementKey(glyph)} className="*:grid *:place-items-center">
+                      {glyph}
+                    </Crossfade>
+                  </span>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(title)}>
-            <div className={part}>
-              <div className={inside}>
-                <Heading className={cn('text-text', style.title)}>
-                  <Crossfade resize swapKey={textKey(title)}>
-                    {title}
+            </Presence>
+            <Presence present={has(title)}>
+              <div className={part}>
+                <div className={inside}>
+                  <Heading className={cn('text-text', style.title)}>
+                    <Crossfade resize swapKey={textKey(title)}>
+                      {title}
+                    </Crossfade>
+                  </Heading>
+                </div>
+              </div>
+            </Presence>
+            <Presence present={has(description)}>
+              <div className={part}>
+                <div className={cn('text-text-muted', inside, style.description)}>
+                  <Crossfade as="div" resize swapKey={textKey(description)}>
+                    {description}
                   </Crossfade>
-                </Heading>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(description)}>
-            <div className={part}>
-              <div className={cn('text-text-muted', inside, style.description)}>
-                <Crossfade as="div" resize swapKey={textKey(description)}>
-                  {description}
-                </Crossfade>
+            </Presence>
+            <Presence present={has(children)}>
+              <div className={part}>
+                <div className={inside}>
+                  <Crossfade as="div" resize swapKey={contentKey(children)}>
+                    {children}
+                  </Crossfade>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(children)}>
-            <div className={part}>
-              <div className={inside}>{children}</div>
-            </div>
-          </Presence>
-          <Presence present={has(action)}>
-            <div className={part}>
-              {/* The padding sits one level in, or the room could not close over it. */}
-              <div className={inside}>
-                <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
+            </Presence>
+            <Presence present={has(action)}>
+              <div className={part}>
+                {/* The padding sits one level in, or the room could not close over it. */}
+                <div className={inside}>
+                  <Crossfade as="div" resize swapKey={elementKey(action)}>
+                    <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
+                  </Crossfade>
+                </div>
               </div>
-            </div>
-          </Presence>
-        </div>
-      </Crossfade>
+            </Presence>
+          </div>
+        </Crossfade>
+      </div>
     </div>
   );
 }
@@ -232,7 +276,12 @@ function useKeepFocus(root: { readonly current: HTMLElement | null }) {
 
     if (!element.hasAttribute('tabindex')) {
       element.setAttribute('tabindex', '-1');
-      element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
+      element.addEventListener('blur', function release() {
+        // A window that loses focus blurs it too, and it has to stay focusable.
+        if (element.ownerDocument.activeElement === element) return;
+        element.removeEventListener('blur', release);
+        element.removeAttribute('tabindex');
+      });
     }
     element.focus({ preventScroll: true });
   });

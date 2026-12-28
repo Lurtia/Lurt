@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
 import { TransitionList } from '../transition-list';
 import { paginationRange } from './pagination-range';
 
@@ -53,8 +54,8 @@ export function PaginationItem({
       {...props}
       className={cn(
         'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none',
-        'text-label-md text-text outline-hidden',
-        'motion-indicated focus-visible:shadow-focus-accent',
+        'text-label-md text-text motion-indicated',
+        rowFocusRing,
         'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
         'forced-colors:data-disabled:text-[GrayText]',

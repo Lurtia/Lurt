@@ -1,7 +1,7 @@
 // Accordion in real browsers. Not covered here: what a screen reader says, which
 // needs a person with NVDA and VoiceOver. It holds no popup, takes no swipe and,
 // since APG dropped them, no arrow keys.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   emulate,
@@ -39,6 +39,21 @@ const billing = (page: Page) => title(page, 'How does billing work?');
 const team = (page: Page) => title(page, 'Can I invite my team?');
 const nested = (page: Page) => title(page, 'Where else can I read more?');
 const button = (page: Page, name: string) => () => page.getByRole('button', { name }).click();
+
+/**
+ * Notes every transition that starts on the element from now on, however short:
+ * a busy machine can miss one that it only looks for afterwards.
+ */
+async function transitionsOf(locator: Locator) {
+  const names = await locator.evaluateHandle((element) => {
+    const started: string[] = [];
+    element.addEventListener('transitionrun', (event) => {
+      if (event.target === element) started.push((event as TransitionEvent).propertyName);
+    });
+    return started;
+  });
+  return () => names.jsonValue();
+}
 
 /** Turning back is meant to move against the first direction. */
 const turning = { ignore: ['jitter', 'backward'] as const };
@@ -250,19 +265,92 @@ for (const variant of variants) {
 
       await record(['billing', 'billingPanel', 'under'], () => billing(page).click());
       await record(['billing', 'billingPanel', 'under'], button(page, 'Toggle more text'));
-      // One section for another is two steps: the new answer takes its room at
-      // once, and the old one gives its own up when it has faded.
-      await expectSmooth(
-        await recordMotion(page, {
-          targets: only('billing', 'team', 'under'),
-          action: () => team(page).click(),
-        }),
-        { reducedMotion: true, ignore: ['moved'] },
-      );
+      // One section for another: the old answer fades out, then its room goes to
+      // the new one in a single step, and that fades in.
+      const swap = await recordMotion(page, {
+        targets: only('billing', 'team', 'export', 'under'),
+        action: () => team(page).click(),
+      });
+      expectSmooth(swap, { reducedMotion: true, ignore: ['moved'] });
+      for (const name of ['team', 'export', 'under']) {
+        const places = swap.frames.map((frame) => Math.round(frame.targets[name]!.y));
+        expect(new Set(places).size, `places of ${name}`).toBeLessThanOrEqual(2);
+      }
       expect(await page.locator(item('team')).evaluate((e) => e.getAnimations().length)).toBe(0);
       await record(['team', 'export', 'under'], button(page, 'Toggle the second item'));
       await record(['export', 'under'], button(page, 'Toggle the second item'));
       await record(['team', 'under'], () => team(page).click());
+    });
+
+    test('keeps an answer in place when a switch is taken back', async ({ page }) => {
+      await openStory(page, 'data-accordion--motion', { args: { variant }, reducedMotion: true });
+      await billing(page).click();
+      await settle(page);
+      // Slow enough to press again while the old answer is fading.
+      await page.addStyleTag({ content: ':root { --lurt-duration-base: 2s !important }' });
+      const height = () => page.locator(panel('billing')).evaluate((e) => e.clientHeight);
+      const before = await height();
+      await team(page).click();
+      await expect(page.locator(panel('team'))).toHaveCSS('height', '0px');
+      await billing(page).click();
+      expect(await height()).toBe(before);
+      await expect(page.locator(panel('team'))).toHaveCount(0);
+      expect(await height()).toBe(before);
+    });
+
+    test('takes its chevron and icons along with reduced motion', async ({ page }) => {
+      await openStory(page, 'data-accordion--motion', { args: { variant }, reducedMotion: true });
+      const icon = `${item('billing')} [data-slot=accordion-trigger] > span[aria-hidden] > *`;
+      const names = { closed: `${icon}:first-child`, open: `${icon}:last-child` };
+      for (let step = 0; step < 2; step++) {
+        // A chevron that snaps over would be a jump of its opacity.
+        expectSmooth(
+          await recordMotion(page, { targets: names, action: () => billing(page).click() }),
+          { reducedMotion: true },
+        );
+      }
+    });
+
+    test('lets the focus ring of a first control out of an open answer', async ({ page }) => {
+      await openStory(page, 'data-accordion--in-form', { args: { variant } });
+      const answer = page.getByRole('region', { name: 'Email' });
+      await expect(answer).toHaveCSS('overflow-y', 'visible');
+      const first = page.getByRole('button', { name: 'Send a test email' });
+      await tabTo(page, first);
+      await expectFocusVisible(first);
+
+      // While it moves, it clips.
+      await page.addStyleTag({ content: ':root { --lurt-duration-base: 5s !important }' });
+      await title(page, 'Profile').click();
+      const opening = page.getByRole('region', { name: 'Profile' });
+      await expect(opening).toHaveCSS('overflow-y', 'hidden');
+      await title(page, 'Email').click();
+      await expect(answer).toHaveCSS('overflow-y', 'hidden');
+    });
+
+    test('cross-fades a title that changes and eases to its height', async ({ page }) => {
+      await openStory(page, 'data-accordion--motion', { args: { variant } });
+      for (let step = 0; step < 2; step++) {
+        expectSmooth(
+          await recordMotion(page, {
+            targets: only('billing', 'team', 'under'),
+            action: button(page, 'Rename the first item'),
+          }),
+        );
+      }
+      // The old text is still there while the new one fades in.
+      await page.addStyleTag({ content: ':root { --lurt-duration-quick: 5s !important }' });
+      await page.getByRole('button', { name: 'Rename the first item' }).click();
+      const texts = page.locator(`${item('billing')} [data-slot=accordion-trigger] > span:not([aria-hidden]) > span`);
+      await expect(texts).toHaveCount(2);
+    });
+
+    test('fades to and from disabled', async ({ page }) => {
+      await openStory(page, 'data-accordion--in-form', { args: { variant } });
+      // The answer's own text, which only a transition on it keeps from snapping.
+      const faded = await transitionsOf(page.locator('[data-slot=accordion-panel] > div').first());
+      await page.getByRole('button', { name: 'Lock the settings' }).click();
+      await expect.poll(faded).toContain('color');
     });
 
     for (const theme of ['light', 'dark'] as const) {
@@ -308,7 +396,7 @@ test('turns the chevron and fades the line of a new last item', async ({ page })
 
   await openStory(page, 'data-accordion--motion');
   await billing(page).click();
-  expect(await animated(`${item('billing')} [data-slot=accordion-trigger] svg`)).toContain(
+  expect(await animated(`${item('billing')} [data-slot=accordion-trigger] svg:first-child`)).toContain(
     'rotate',
   );
 
@@ -321,6 +409,14 @@ test('turns the chevron and fades the line of a new last item', async ({ page })
   await page.getByRole('button', { name: 'Toggle the last item' }).click();
   expect(await animated(item('nested'))).toContain('::after opacity');
   await expect.poll(line).toBe('0');
+});
+
+test('eases the margin of a title that becomes the first or stops being it', async ({ page }) => {
+  await openStory(page, 'data-accordion--removable', { args: { variant: 'plain' } });
+  await billing(page).click();
+  const eased = await transitionsOf(team(page));
+  await page.getByRole('button', { name: 'Remove this question' }).click();
+  await expect.poll(eased).toEqual(expect.arrayContaining(['margin-top', 'min-height']));
 });
 
 test('does not let anyone into an answer on its way out', async ({ page }) => {
@@ -391,6 +487,31 @@ test('opens a kept answer as smoothly the second time', async ({ page }) => {
   await expect(page.locator(panel('team'))).not.toHaveAttribute('inert');
 });
 
+test('lets a kept answer wait its turn each time, with reduced motion', async ({ page }) => {
+  await openStory(page, 'data-accordion--playground', {
+    args: { keepMounted: true },
+    reducedMotion: true,
+  });
+  await billing(page).click();
+  await settle(page);
+  // There and back, twice: what waited before has to wait again.
+  for (const [next, key] of [
+    [team, 'team'],
+    [billing, 'billing'],
+    [team, 'team'],
+    [billing, 'billing'],
+  ] as const) {
+    const swap = await recordMotion(page, {
+      targets: { under: item('export') },
+      action: () => next(page).click(),
+    });
+    const places = swap.frames.map((frame) => Math.round(frame.targets.under!.y));
+    expect(new Set(places).size).toBeLessThanOrEqual(2);
+    await expect(page.locator(panel(key))).toHaveCSS('opacity', '1');
+    expect(await page.locator(panel(key)).evaluate((e) => e.clientHeight)).toBeGreaterThan(0);
+  }
+});
+
 test('stays still when only the width changes', async ({ page }) => {
   await openStory(page, 'data-accordion--long-content');
   const answer = page.getByRole('region');
@@ -405,8 +526,8 @@ test('stays still when only the width changes', async ({ page }) => {
 test('mirrors right to left', async ({ page }) => {
   await openStory(page, 'data-accordion--long-content', { dir: 'rtl' });
   for (const heading of await page.getByRole('heading').all()) {
-    const text = (await heading.locator('button > span').boundingBox())!;
-    const icon = (await heading.locator('button > svg').boundingBox())!;
+    const text = (await heading.locator('button > span:not([aria-hidden])').boundingBox())!;
+    const icon = (await heading.locator('button > [aria-hidden]').boundingBox())!;
     const box = (await heading.boundingBox())!;
     expect(icon.x + icon.width).toBeLessThanOrEqual(text.x);
     expect(icon.x - box.x).toBeCloseTo(16, 0);
@@ -466,6 +587,15 @@ test.describe('forced colours', () => {
     const card = '#storybook-root .shadow-soft-4';
     expect(await color(page, card, 'outline-style')).toBe('solid');
     const line = await color(page, `${card} > div`, 'background-color', '::after');
+    // And one tile apart from the next.
+    const tile = '#storybook-root [data-list-key]';
+    expect(await color(page, tile, 'outline-style')).toBe('solid');
+    // No box of its own around a title, across its answer, until it has focus.
+    const first = page.locator(`${tile} [data-slot=accordion-trigger]`).first();
+    await expect(first).toHaveCSS('outline-style', 'none');
+    await tabTo(page, first);
+    await expect(first).toHaveCSS('outline-style', 'solid');
+    await expect(first).toHaveCSS('outline-width', '2px');
     expect(line).not.toBe('rgba(0, 0, 0, 0)');
     expect(line).not.toBe(await color(page, 'body', 'background-color'));
 

@@ -11,6 +11,7 @@ import {
   pressTab,
   recordMotion,
   settle,
+  systemColor,
   tabTo,
   test,
 } from '../../../test/browser';
@@ -543,22 +544,11 @@ test.describe('forced colours', () => {
     expect(edges[2]).toBe(edges[1]);
   });
 
-  /** A system colour as the browser paints it here. */
-  const system = (page: Page, name: string) =>
-    page.evaluate((color) => {
-      const probe = document.createElement('i');
-      probe.style.cssText = `forced-color-adjust: none; color: ${color}`;
-      document.body.append(probe);
-      const painted = getComputedStyle(probe).color;
-      probe.remove();
-      return painted;
-    }, name);
-
   test('a box has one edge at rest, and focus adds a ring without a flash', async ({ page }) => {
     await openStory(page, 'forms-checkbox--motion', { forcedColors: true });
     const control = page.getByRole('checkbox');
-    const canvas = await system(page, 'Canvas');
-    const highlight = await system(page, 'Highlight');
+    const canvas = await systemColor(page, 'Canvas');
+    const highlight = await systemColor(page, 'Highlight');
     const ring = () =>
       control.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -597,7 +587,7 @@ test.describe('forced colours', () => {
     const boxes = page.locator('[role=option] > [aria-hidden]');
     await boxes.first().waitFor();
     await settle(page);
-    await expect(boxes.first()).toHaveCSS('outline-color', await system(page, 'Canvas'));
+    await expect(boxes.first()).toHaveCSS('outline-color', await systemColor(page, 'Canvas'));
   });
 
   test('a disabled box and its text are told apart', async ({ page }) => {

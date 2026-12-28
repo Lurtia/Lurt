@@ -18,7 +18,10 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { Presence } from '../../../lib/presence';
+import { Destinations, destinationToFocus } from './destinations';
 import { usePill } from './use-pill';
 
 export type BottomNavigationVariant = 'tiles' | 'dock' | 'line';
@@ -43,7 +46,8 @@ const BottomNavigationContext = createContext<BottomNavigationContextValue>({
 
 /**
  * A navigation landmark for three to five destinations. It is named "Main":
- * give `aria-label` to translate that.
+ * give `aria-label` to translate that. Destinations may be added and removed:
+ * give each a `key`.
  */
 export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defaultValue'> {
   /** A row of tiles, a compact dock of icons, or a quiet line. @default 'tiles' */
@@ -67,9 +71,10 @@ const bar: Record<BottomNavigationVariant, string> = {
 };
 
 const list: Record<BottomNavigationVariant, string> = {
-  tiles: 'flex gap-0.5',
-  dock: 'flex gap-1',
-  line: 'flex w-full justify-between',
+  tiles: 'flex gap-0.5 [--item-gap:0.125rem]',
+  dock: 'flex gap-1 [--item-gap:0.25rem]',
+  // While one joins or leaves, its margins place them: see motion-destination.
+  line: 'flex w-full justify-between motion-safe:has-data-moving:justify-start',
 };
 
 // Half the 60px height when full; never 999px next to the 6px inner corners.
@@ -109,11 +114,7 @@ export function BottomNavigation({
   const hasAction = Boolean(action);
   useLayoutEffect(() => {
     if (hasAction || !actionRef.current?.contains(document.activeElement)) return;
-    const list = barRef.current?.querySelector('ul');
-    (
-      list?.querySelector<HTMLElement>('[aria-current]') ??
-      list?.querySelector<HTMLElement>('li > *')
-    )?.focus();
+    destinationToFocus(barRef.current)?.focus();
   }, [hasAction, barRef]);
 
   const context: BottomNavigationContextValue = {
@@ -183,7 +184,9 @@ export function BottomNavigation({
           ) : (
             indicator
           )}
-          <ul className={list[variant]}>{children}</ul>
+          <Destinations className={list[variant]} spread={variant === 'line'}>
+            {children}
+          </Destinations>
         </div>
         <Presence present={Boolean(action)}>
           <div
@@ -212,8 +215,8 @@ const item: Record<BottomNavigationVariant, string> = {
 };
 
 const corners: Record<BottomNavigationShape, string> = {
-  rounded: 'in-[li:first-child]:rounded-s-[20px] in-[li:last-child]:rounded-e-[20px]',
-  full: 'in-[li:first-child]:rounded-s-[30px] in-[li:last-child]:rounded-e-[30px]',
+  rounded: 'group-data-first/item:rounded-s-[20px] group-data-last/item:rounded-e-[20px]',
+  full: 'group-data-first/item:rounded-s-[30px] group-data-last/item:rounded-e-[30px]',
 };
 
 const idle: Record<BottomNavigationVariant, string> = {
@@ -296,7 +299,8 @@ export function BottomNavigationItem({
         },
         className: cn(
           'relative flex min-w-0 cursor-pointer flex-col items-center gap-1 select-none',
-          'outline-hidden motion-indicated focus-visible:shadow-focus-accent',
+          rowFocusRing,
+          variant === 'tiles' ? 'motion-bottom-tile' : 'motion-indicated',
           '[--indicator-duration:var(--lurt-duration-slow)]',
           'motion-reduce:[--indicator-duration:var(--lurt-duration-quick)]',
           item[variant],
@@ -306,7 +310,8 @@ export function BottomNavigationItem({
           className,
         ),
         children: (
-          <>
+          // Fades as the destination joins or leaves.
+          <span data-content className="flex w-full flex-col items-center gap-1">
             {variant === 'line' ? (
               <>
                 <span
@@ -344,14 +349,14 @@ export function BottomNavigationItem({
             >
               {children}
             </span>
-          </>
+          </span>
         ),
       },
       props,
     ),
   });
 
-  return <li className="flex min-w-0">{element}</li>;
+  return element;
 }
 
 /** A Base UI button. It shows an icon only, so it needs a name. */
@@ -360,8 +365,15 @@ export type BottomNavigationActionProps = Omit<BaseButton.Props, 'className'> & 
   className?: string;
 } & ({ 'aria-label': string } | { 'aria-labelledby': string });
 
-/** The one main action beside the bar, with a 24px icon. */
-export function BottomNavigationAction({ className, ...props }: BottomNavigationActionProps) {
+/**
+ * The one main action beside the bar, with a 24px icon. When its name changes,
+ * as from one screen to the next, the old icon fades into the new one.
+ */
+export function BottomNavigationAction({
+  className,
+  children,
+  ...props
+}: BottomNavigationActionProps) {
   const { shape } = useContext(BottomNavigationContext);
   return (
     <BaseButton
@@ -375,6 +387,10 @@ export function BottomNavigationAction({ className, ...props }: BottomNavigation
         shape === 'full' ? 'size-15 rounded-full' : 'h-15 w-19 rounded-[20px]',
         className,
       )}
-    />
+    >
+      <Crossfade swapKey={props['aria-label'] ?? props['aria-labelledby'] ?? ''}>
+        {children}
+      </Crossfade>
+    </BaseButton>
   );
 }

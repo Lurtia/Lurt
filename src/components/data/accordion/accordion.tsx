@@ -1,11 +1,9 @@
 'use client';
 
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { ChevronDown, Minus, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react';
 import {
-  Children,
   createContext,
-  isValidElement,
   useContext,
   useImperativeHandle,
   useLayoutEffect,
@@ -14,8 +12,10 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { CollapsePanel } from '../internal/collapse-panel';
-import { useListKey, useListMotion } from '../internal/list-motion';
+import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
 import { focusNear } from './focus-near';
 
 /** Separate tiles, or rows with dividers on one card. */
@@ -59,11 +59,7 @@ export function Accordion<Value = unknown>({
     if (!element || !focused) return;
     const item = [...element.children].find((child) => child.contains(focused));
     if (!item?.hasAttribute('data-list-key')) return;
-    const keys = new Set(
-      Children.toArray(children)
-        .filter(isValidElement)
-        .map((child) => String(child.key)),
-    );
+    const keys = new Set(toEntries(children).map((entry) => entry.key));
     const gone = (other: Element) => !keys.has(other.getAttribute('data-list-key') as string);
     if (gone(item)) focusNear(element, item, gone);
   });
@@ -107,6 +103,8 @@ function focusTitle(panel: HTMLElement) {
 const itemStyles: Record<AccordionVariant, string> = {
   tiles: cn(
     'motion-tile rounded-[6px] bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    // Forced colours drop the fill that sets one tile apart from the next.
+    'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
     // Not on touch screens, where a tap would leave the tile hovered.
     '[@media(hover:hover)]:not-data-disabled:has-[>[data-slot=accordion-header]>button:hover]:bg-row-hover',
     'has-[>[data-slot=accordion-header]>button:focus-visible]:shadow-[inset_0_0_0_2px_var(--lurt-focus-ring)]',
@@ -120,7 +118,8 @@ const itemStyles: Record<AccordionVariant, string> = {
 };
 
 const triggerStyles: Record<AccordionVariant, string> = {
-  tiles: 'min-h-14 pe-4 ps-5 motion-state',
+  // The tile draws the ring, not the title inside it.
+  tiles: 'min-h-14 pe-4 ps-5 motion-state focus-visible:shadow-none',
   // Its hover tile keeps 2px from the line, as in the simple table.
   plain: cn(
     'my-0.5 min-h-13 rounded-[6px] px-4 not-data-disabled:hover:bg-surface-hover',
@@ -134,13 +133,23 @@ const triggerStyles: Record<AccordionVariant, string> = {
     '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:mb-0 [[data-list-key]:last-child>[data-slot=accordion-header]>&]:min-h-13.5',
     '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:rounded-t-[16px]',
     '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:not-data-panel-open:rounded-b-[16px]',
-    'motion-tile',
+    'motion-tile-edge',
   ),
 };
 
 /** Turns forced colours' grey on for what is disabled. */
 const disabledIcon =
   'group-data-disabled/trigger:text-disabled-text forced-colors:group-data-disabled/trigger:text-[GrayText]';
+
+/** Changes when plain text does, so the old title can fade out under the new one. */
+const textKey = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
+
+/** Either chevron of a tile: muted, accent while open. */
+const chevron = cn(
+  'text-text-muted motion-state group-data-panel-open/trigger:not-group-data-disabled/trigger:text-accent',
+  disabledIcon,
+);
 
 export interface AccordionItemProps extends Omit<BaseAccordion.Item.Props, 'className' | 'title'> {
   /** Added to the item's own classes. */
@@ -166,42 +175,57 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text outline-hidden',
+            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
+            rowFocusRing,
             triggerStyles[variant],
           )}
         >
-          <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
+          {/* A new text fades in over the old, and the row eases to its height. */}
+          <Crossfade resize swapKey={textKey(title)} className="min-w-0 flex-1 wrap-anywhere">
+            {title}
+          </Crossfade>
           {variant === 'tiles' ? (
-            <ChevronDown
+            // The chevron turns over. With reduced motion, where nothing turns,
+            // one pointing up fades in over it instead.
+            <span
               aria-hidden
-              className={cn(
-                'size-[18px] shrink-0 text-text-muted motion-state group-data-panel-open/trigger:rotate-180 group-data-panel-open/trigger:not-group-data-disabled/trigger:text-accent',
-                disabledIcon,
-              )}
-            />
+              className="grid size-[18px] shrink-0 *:col-start-1 *:row-start-1 *:size-[18px]"
+            >
+              <ChevronDown
+                className={cn(
+                  chevron,
+                  'motion-safe:group-data-panel-open/trigger:rotate-180 motion-reduce:group-data-panel-open/trigger:opacity-0',
+                )}
+              />
+              <ChevronUp
+                className={cn(
+                  chevron,
+                  'opacity-0 group-data-panel-open/trigger:opacity-100 motion-safe:hidden',
+                )}
+              />
+            </span>
           ) : (
-            // Plus and minus cross-fade in one spot. They scale through
-            // `transform`, which motion-swap transitions.
+            // Plus and minus cross-fade in one spot.
             <span
               aria-hidden
               className="grid size-[18px] shrink-0 place-items-center *:col-start-1 *:row-start-1 [&_svg]:size-[18px]"
             >
               <span
                 className={cn(
-                  'text-text-muted motion-swap group-data-panel-open/trigger:opacity-0 motion-safe:group-data-panel-open/trigger:transform-[scale(0.6)]',
+                  'text-text-muted motion-swap group-data-panel-open/trigger:opacity-0 motion-safe:group-data-panel-open/trigger:scale-60',
                   disabledIcon,
                 )}
               >
-                <Plus />
+                <Plus className="motion-state" />
               </span>
               <span
                 className={cn(
-                  'text-accent opacity-0 motion-swap group-data-panel-open/trigger:opacity-100 motion-safe:transform-[scale(0.6)] motion-safe:group-data-panel-open/trigger:transform-[scale(1)]',
+                  'text-accent opacity-0 motion-swap group-data-panel-open/trigger:opacity-100 motion-safe:scale-60 motion-safe:group-data-panel-open/trigger:scale-100',
                   disabledIcon,
                 )}
               >
-                <Minus />
+                <Minus className="motion-state" />
               </span>
             </span>
           )}
@@ -209,7 +233,13 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
       </BaseAccordion.Header>
       <BaseAccordion.Panel
         data-slot="accordion-panel"
-        className="text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]"
+        className={cn(
+          'text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
+          // At rest, focus rings reach out at the top; the sides have padding.
+          'data-settled:overflow-x-clip data-settled:overflow-y-visible',
+          // Over the two above: a waiting answer takes no room at all.
+          'data-waiting:h-0! data-waiting:overflow-hidden! data-waiting:opacity-0',
+        )}
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (
           <CollapsePanel
@@ -218,13 +248,15 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
             open={state.open}
             heightVariable="--accordion-panel-height"
             onClosingWithFocus={focusTitle}
+            takesTurns
           />
         )}
       >
         <div
           className={cn(
-            'text-body-md wrap-anywhere empty:hidden',
-            variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-3.5',
+            // A flow root, so that no child's margin is left out of the height.
+            'flow-root text-body-md wrap-anywhere motion-state empty:hidden',
+            variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-4',
           )}
         >
           {children}

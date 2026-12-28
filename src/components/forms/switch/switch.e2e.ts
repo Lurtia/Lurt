@@ -5,6 +5,7 @@ import {
   expect,
   expectFocusVisible,
   expectNoHorizontalScroll,
+  expectOneEdge,
   expectSmooth,
   openStory,
   pressTab,
@@ -389,6 +390,12 @@ test.describe('forced colours', () => {
       await expectFocusVisible(element);
       await page.keyboard.press(' ');
     }
+  });
+
+  test('has one edge at rest, and focus adds a ring', async ({ page }) => {
+    await openStory(page, 'forms-switch--playground', { forcedColors: true });
+    const element = page.getByRole('switch');
+    await expectOneEdge(element, () => tabTo(page, element));
   });
 
   test('keeps the thumb visible on its side without motion', async ({ page }) => {

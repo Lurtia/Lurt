@@ -6,6 +6,7 @@ import { useContext } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
+import { forcedColorsEdge } from '../choice/forced-colors-edge';
 import { InField } from '../field/in-field';
 
 /** 16px or 20px across. */
@@ -25,6 +26,7 @@ const circle = [
   // hover and disabled borders above, whose selectors are the more specific.
   'forced-colors:data-checked:not-data-disabled:border-[Highlight]!',
   'forced-colors:data-disabled:border-[GrayText]!',
+  ...forcedColorsEdge,
 ];
 
 // The dot is only a background, which forced colours paint over.

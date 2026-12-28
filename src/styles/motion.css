@@ -309,7 +309,7 @@
 /* Cross-fade between things stacked in one spot: icon to spinner, copy to check.
    Mark the hidden one with data-inactive. */
 @utility motion-swap {
-  transition-property: opacity, transform;
+  transition-property: opacity, transform, scale;
   transition-duration: var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 

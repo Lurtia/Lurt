@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
+import { Switch } from '../../forms/switch/switch';
+import { TextField } from '../../forms/text-field/text-field';
 import { Accordion, AccordionItem, type AccordionVariant } from './accordion';
 
 const variants: AccordionVariant[] = ['tiles', 'plain'];
@@ -107,6 +109,7 @@ export const Motion: Story = {
     const [second, setSecond] = useState(true);
     const [last, setLast] = useState(true);
     const [more, setMore] = useState(false);
+    const [renamed, setRenamed] = useState(false);
     return (
       <div className="flex w-90 flex-col items-start gap-4">
         <div className="flex flex-wrap gap-2">
@@ -119,9 +122,16 @@ export const Motion: Story = {
           <Button variant="secondary" onClick={() => setLast(!last)}>
             Toggle the last item
           </Button>
+          <Button variant="secondary" onClick={() => setRenamed(!renamed)}>
+            Rename the first item
+          </Button>
         </div>
         <Accordion {...args}>
-          <AccordionItem key="billing" value="billing" title="How does billing work?">
+          <AccordionItem
+            key="billing"
+            value="billing"
+            title={renamed ? long : 'How does billing work?'}
+          >
             <p>{answer}</p>
             {more && <p className="pt-3">{long}</p>}
           </AccordionItem>
@@ -188,6 +198,33 @@ export const Removable: Story = {
             </AccordionItem>
           ))}
       </Accordion>
+    );
+  },
+};
+
+/** Settings in a form: the answers start with a control and can be locked. */
+export const InForm: Story = {
+  render: function Render(args) {
+    const [locked, setLocked] = useState(false);
+    return (
+      <form className="flex w-90 flex-col items-start gap-4" onSubmit={(e) => e.preventDefault()}>
+        <Accordion {...args} disabled={locked} multiple defaultValue={['mail']}>
+          <AccordionItem key="mail" value="mail" title="Email">
+            <div className="flex flex-col items-start gap-3">
+              <Button size="sm" variant="secondary">
+                Send a test email
+              </Button>
+              <Switch label="Weekly summary" />
+            </div>
+          </AccordionItem>
+          <AccordionItem key="profile" value="profile" title="Profile">
+            <TextField label="Display name" />
+          </AccordionItem>
+        </Accordion>
+        <Button variant="secondary" onClick={() => setLocked(!locked)}>
+          Lock the settings
+        </Button>
+      </form>
     );
   },
 };

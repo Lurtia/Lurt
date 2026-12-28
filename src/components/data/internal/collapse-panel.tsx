@@ -2,7 +2,9 @@
 
 // The element of an open accordion answer or collapsible panel. Base UI animates
 // it open and closed; this adds what it leaves out: a closing panel cannot be
-// used any more, and an open one eases to the new height of its content.
+// used any more, an open one eases to the new height of its content and is
+// marked once it is still, and with reduced motion one answer of an accordion
+// takes its room only when the other has gone.
 
 import {
   useCallback,
@@ -11,6 +13,8 @@ import {
   useRef,
   type ComponentProps,
 } from 'react';
+
+import { prefersReducedMotion } from '../../../lib/motion-timing';
 
 /** Something inside is changing its own height, and the panel only has to follow. */
 const animatesItsHeight = (content: Element) =>
@@ -24,6 +28,40 @@ const animatesItsHeight = (content: Element) =>
 /** The variable Base UI sets the panel's height with. */
 type HeightVariable = '--accordion-panel-height' | '--collapsible-panel-height';
 
+/** The answers of the list itself, not of an accordion nested in one of them. */
+const answersOf = (list: Element) => [
+  ...list.querySelectorAll<HTMLElement>(':scope > [data-list-key] > [data-slot=accordion-panel]'),
+];
+
+/**
+ * With reduced motion an opening answer waits, unseen, while another one fades
+ * out. Its room then changes hands in one step instead of two.
+ */
+function stopWaiting(list: Element) {
+  const answers = answersOf(list);
+  const fading = answers.some(
+    (answer) =>
+      answer.hasAttribute('data-closed') && !answer.hidden && !answer.hasAttribute('data-waiting'),
+  );
+  if (fading) return;
+  for (const answer of answers) {
+    if (answer.hasAttribute('data-open')) answer.removeAttribute('data-waiting');
+  }
+}
+
+/**
+ * A panel that is open and at rest is marked, so that it can let the focus rings
+ * at its edge show. While it opens, closes or resizes it clips what does not fit.
+ */
+function settle(panel: HTMLElement, property: HeightVariable) {
+  panel.toggleAttribute(
+    'data-settled',
+    panel.hasAttribute('data-open') &&
+      !panel.hasAttribute('data-starting-style') &&
+      panel.style.getPropertyValue(property) === 'auto',
+  );
+}
+
 /** Lets the panel's own transition run from one content height to the next. */
 function ease(panel: HTMLElement, property: HeightVariable, from: number, to: number) {
   const { style } = panel;
@@ -35,10 +73,12 @@ function ease(panel: HTMLElement, property: HeightVariable, from: number, to: nu
   }
   const target = `${to}px`;
   style.setProperty(property, target);
+  settle(panel, property);
   Promise.all((panel.getAnimations?.() ?? []).map((animation) => animation.finished)).then(
     () => {
       if (panel.hasAttribute('data-open') && style.getPropertyValue(property) === target) {
         style.setProperty(property, 'auto');
+        settle(panel, property);
       }
     },
     // Turned around by a newer change, which takes over.
@@ -50,6 +90,7 @@ export function CollapsePanel({
   open,
   heightVariable,
   onClosingWithFocus,
+  takesTurns = false,
   ref,
   ...props
 }: ComponentProps<'div'> & {
@@ -57,9 +98,12 @@ export function CollapsePanel({
   heightVariable: HeightVariable;
   /** The panel is closing around the focused element: move focus elsewhere. */
   onClosingWithFocus: (panel: HTMLElement) => void;
+  /** An accordion answer: with reduced motion it waits for the one closing. */
+  takesTurns?: boolean;
 }) {
   const element = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
+  const wasOpen = useRef(false);
 
   useLayoutEffect(() => {
     const panel = element.current;
@@ -68,7 +112,29 @@ export function CollapsePanel({
     const closing = !open && !panel.hidden;
     if (closing && panel.contains(document.activeElement)) onClosingWithFocus(panel);
     panel.toggleAttribute('inert', closing);
+
+    if (takesTurns) {
+      // One that is reopened while still in sight keeps its room.
+      const arriving = open && !wasOpen.current;
+      wasOpen.current = open;
+      if (arriving && prefersReducedMotion() && getComputedStyle(panel).opacity === '0') {
+        panel.setAttribute('data-waiting', '');
+      } else if (!open && panel.hidden) {
+        panel.removeAttribute('data-waiting');
+      }
+      const list = panel.parentElement?.parentElement;
+      if (list) stopWaiting(list);
+    }
+    settle(panel, heightVariable);
   });
+
+  // The last answer to leave the page lets the waiting ones in.
+  useLayoutEffect(() => {
+    const list = takesTurns ? element.current?.parentElement?.parentElement : null;
+    return () => {
+      if (list) queueMicrotask(() => stopWaiting(list));
+    };
+  }, [takesTurns]);
 
   // The content's size as last seen.
   const size = useRef<{ width: number; height: number }>(null);
