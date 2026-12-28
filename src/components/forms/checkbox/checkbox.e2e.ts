@@ -253,6 +253,47 @@ test.describe('motion', () => {
     }
   });
 
+  for (const motion of ['full', 'reduced'] as const) {
+    test(`a description comes, changes and goes gradually, ${motion} motion`, async ({ page }) => {
+      const reducedMotion = motion === 'reduced';
+      await openStory(page, 'forms-checkbox--changing-text', { reducedMotion });
+      const next = page.getByRole('button', { name: 'Next text' });
+      const control = page.getByRole('checkbox');
+      for (const text of [
+        'Only for mentions.',
+        'Every message, in every channel you follow.',
+        '',
+      ]) {
+        const run = await recordMotion(page, {
+          targets: { button: 'button[type=button]', box },
+          action: () => next.click(),
+        });
+        // Reduced motion changes the height at once; only the text fades.
+        if (!reducedMotion) await expectSmooth(run);
+        await expect(control).toHaveAccessibleDescription(text);
+      }
+    });
+  }
+
+  test('a leaving description keeps its wrapping while it fades', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--changing-text');
+    const next = page.getByRole('button', { name: 'Next text' });
+    await next.click();
+    await next.click();
+    const long = page.getByText('Every message, in every channel you follow.');
+    await settle(page);
+    const before = (await long.boundingBox())!;
+    // Holds the fade, so that the text can be measured on its way out.
+    await page.addStyleTag({
+      content: '[inert] { transition-duration: 30s !important; }',
+    });
+    await next.click();
+    await expect(long.locator('xpath=..')).toHaveAttribute('inert', '');
+    const leaving = (await long.boundingBox())!;
+    expect(leaving.width).toBeCloseTo(before.width, 0);
+    expect(leaving.height).toBeCloseTo(before.height, 0);
+  });
+
   test('the box of a multiple select draws and retracts its mark', async ({ page }) => {
     await openStory(page, 'forms-select--menu-types');
     await page.getByRole('combobox').last().click();

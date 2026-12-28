@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Crossfade } from '../../feedback/shared/crossfade';
 
 export interface ChoiceTextProps {
   /** Text beside the control. Without it, name the control with `aria-label`. */
@@ -35,6 +36,53 @@ export function choiceAria(aria: ChoiceAria, own: ChoiceAria): ChoiceAria {
 const present = (node: ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== '';
 
+/** A line that cross-fades as its text comes, changes or goes, easing its height. */
+function Line({ text, className }: { text: ReactNode; className?: string | false }) {
+  const shown = present(text);
+  return (
+    <Crossfade
+      resize
+      swapKey={typeof text === 'string' ? `text:${text}` : shown ? 'node' : 'none'}
+      // Leaving text stays in the row with no height, so that the column keeps
+      // its width and the text does not wrap anew while it fades.
+      className="[&>[inert]]:static! [&>[inert]]:h-0"
+    >
+      {shown ? <span className={cn('block', className)}>{text}</span> : null}
+    </Crossfade>
+  );
+}
+
+/** The text beside a control, mounted with the first it ever has. */
+function Text({
+  id,
+  appear,
+  label,
+  description,
+}: ChoiceTextProps & { id: string; appear: boolean }) {
+  // Text that comes to a control already on screen starts from none, to fade in.
+  const [started, setStarted] = useState(!appear);
+  useLayoutEffect(() => setStarted(true), []);
+
+  return (
+    // Long words break instead of pushing the page wider.
+    <span className="flex min-w-0 flex-col wrap-anywhere">
+      <span
+        id={`${id}label`}
+        className="text-label-md text-text motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
+      >
+        <Line text={started ? label : null} />
+      </span>
+      <span
+        id={`${id}description`}
+        className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
+      >
+        {/* The space between the lines is the description's, to ease with it. */}
+        <Line text={started ? description : null} className={present(label) && 'pt-0.5'} />
+      </span>
+    </span>
+  );
+}
+
 /**
  * A checkbox, radio or switch with its text. The whole row is a `<label>`, so it
  * all toggles the control and hovers it (`group-hover/choice`).
@@ -51,11 +99,15 @@ export function Choice({
   const id = useId();
   const hasLabel = present(label);
   const hasDescription = present(description);
+  const hasText = hasLabel || hasDescription;
+  const [bare] = useState(!hasText);
+  const [texted, setTexted] = useState(hasText);
+  if (hasText && !texted) setTexted(true);
   const aria: ChoiceAria = {
     ...(hasLabel && { 'aria-labelledby': `${id}label` }),
     ...(hasDescription && { 'aria-describedby': `${id}description` }),
   };
-  const Root = hasLabel || hasDescription ? 'label' : 'span';
+  const Root = hasText ? 'label' : 'span';
 
   return (
     <Root
@@ -68,27 +120,7 @@ export function Choice({
       )}
     >
       {children(aria)}
-      {hasLabel || hasDescription ? (
-        // Long words break instead of pushing the page wider.
-        <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-          {hasLabel ? (
-            <span
-              id={`${id}label`}
-              className="text-label-md text-text motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
-            >
-              {label}
-            </span>
-          ) : null}
-          {hasDescription ? (
-            <span
-              id={`${id}description`}
-              className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
-            >
-              {description}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
+      {texted ? <Text id={id} appear={bare} label={label} description={description} /> : null}
     </Root>
   );
 }

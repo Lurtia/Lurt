@@ -160,6 +160,22 @@ export const Fieldset: Story = {
   },
 };
 
+/** A description that comes, changes and goes, and what is below follows it. */
+export const ChangingText: Story = {
+  render: function Render() {
+    const texts = [undefined, 'Only for mentions.', 'Every message, in every channel you follow.'];
+    const [step, setStep] = useState(0);
+    return (
+      <div className="flex max-w-60 flex-col items-start gap-4">
+        <Checkbox size="md" label="Push" description={texts[step]} />
+        <Button size="sm" variant="soft" onClick={() => setStep((step + 1) % texts.length)}>
+          Next text
+        </Button>
+      </div>
+    );
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col items-start gap-4">

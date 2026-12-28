@@ -173,6 +173,18 @@ describe('Checkbox', () => {
     expect(box()).toBeChecked();
   });
 
+  it('fades an old description out before it is gone', async () => {
+    const { rerender } = render(<Checkbox label="Push" description="Some." />);
+    rerender(<Checkbox label="Push" description="All." />);
+    expect(screen.getByText('All.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Some.')).toBeNull());
+    expect(box()).toHaveAccessibleDescription('All.');
+
+    rerender(<Checkbox label="Push" />);
+    expect(box()).not.toHaveAccessibleDescription();
+    await waitFor(() => expect(screen.queryByText('All.')).toBeNull());
+  });
+
   it('takes empty text for none', () => {
     render(<Checkbox aria-label="Email" label="" description="" />);
     expect(box()).toHaveAccessibleName('Email');
