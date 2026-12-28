@@ -23,8 +23,8 @@ const targets = {
   plain: '[data-testid=plain]',
   plainSlot: '[data-testid=plain] .motion-collapse-x',
   withIcon: '[data-testid=with-icon]',
-  icon: '[data-testid=with-icon] .motion-swap:first-child',
-  spinner: '[data-testid=with-icon] .motion-swap + .motion-swap',
+  icon: '[data-testid=with-icon] > span > .motion-swap:first-child',
+  spinner: '[data-testid=with-icon] > span > .motion-swap + .motion-swap',
   optional: '[data-testid=optional-icons]',
   left: '[data-testid=optional-icons] > .motion-collapse-x:first-child',
   right: '[data-testid=optional-icons] > .motion-collapse-x:last-child',
@@ -98,6 +98,37 @@ test.describe('motion', () => {
     await expect(page.locator(targets.spinner)).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-testid=optional-icons] > .motion-collapse-x')).toHaveCount(2);
   });
+
+  for (const reducedMotion of [false, true]) {
+    const still = reducedMotion ? ', also under reduced motion' : '';
+
+    test(`one icon cross-fades into another${still}`, async ({ page }) => {
+      await openStory(page, 'forms-button--motion', { reducedMotion });
+      const swap = page.getByRole('button', { name: 'Swap icon' });
+      const layer = (button: string, icon: string) =>
+        `[data-testid=${button}] [data-icon-layer]:has(> .lucide-${icon})`;
+      const layers = {
+        plus: layer('with-icon', 'plus'),
+        check: layer('with-icon', 'check'),
+        onlyPlus: layer('icon-only', 'plus'),
+        onlyCheck: layer('icon-only', 'check'),
+      };
+      for (let time = 0; time < 2; time++) {
+        const recording = await recordMotion(page, { targets: layers, action: () => swap.click() });
+        await expectSmooth(recording, { reducedMotion });
+      }
+      // And back again before the first fade has ended.
+      const recording = await recordMotion(page, {
+        targets: layers,
+        action: async () => {
+          await swap.click();
+          await page.waitForTimeout(150);
+          await swap.click();
+        },
+      });
+      await expectSmooth(recording, { ...reversed, reducedMotion });
+    });
+  }
 
   test('is smooth at the real speed', async ({ page }) => {
     await openStory(page, 'forms-button--motion');

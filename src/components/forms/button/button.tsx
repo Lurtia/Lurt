@@ -8,6 +8,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { buttonVariants } from './button-variants';
+import { IconSwap } from './icon-swap';
 import { useLoadingAnnouncement } from './use-loading-announcement';
 
 const gap: Record<ButtonSize, string> = { sm: '6px', md: '8px', lg: '8px' };
@@ -23,11 +24,15 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
   variant?: ButtonVariant;
   /** @default 'sm' */
   size?: ButtonSize;
-  /** Icon before the label, which is on the right in right-to-left text. */
+  /**
+   * Icon before the label, which is on the right in right-to-left text. Another
+   * icon cross-fades in; give two icons of the same component a `key` each.
+   */
   leftIcon?: ReactNode;
   /**
    * Icon after the label, which is on the left in right-to-left text. Mirror one
-   * that points somewhere yourself, with `rtl:rotate-180`.
+   * that points somewhere yourself, with `rtl:rotate-180`. Another icon
+   * cross-fades in, as with `leftIcon`.
    */
   rightIcon?: ReactNode;
   /**
@@ -83,7 +88,7 @@ export function Button({
           style={slotStyle(hasLabel || Boolean(rightIcon))}
         >
           <span className="motion-swap" data-inactive={loading || undefined}>
-            {leftIcon}
+            <IconSwap>{leftIcon}</IconSwap>
           </span>
           <Presence present={loading}>
             <span ref={spinner} className="motion-swap">
@@ -99,7 +104,7 @@ export function Button({
           className={cn(iconSlot[size], 'motion-collapse-x')}
           style={slotStyle(hasLabel || loading || Boolean(leftIcon))}
         >
-          {rightIcon}
+          <IconSwap>{rightIcon}</IconSwap>
         </span>
       </Presence>
     </BaseButton>

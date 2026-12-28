@@ -40,7 +40,7 @@ describe('IconButton', () => {
     );
     const button = screen.getByRole('button');
     await userEvent.click(button);
-    const [icon, spinner] = [...button.querySelectorAll('.motion-swap')];
+    const [icon, spinner] = [...button.querySelectorAll('.motion-swap:not([data-icon-layer])')];
     expect(icon).toHaveAttribute('data-inactive');
     expect(spinner).not.toHaveAttribute('data-inactive');
     expect(spinner?.querySelector('svg')).toHaveClass('animate-spinner');
