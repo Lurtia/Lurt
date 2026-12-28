@@ -1,5 +1,6 @@
 import { type Fixtures } from '../../../test/ssr-fixtures';
 import { BarChart } from './bar-chart';
+import { LineChart } from './line-chart';
 
 const data = [
   { label: 'Jan', values: { a: 1, b: 2 } },
@@ -13,5 +14,8 @@ const series = [
 export const fixtures: Fixtures = {
   BarChart: () => (
     <BarChart aria-label="Sales" data={data} series={series} defaultActiveIndex={0} />
+  ),
+  LineChart: () => (
+    <LineChart aria-label="Sales" data={data} series={series} defaultActiveIndex={1} />
   ),
 };
