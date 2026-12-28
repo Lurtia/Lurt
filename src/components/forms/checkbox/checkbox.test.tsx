@@ -198,7 +198,6 @@ describe('Checkbox', () => {
     // The description still toggles it, once.
     await userEvent.click(screen.getByText('Version 2.'));
     expect(box()).toBeChecked();
-    expect(box()).toHaveFocus();
     expect(onCheckedChange).toHaveBeenCalledOnce();
   });
 
@@ -233,7 +232,6 @@ describe('Checkbox', () => {
     );
     await userEvent.click(screen.getByText('Version 2.'));
     expect(onCheckedChange).not.toHaveBeenCalled();
-    expect(box()).not.toHaveFocus();
   });
 
   it('keeps the same control, and its focus, as text comes and goes', async () => {

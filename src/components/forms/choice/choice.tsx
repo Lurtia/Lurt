@@ -66,7 +66,7 @@ function clickControl(event: MouseEvent<HTMLElement>) {
   if (!control || control.hasAttribute('data-disabled')) return;
   // Or a <label> of the caller's around the row would toggle it back.
   event.preventDefault();
-  control.focus();
+  // Not focused first: a ring would show, as after no click.
   control.click();
 }
 
