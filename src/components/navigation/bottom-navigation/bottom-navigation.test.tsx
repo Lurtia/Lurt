@@ -342,6 +342,21 @@ describe('BottomNavigation', () => {
       expect(item('Profile')).toHaveFocus();
     });
 
+    it('keeps the old icon while it fades into the next one', async () => {
+      const { rerender } = render(<Example action={newAction()} />);
+      rerender(
+        <Example
+          action={
+            <BottomNavigationAction aria-label="Edit">
+              <User />
+            </BottomNavigationAction>
+          }
+        />,
+      );
+      await waitFor(() => expect(item('Edit').querySelectorAll('svg')).toHaveLength(1));
+      expect(item('Edit').querySelector('.lucide-user')).toBeInTheDocument();
+    });
+
     it('takes no press when disabled', async () => {
       const onClick = vi.fn();
       render(<Example action={newAction({ disabled: true, onClick })} />);

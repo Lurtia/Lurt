@@ -415,6 +415,20 @@ test('focus in a destination that leaves goes to the current one', async ({ page
   await expect(item(page, 'Home')).toBeFocused();
 });
 
+test('the action cross-fades from one screen’s to the next', async ({ page }) => {
+  await openStory(page, 'navigation-bottomnavigation--action-coming-and-going');
+  await item(page, 'Projects').click();
+  await settle(page);
+  const targets = {
+    action,
+    plus: 'nav .motion-item .lucide-plus',
+    check: 'nav .motion-item .lucide-check',
+  };
+  await record(page, targets, () => item(page, 'Alerts').click());
+  await record(page, targets, () => item(page, 'Projects').click());
+  await expect(page.locator('nav .motion-item svg')).toHaveCount(1);
+});
+
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
 
