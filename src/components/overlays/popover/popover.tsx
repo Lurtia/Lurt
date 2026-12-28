@@ -95,7 +95,8 @@ export function PopoverContent({
   return (
     <BasePopover.Portal container={container}>
       <BasePopover.Positioner
-        className="z-modal motion-popover-move"
+        // Its trigger scrolled out of sight: what is left of it stays out of the way.
+        className="z-modal motion-popover-move data-anchor-hidden:pointer-events-none"
         side={held ?? placement}
         align={align}
         sideOffset={sideOffset}
@@ -108,6 +109,7 @@ export function PopoverContent({
           className={cn(
             'flex max-h-(--available-height) max-w-(--available-width) flex-col',
             'bg-surface-raised text-text wrap-anywhere shadow-soft-5 outline-hidden motion-pop',
+            'in-data-anchor-hidden:opacity-0',
             arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-[28px] p-5',
             className,
           )}

@@ -290,6 +290,24 @@ export const Empty: Story = {
   ),
 };
 
+/** A panel fades away while its trigger is scrolled out of sight, and comes back with it. */
+export const InScrollArea: Story = {
+  render: () => (
+    <div className="p-6">
+      <div data-testid="area" className="h-48 w-72 overflow-auto rounded-xl bg-surface">
+        <div className="flex h-[480px] items-start justify-center pt-24">
+          <Popover>
+            <PopoverTrigger render={button}>Open</PopoverTrigger>
+            <PopoverContent placement="bottom" title="Popover title">
+              <PopoverClose render={<Button className="self-start" />}>Done</PopoverClose>
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 /** Escape closes the popover first, then the dialog it is in. */
 export const InModal: Story = {
   render: () => (

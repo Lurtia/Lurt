@@ -324,6 +324,35 @@ test('follows a scrolling page without trailing behind', async ({ page }) => {
   expect(await gap()).toBeCloseTo(before, 0);
 });
 
+test('fades away with a trigger scrolled out of view, and back', async ({ page }) => {
+  await openStory(page, 'overlays-popover--in-scroll-area');
+  await open(page);
+  await settle(page);
+  const height = (await boxOf(popup(page))).height;
+  // The panel follows the scroll at once, as it should: only the fade is judged.
+  const scrollTo = async (top: number, opacity: string) => {
+    const recording = await recordMotion(page, {
+      targets,
+      action: async () => {
+        await page.getByTestId('area').evaluate((area, value) => (area.scrollTop = value), top);
+        await expect(popup(page)).toHaveCSS('opacity', opacity);
+      },
+    });
+    await expectSmooth(recording, { properties: ['opacity'] });
+  };
+  await scrollTo(200, '0');
+  // Nothing is left in the way of what is under it.
+  const box = await boxOf(popup(page));
+  expect(
+    await page.evaluate(
+      ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.z-modal'),
+      [box.x + box.width / 2, box.y + box.height / 2],
+    ),
+  ).toBe(false);
+  await scrollTo(0, '1');
+  expect((await boxOf(popup(page))).height).toBeCloseTo(height, 0);
+});
+
 test('only fades under reduced motion', async ({ page }) => {
   await openStory(page, playground, { reducedMotion: true });
   for (const action of [() => open(page), () => escape(page)]) {
