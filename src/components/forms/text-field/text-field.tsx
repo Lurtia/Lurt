@@ -20,7 +20,8 @@ import { fieldGaps, fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '.
 
 /**
  * Besides these, takes every prop of an `<input>` and of Base UI's `Input`. Give
- * it a `label`, or an `aria-label` where there is no room for one.
+ * it a `label`, or an `aria-label` where there is no room for one. The browser's
+ * own clear button of `type="search"` and steppers of `type="number"` are hidden.
  */
 export interface TextFieldProps
   extends Omit<Input.Props, 'className' | 'size' | 'children'>, FieldProps {
@@ -140,7 +141,13 @@ export function TextField({
   const typing = useRef(false);
 
   return (
-    <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
+    // Without min-w-0 the input's own width keeps the field from shrinking in a row.
+    <FieldFrame
+      className={cn('min-w-0', className)}
+      helper={helper}
+      error={error}
+      disabled={disabled}
+    >
       {label ? (
         <Field.Label
           aria-disabled={disabled || undefined}
@@ -182,6 +189,10 @@ export function TextField({
             'placeholder:text-text-muted placeholder:motion-state',
             'disabled:cursor-not-allowed disabled:text-disabled-text disabled:placeholder:text-disabled-text',
             'forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]',
+            // The browser's own clear button and steppers come and go at once.
+            '[&::-webkit-search-cancel-button]:appearance-none',
+            '[&::-webkit-inner-spin-button]:appearance-none [&[type=number]]:[appearance:textfield]',
+            '[&::-webkit-outer-spin-button]:appearance-none',
           )}
         />
         <Adornment icon={trailingIcon} size={size} />
