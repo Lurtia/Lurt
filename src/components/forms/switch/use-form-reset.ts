@@ -19,12 +19,13 @@ export function useFormReset(
   });
 
   useEffect(() => {
-    const element = input.current;
-    if (!element) return;
+    if (!input.current) return;
     // The document, or the shadow root: a reset does not leave one.
-    const root = element.getRootNode();
+    const root = input.current.getRootNode();
     const onReset = (event: Event) => {
-      if (event.target !== element.form) return;
+      // Read now: the input is a new one if its row was remounted.
+      const element = input.current;
+      if (!element || event.target !== element.form) return;
       // The browser resets the inputs after the event, unless it is cancelled.
       setTimeout(() => {
         if (!event.defaultPrevented) element.checked = latest.current();

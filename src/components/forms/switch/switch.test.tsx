@@ -316,6 +316,16 @@ describe('Switch', () => {
       await settle();
     });
 
+    it('still resets after its control was remounted', async () => {
+      // With no text the row is a span, with some a label: the control is new.
+      const { rerender } = render(<Form label={undefined} aria-label="Sounds" />);
+      rerender(<Form label={undefined} aria-label="Sounds" description="On new messages." />);
+      await userEvent.click(toggle());
+      await reset();
+      await waitFor(() => expect(toggle()).not.toBeChecked());
+      expect(data(form())).toEqual({});
+    });
+
     it('is invalid while required and off', async () => {
       render(<Form required />);
       expect(toggle()).toHaveAttribute('aria-required', 'true');
