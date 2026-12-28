@@ -4,6 +4,7 @@ import { createRef, StrictMode, useState, type ComponentProps, type FormEvent } 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { ButtonGroup } from '../../forms/button-group';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
   AlertDialog,
@@ -467,6 +468,19 @@ describe('AlertDialog', () => {
     await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
     rerender(<Example {...props} content={{}} />);
     await waitFor(() => expect(button('Cancel')).toHaveFocus());
+  });
+
+  it('takes nothing from a button group it is declared in', () => {
+    render(
+      <ButtonGroup aria-label="Project" disabled size="lg">
+        <Example defaultOpen />
+      </ButtonGroup>,
+    );
+    for (const name of ['Cancel', 'Continue']) {
+      expect(button(name)).not.toHaveAttribute('aria-disabled', 'true');
+      expect(button(name)).toBeEnabled();
+      expect(button(name)).toHaveClass('min-h-10');
+    }
   });
 
   it('works in Strict Mode', async () => {

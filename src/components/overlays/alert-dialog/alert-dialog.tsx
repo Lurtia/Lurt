@@ -21,6 +21,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button';
+import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
 import { EaseHeight } from '../modal/ease-height';
@@ -393,86 +394,90 @@ export function AlertDialogContent({
   );
 
   return (
-    <DialogSurface
-      // Said again, so that it holds inside any dialog root.
-      role="alertdialog"
-      // The least destructive control, unless there is something to type first.
-      initialFocus={
-        initialFocus ?? (() => firstFieldIn(bodyRef.current) ?? cancelRef.current ?? true)
-      }
-      {...props}
-      opener={opener}
-      className={cn(centered ? 'w-80' : 'w-100', className)}
-    >
-      {centered ? (
-        <>
-          <EaseHeight>
-            <Presence present={hasIcon}>
-              <div aria-hidden className="flex justify-center pb-4 motion-fade">
-                {mark}
-              </div>
-            </Presence>
-          </EaseHeight>
-          {heading}
-        </>
-      ) : (
-        <div className="flex items-center">
-          <Presence present={hasIcon}>
-            <span aria-hidden className="me-3 grid size-10 shrink-0 alert-dialog-mark">
-              {mark}
-            </span>
-          </Presence>
-          {heading}
-        </div>
-      )}
-      {/* The space above each part is inside it, so it opens and closes with it. */}
-      <EaseHeight>
-        <Presence present={hasDescription}>
-          <div ref={descriptionRef} className={cn('motion-fade', centered ? 'pt-1.5' : 'pt-4')}>
-            <BaseDialog.Description
-              className={cn('text-body-md text-text-muted', centered && 'text-center')}
-            >
-              <Crossfade resize swapKey={textKey(description)}>
-                {description}
-              </Crossfade>
-            </BaseDialog.Description>
-          </div>
-        </Presence>
-      </EaseHeight>
-      <EaseHeight>
-        <Presence present={hasBody}>
-          <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
-            {children}
-          </div>
-        </Presence>
-      </EaseHeight>
-      {/* The DOM order is the order on screen, and so the Tab order. */}
-      <div
-        ref={focusKeeper}
-        className={cn('flex gap-2 pt-4', centered ? 'flex-col' : 'flex-wrap justify-end')}
+    // A button group around the dialog's root is not around its buttons: React
+    // would hand them its `disabled` and size all the same.
+    <ButtonGroupContext value={null}>
+      <DialogSurface
+        // Said again, so that it holds inside any dialog root.
+        role="alertdialog"
+        // The least destructive control, unless there is something to type first.
+        initialFocus={
+          initialFocus ?? (() => firstFieldIn(bodyRef.current) ?? cancelRef.current ?? true)
+        }
+        {...props}
+        opener={opener}
+        className={cn(centered ? 'w-80' : 'w-100', className)}
       >
         {centered ? (
-          [
-            confirmButton,
-            <div key="cancel" className="flex flex-col">
-              {cancelButton}
-            </div>,
-          ]
-        ) : (
           <>
-            {/* Room for the spinner the confirm button grows into, so that the
-                two wrap the same way before and while it is there. */}
-            <div
-              key="cancel"
-              data-pending={shown.busy || confirmProps?.leftIcon ? '' : undefined}
-              className="flex max-w-full justify-end alert-dialog-spinner-room"
-            >
-              {cancelButton}
-            </div>
-            {confirmButton}
+            <EaseHeight>
+              <Presence present={hasIcon}>
+                <div aria-hidden className="flex justify-center pb-4 motion-fade">
+                  {mark}
+                </div>
+              </Presence>
+            </EaseHeight>
+            {heading}
           </>
+        ) : (
+          <div className="flex items-center">
+            <Presence present={hasIcon}>
+              <span aria-hidden className="me-3 grid size-10 shrink-0 alert-dialog-mark">
+                {mark}
+              </span>
+            </Presence>
+            {heading}
+          </div>
         )}
-      </div>
-    </DialogSurface>
+        {/* The space above each part is inside it, so it opens and closes with it. */}
+        <EaseHeight>
+          <Presence present={hasDescription}>
+            <div ref={descriptionRef} className={cn('motion-fade', centered ? 'pt-1.5' : 'pt-4')}>
+              <BaseDialog.Description
+                className={cn('text-body-md text-text-muted', centered && 'text-center')}
+              >
+                <Crossfade resize swapKey={textKey(description)}>
+                  {description}
+                </Crossfade>
+              </BaseDialog.Description>
+            </div>
+          </Presence>
+        </EaseHeight>
+        <EaseHeight>
+          <Presence present={hasBody}>
+            <div ref={bodyRef} className="relative flex flex-col gap-4 pt-4 motion-fade">
+              {children}
+            </div>
+          </Presence>
+        </EaseHeight>
+        {/* The DOM order is the order on screen, and so the Tab order. */}
+        <div
+          ref={focusKeeper}
+          className={cn('flex gap-2 pt-4', centered ? 'flex-col' : 'flex-wrap justify-end')}
+        >
+          {centered ? (
+            [
+              confirmButton,
+              <div key="cancel" className="flex flex-col">
+                {cancelButton}
+              </div>,
+            ]
+          ) : (
+            <>
+              {/* Room for the spinner the confirm button grows into, so that the
+                  two wrap the same way before and while it is there. */}
+              <div
+                key="cancel"
+                data-pending={shown.busy || confirmProps?.leftIcon ? '' : undefined}
+                className="flex max-w-full justify-end alert-dialog-spinner-room"
+              >
+                {cancelButton}
+              </div>
+              {confirmButton}
+            </>
+          )}
+        </div>
+      </DialogSurface>
+    </ButtonGroupContext>
   );
 }
