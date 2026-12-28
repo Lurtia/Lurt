@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type FormEvent } from 'react';
 
+import { assignees, labels, statuses } from '../../../stories/rich-options';
 import { Modal, ModalClose, ModalContent, ModalTrigger } from '../../overlays/modal';
 import { Button } from '../button';
 import { Select, type SelectOptions, type SelectProps } from './select';
@@ -133,6 +134,18 @@ export const AllStates: Story = {
 };
 
 /** The four menu types: simple, grouped, with search and multiple. Open them. */
+/** An icon, a colour dot or an avatar before each label, and before the picked one. */
+export const RichOptions: Story = {
+  render: () => (
+    <div className="flex w-70 max-w-full flex-col gap-4">
+      <Select label="Status" options={statuses} defaultValue="progress" />
+      <Select label="Assignee" options={assignees} defaultValue="anna" searchable size="md" />
+      <Select label="Labels" options={labels} multiple defaultValue={['bug', 'design']} />
+      <Select label="Priority" options={statuses} size="lg" />
+    </div>
+  ),
+};
+
 export const MenuTypes: Story = {
   render: () => (
     <div className="flex h-96 w-max items-start gap-5">

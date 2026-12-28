@@ -735,3 +735,87 @@ test.describe('touch', () => {
     await expect(chips(page)).toHaveText(['Anna']);
   });
 });
+
+test.describe('with something before its labels', () => {
+  const story = 'forms-combobox--rich-options';
+  const [reviewers, assignee] = [
+    '#storybook-root [data-field]:nth-child(1)',
+    '#storybook-root [data-field]:nth-child(3)',
+  ];
+  const owner = (page: Page) => page.getByRole('combobox', { name: 'Assignee' });
+  const lead = `${assignee} [data-combobox-leading]`;
+  const single = {
+    lead,
+    input: `${assignee} input[role=combobox]`,
+    control: `${assignee} [data-field-control]`,
+  };
+
+  test('puts the avatar of a chip 4px inside it', async ({ page }) => {
+    await openStory(page, story);
+    const tag = page.locator(`${reviewers} [data-value="anna"]`);
+    const avatar = tag.locator('[data-leading] > *');
+    const [outer, inner] = [await box(tag), await box(avatar)];
+    expect(outer.height).toBe(28);
+    expect(inner.width).toBe(20);
+    expect(inner.x - outer.x).toBeCloseTo(4, 0);
+    expect(inner.y - outer.y).toBeCloseTo(4, 0);
+  });
+
+  test('adds and removes a chip with an avatar smoothly', async ({ page }) => {
+    await openStory(page, story);
+    await page.getByRole('combobox', { name: 'Reviewers' }).click();
+    await settle(page);
+    const what = {
+      control: `${reviewers} [data-field-control]`,
+      chip: `${reviewers} [data-value="jan"]`,
+      avatar: `${reviewers} [data-value="jan"] [data-leading]`,
+    };
+    await smooth(page, what, () => option(page, 'Jan Lis').click());
+    await smooth(page, what, () => x(page, 'Jan Lis').click());
+  });
+
+  test('folds the avatar of a single pick away for a search and back', async ({ page }) => {
+    await openStory(page, story);
+    await expect(page.locator(lead)).toHaveCount(1);
+    // Where the text starts has to move smoothly; the input is as wide as what is left.
+    await smooth(page, single, async () => {
+      await owner(page).fill('ja');
+      await expect(page.locator(lead)).toHaveCount(0);
+    });
+    await settle(page);
+    await smooth(page, single, async () => {
+      await option(page, 'Jan Lis').click();
+      await page.locator(lead).waitFor();
+    });
+    await settle(page);
+    expect((await box(page.locator(lead))).width).toBe(26);
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('only fades it', async ({ page }) => {
+      await openStory(page, story);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { lead },
+          action: async () => {
+            await owner(page).fill('ja');
+            await expect(page.locator(lead)).toHaveCount(0);
+          },
+        }),
+        { reducedMotion: true },
+      );
+    });
+  });
+
+  test('fits a narrow page right to left, with targets big enough', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openStory(page, story, { dir: 'rtl' });
+    await expectNoHorizontalScroll(page);
+    await expectTargetSize(page.locator(`${reviewers} [data-slot=tag] button`), 12);
+    const tag = page.locator(`${reviewers} [data-value="anna"]`);
+    const [outer, inner] = [await box(tag), await box(tag.locator('[data-leading] > *'))];
+    expect(outer.x + outer.width - (inner.x + inner.width)).toBeCloseTo(4, 0);
+  });
+});

@@ -17,6 +17,7 @@ import {
   type MouseEvent,
 } from 'react';
 
+import { matchesAccept } from '../../../lib/accept';
 import { cn } from '../../../lib/cn';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { IconButton } from '../../forms/button/icon-button';
@@ -26,7 +27,7 @@ import { useControlPress } from '../../forms/field/use-control-press';
 import { useTagAnnouncement } from '../../forms/tags-input/tag-row';
 import { TagGroup } from '../tag/tag-group';
 import { AttachmentPill } from './attachment-pill';
-import { accepts, pastedFiles } from './files';
+import { pastedFiles } from './files';
 import { quietButton } from './quiet-button';
 
 /** A file waiting to be sent. The composer only shows it: uploading it is yours. */
@@ -368,7 +369,7 @@ export function ChatComposer({
   const added = useRef(0);
   const attach = (picked: File[]) => {
     const next = picked
-      .filter((file) => accepts(file, accept))
+      .filter((file) => matchesAccept(file, accept))
       .map((file) => ({ id: `${id}${++added.current}`, name: file.name, file }));
     if (next.length === 0) return;
     const all = multiple ? [...attachments, ...next] : next.slice(0, 1);

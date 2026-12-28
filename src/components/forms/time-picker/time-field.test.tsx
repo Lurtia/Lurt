@@ -133,6 +133,68 @@ describe('TimeField', () => {
     expect(input().validationMessage).toBe('');
   });
 
+  it('says what is wrong with typed text, once the field is left', async () => {
+    const user = userEvent.setup();
+    render(<TimeField label="Start" helper="Your local time" />);
+    await user.type(input(), 'later');
+    expect(screen.queryByText('Enter a time such as 14:30')).toBeNull();
+    expect(input()).not.toHaveAttribute('aria-invalid');
+    await user.tab();
+    expect(screen.getByText('Enter a time such as 14:30')).toBeVisible();
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    expect(input()).toHaveAccessibleDescription('Enter a time such as 14:30');
+    await expectNoA11yViolations();
+
+    // Typing again takes it back, and the helper text returns.
+    await user.clear(input());
+    expect(input()).not.toHaveAttribute('aria-invalid');
+    await waitFor(() => expect(screen.queryByText('Enter a time such as 14:30')).toBeNull());
+    expect(screen.getByText('Your local time')).toBeVisible();
+    await user.tab();
+    expect(input()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('says why a typed time cannot be taken, until another is picked', async () => {
+    const user = userEvent.setup();
+    render(<TimeField label="Start" min="09:00" max="17:00" />);
+    await user.type(input(), '08:00');
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Choose 09:00 or later')).toBeVisible();
+    await user.click(clock());
+    await waitFor(() => expect(spin('Hour')).toHaveFocus());
+    await user.keyboard('{ArrowUp}');
+    await waitFor(() => expect(screen.queryByText('Choose 09:00 or later')).toBeNull());
+    expect(input()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('keeps quiet about a time it was given, and lets an error of yours go first', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<TimeField label="Start" value="08:00" min="09:00" />);
+    await user.tab();
+    await user.tab();
+    expect(screen.queryByText('Choose 09:00 or later')).toBeNull();
+    rerender(<TimeField label="Start" min="09:00" error="The office is closed" />);
+    await user.type(input(), 'soon');
+    await user.tab();
+    expect(screen.getByText('The office is closed')).toBeVisible();
+    expect(screen.queryByText('Enter a time such as 14:30')).toBeNull();
+  });
+
+  it('drops the message when its form is reset', async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <TimeField label="Start" name="time" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await user.type(input(), 'later');
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(input()).toHaveValue(''));
+    await waitFor(() => expect(screen.queryByText('Enter a time such as 14:30')).toBeNull());
+    expect(input()).not.toHaveAttribute('aria-invalid');
+  });
+
   it('reads and writes a 12-hour clock', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

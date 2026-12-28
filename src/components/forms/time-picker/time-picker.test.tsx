@@ -283,6 +283,21 @@ describe('TimePicker', () => {
       expect(onValueChange).toHaveBeenLastCalledWith('00:40');
     });
 
+    it('leaves the browser the keys it does not take', () => {
+      const onValueChange = vi.fn();
+      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      // `fireEvent` answers false for a key that was kept from the browser.
+      const passed = (key: string) => fireEvent.keyDown(hour(), { key });
+      for (const key of ['F1', 'F5', 'F11', 'F12', 'ContextMenu', 'Insert', 'Shift', 'Tab']) {
+        expect(passed(key), key).toBe(true);
+      }
+      expect(onValueChange).not.toHaveBeenCalled();
+      // A character would end up in the box.
+      for (const key of ['x', '/', ' ', '5', 'ArrowUp', 'Home', 'Backspace']) {
+        expect(passed(key), key).toBe(false);
+      }
+    });
+
     it('takes what a virtual keyboard leaves in the box', () => {
       const onValueChange = vi.fn();
       render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);

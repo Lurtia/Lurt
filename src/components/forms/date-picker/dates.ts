@@ -41,6 +41,22 @@ export function fromDay(day: number) {
   return result;
 }
 
+/**
+ * Whether a range from one day to the other has in it a day that is turned
+ * down, its ends counted.
+ */
+export function runsOver(
+  from: number,
+  to: number,
+  isDisabledDay: ((day: number) => boolean) | undefined,
+) {
+  if (!isDisabledDay) return false;
+  for (let day = Math.min(from, to); day <= Math.max(from, to); day++) {
+    if (isDisabledDay(day)) return true;
+  }
+  return false;
+}
+
 /** `2026-12-31`, the form a date is submitted in. */
 export function isoDay(day: number) {
   const { year, month, date } = dayParts(day);

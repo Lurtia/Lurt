@@ -78,9 +78,27 @@ export function App() {
 }
 ```
 
+**Markdown and the editors.** `CodeBlock` and `MarkdownEditor` come with the rest and need nothing more. `Markdown` and `RichTextEditor` have entries of their own, and their dependencies are optional peers: add them only if you import that entry.
+
+```tsx
+import { Markdown } from '@lurtia/lurt/markdown';
+import { RichTextEditor } from '@lurtia/lurt/rich-text-editor';
+```
+
+```sh
+# @lurtia/lurt/markdown
+npm install react-markdown remark-gfm
+# @lurtia/lurt/rich-text-editor
+npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/markdown @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image
+```
+
+The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
+
 **Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
+
+**Languages.** Dates, times and the figure of a `ProgressCircle` are written in the visitor's language unless you pass `locale`. A server does not know it, so it writes `en-US`, and the visitor's follows once the page has hydrated. Pass `locale` for text that never changes like this. The words of the components themselves are English; replace them with their `labels` and label props.
 
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 
