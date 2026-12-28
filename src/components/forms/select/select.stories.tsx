@@ -6,7 +6,7 @@ import { Button } from '../button';
 import { Select, type SelectOptions, type SelectProps } from './select';
 
 const sizes = ['sm', 'md', 'lg'] as const;
-const states = ['default', 'hover', 'open', 'filled', 'error', 'disabled'] as const;
+const states = ['default', 'hover', 'open', 'filled', 'error', 'disabled', 'loading'] as const;
 
 const sorting: SelectOptions = [
   { value: 'newest', label: 'Newest first' },
@@ -58,6 +58,7 @@ const meta = {
     searchable: { control: 'boolean' },
     multiple: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
     required: { control: 'boolean' },
     options: { control: false },
   },
@@ -87,7 +88,7 @@ export const AllStates: Story = {
     pseudo: { hover: ["[data-state-cell='hover'] [data-field-control]"] },
   },
   render: () => (
-    <div className="grid grid-cols-[repeat(6,280px)] gap-x-5 gap-y-6">
+    <div className="grid grid-cols-[repeat(7,280px)] gap-x-5 gap-y-6">
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
           {state}
@@ -99,7 +100,11 @@ export const AllStates: Story = {
             key={`${size}-${state}`}
             data-state-cell={state}
             // A real open select shows one popup at a time, so the matrix draws the border.
-            className={state === 'open' ? '[&_[data-field-control]]:border-accent! [&_[data-field-control]]:outline-accent! [&_svg]:rotate-180' : undefined}
+            className={
+              state === 'open'
+                ? '[&_[data-field-control]]:border-accent! [&_[data-field-control]]:outline-accent! [&_svg]:rotate-180'
+                : undefined
+            }
           >
             <Select
               size={size}
@@ -109,9 +114,16 @@ export const AllStates: Story = {
                 { value: 'lurt', label: 'Lurt' },
                 { value: 'wrong', label: 'Wrong value' },
               ]}
-              defaultValue={state === 'filled' ? 'lurt' : state === 'error' ? 'wrong' : null}
+              defaultValue={
+                state === 'filled' || state === 'loading'
+                  ? 'lurt'
+                  : state === 'error'
+                    ? 'wrong'
+                    : null
+              }
               error={state === 'error' ? 'This field is required.' : undefined}
               disabled={state === 'disabled'}
+              loading={state === 'loading'}
             />
           </div>
         )),
@@ -235,9 +247,7 @@ function MotionDemo(props: Partial<SelectProps<false>>) {
   const [loaded, setLoaded] = useState(true);
   const [extra, setExtra] = useState(false);
   const [value, setValue] = useState<string | null>(null);
-  const options: SelectOptions = loaded
-    ? [...fruit, ...(extra ? [...more, vegetables] : [])]
-    : [];
+  const options: SelectOptions = loaded ? [...fruit, ...(extra ? [...more, vegetables] : [])] : [];
 
   // The browser tests press the buttons by script, which leaves the menu open.
   return (

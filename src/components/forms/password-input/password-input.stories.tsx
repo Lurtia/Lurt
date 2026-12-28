@@ -12,7 +12,16 @@ import { PasswordRequirement, PasswordRequirements } from './password-requiremen
 import { PasswordStrength, type PasswordStrengthLevel } from './password-strength';
 
 const sizes = ['sm', 'md', 'lg'] as const;
-const states = ['default', 'hover', 'focus', 'filled', 'revealed', 'error', 'disabled'] as const;
+const states = [
+  'default',
+  'hover',
+  'focus',
+  'filled',
+  'revealed',
+  'error',
+  'disabled',
+  'loading',
+] as const;
 const levels = ['empty', 'weak', 'fair', 'good', 'strong'] as const;
 
 // Enough to show the parts at work; judging a password is the application's job.
@@ -45,6 +54,7 @@ const meta = {
     helper: { control: 'text' },
     error: { control: 'text' },
     disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
     lockIcon: { control: 'boolean' },
     revealed: { control: 'boolean' },
     revealLabel: { control: 'text' },
@@ -103,6 +113,7 @@ export const AllStates: Story = {
               defaultRevealed={state === 'revealed'}
               error={state === 'error' ? 'That password is not correct.' : undefined}
               disabled={state === 'disabled'}
+              loading={state === 'loading'}
             />
           </div>
         )),
@@ -168,7 +179,8 @@ function NewPassword({ label = 'Password' }: { label?: string }) {
   );
 }
 
-const card = 'flex w-90 max-w-full flex-col gap-4 rounded-xl bg-surface-raised p-6 shadow-elevation-1';
+const card =
+  'flex w-90 max-w-full flex-col gap-4 rounded-xl bg-surface-raised p-6 shadow-elevation-1';
 
 function Head({ title, text }: { title: string; text: string }) {
   return (

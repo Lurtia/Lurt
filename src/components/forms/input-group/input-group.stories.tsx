@@ -10,7 +10,7 @@ import { InputAddonSelect } from './input-addon-select';
 import { InputGroup } from './input-group';
 
 const sizes = ['sm', 'md', 'lg'] as const;
-const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled'] as const;
+const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled', 'loading'] as const;
 
 const currencies = [
   { value: 'usd', label: 'USD' },
@@ -47,6 +47,7 @@ const meta = {
     helper: { control: 'text' },
     error: { control: 'text' },
     disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
     leadingAddon: { control: false },
     trailingAddon: { control: false },
   },
@@ -96,6 +97,7 @@ export const AllStates: Story = {
               defaultValue={state === 'default' || state === 'hover' ? '' : 'lurt.dev'}
               error={state === 'error' ? 'Enter a full domain.' : undefined}
               disabled={state === 'disabled'}
+              loading={state === 'loading'}
               leadingAddon={<InputAddon>https://</InputAddon>}
               trailingAddon={copy}
             />

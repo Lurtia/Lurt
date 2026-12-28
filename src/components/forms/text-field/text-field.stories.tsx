@@ -7,7 +7,7 @@ import { Button } from '../button';
 import { TextField } from './text-field';
 
 const sizes = ['sm', 'md', 'lg'] as const;
-const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled'] as const;
+const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled', 'loading'] as const;
 
 const meta = {
   title: 'Forms/TextField',
@@ -19,6 +19,7 @@ const meta = {
     helper: { control: 'text' },
     error: { control: 'text' },
     disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
     leadingIcon: { control: false },
     trailingIcon: { control: false },
   },
@@ -51,7 +52,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div data-matrix="" className="grid grid-cols-[repeat(6,280px)] gap-x-5 gap-y-6">
+    <div data-matrix="" className="grid grid-cols-[repeat(7,280px)] gap-x-5 gap-y-6">
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
           {state}
@@ -66,7 +67,7 @@ export const AllStates: Story = {
               placeholder="Placeholder"
               helper="Helper text"
               defaultValue={
-                state === 'focus' || state === 'filled'
+                state === 'focus' || state === 'filled' || state === 'loading'
                   ? 'Lurt'
                   : state === 'error'
                     ? 'Wrong value'
@@ -74,6 +75,7 @@ export const AllStates: Story = {
               }
               error={state === 'error' ? 'This field is required.' : undefined}
               disabled={state === 'disabled'}
+              loading={state === 'loading'}
             />
           </div>
         )),

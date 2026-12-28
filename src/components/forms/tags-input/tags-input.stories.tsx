@@ -9,7 +9,7 @@ import { TextField } from '../text-field';
 import { TagsInput } from './tags-input';
 
 const sizes = ['sm', 'md', 'lg'] as const;
-const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled'] as const;
+const states = ['default', 'hover', 'focus', 'filled', 'error', 'disabled', 'loading'] as const;
 
 const topics = ['Design', 'Research', 'Mobile'];
 const many = [...topics, 'Accessibility', 'Onboarding', 'Web'];
@@ -37,6 +37,7 @@ const meta = {
     error: { control: 'text' },
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
     readOnly: { control: 'boolean' },
   },
   decorators: [
@@ -71,7 +72,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div data-matrix="" className="grid grid-cols-[repeat(6,320px)] gap-x-5 gap-y-6">
+    <div data-matrix="" className="grid grid-cols-[repeat(7,320px)] gap-x-5 gap-y-6">
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
           {state}
@@ -87,10 +88,12 @@ export const AllStates: Story = {
               defaultValue={
                 state === 'default' || state === 'hover'
                   ? []
-                  : state === 'focus'
+                  : state === 'focus' || state === 'loading'
                     ? topics.slice(0, 2)
                     : topics
               }
+              defaultInputValue={state === 'loading' ? 'Prod' : ''}
+              loading={state === 'loading'}
               error={state === 'error' ? 'Add at most five tags.' : undefined}
               disabled={state === 'disabled'}
             />
@@ -104,8 +107,8 @@ export const AllStates: Story = {
 export const Wrapped: Story = {
   parameters: { pseudo: { focus: ["[data-state-cell='focus'] input"] } },
   render: () => (
-    <div data-matrix="" className="grid grid-cols-[repeat(4,320px)] gap-x-6">
-      {(['default', 'focus', 'error', 'disabled'] as const).map((state) => (
+    <div data-matrix="" className="grid grid-cols-[repeat(5,320px)] gap-x-6">
+      {(['default', 'focus', 'error', 'disabled', 'loading'] as const).map((state) => (
         <div key={state} data-state-cell={state}>
           <TagsInput
             size="md"
@@ -114,6 +117,7 @@ export const Wrapped: Story = {
             defaultValue={many}
             error={state === 'error' ? 'Add at most five tags.' : undefined}
             disabled={state === 'disabled'}
+            loading={state === 'loading'}
           />
         </div>
       ))}
