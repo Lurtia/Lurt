@@ -40,6 +40,11 @@ export interface ProgressCircleProps extends Omit<
   /** 64px or 128px. @default 'md' */
   size?: ProgressCircleSize;
   /**
+   * The value written in the ring in place of the percentage. About seven
+   * characters fit the 64px ring: use `notation: 'compact'` for large numbers.
+   */
+  format?: Intl.NumberFormatOptions;
+  /**
    * A word under the figure, such as "used". It describes the progressbar, and
    * wraps inside the ring: keep it short. One that comes, goes or changes eases.
    */

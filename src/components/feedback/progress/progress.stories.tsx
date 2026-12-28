@@ -138,6 +138,50 @@ export const Changing: Story = {
   },
 };
 
+const gigabytes: Intl.NumberFormatOptions = { style: 'unit', unit: 'gigabyte' };
+const drives = [
+  { used: 41, size: 50 },
+  { used: 10, size: 200 },
+] as const;
+const captions = ['used', 'of your plan', ''];
+
+/**
+ * A ring whose range and caption change. The figure counts from the value on
+ * show to the new one, and the caption eases in, out and over.
+ */
+export const Quota: Story = {
+  render: function Render() {
+    const [drive, setDrive] = useState(0);
+    const [doubled, setDoubled] = useState(false);
+    const [caption, setCaption] = useState(0);
+    const { used, size } = drives[drive]!;
+    return (
+      <div className="flex w-full max-w-80 flex-col items-center gap-6">
+        <ProgressCircle
+          size="lg"
+          value={used}
+          max={doubled ? size * 2 : size}
+          format={gigabytes}
+          locale="en-US"
+          caption={captions[caption]}
+          aria-label="Storage used"
+        />
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="secondary" onClick={() => setDoubled(!doubled)}>
+            Change plan
+          </Button>
+          <Button variant="secondary" onClick={() => setDrive(1 - drive)}>
+            Switch drive
+          </Button>
+          <Button variant="secondary" onClick={() => setCaption((caption + 1) % captions.length)}>
+            Next caption
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
 /** The ends of the range, a sliver, and values outside it or not a number. */
 export const Edges: Story = {
   render: () => (
