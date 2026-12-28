@@ -18,6 +18,7 @@ import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
 import { ToneIcon } from '../shared/tone-icon';
 import { focusElsewhere } from './focus-elsewhere';
+import { swapKey } from './swap-key';
 
 /** The Figma "Tone" property. */
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';
@@ -41,7 +42,7 @@ const cardMark: Record<AlertTone, string> = {
 };
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'children'> {
-  /** The first line. A change of plain text cross-fades. */
+  /** The first line. A change of plain text, or of the element, cross-fades. */
   title: ReactNode;
   /** The explanation under the title. */
   message?: ReactNode;
@@ -74,10 +75,6 @@ const subscribe = () => () => {};
 
 /** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
 const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
-
-/** Changes when plain text does, so the old line can fade out under the new one. */
-const textKey = (node: ReactNode) =>
-  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
 
 /**
  * A message that stays on the page. `warning` and `danger` are announced at once
@@ -162,7 +159,7 @@ export function Alert({
                 variant === 'card' ? cardMark[tone] : 'bg-surface-raised',
               )}
             >
-              <Crossfade swapKey={has(icon) ? 'custom' : 'tone'}>
+              <Crossfade swapKey={has(icon) ? swapKey(icon) : 'tone'}>
                 {has(icon) ? (
                   <span aria-hidden className="grid size-4.5 place-items-center [&_svg]:size-4.5">
                     {icon}
@@ -174,14 +171,14 @@ export function Alert({
             </span>
             <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pt-1.5 pb-1 wrap-anywhere">
               <div className="self-stretch text-body-md-semibold leading-[17px] text-text">
-                <Crossfade as="div" resize swapKey={textKey(title)}>
+                <Crossfade as="div" resize swapKey={swapKey(title)}>
                   {title}
                 </Crossfade>
               </div>
               <Presence present={has(message)}>
                 <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
                   <div className="text-body-sm leading-4 text-text-muted">
-                    <Crossfade as="div" resize swapKey={textKey(message)}>
+                    <Crossfade as="div" resize swapKey={swapKey(message)}>
                       {message}
                     </Crossfade>
                   </div>
@@ -193,7 +190,9 @@ export function Alert({
                   className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
+                    <Crossfade as="div" resize swapKey={swapKey(action)}>
+                      <div className="flex flex-wrap items-center gap-1 pt-2">{action}</div>
+                    </Crossfade>
                   </div>
                 </div>
               </Presence>
