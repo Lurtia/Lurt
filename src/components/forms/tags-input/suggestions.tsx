@@ -7,17 +7,11 @@ import { Tag as TagIcon } from 'lucide-react';
 import { useCallback, useEffect, useState, type RefObject } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { fieldMenu, listRow, optionRow } from '../field/field-menu';
 import { FoldRow } from '../select/fold-row';
 import { keepLeaving, toRows, type Row } from '../select/rows';
 
-const item = [
-  // 20px is the pill of one line; a longer one wraps instead of being cut.
-  'flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-[20px] px-3.5 py-2',
-  'text-body-md text-text outline-none motion-state data-highlighted:bg-surface-hover',
-  // Forced colours drop the fill that shows the keyboard position.
-  'forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2',
-  'forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:outline-[Highlight]',
-];
+const item = [...optionRow, 'gap-2.5 px-3.5 text-body-md'];
 
 function Content({ value }: { value: string }) {
   return (
@@ -58,7 +52,7 @@ function Rows({ items, open }: { items: readonly string[]; open: boolean }) {
         present={!row.gone}
         appear={opened}
         onExit={row.gone ? () => forget(row.key) : undefined}
-        className="flex flex-col pb-1"
+        className={listRow}
         ghost={
           <div className={cn(item)}>
             <Content value={value} />
@@ -98,10 +92,8 @@ export function Suggestions({
         <Autocomplete.Popup
           data-tags-menu=""
           className={cn(
-            'flex max-h-[min(var(--available-height),25rem)] w-(--anchor-width) max-w-(--available-width) min-w-40 flex-col',
-            'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
-            // The rows carry the gap below them, hence the smaller bottom padding.
-            'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-soft-5 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
+            fieldMenu,
+            'shadow-soft-5',
             'forced-colors:outline-solid forced-colors:outline-1 forced-colors:outline-[CanvasText]',
             className,
           )}
