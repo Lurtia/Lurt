@@ -3,9 +3,11 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { useCallback, useState, type ReactNode } from 'react';
 
+import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
 import type { OverlayPlacement } from '../types';
+import { createFade } from './popover-fade';
 import { fitPopup } from './popover-layout';
 
 /**
@@ -31,7 +33,8 @@ export interface PopoverContentProps extends Omit<
    */
   className?: string;
   /**
-   * The heading of the panel, which also names it. Without one, pass
+   * The heading of the panel, which also names it. A change of it cross-fades,
+   * as does one of `description`, and what another trigger brings. Without one, pass
    * `aria-label`; failing that, the panel is named after its trigger.
    */
   title?: ReactNode;
@@ -90,7 +93,11 @@ export function PopoverContent({
     setAsked(placement);
     setHeld(undefined);
   }
-  const fit = useCallback((content: HTMLDivElement | null) => fitPopup(content, setHeld), []);
+  const [fade] = useState(createFade);
+  const fit = useCallback(
+    (content: HTMLDivElement | null) => fitPopup(content, setHeld, fade),
+    [fade],
+  );
 
   return (
     <BasePopover.Portal container={container}>
@@ -119,10 +126,11 @@ export function PopoverContent({
               <ArrowShape size="md" />
             </BasePopover.Arrow>
           ) : null}
+          <BeforeUpdate take={fade.take} />
           {/* The arrow hangs outside the panel, so this scrolls, not the panel. */}
           <div
             className={cn(
-              '-m-1 flex min-h-0 flex-col self-stretch rounded-lg motion-popover-resize',
+              'relative isolate -m-1 flex min-h-0 flex-col self-stretch rounded-lg motion-popover-resize',
               'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               '[align-items:inherit] [gap:inherit]',
@@ -134,6 +142,7 @@ export function PopoverContent({
             >
               {has(title) ? (
                 <BasePopover.Title
+                  data-part
                   // The text style first: it would drop a leading set before it.
                   className={cn(
                     arrow ? 'text-body-md-semibold' : 'text-body-lg-semibold',
@@ -144,7 +153,9 @@ export function PopoverContent({
                 </BasePopover.Title>
               ) : null}
               {has(description) ? (
-                <BasePopover.Description className="text-body-sm leading-[normal] text-text-muted">
+                <BasePopover.Description
+                  data-part
+                  className="text-body-sm leading-[normal] text-text-muted">
                   {description}
                 </BasePopover.Description>
               ) : null}

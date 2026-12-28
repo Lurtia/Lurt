@@ -1,4 +1,6 @@
+import { prefersReducedMotion } from '../../../lib/motion-timing';
 import type { OverlayPlacement } from '../types';
+import type { createFade } from './popover-fade';
 
 // What a popover needs from the DOM and Base UI has no part for: easing a change
 // of content, scrolling what does not fit, a name without a title, the move to
@@ -7,11 +9,13 @@ import type { OverlayPlacement } from '../types';
 /**
  * Goes on the content of the popup, inside the body that scrolls, as a callback
  * ref. `hold` is told the side the panel should keep, and `undefined` when it is
- * free to pick one again. Returns the cleanup.
+ * free to pick one again. `fade` cross-fades what another trigger brings.
+ * Returns the cleanup.
  */
 export function fitPopup(
   content: HTMLDivElement | null,
   hold: (side: OverlayPlacement | undefined) => void,
+  fade: ReturnType<typeof createFade>,
 ) {
   if (!content) return;
   const body = content.parentElement!;
@@ -28,9 +32,10 @@ export function fitPopup(
     // Not laid out, or hidden.
     if (!height) return;
     // It keeps its height while the panel slides to another trigger: each change
-    // of it would restart the slide. It eases once the panel is there.
-    if (positioner.hasAttribute('data-moving')) {
-      body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
+    // of it would restart the slide. It eases once the panel is there. Under
+    // reduced motion it would jump through what is still fading out.
+    if (positioner.hasAttribute('data-moving') || (fade.running && prefersReducedMotion())) {
+      body.toggleAttribute('data-clipped', fade.running || height > body.clientHeight + 1);
       return;
     }
     // Content that changes keeps the panel on the side it is on: a smaller one
@@ -55,8 +60,9 @@ export function fitPopup(
     // and easing back from it would start late and end in a snap.
     body.style.height = `${tooTall ? limit : height}px`;
     body.toggleAttribute('data-scrollable', tooTall);
-    // Clips what has not got its room yet, while the height eases.
-    body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
+    // Clips what has not got its room yet, while the height eases, and what is
+    // fading out of a panel that gets shorter.
+    body.toggleAttribute('data-clipped', fade.running || height > body.clientHeight + 1);
 
     if (!tooTall) {
       // Without this, a panel that gets room again would drop focus on the page.
@@ -102,6 +108,7 @@ export function fitPopup(
     hold(undefined);
     const current = ++move;
     positioner.setAttribute('data-moving', '');
+    fade.run();
     const arrive = () => {
       if (current !== move) return;
       const arrow = popup.querySelector(':scope > [data-side]');
@@ -135,6 +142,8 @@ export function fitPopup(
   });
   controls.observe(content, { childList: true, subtree: true, attributeFilter: ['disabled'] });
 
+  const detach = fade.attach(content, measure);
+
   // Before Base UI moves focus in, so that long content opens at its top.
   measure();
 
@@ -163,6 +172,7 @@ export function fitPopup(
     popup.removeEventListener('focusin', remember);
     hold(undefined);
     move++;
+    detach();
     controls.disconnect();
     sizes.disconnect();
     space.disconnect();
