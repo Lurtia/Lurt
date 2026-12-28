@@ -9,6 +9,7 @@ import {
   isValidElement,
   useContext,
   useRef,
+  useState,
   type ComponentProps,
   type ReactNode,
 } from 'react';
@@ -117,6 +118,13 @@ export function Breadcrumb({
   const first = useContext(FirstCrumb);
   const text = textOf(children);
 
+  // Becoming the current page, or no longer being it, can swap the element (a
+  // button for text, a router link for an `a`). The new one has no colours to
+  // ease from, so it is told the ones the old one had.
+  const [mountedAs] = useState(current);
+  const [changed, setChanged] = useState(false);
+  if (!changed && current !== mountedAs) setChanged(true);
+
   const pill = useRender({
     render,
     ref,
@@ -136,6 +144,13 @@ export function Breadcrumb({
           // Forced colours drop the fill that marks the current page.
           current &&
             'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
+          // The focus outline is that colour too, so it stands off the fill.
+          current &&
+            'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-solid',
+          changed &&
+            (current
+              ? 'starting:bg-transparent starting:text-text-muted'
+              : 'starting:bg-accent-soft starting:text-accent'),
           // The trail is a tinted fill, where surface-hover does not show.
           !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text',
           className,
@@ -148,6 +163,7 @@ export function Breadcrumb({
                 className={cn(
                   'grid size-4 shrink-0 place-items-center motion-state [&_svg]:size-4',
                   current ? 'text-accent forced-colors:text-[HighlightText]' : 'text-text-muted',
+                  changed && (current ? 'starting:text-text-muted' : 'starting:text-accent'),
                 )}
               >
                 {icon}
