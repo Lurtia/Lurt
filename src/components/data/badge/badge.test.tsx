@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { createRef, StrictMode } from 'react';
+import { createRef, StrictMode, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectStoriesAccessible } from '../../../test/a11y';
@@ -162,6 +162,34 @@ describe('Badge', () => {
     };
 
     const layer = (text: string) => screen.getByText(text).parentElement!;
+
+    it('fades a label of elements when what it reads changes, and only then', () => {
+      holdExits();
+      const Icon = () => <svg aria-hidden />;
+      const Other = () => <svg aria-hidden />;
+      const label = (icon: ReactNode, text: string, className?: string) => (
+        <Badge data-testid="badge">
+          {icon}
+          <strong className={className}>{text}</strong>
+        </Badge>
+      );
+      const layers = () => [...badge().lastElementChild!.children];
+      const { rerender } = render(label(<Icon />, 'Verified'));
+      const first = layers()[0]!;
+
+      // Another look, the same reading: the same nodes.
+      rerender(label(<Icon />, 'Verified', 'italic'));
+      expect(layers()).toEqual([first]);
+
+      rerender(label(<Icon />, 'Failed', 'italic'));
+      expect(layers()).toHaveLength(2);
+      expect(first).toHaveAttribute('inert');
+      expect(first).toHaveTextContent('Verified');
+
+      // The icon alone.
+      rerender(label(<Other />, 'Failed', 'italic'));
+      expect(layers()).toHaveLength(3);
+    });
 
     it('keeps each until it has faded, in its place', async () => {
       holdExits();
