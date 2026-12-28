@@ -124,3 +124,14 @@
     transition-property: opacity;
   }
 }
+
+/* What a search found in a command: its mark fades in as it is typed. */
+@utility command-mark {
+  animation: command-mark var(--lurt-duration-quick) var(--lurt-ease-enter);
+}
+
+@keyframes command-mark {
+  from {
+    background-color: transparent;
+  }
+}
