@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type Ref } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type Ref } from 'react';
 
 /**
  * Calls `reset` when the form of the hidden input is reset, which Base UI does
@@ -13,7 +13,9 @@ export function useFormReset(
   const input = useRef<HTMLInputElement | null>(null);
   const latest = useRef(reset);
 
-  useEffect(() => {
+  // Before anything else: a form action of React resets the form as it commits,
+  // and the timer below must not find what was there before.
+  useLayoutEffect(() => {
     latest.current = reset;
   });
 
