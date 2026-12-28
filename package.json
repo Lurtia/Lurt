@@ -1,8 +1,19 @@
 {
   "name": "lurt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Lurt, a React UI library built on Base UI and Tailwind CSS.",
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "component-library",
+    "design-system",
+    "tailwindcss",
+    "base-ui",
+    "accessibility"
+  ],
   "license": "MIT",
+  "author": "Lurtia",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lurtia/Lurt.git"
@@ -13,8 +24,12 @@
     "node": ">=22.12"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "**/*.css"
   ],
@@ -42,6 +57,7 @@
     "build-storybook": "storybook build",
     "check:package": "node scripts/check-package.mjs",
     "test:consumer": "node scripts/check-consumer.mjs",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build && pnpm check:package",
     "check": "pnpm typecheck && pnpm test && pnpm build && pnpm check:package && pnpm build-storybook",
     "tokens": "node scripts/generate-tokens.mjs"
   },
