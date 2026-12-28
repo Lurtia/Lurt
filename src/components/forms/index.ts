@@ -11,3 +11,4 @@ export * from './switch';
 export * from './toggle';
 export * from './checkbox-group';
 export * from './button-group';
+export * from './tags-input';
