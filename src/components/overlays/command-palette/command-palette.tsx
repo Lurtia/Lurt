@@ -729,6 +729,9 @@ export function CommandPalette({
         opener={opener}
         container={container}
         sheet={sheet}
+        // Nothing to scroll: focusing the field of a sheet on its way up would
+        // otherwise scroll after it, and throw it off course.
+        viewportClassName={sheet ? 'max-sm:overflow-clip' : undefined}
         initialFocus={initialFocus ?? input}
         finalFocus={finalFocus}
         onFocus={(event) => {

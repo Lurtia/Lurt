@@ -82,8 +82,8 @@ export const Playground: Story = {
             </Button>
           }
           commands={[
-            { id: 'new', label: 'New issue' },
-            { id: 'search', label: 'Search issues' },
+            { value: 'new', label: 'New issue' },
+            { value: 'search', label: 'Search issues' },
           ]}
         />
 
