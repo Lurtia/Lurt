@@ -160,7 +160,8 @@ const bodyRow = [
   'focus-visible:z-10 focus-visible:shadow-focus-accent',
   // Forced colours drop fills and shadows: selection is a ring inside the row,
   // which fades as the fill does, and focus a ring around it.
-  'forced-colors:after:pointer-events-none forced-colors:after:absolute forced-colors:after:inset-[3px]',
+  // The ring is out of the flow in any colours: in it, it takes a column.
+  'after:pointer-events-none after:absolute after:inset-[3px]',
   'forced-colors:after:rounded-[inherit] forced-colors:after:border-2 forced-colors:after:border-[Highlight]',
   'after:motion-tile forced-colors:after:opacity-0 forced-colors:data-selected:after:opacity-100',
   'forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:0px]',

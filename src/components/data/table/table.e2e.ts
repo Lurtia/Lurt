@@ -786,3 +786,24 @@ test('a table that opens on an error does not fold its header on screen', async 
   ]);
   expect(heights).toHaveLength(1);
 });
+
+test('gives the columns of a row to its cells, the last fraction whole', async ({ page }) => {
+  await openStory(page, 'data-table--clickable-rows');
+  const rows = await page.getByRole('row').all();
+  expect(rows.length).toBeGreaterThan(1);
+  for (const row of rows) {
+    const laid = await row.evaluate((element) => {
+      const [first, , last] = [...element.children].map((cell) => cell.getBoundingClientRect());
+      const own = element.getBoundingClientRect();
+      return {
+        tracks: getComputedStyle(element).gridTemplateColumns.split(' ').length,
+        cells: element.children.length,
+        short: own.right - last!.right,
+        fraction: own.width - first!.width,
+      };
+    });
+    expect(laid.tracks).toBe(laid.cells);
+    expect(laid.short).toBeCloseTo(0, 1);
+    expect(laid.fraction).toBeCloseTo(160 + 72, 1);
+  }
+});
