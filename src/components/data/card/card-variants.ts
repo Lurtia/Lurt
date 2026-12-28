@@ -70,7 +70,7 @@ export const cardVariants = cva(
       {
         interactive: true,
         variant: 'flat',
-        class: 'not-disabled:hover:bg-row-hover not-disabled:active:bg-surface-pressed',
+        class: 'not-disabled:hover:bg-surface-pressed not-disabled:active:bg-neutral-soft',
       },
     ],
     defaultVariants: { variant: 'elevated', interactive: false },

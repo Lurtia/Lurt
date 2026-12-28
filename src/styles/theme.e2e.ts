@@ -56,5 +56,5 @@ test('keeps nested corners concentric, also with a corner of the project’s', a
   await openStory(page, 'foundations-theming--squarer');
   await expect.poll(() => corner(page, '[data-slot=card]')).toBe('14px');
   expect(await corner(page, '[data-slot=card] [data-slot=card]')).toBe('8px');
-  expect(await corner(page, 'button')).toBe('8px');
+  expect(await corner(page, 'button:has-text("Save")')).toBe('8px');
 });
