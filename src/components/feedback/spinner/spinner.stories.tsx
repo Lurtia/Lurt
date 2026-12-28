@@ -93,6 +93,21 @@ export const Toggling: Story = {
   },
 };
 
+/** A new tone or size eases over. */
+export const Changing: Story = {
+  render: function Render() {
+    const [changed, setChanged] = useState(false);
+    return (
+      <div className="flex items-center gap-3">
+        <Button variant="secondary" size="md" onClick={() => setChanged((value) => !value)}>
+          Change
+        </Button>
+        <Spinner size={changed ? 'xl' : 'sm'} tone={changed ? 'neutral' : 'accent'} />
+      </div>
+    );
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col gap-4">
