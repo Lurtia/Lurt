@@ -80,13 +80,12 @@ pnpm test:a11y -g 'Forms/Button$'                      # axe on its stories, lig
 pnpm check                                             # before you finish
 ```
 
-`pnpm e2e` and `pnpm test:a11y` build this checkout's Storybook into `storybook-static/` and serve it on a free port, so parallel checkouts never meet. Variables:
+The browser tests serve a build of this checkout's Storybook on a free port, so parallel checkouts never meet. The build is kept in `node_modules/.cache/lurt-storybook/` under a fingerprint of everything that goes into it (every file git does not ignore, the installed dependencies, Node), and is reused until one of those changes. Variables:
 
 | Variable | Effect |
 |---|---|
 | `STORYBOOK_PORT=6123` | build and serve on this port; fails if it is taken |
 | `STORYBOOK_URL=http://127.0.0.1:6006/` | use a Storybook that is already running (yours: check it is this checkout) |
-| `E2E_SKIP_BUILD=1` | serve the last build; only when no source changed |
 | `E2E_WORKERS=2` | parallel browsers, 2 by default |
 
 ## Unit tests

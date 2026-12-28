@@ -1,8 +1,8 @@
 // Browser tests (*.e2e.ts) against Storybook. How to use them: docs/quality.md.
 //
-//   STORYBOOK_PORT=6123  build this checkout's Storybook and serve it there
+//   STORYBOOK_PORT=6123  serve this checkout's Storybook there
 //   STORYBOOK_URL=...    use a Storybook that is already running
-//   neither              build and serve on a free port
+//   neither              serve it on a free port
 import { execFileSync } from 'node:child_process';
 
 import { defineConfig, devices } from '@playwright/test';
@@ -38,7 +38,7 @@ export default defineConfig({
   webServer: external
     ? undefined
     : {
-        command: `node scripts/serve-storybook.mjs --port ${port}${process.env.E2E_SKIP_BUILD ? ' --no-build' : ''}`,
+        command: `node scripts/serve-storybook.mjs --port ${port}`,
         url: `${baseURL}index.json`,
         // A server already on the port may be another checkout's.
         reuseExistingServer: false,
