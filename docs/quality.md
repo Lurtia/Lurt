@@ -48,6 +48,16 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Button, IconButton | [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) |
 | TextField, Textarea | native input and textarea with a label, description and error |
 | Select | [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) (select-only; searchable: with a listbox popup) |
+| Combobox | [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox popup |
+| NumberInput | [Spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) |
+| OtpInput | native inputs in a named group |
+| DatePicker, DateRangePicker | [Date picker combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-datepicker/): a combobox that opens a dialog |
+| Calendar | [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/), with the keys of the [date picker dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) |
+| DatePresets | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
+| TimeField | native input with a button that opens a [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
+| TimePicker, TimeSlot | [Spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) (wheel, typed); [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) (slots, AM or PM of typed) |
+| Dropzone, FileUpload, FileRow, FileRowList | a [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) for the native file input; the files a list, each upload a `progressbar`, changes a `status` |
+| ChatComposer | native textarea and buttons; the attached files a list, changes a `status` |
 | Checkbox | [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) |
 | Radio, SegmentedControl | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
@@ -61,6 +71,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Modal | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [Alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) |
 | Drawer | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/); docked: navigation landmark |
 | Popover | [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) / non-modal dialog |
+| CommandPalette | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) with a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) over its list |
 | Menu, ContextMenu | [Menu and menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) |
 | Tabs | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | Breadcrumbs | [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) |

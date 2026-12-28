@@ -1,9 +1,10 @@
 'use client';
 
 import { Progress } from '@base-ui/react/progress';
-import { Children, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { Children, useId, useRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useLocale } from '../../../lib/use-locale';
 import { CrossFade } from '../../data/internal/cross-fade';
 import { progressStroke, type ProgressTone } from './tones';
 import { useArcShare } from './use-arc-share';
@@ -17,8 +18,6 @@ const sizes = {
   md: { box: 64, line: 6, root: 'size-16', figure: 'text-body-sm-semibold leading-4' },
   lg: { box: 128, line: 10, root: 'size-32', figure: 'text-heading-h2 leading-[29px]' },
 };
-
-const subscribe = () => () => {};
 
 export interface ProgressCircleProps extends Omit<
   Progress.Root.Props,
@@ -83,18 +82,8 @@ export function ProgressCircle({
   const parts = Children.toArray(caption);
   const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
   const captionKey = !captioned ? '' : isText ? `text:${parts.join('')}` : 'node';
-  // As Base UI: the server does not know the visitor's locale, so both sides of
-  // hydration write en-US.
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  const text = figureText(shown, {
-    end,
-    format,
-    locale: locale ?? (hydrated ? undefined : 'en-US'),
-  });
+  const used = useLocale(locale);
+  const text = figureText(shown, { end, format, locale: used });
   const circle = { cx: box / 2, cy: box / 2, r: radius, strokeWidth: line, fill: 'none' };
 
   return (

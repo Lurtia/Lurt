@@ -49,6 +49,23 @@ describe('Tag', () => {
     expect(screen.getByRole('button', { name: 'Usuń Sales' })).toBeInTheDocument();
   });
 
+  it('draws a dot in the text colour or its own, grey when disabled', () => {
+    const { container, rerender } = render(<Tag dot>Design</Tag>);
+    const dot = () => container.querySelector<HTMLElement>('[data-slot=label-dot]')!;
+    expect(dot().style.backgroundColor).toBe('');
+
+    rerender(<Tag dotColor="#d946ef">Design</Tag>);
+    expect(dot()).toHaveStyle({ backgroundColor: '#d946ef' });
+    expect(dot().parentElement).toHaveAttribute('aria-hidden', 'true');
+
+    rerender(
+      <Tag disabled dotColor="#d946ef">
+        Design
+      </Tag>,
+    );
+    expect(dot().style.backgroundColor).toBe('');
+  });
+
   it('has no X when it is not removable', () => {
     render(<Tag removable={false}>Design</Tag>);
     expect(screen.getByText('Design')).toBeInTheDocument();

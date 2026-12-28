@@ -49,7 +49,8 @@ export function TableRow({
   children,
   ...props
 }: TableRowProps) {
-  const { variant, columns, selection, selectionColumnLabel } = useContext(TableContext);
+  const { variant, density, columns, selection, selectionColumnLabel } =
+    useContext(TableContext);
   const section = useContext(TableSectionContext);
   const listKey = useListKey();
   const interactive = Boolean(onClick) && !disabled && section === 'body';
@@ -106,7 +107,9 @@ export function TableRow({
       }}
       className={cn(
         'relative grid auto-cols-[minmax(0,1fr)] grid-flow-col',
-        section === 'header' ? headerRow[variant] : [bodyRow, bodyRowVariant[variant]],
+        section === 'header'
+          ? headerRow[variant]
+          : [bodyRow, bodyRowVariant[variant], bodyRowHeight[variant][density]],
         interactive && 'cursor-pointer',
         className,
       )}
@@ -149,8 +152,13 @@ const headerRow = {
   simple: 'min-h-10 rounded-[16px] bg-table-header',
 };
 
+const bodyRowHeight = {
+  tiled: { default: 'min-h-17', compact: 'min-h-12' },
+  simple: { default: 'min-h-12', compact: 'min-h-10' },
+};
+
 const bodyRow = [
-  'rounded-[6px] outline-hidden motion-tile',
+  'rounded-[6px] outline-hidden motion-row',
   'not-data-disabled:hover:bg-row-hover',
   'data-selected:bg-row-selected data-selected:not-data-disabled:hover:bg-row-selected-hover',
   // Muted text is too faint on the darker blue of a selected row under the pointer.
@@ -160,7 +168,8 @@ const bodyRow = [
   'focus-visible:z-10 focus-visible:shadow-focus-accent',
   // Forced colours drop fills and shadows: selection is a ring inside the row,
   // which fades as the fill does, and focus a ring around it.
-  'forced-colors:after:pointer-events-none forced-colors:after:absolute forced-colors:after:inset-[3px]',
+  // The ring is out of the flow in any colours: in it, it takes a column.
+  'after:pointer-events-none after:absolute after:inset-[3px]',
   'forced-colors:after:rounded-[inherit] forced-colors:after:border-2 forced-colors:after:border-[Highlight]',
   'after:motion-tile forced-colors:after:opacity-0 forced-colors:data-selected:after:opacity-100',
   'forced-colors:focus-visible:[outline:2px_solid_Highlight] forced-colors:focus-visible:[outline-offset:0px]',
@@ -168,12 +177,12 @@ const bodyRow = [
 
 const bodyRowVariant = {
   tiled: [
-    'min-h-17 bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    'bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
     // The tile's edge, where its fill is dropped.
     'forced-colors:[outline:1px_solid_CanvasText] forced-colors:[outline-offset:-1px]',
   ],
   simple: [
-    'min-h-12 forced-colors:[outline:none]',
+    'forced-colors:[outline:none]',
     // A line between rows, 2px away from each. The first row has one too, out of
     // sight, so that a row becoming first fades its line.
     'before:absolute before:inset-x-0 before:-top-[3px] before:h-px before:bg-table-line first:before:opacity-0',
