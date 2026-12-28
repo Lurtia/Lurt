@@ -1,4 +1,5 @@
 export * from './alert-dialog';
+export * from './command-palette';
 export * from './drawer';
 export * from './hover-card';
 export * from './menu';
