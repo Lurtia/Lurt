@@ -52,9 +52,10 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
   /** Goes on the outermost element, as the other attributes do. */
   className?: string;
   /**
-   * The control. A `TextField`, `PasswordInput`, `TagsInput`, `Textarea` or
-   * `Select` here takes no `label`, `helper` or `error` of its own. A `CheckboxGroup` has its
-   * own label and message: it goes in the form as it is.
+   * The control. A `TextField`, `PasswordInput`, `InputGroup`, `TagsInput`,
+   * `Textarea` or `Select` here takes no `label`, `helper` or `error` of its
+   * own. A `CheckboxGroup` has its own label and message: it goes in the form as
+   * it is.
    */
   children: ReactNode;
 }
@@ -216,7 +217,7 @@ export function Field({
       </div>
       <div className={cn('flex min-w-0 flex-col', horizontal && 'flex-[1_1_14rem]')}>
         <div className="flex flex-col">
-          <InField value={{ labelId }}>{children}</InField>
+          <InField value={{ labelId, disabled }}>{children}</InField>
         </div>
         <AutoHeight>
           <div ref={messages} className="grid text-body-xs">
