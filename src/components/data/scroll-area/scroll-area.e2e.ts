@@ -19,6 +19,17 @@ const bar = (axis = 'vertical') => `[data-slot=scroll-area-scrollbar][data-orien
 const thumb = (axis = 'vertical') => `${bar(axis)} > [data-slot=scroll-area-thumb]`;
 const viewport = '[data-slot=scroll-area-viewport]';
 
+/**
+ * Base UI places the thumb on the scroll event, which WebKit can send a frame
+ * after the scroll position has changed. Two frames are too few for an ease to
+ * catch up, so the thumb still has to be placed at once.
+ */
+function thumbPlaced(page: Page) {
+  return page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
+
 /** A box, measured from the root of its scroll area. */
 function place(locator: Locator) {
   return locator.evaluate((element) => {
@@ -191,6 +202,7 @@ test('dragging the thumb scrolls, and keeps its look off the scrollbar', async (
   const before = await place(handle);
   await page.mouse.move(from.x - 200, from.y + 40, { steps: 5 });
   await expect.poll(async () => (await scroll(area)).top).toBeGreaterThan(20);
+  await thumbPlaced(page);
   // The thumb is under the pointer at once: nothing eases during a drag.
   expect((await place(handle)).y - before.y).toBeGreaterThanOrEqual(38);
   expect(await animating(handle)).not.toContain('height');
@@ -394,6 +406,7 @@ test('right to left, the scrollbar is on the left and the thumb starts on the ri
   await page.mouse.down();
   await page.mouse.move(from.x - 30, from.y, { steps: 3 });
   await expect.poll(async () => (await scroll(page.locator(viewport))).left).toBeLessThan(-20);
+  await thumbPlaced(page);
   expect(start.x - (await place(handle)).x).toBeGreaterThanOrEqual(28);
   await page.mouse.up();
 });

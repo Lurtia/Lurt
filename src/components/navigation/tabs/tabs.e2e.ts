@@ -426,6 +426,8 @@ test.describe('layout', () => {
   test('shows the start of a label wider than the list', async ({ page }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
       await openStory(page, story('long-content'), { dir });
+      // Base UI scrolls the list after the story renders: look once that is over.
+      await page.waitForTimeout(500);
       const list = (await page.getByRole('tablist', { name: 'Long content' }).boundingBox())!;
       const long = (await page.getByRole('tab', { name: /far too long/ }).boundingBox())!;
       expect(long.width).toBeGreaterThan(list.width);

@@ -1,5 +1,7 @@
-// The focus outline of forced colours: the shared one of base.css, and the one
-// that rows of a list draw for themselves (focus-ring.ts).
+// The focus outline of forced colours: the shared one (base.css), the classes
+// that match it where a control may not carry outline-hidden, and the one that
+// rows of a list draw for themselves (focus-ring.ts). Components that draw
+// another one test it themselves.
 import type { Locator, Page } from '@playwright/test';
 
 import {
@@ -8,6 +10,7 @@ import {
   expectFocusVisible,
   openStory,
   settle,
+  systemColor,
   tabTo,
   test,
 } from '../test/browser';
@@ -40,6 +43,10 @@ async function expectOutlinedFocus(element: Locator, line: string) {
   await settle(page);
   const resting = await outline(element);
   expect(resting.color, 'the highlight colour, not only a wider line').not.toBe(focused.color);
+  // The same line at rest is a control's edge, which must be unseen.
+  if (resting.line === focused.line) {
+    expect(resting.color).toBe(await systemColor(page, 'Canvas'));
+  }
   await element.focus();
 }
 
