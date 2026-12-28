@@ -433,7 +433,8 @@ export function Select<Multiple extends boolean | undefined = false>({
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          className="z-modal"
+          // Its field scrolled out of sight: what is left of it stays out of the way.
+          className="z-modal data-anchor-hidden:pointer-events-none"
           sideOffset={8}
           align="center"
           alignItemWithTrigger={false}
@@ -447,7 +448,7 @@ export function Select<Multiple extends boolean | undefined = false>({
               'w-(--anchor-width) min-w-40',
               'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
               // The rows carry the gap below them, hence the smaller bottom padding.
-              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop',
+              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
               popupClassName,
             )}
           >

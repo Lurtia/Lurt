@@ -646,6 +646,38 @@ test.describe('keyboard and focus', () => {
   });
 });
 
+test.describe('in a scroll area', () => {
+  for (const name of ['City', 'Team']) {
+    test(`${name}: fades away with a field scrolled out of view, and back`, async ({ page }) => {
+      await openStory(page, 'forms-select--in-scroll-area');
+      await openMenu(page, combobox(page, name));
+      // The menu follows the scroll at once, as it should: only the fade is judged.
+      const scrollTo = async (top: number, opacity: string) => {
+        const recording = await recordMotion(page, {
+          targets: { popup },
+          action: async () => {
+            await page
+              .getByTestId('area')
+              .evaluate((area, value) => (area.scrollTop = value), top);
+            await expect(menuOf(page)).toHaveCSS('opacity', opacity);
+          },
+        });
+        await expectSmooth(recording, { properties: ['opacity'] });
+      };
+      await scrollTo(300, '0');
+      // Nothing is left in the way of what is under it.
+      await expect(menuOf(page)).toHaveCSS('pointer-events', 'none');
+      await scrollTo(0, '1');
+      await expect(menuOf(page)).toHaveCSS('pointer-events', 'auto');
+      // And it closes as ever.
+      await scrollTo(300, '0');
+      await page.keyboard.press('Escape');
+      await expect(listbox(page)).toBeHidden();
+      await expect(combobox(page, name)).toBeFocused();
+    });
+  }
+});
+
 test.describe('in a dialog', () => {
   test('the menu is on top, Escape closes it alone and focus stays inside', async ({ page }) => {
     await openStory(page, 'forms-select--in-modal');
