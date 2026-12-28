@@ -4,26 +4,27 @@ import { useEffect, useImperativeHandle, useRef, type Ref, type RefObject } from
 
 /**
  * What the box of this input shows by now: a controlled value may have been
- * changed by the form's `onReset`. `mixed` says nothing about the input, so it
- * keeps what it had. Base UI renders the box before its input.
+ * changed by the form's `onReset`. `mixed` says nothing about the input, which
+ * then holds `otherwise`. Base UI renders the box before its input.
  */
-function shownBy(input: HTMLInputElement, before: boolean): boolean {
+function shownBy(input: HTMLInputElement, otherwise: boolean): boolean {
   let box = input.previousElementSibling;
   while (box && box.getAttribute('role') !== 'checkbox') box = box.previousElementSibling;
   const shown = box?.getAttribute('aria-checked');
-  return shown === 'true' || shown === 'false' ? shown === 'true' : before;
+  return shown === 'true' || shown === 'false' ? shown === 'true' : otherwise;
 }
 
 /**
  * A form reset puts the hidden input back to its first value without telling
  * React, so the box and what the form would send part ways. This keeps the input
- * on what the box shows and then calls `reset`, which moves them both.
+ * on what the box shows and then calls `reset`, which moves them both. `reset`
+ * returns the value the caller holds, if any: a mixed box does not show it.
  *
  * Returns the ref for the input; `forwarded` gets the same element.
  */
 export function useFormReset(
   forwarded: Ref<HTMLInputElement> | undefined,
-  reset: () => void,
+  reset: () => boolean | undefined,
 ): RefObject<HTMLInputElement | null> {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(forwarded, () => input.current!, []);
@@ -45,8 +46,7 @@ export function useFormReset(
       const before = element.checked;
       pending = setTimeout(() => {
         if (event.defaultPrevented) return;
-        element.checked = shownBy(element, before);
-        latest.current();
+        element.checked = shownBy(element, latest.current() ?? before);
       });
     };
     // Capture: a `form` attribute can point at a form anywhere in the document.
