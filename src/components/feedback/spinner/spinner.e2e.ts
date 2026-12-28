@@ -132,6 +132,28 @@ for (const reducedMotion of [false, true]) {
   });
 }
 
+test('makes and gives up its room in a row smoothly', async ({ page }) => {
+  await openStory(page, 'feedback-spinner--in-a-row');
+  const toggle = page.getByRole('button', { name: 'Save' });
+  const after = page.getByTestId('after');
+  const start = (await after.boundingBox())!.x;
+
+  for (const [state, room] of [
+    ['visible', 26],
+    ['detached', 0],
+  ] as const) {
+    const recording = await recordMotion(page, {
+      targets: { spinner: status, after: '[data-testid=after]' },
+      action: async () => {
+        await toggle.click();
+        await page.locator(status).waitFor({ state });
+      },
+    });
+    await expectSmooth(recording);
+    expect((await after.boundingBox())!.x - start).toBeCloseTo(room, 0);
+  }
+});
+
 test('comes back halfway through leaving without starting over', async ({ page }) => {
   await openStory(page, toggling);
   const toggle = page.getByRole('button', { name: 'Toggle' });
