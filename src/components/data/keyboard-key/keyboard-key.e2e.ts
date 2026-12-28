@@ -44,6 +44,16 @@ test('has the sizes of the design', async ({ page }) => {
   }
 });
 
+test('sits level in a sentence, whatever is on the key', async ({ page }) => {
+  await story(page, 'content');
+  const tops = await page
+    .getByTestId('sentence')
+    .locator('kbd')
+    .evaluateAll((caps) => caps.map((cap) => cap.getBoundingClientRect().y));
+  expect(tops).toHaveLength(4);
+  expect(Math.max(...tops) - Math.min(...tops), tops.join()).toBeLessThan(0.5);
+});
+
 test('is never a Tab stop', async ({ page }) => {
   await story(page, 'examples');
   expect(await tabSequence(page, 2)).toEqual(['body', 'body']);

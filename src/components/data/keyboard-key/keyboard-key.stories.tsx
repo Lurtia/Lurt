@@ -90,16 +90,15 @@ export const Content: Story = {
           <KeyboardKey key={key}>{key}</KeyboardKey>
         ))}
       </div>
-      <p className="flex items-center gap-1">
-        <KeyboardKey accessibleLabel="Command">⌘</KeyboardKey>
+      {/* Text, a symbol, an icon and nothing sit level in a sentence. */}
+      <p data-testid="sentence">
+        <KeyboardKey>K</KeyboardKey> or <KeyboardKey accessibleLabel="Command">⌘</KeyboardKey> or{' '}
         <KeyboardKey accessibleLabel="Arrow up">
           <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor">
             <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
           </svg>
-        </KeyboardKey>
-      </p>
-      <p>
-        Empty: <KeyboardKey>{''}</KeyboardKey>
+        </KeyboardKey>{' '}
+        or <KeyboardKey>{''}</KeyboardKey>
       </p>
       <KeyboardKey>A very long key name that does not fit on one line of a narrow box</KeyboardKey>
       <KeyboardKey size="md">Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung</KeyboardKey>

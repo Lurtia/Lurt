@@ -49,6 +49,9 @@ export function KeyboardKey({
         // Forced colours, with system colours of its own in both states: opting
         // out only while pressed would jump between these and the theme's.
         'forced-colors:forced-color-adjust-none',
+        // A baseline of its own: in a sentence, a cap with only an icon, or
+        // nothing, would otherwise sit higher or lower than the text ones.
+        String.raw`before:invisible before:content-['\200B']`,
         size === 'sm' ? 'min-h-5 px-1.5 text-label-2xs' : 'min-h-7 px-[9px] text-label-sm',
         pressed
           ? // The fill and the shadow that tell it apart mean nothing there.
