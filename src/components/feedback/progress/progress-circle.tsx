@@ -68,7 +68,9 @@ export function ProgressCircle({
   const captionId = useId();
   const captioned = caption != null && typeof caption !== 'boolean' && caption !== '';
   const arc = useRef<SVGCircleElement>(null);
-  const shown = useArcShare(arc, fraction, length);
+  // The value the figure counts to: aria-valuenow, as Base UI computes it.
+  const end = Math.min(Math.max(current, min), max);
+  const shown = useArcShare(arc, fraction, end, length);
   // As Base UI: the server does not know the visitor's locale, so both sides of
   // hydration write en-US.
   const hydrated = useSyncExternalStore(
@@ -77,9 +79,7 @@ export function ProgressCircle({
     () => false,
   );
   const text = figureText(shown, {
-    value: current,
-    min,
-    max,
+    end,
     format,
     locale: locale ?? (hydrated ? undefined : 'en-US'),
   });
@@ -95,8 +95,14 @@ export function ProgressCircle({
       locale={locale}
       data-tone={tone}
       // A progressbar's content is not read out, so the caption is given to it.
-      aria-describedby={[describedBy, captioned && captionId].filter(Boolean).join(' ') || undefined}
-      className={cn('relative inline-grid shrink-0 grid-cols-1 place-items-center', root, className)}
+      aria-describedby={
+        [describedBy, captioned && captionId].filter(Boolean).join(' ') || undefined
+      }
+      className={cn(
+        'relative inline-grid shrink-0 grid-cols-1 place-items-center',
+        root,
+        className,
+      )}
     >
       {children}
       <svg aria-hidden viewBox={`0 0 ${box} ${box}`} className="col-start-1 row-start-1 size-full">

@@ -8,28 +8,24 @@ export function finiteValue(value: number, min: number) {
 }
 
 /**
- * The text of the figure while the ring shows `shown` of it, written as Base UI
- * writes `aria-valuetext`: a percentage, or the value in the caller's `format`.
+ * The text of the figure, written as Base UI writes `aria-valuetext`: the share
+ * of the ring as a percentage, or the value in the caller's `format`.
  */
 export function figureText(
-  shown: number,
-  { value, min, max, format, locale }: FigureOptions,
+  shown: { share: number; value: number },
+  { end, format, locale }: FigureOptions,
 ): string {
-  if (!format) return new Intl.NumberFormat(locale, { style: 'percent' }).format(shown);
-  const end = Math.min(Math.max(value, min), max);
-  if (shown === filledShare(value, min, max)) {
-    return new Intl.NumberFormat(locale, format).format(end);
-  }
+  if (!format) return new Intl.NumberFormat(locale, { style: 'percent' }).format(shown.share);
+  const formatter = new Intl.NumberFormat(locale, format);
+  if (shown.value === end) return formatter.format(end);
   // On the way there, no more decimals than the value it is going to.
   const decimals = String(end).split('.')[1]?.length ?? 0;
-  const between = Number((min + shown * (max - min)).toFixed(decimals));
-  return new Intl.NumberFormat(locale, format).format(between);
+  return formatter.format(Number(shown.value.toFixed(decimals)));
 }
 
 interface FigureOptions {
-  value: number;
-  min: number;
-  max: number;
+  /** The value the figure is going to, inside the range. */
+  end: number;
   format?: Intl.NumberFormatOptions;
   locale?: Intl.LocalesArgument;
 }

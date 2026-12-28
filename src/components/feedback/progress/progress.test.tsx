@@ -289,6 +289,37 @@ describe('ProgressCircle figure', () => {
       await waitFor(() => expect(root()).toHaveTextContent('17 GB'));
     });
 
+    it('counts from the value on show when the range changes too', async () => {
+      moving = false;
+      fakeArc();
+      const format: Intl.NumberFormatOptions = { style: 'unit', unit: 'gigabyte' };
+      const ring = (value: number, max: number) => (
+        <ProgressCircle value={value} max={max} format={format} aria-label="Storage" />
+      );
+      const { rerender } = render(ring(41, 50));
+      moving = true;
+      // A quarter of the way from 82% to 5%.
+      offset = length() * (1 - 0.6275);
+      rerender(ring(10, 200));
+      // Not 126 GB, the share of the new range.
+      await waitFor(() => expect(root()).toHaveTextContent('33 GB'));
+    });
+
+    it('keeps the value when only the range changes', async () => {
+      moving = false;
+      fakeArc();
+      const format: Intl.NumberFormatOptions = { style: 'unit', unit: 'gigabyte' };
+      const ring = (max: number) => (
+        <ProgressCircle value={41} max={max} format={format} aria-label="Storage" />
+      );
+      const { rerender } = render(ring(50));
+      moving = true;
+      offset = length() * (1 - 0.6);
+      rerender(ring(100));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(root()).toHaveTextContent('41 GB');
+    });
+
     it('stops following when it is unmounted', () => {
       moving = false;
       fakeArc();
