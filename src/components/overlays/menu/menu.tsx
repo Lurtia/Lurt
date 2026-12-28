@@ -235,7 +235,7 @@ export function MenuContent({
             event.currentTarget.querySelector<HTMLElement>(items)?.focus();
           }}
           className={cn(
-            'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-2',
+            'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-surface',
             'rounded-xl bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
             'in-data-anchor-hidden:pointer-events-none in-data-anchor-hidden:opacity-0',
             kind === 'submenu' ? 'w-58' : 'w-62',

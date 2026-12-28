@@ -339,7 +339,7 @@ export function Carousel({
       aria-hidden
       data-carousel-indicator="counter"
       className={cn(
-        'inline-flex min-h-7 items-center rounded-full bg-row px-3 text-label-sm font-semibold text-text tabular-nums',
+        'inline-flex min-h-7 items-center rounded-control bg-row px-3 text-label-sm font-semibold text-text tabular-nums',
         'forced-colors:outline-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
       )}
     >

@@ -80,7 +80,7 @@ export function Accordion<Value = unknown>({
           variant === 'tiles'
             ? 'gap-0.5'
             : [
-                'rounded-xl bg-surface-raised p-2 shadow-soft-4',
+                'rounded-xl bg-surface-raised p-surface shadow-soft-4',
                 // Forced colours drop the fill and the shadow.
                 'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
               ],

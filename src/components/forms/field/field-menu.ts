@@ -8,7 +8,7 @@
 export const fieldMenu = [
   'flex max-h-[min(var(--available-height),25rem)] w-(--anchor-width) max-w-(--available-width) min-w-40 flex-col',
   'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
-  'rounded-xl bg-surface-raised p-2 pb-1 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
+  'rounded-xl bg-surface-raised p-surface pb-[calc(var(--lurt-gap,--spacing(2))-var(--lurt-spacing,0.25rem))] outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
 ];
 
 /** A row of the list carries the 4px gap after it, so that it folds with it. */

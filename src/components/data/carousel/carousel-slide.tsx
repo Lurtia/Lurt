@@ -89,7 +89,7 @@ export function CarouselSlide({
       {caption ? (
         <span
           className={cn(
-            'absolute start-4 bottom-4 flex min-h-8 max-w-[calc(100%-2rem)] items-center rounded-full',
+            'absolute start-4 bottom-4 flex min-h-8 max-w-[calc(100%-2rem)] items-center rounded-control',
             'bg-surface-raised px-3.5 text-label-md font-semibold text-text',
             'forced-colors:outline-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
           )}

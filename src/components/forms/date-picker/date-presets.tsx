@@ -131,7 +131,7 @@ export function DatePresets({
       disabled={disabled}
       readOnly={readOnly}
       className={cn(
-        'flex w-50 max-w-full flex-col gap-1 rounded-xl bg-surface-raised p-2',
+        'flex w-50 max-w-full flex-col gap-1 rounded-xl bg-surface-raised p-surface',
         // A transparent outline: the edge of the panel in forced colours.
         'shadow-soft-5 outline-hidden',
         className,

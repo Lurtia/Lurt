@@ -171,7 +171,7 @@ export function EmojiPicker({
                           onClick={() => onSelect?.(entry.emoji)}
                           className={cn(
                             // The margin keeps the focus ring in sight when a key scrolls to it.
-                            'flex size-8.5 scroll-m-1 cursor-pointer items-center justify-center rounded-full',
+                            'flex size-8.5 scroll-m-1 cursor-pointer items-center justify-center rounded-control',
                             'text-[20px] leading-none motion-state',
                             'hover:bg-surface-hover active:bg-surface-pressed',
                             'outline-hidden focus-visible:shadow-focus-accent',

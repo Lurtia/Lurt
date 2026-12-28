@@ -104,7 +104,7 @@ const noCommands: readonly EditorCommand[] = [];
 /** The lines of `text-body-md` and the 10px above and below the text. */
 const linesHigh = (rows: number) => `${rows * 1.25 + 1.25}rem`;
 
-const textLook = 'px-[15px] py-2.5 text-body-md wrap-break-word';
+const textLook = 'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md wrap-break-word';
 
 /** What `/` or `@` the caret is in, read from the block it stands in. */
 function findTrigger(
