@@ -81,7 +81,8 @@ const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && no
  * (`role="alert"`), the others politely (`role="status"`).
  *
  * It never takes focus. When it closes while focus is inside it, focus goes back
- * to where it came from, or to the next control.
+ * to where it came from, or to the next control. When a focused link or action
+ * inside it is replaced, the alert holds focus.
  *
  * In a gapped column, set `--collapse-gap` to the gap (`[--collapse-gap:12px]`)
  * on the alert's parent, so the gap closes with a dismissed alert.
@@ -124,7 +125,19 @@ export function Alert({
     if (!shown && root.current) focusElsewhere(root.current, cameFrom.current);
     else if (!hasAction && actionBox.current) focusElsewhere(actionBox.current);
     else if (!dismiss && dismissBox.current) focusElsewhere(dismissBox.current);
-  }, [shown, hasAction, dismiss]);
+
+    // Content that was replaced is still fading out: the alert takes its focus,
+    // so the next Tab reaches what is there now.
+    const card = root.current?.querySelector<HTMLElement>('[data-variant]');
+    const active = card?.ownerDocument.activeElement;
+    const leaving = active?.closest('[inert]');
+    if (!shown || !card || !leaving || !card.contains(leaving)) return;
+    if (!card.hasAttribute('tabindex')) {
+      card.setAttribute('tabindex', '-1');
+      card.addEventListener('blur', () => card.removeAttribute('tabindex'), { once: true });
+    }
+    card.focus({ preventScroll: true });
+  });
 
   const rememberOrigin = (event: FocusEvent<HTMLDivElement>) => {
     const from = event.relatedTarget as HTMLElement | null;
@@ -149,7 +162,10 @@ export function Alert({
               'relative flex w-full items-start gap-3 rounded-[28px] p-3 motion-state',
               // Forced colours drop the fill and the shadow that bound it.
               'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
+              'focus-visible:outline-hidden forced-colors:focus-visible:outline-2',
+              'forced-colors:focus-visible:outline-[Highlight] forced-colors:focus-visible:outline-solid',
               variant === 'card' ? 'bg-surface-raised shadow-soft-4' : tinted[tone],
+              'focus-visible:shadow-focus-accent',
               className,
             )}
           >
