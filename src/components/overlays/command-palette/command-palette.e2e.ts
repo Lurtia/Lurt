@@ -598,3 +598,101 @@ test.describe('accessibility', () => {
     await checkStoriesA11y(page, 'Overlays/Command palette');
   });
 });
+
+test.describe('steps and details', () => {
+  const chip = '[data-command-step]';
+  async function openSteps(page: Page, options: Parameters<typeof openStory>[2] = {}) {
+    await openStory(page, story('steps'), options);
+    await openPalette(page);
+  }
+
+  const leaving = '[data-command-viewport] > [data-leaving]';
+
+  /**
+   * Whether the change of step is a cross-fade: a copy of the old list fades out
+   * while the new one fades in under it, and nothing else jumps.
+   */
+  async function expectStep(page: Page, action: () => Promise<unknown>) {
+    await expectSmooth(
+      await recordMotion(page, { targets: { popup, viewport, search, footer, chip }, action }),
+      { ignore: ['missing'] },
+    );
+  }
+
+  test('goes on to a step and back smoothly', async ({ page }) => {
+    await openSteps(page);
+    await expectStep(page, async () => {
+      await page.keyboard.press('Enter');
+      await option(page, /Anna/).waitFor();
+    });
+    await expect(input(page)).toHaveAccessibleName('Assign, Find a person…');
+    await expectStep(page, async () => {
+      await page.keyboard.press('Escape');
+      await option(page, /New issue/).waitFor();
+    });
+    await expect(dialog(page)).toBeVisible();
+    await expect(page.locator(chip)).toHaveCount(0);
+    await expect(page.locator(leaving)).toHaveCount(0);
+  });
+
+  test('fades the old list out over the new one', async ({ page }) => {
+    await openSteps(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { leaving },
+        action: async () => {
+          await page.keyboard.press('Enter');
+          await option(page, /Anna/).waitFor();
+        },
+      }),
+      // The copy takes the place of the list at once, and is gone once unseen.
+      { ignore: ['abrupt-enter', 'abrupt-exit', 'missing'] },
+    );
+  });
+
+  test('keeps a blocked command highlightable and readable', async ({ page }) => {
+    await openSteps(page);
+    await page.keyboard.press('End');
+    await expect(highlighted(page)).toContainText('Needs a connection');
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+
+  test('marks matches, readably in the dark', async ({ page }) => {
+    await openSteps(page, { theme: 'dark' });
+    await page.keyboard.type('iss');
+    await expect(page.locator('mark').first()).toBeVisible();
+    await settle(page);
+    await expectNoAxeViolations(page);
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+    test('changes step without moving', async ({ page }) => {
+      await openSteps(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup, search, chip },
+          action: async () => {
+            await page.keyboard.press('Enter');
+            await option(page, /Anna/).waitFor();
+          },
+        }),
+        { reducedMotion: true, ignore: ['missing'] },
+      );
+    });
+  });
+
+  test.describe('narrow', () => {
+    test.use(emulate.reflow);
+    test('fits a step with its chip', async ({ page }) => {
+      await openSteps(page, { dir: 'rtl' });
+      await page.keyboard.press('Enter');
+      await option(page, /Anna/).waitFor();
+      await settle(page);
+      await expectNoHorizontalScroll(page);
+      await expectTargetSize(page.locator(chip));
+    });
+  });
+});
