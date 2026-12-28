@@ -627,7 +627,7 @@ test.describe('right to left', () => {
   for (const shape of ['rounded', 'full'] as const) {
     test(`the outer corners of ${shape} tiles are outside`, async ({ page }) => {
       await openStory(page, playground, { dir: 'rtl', args: { shape } });
-      const radius = shape === 'full' ? '30px' : '20px';
+      const radius = shape === 'full' ? '30px' : '16px';
       const corners = (name: string) =>
         item(page, name).evaluate((element) => {
           const style = getComputedStyle(element);

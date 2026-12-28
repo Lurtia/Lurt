@@ -45,11 +45,11 @@ test('has the measures of the design', async ({ page }) => {
   expect(calendar.height).toBe(324);
   const cell = await boxOf(day(page, '14 December 2026'));
   expect([cell.width, cell.height]).toEqual([40, 40]);
-  await expect(page.getByTestId('cal')).toHaveCSS('border-radius', '32px');
+  await expect(page.getByTestId('cal')).toHaveCSS('border-radius', '24px');
 
   await openStory(page, 'forms-datepicker--open');
   expect((await boxOf(popup(page))).width).toBe(312);
-  await expect(popup(page)).toHaveCSS('border-radius', '32px');
+  await expect(popup(page)).toHaveCSS('border-radius', '24px');
 });
 
 test('moves through the popup by keyboard and gives the focus back', async ({ page }) => {

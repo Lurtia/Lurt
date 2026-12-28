@@ -174,9 +174,9 @@ test('takes a click a little outside a box', async ({ page }) => {
 test('lays out the tiles 2px apart with small corners between them', async ({ page }) => {
   await open(page, 'motion');
   const tiles = page.locator('.checkbox-tile');
-  await expect(tiles.nth(0)).toHaveCSS('border-radius', '20px 20px 6px 6px');
+  await expect(tiles.nth(0)).toHaveCSS('border-radius', '16px 16px 6px 6px');
   await expect(tiles.nth(1)).toHaveCSS('border-radius', '6px');
-  await expect(tiles.nth(2)).toHaveCSS('border-radius', '6px 6px 20px 20px');
+  await expect(tiles.nth(2)).toHaveCSS('border-radius', '6px 6px 16px 16px');
   const first = (await tiles.nth(0).boundingBox())!;
   const second = (await tiles.nth(1).boundingBox())!;
   expect(second.y - first.y - first.height).toBeCloseTo(2, 1);
