@@ -1,5 +1,5 @@
 {
-  "name": "lurt",
+  "name": "@lurtia/lurt",
   "version": "0.1.0",
   "description": "Lurt, a React UI library built on Base UI and Tailwind CSS.",
   "keywords": [
