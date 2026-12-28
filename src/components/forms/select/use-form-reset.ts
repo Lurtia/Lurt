@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type Ref } from 'react';
 
 /**
- * Calls `reset` when the form of the hidden input is reset, which Base UI does
- * not do. Returns the ref for that input, which also feeds `forwarded`.
+ * Calls `reset` when the form of a field is reset, which neither Base UI nor a
+ * controlled React field answers. Returns the ref for that input or textarea,
+ * which also feeds `forwarded`.
  */
-export function useFormReset(
-  forwarded: Ref<HTMLInputElement> | undefined,
+export function useFormReset<T extends HTMLInputElement | HTMLTextAreaElement>(
+  forwarded: Ref<T> | undefined,
   reset: () => void,
-): (input: HTMLInputElement | null) => void {
-  const input = useRef<HTMLInputElement | null>(null);
+): (input: T | null) => void {
+  const input = useRef<T | null>(null);
   const latest = useRef(reset);
 
   // Before anything else: a form action of React resets the form as it commits,
@@ -41,7 +42,7 @@ export function useFormReset(
   }, []);
 
   return useCallback(
-    (element: HTMLInputElement | null) => {
+    (element: T | null) => {
       input.current = element;
       if (typeof forwarded === 'function') forwarded(element);
       else if (forwarded) forwarded.current = element;
