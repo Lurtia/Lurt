@@ -85,6 +85,22 @@ describe('Drawer', () => {
     expect(screen.getByRole('dialog').querySelector('.bg-neutral-soft')).not.toBeInTheDocument();
   });
 
+  it('leaves out the close button and the handle when asked to', () => {
+    render(
+      <Drawer side="bottom" open>
+        <DrawerContent
+          title="Details"
+          closeButton={false}
+          handle={false}
+          footer={<DrawerClose>Done</DrawerClose>}
+        />
+      </Drawer>,
+    );
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog').querySelector('.bg-neutral-soft')).not.toBeInTheDocument();
+  });
+
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
   it('is accessible and described when open', async () => {
