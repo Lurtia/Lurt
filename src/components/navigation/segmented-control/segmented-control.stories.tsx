@@ -197,6 +197,8 @@ export const Motion: Story = {
     const [long, setLong] = useState(false);
     const [narrow, setNarrow] = useState(false);
     const [hidden, setHidden] = useState(false);
+    const [custom, setCustom] = useState(false);
+    const [loaded, setLoaded] = useState(false);
     const control = 'cursor-pointer rounded-full bg-surface-raised px-3 py-1 text-label-sm';
     return (
       <div className="flex flex-col items-start gap-4">
@@ -223,6 +225,19 @@ export const Motion: Story = {
           <button type="button" className={control} onClick={() => setHidden((on) => !on)}>
             Toggle display
           </button>
+          <button
+            type="button"
+            className={control}
+            onClick={() => {
+              setCustom((on) => !on);
+              setValue(custom ? 'Day' : 'Custom');
+            }}
+          >
+            Toggle custom range
+          </button>
+          <button type="button" className={control} onClick={() => setLoaded((on) => !on)}>
+            Toggle loaded
+          </button>
         </div>
         <div className={narrow ? 'w-80' : 'w-120'} hidden={hidden}>
           <SegmentedControl fullWidth value={value} onValueChange={setValue} aria-label="Full">
@@ -232,6 +247,7 @@ export const Motion: Story = {
                 {period}
               </Segment>
             ))}
+            {custom ? <Segment value="Custom">Custom</Segment> : null}
           </SegmentedControl>
         </div>
         <div hidden={hidden}>
@@ -244,6 +260,15 @@ export const Motion: Story = {
             ))}
           </SegmentedControl>
         </div>
+        <SegmentedControl defaultValue="Week" aria-label="Loaded">
+          {loaded
+            ? periods.map((period) => (
+                <Segment key={period} value={period}>
+                  {period}
+                </Segment>
+              ))
+            : null}
+        </SegmentedControl>
       </div>
     );
   },
