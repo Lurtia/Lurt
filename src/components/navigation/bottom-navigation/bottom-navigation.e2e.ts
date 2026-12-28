@@ -104,6 +104,31 @@ async function distancesFromCurrent(page: Page, run: () => Promise<unknown>) {
   });
 }
 
+/**
+ * How far the pill's width is from that of Home's item, at most, in every
+ * painted frame while `run` runs and settles.
+ */
+async function widthsApart(page: Page, run: () => Promise<unknown>) {
+  const watch = await page.evaluateHandle(() => {
+    const state = { apart: 0, done: false };
+    const tick = () => {
+      const pill = document.querySelector('nav [data-indicator]');
+      const home = document.querySelector('nav li:has([data-name=Home])');
+      // The line's pill is its marker, which is not as wide as the item.
+      if (pill && home && !home.querySelector('[data-marker]')) {
+        const apart = pill.getBoundingClientRect().width - home.getBoundingClientRect().width;
+        state.apart = Math.max(state.apart, Math.abs(apart));
+      }
+      if (!state.done) requestAnimationFrame(() => setTimeout(tick));
+    };
+    tick();
+    return state;
+  });
+  await run();
+  await settle(page);
+  return watch.evaluate((state) => ((state.done = true), state.apart));
+}
+
 /** A pill that turns round halfway goes back on purpose. */
 const turns: AnalyzeOptions = { ignore: ['backward', 'jitter', 'overshoot'], allowReturn: true };
 
@@ -235,6 +260,161 @@ for (const variant of variants) {
   });
 }
 
+const items = 'navigation-bottomnavigation--items-coming-and-going';
+
+/**
+ * The bar, the pill, the destinations that stay and the one that joins or
+ * leaves. That one's button keeps its width while its item clips it, so it is
+ * the item and the faded content that are watched.
+ */
+const around = (changing: string, ...staying: string[]) => ({
+  bar: 'nav > div',
+  indicator,
+  item: `nav li:has([data-name=${changing}])`,
+  content: `nav [data-name=${changing}] [data-content]`,
+  ...Object.fromEntries(
+    staying.flatMap((name) => [
+      [name, `nav [data-name=${name}]`],
+      [`${name} item`, `nav li:has([data-name=${name}])`],
+      [`${name} content`, `nav [data-name=${name}] [data-content]`],
+    ]),
+  ),
+});
+
+for (const variant of variants) {
+  test.describe(`${variant} destinations`, () => {
+    test.beforeEach(async ({ page }) => {
+      await openStory(page, items, { args: { variant } });
+      await settle(page);
+    });
+
+    // Home and Alerts are there at first.
+    for (const [place, name] of [
+      ['in the middle', 'Projects'],
+      ['at the end', 'Profile'],
+    ] as const) {
+      test(`one joins and leaves ${place}`, async ({ page }) => {
+        const targets = around(name, 'Home', 'Alerts');
+        await record(page, targets, () => press(page, `Toggle ${name}`));
+        await expectPillOnCurrent(page);
+        await record(page, targets, () => press(page, `Toggle ${name}`));
+        await expectPillOnCurrent(page);
+        await expect(bar(page).getByRole('listitem')).toHaveCount(2);
+      });
+    }
+
+    // The pill follows the size of a current destination that joins or leaves,
+    // and the recorder reads before it has: it is watched after paint instead.
+    test('the first and current one leaves and joins', async ({ page }) => {
+      await press(page, 'Toggle Projects');
+      await settle(page);
+      const targets: Record<string, string> = around('Home', 'Projects', 'Alerts');
+      delete targets.indicator;
+      await record(page, targets, () => press(page, 'Toggle Home'));
+      await expect(page.locator(indicator)).toHaveCount(0);
+      await record(page, targets, () => press(page, 'Toggle Home'));
+      await expectPillOnCurrent(page);
+      expect(await widthsApart(page, () => press(page, 'Toggle Home'))).toBeLessThan(1.5);
+      expect(await widthsApart(page, () => press(page, 'Toggle Home'))).toBeLessThan(1.5);
+    });
+
+    test('turns round halfway', async ({ page }) => {
+      await record(
+        page,
+        around('Projects', 'Home', 'Alerts'),
+        async () => {
+          for (let turn = 0; turn < 3; turn++) {
+            await press(page, 'Toggle Projects');
+            await partly(page);
+          }
+        },
+        turns,
+      );
+      await expectPillOnCurrent(page);
+      await expect(bar(page).getByRole('listitem')).toHaveCount(3);
+      // Nothing of the movement is left on them.
+      await expect(page.locator('nav li[data-moving], nav li[data-collapsed]')).toHaveCount(0);
+    });
+
+    test('turns the current one round halfway', async ({ page }) => {
+      const targets: Record<string, string> = around('Home', 'Alerts');
+      delete targets.indicator;
+      const twice = async () => {
+        for (let turn = 0; turn < 2; turn++) {
+          await press(page, 'Toggle Home');
+          await page.waitForTimeout(200);
+        }
+      };
+      await record(page, targets, twice, turns);
+      await expectPillOnCurrent(page);
+      expect(await widthsApart(page, twice)).toBeLessThan(1.5);
+    });
+
+    test('another is chosen while the current one is folding away', async ({ page }) => {
+      await record(
+        page,
+        { indicator },
+        async () => {
+          await press(page, 'Toggle Home');
+          await page.waitForTimeout(200);
+          await item(page, 'Alerts').click();
+        },
+        turns,
+      );
+      await expectPillOnCurrent(page);
+    });
+
+    test('one that has just joined is chosen while unfolding', async ({ page }) => {
+      await record(
+        page,
+        { indicator },
+        async () => {
+          await press(page, 'Toggle Profile');
+          await page.waitForTimeout(150);
+          await item(page, 'Profile').click();
+        },
+        turns,
+      );
+      await expectPillOnCurrent(page);
+    });
+
+    test('joins and leaves from right to left', async ({ page }) => {
+      await openStory(page, items, { dir: 'rtl', args: { variant } });
+      await settle(page);
+      // Without the pill: the bar grows towards the start, so the current
+      // destination moves, and the recorder reads before the pill is placed.
+      const targets: Record<string, string> = around('Projects', 'Home', 'Alerts');
+      delete targets.indicator;
+      await record(page, targets, () => press(page, 'Toggle Projects'));
+      await record(page, targets, () => press(page, 'Toggle Projects'));
+      for (let turn = 0; turn < 2; turn++) {
+        const distances = await distancesFromCurrent(page, () => press(page, 'Toggle Projects'));
+        expect(Math.max(...distances)).toBeLessThan(1.5);
+      }
+      await expectPillOnCurrent(page);
+    });
+
+    test('on a 320px page it unfolds to the width it settles on', async ({ page }) => {
+      await page.setViewportSize(emulate.reflow.viewport);
+      await press(page, 'Toggle Projects');
+      await settle(page);
+      const targets = around('Profile', 'Home', 'Projects', 'Alerts');
+      await record(page, targets, () => press(page, 'Toggle Profile'));
+      await expectPillOnCurrent(page);
+      await expectNoHorizontalScroll(page);
+    });
+  });
+}
+
+test('focus in a destination that leaves goes to the current one', async ({ page }) => {
+  await openStory(page, items);
+  await press(page, 'Toggle Projects');
+  await item(page, 'Projects').focus();
+  // Not a click, which would take the focus away itself.
+  await page.getByRole('button', { name: 'Toggle Projects' }).dispatchEvent('click');
+  await expect(item(page, 'Home')).toBeFocused();
+});
+
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
 
@@ -273,6 +453,16 @@ test.describe('reduced motion', () => {
       await settle(page);
       expect(await painted('Alerts')).toBe(accent);
       expect(await painted('Home')).not.toBe(accent);
+    });
+
+    test(`${variant} fades a destination in and out, nothing moves`, async ({ page }) => {
+      await openStory(page, items, { args: { variant } });
+      await settle(page);
+      const targets = { content: 'nav [data-name=Profile] [data-content]' };
+      const reduced = { reducedMotion: true };
+      await record(page, targets, () => press(page, 'Toggle Profile'), reduced);
+      await record(page, targets, () => press(page, 'Toggle Profile'), reduced);
+      await expect(bar(page).getByRole('listitem')).toHaveCount(2);
     });
 
     test(`${variant} fades the action in and out`, async ({ page }) => {

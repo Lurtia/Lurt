@@ -1,9 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { House, Plus, User } from 'lucide-react';
 import { createRef, StrictMode, useState, type ComponentProps } from 'react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import {
@@ -348,6 +348,116 @@ describe('BottomNavigation', () => {
       await userEvent.click(item('New'));
       expect(item('New')).toBeDisabled();
       expect(onClick).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('destinations coming and going', () => {
+    const Items = ({ names, value = '' }: { names: string[]; value?: string }) => (
+      <BottomNavigation value={value}>
+        {names.map((name) => (
+          <BottomNavigationItem key={name} icon={<User />}>
+            {name}
+          </BottomNavigationItem>
+        ))}
+      </BottomNavigation>
+    );
+    const listed = () => screen.getAllByRole('listitem').map((entry) => entry.textContent);
+
+    /** Transitions that end when told to, which jsdom does not have itself. */
+    function transitions() {
+      let finish = () => {};
+      const finished = new Promise<void>((resolve) => (finish = resolve));
+      Element.prototype.getAnimations = () => [{ finished } as unknown as Animation];
+      return async () => {
+        finish();
+        await act(async () => {});
+      };
+    }
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).getAnimations;
+    });
+
+    it('adds and removes them in place', () => {
+      const { rerender } = render(<Items names={['A', 'C']} />);
+      rerender(<Items names={['A', 'B', 'C', 'D']} />);
+      expect(listed()).toEqual(['A', 'B', 'C', 'D']);
+      rerender(<Items names={['B', 'D']} />);
+      expect(listed()).toEqual(['B', 'D']);
+      expect(document.querySelectorAll('[data-moving], [data-collapsed]')).toHaveLength(0);
+    });
+
+    it('keeps one that is removed, out of reach, until it has folded away', async () => {
+      const { rerender } = render(<Items names={['A', 'B', 'C']} />);
+      const end = transitions();
+      rerender(<Items names={['A', 'C']} />);
+      expect(listed()).toEqual(['A', 'B', 'C']);
+      const leaving = screen.getAllByRole('listitem', { hidden: true })[1]!;
+      expect(leaving).toHaveAttribute('data-collapsed');
+      expect(leaving.inert).toBe(true);
+      await end();
+      expect(listed()).toEqual(['A', 'C']);
+    });
+
+    it('takes back one that returns before it is gone', async () => {
+      const { rerender } = render(<Items names={['A', 'B']} />);
+      const end = transitions();
+      rerender(<Items names={['A']} />);
+      const leaving = screen.getAllByRole('listitem', { hidden: true })[1]!;
+      rerender(<Items names={['A', 'B']} />);
+      expect(screen.getAllByRole('listitem')[1]).toBe(leaving);
+      expect(leaving).not.toHaveAttribute('data-collapsed');
+      expect(leaving.inert).toBe(false);
+      await end();
+      expect(listed()).toEqual(['A', 'B']);
+      expect(leaving).not.toHaveAttribute('data-moving');
+    });
+
+    it('gives the outer corners and the leading place to those that stay', () => {
+      const { rerender } = render(<Items names={['A', 'B', 'C']} />);
+      transitions();
+      rerender(<Items names={['B']} />);
+      const [a, b, c] = screen.getAllByRole('listitem', { hidden: true });
+      // One leaving from an end keeps its corner while the next one takes it.
+      for (const entry of [a, b]) expect(entry).toHaveAttribute('data-first');
+      for (const entry of [b, c]) expect(entry).toHaveAttribute('data-last');
+    });
+
+    it.each([
+      ['the current one', 'C', 'C'],
+      ['the next one when none is current', '', 'C'],
+    ])('hands focus to %s when the focused one leaves', (_, value, expected) => {
+      const { rerender } = render(<Items names={['A', 'B', 'C']} />);
+      item('B').focus();
+      rerender(<Items names={['A', 'C']} value={value} />);
+      expect(item(expected)).toHaveFocus();
+    });
+
+    it('hands focus back when the focused one was last', () => {
+      const { rerender } = render(<Items names={['A', 'B']} />);
+      item('B').focus();
+      rerender(<Items names={['A']} />);
+      expect(item('A')).toHaveFocus();
+    });
+
+    it('gives each destination of a fragment an item of its own', () => {
+      render(
+        <BottomNavigation>
+          <>
+            <BottomNavigationItem icon={<User />}>A</BottomNavigationItem>
+            <BottomNavigationItem icon={<User />}>B</BottomNavigationItem>
+          </>
+          {false}
+          <BottomNavigationItem icon={<User />}>C</BottomNavigationItem>
+        </BottomNavigation>,
+      );
+      expect(listed()).toEqual(['A', 'B', 'C']);
+    });
+
+    it('works in Strict Mode', () => {
+      const { rerender } = render(<Items names={['A']} />, { wrapper: StrictMode });
+      rerender(<Items names={['A', 'B']} />);
+      rerender(<Items names={['B']} />);
+      expect(listed()).toEqual(['B']);
     });
   });
 
