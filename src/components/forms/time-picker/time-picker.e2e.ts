@@ -518,6 +518,37 @@ test.describe('touch', () => {
   });
 });
 
+test('fades in what is wrong with typed text, and takes it back', async ({ page }) => {
+  await openStory(page, 'forms-timepicker--field-playground');
+  const input = page.getByRole('textbox', { name: 'Start time' });
+  const message = page.getByText('Enter a time such as 14:30', { exact: true });
+  await input.fill('later');
+  await expect(message).toHaveCount(0);
+  const targets = { message: 'p[data-field-error]' };
+  await expectSmooth(
+    await recordMotion(page, {
+      targets,
+      action: async () => {
+        await page.keyboard.press('Tab');
+        await message.waitFor();
+      },
+    }),
+  );
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expectNoAxeViolations(page);
+  await settle(page);
+  await expectSmooth(
+    await recordMotion(page, {
+      targets,
+      action: async () => {
+        await input.fill('15:00');
+        await message.waitFor({ state: 'detached' });
+      },
+    }),
+  );
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+});
+
 test.describe('typed', () => {
   test('keeps only the keys it takes from the browser', async ({ page }) => {
     await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
