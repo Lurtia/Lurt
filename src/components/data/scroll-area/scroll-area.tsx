@@ -1,9 +1,10 @@
 'use client';
 
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { useThumbGlide } from './use-thumb-glide';
 
 /** The axes a scroll area scrolls, the Figma "Orientation". */
 export type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both';
@@ -73,11 +74,14 @@ const overflow = {
 } satisfies Record<ScrollAreaOrientation, string>;
 
 function Scrollbar({ axis, style }: { axis: Axis; style: CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
   // From the press on the thumb or the track to the release, wherever the pointer goes.
   const [dragging, setDragging] = useState(false);
   const release = () => setDragging(false);
+  useThumbGlide(ref, axis);
   return (
     <BaseScrollArea.Scrollbar
+      ref={ref}
       orientation={axis}
       // Always there, so that it can fade in and out.
       keepMounted
