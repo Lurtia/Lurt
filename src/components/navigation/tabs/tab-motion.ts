@@ -192,6 +192,38 @@ function slide(list: HTMLElement, from: Box, timing: KeyframeAnimationOptions) {
 }
 
 /**
+ * Fades the indicator out where it was when no tab is selected any more, and in
+ * again with the next selection. Base UI only takes it away and puts it back.
+ * Returns what to call when the list has changed.
+ */
+export function createIndicatorFade(list: HTMLElement) {
+  let drawn: HTMLElement | undefined;
+  let selected = selectedOf(list) !== null;
+  let painted = false;
+  requestAnimationFrame(() => {
+    painted = true;
+  });
+
+  return () => {
+    const indicator = indicatorOf(list);
+    const has = selectedOf(list) !== null;
+    if (typeof list.animate === 'function' && has !== selected && painted) {
+      const timing = motionTiming(list, 'base', 'standard');
+      if (has) indicator?.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+      else if (drawn) {
+        const ghost = drawn.cloneNode() as HTMLElement;
+        picture(ghost);
+        list.append(ghost);
+        const frames = [{ opacity: 1 }, { opacity: 0 }];
+        removeAfter(ghost, ghost.animate(frames, { ...timing, fill: 'forwards' }));
+      }
+    }
+    selected = has;
+    if (indicator && !indicator.hidden) drawn = indicator.cloneNode() as HTMLElement;
+  };
+}
+
+/**
  * Folds tabs in and out of a list. `take` notes what is on screen, before the
  * list changes; `apply` then animates the difference.
  */
@@ -201,6 +233,33 @@ export function createTabMotion(list: HTMLElement) {
   let indicator: Box | undefined;
   let scrolled = 0;
   let release: (() => void) | undefined;
+  const glides = new WeakMap<Element, Animation>();
+
+  // Tabs put in another order slide to their new places, as the indicator does.
+  const reorder = (records: MutationRecord[]) => {
+    const moved = records.some(
+      (record) =>
+        record.type === 'childList' &&
+        record.target === list &&
+        // Taken out and put back in: the same element, not a new or a leaving one.
+        Array.from(record.addedNodes).some(
+          (node) => boxes.has(node as Element) && !(node as Element).hasAttribute('data-leaving'),
+        ),
+    );
+    if (!moved || typeof list.animate !== 'function' || prefersReducedMotion()) return;
+    const timing = motionTiming(list, 'base', 'standard');
+    for (const child of childrenOf(list)) glides.get(child)?.cancel();
+    // Before the tabs set off, so that it heads for where the selected one ends up.
+    // Base UI, measuring a tab on its way, would leave it behind.
+    release?.();
+    release = indicator ? slide(list, indicator, timing) : undefined;
+    for (const child of childrenOf(list)) {
+      const from = boxes.get(child)!.left - boxIn(list, child).left;
+      if (Math.abs(from) < 0.5) continue;
+      glides.set(child, child.animate([{ translate: `${from}px` }, { translate: '0px' }], timing));
+    }
+    take();
+  };
 
   const take = () => {
     const children = childrenOf(list);
@@ -217,7 +276,10 @@ export function createTabMotion(list: HTMLElement) {
       boxes.has(element),
     );
     const added = childrenOf(list).filter((child) => !boxes.has(child));
-    if (removed.length === 0 && added.length === 0) return false;
+    if (removed.length === 0 && added.length === 0) {
+      reorder(records);
+      return false;
+    }
     if (typeof list.animate !== 'function') {
       take();
       return false;

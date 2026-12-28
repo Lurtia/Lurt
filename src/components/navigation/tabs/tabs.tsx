@@ -90,8 +90,8 @@ export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className'> {
 }
 
 /**
- * The row of tabs. It scrolls sideways when they do not fit, and tabs that are
- * added or removed fold in and out.
+ * The row of tabs. It scrolls sideways when they do not fit. Tabs that are added
+ * or removed fold in and out, and reordered ones slide.
  */
 export function TabsList({ className, children, onFocus, ref, ...props }: TabsListProps) {
   const variant = useContext(VariantContext);

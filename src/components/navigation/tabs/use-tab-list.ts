@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type RefObject } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
-import { createTabMotion } from './tab-motion';
+import { createIndicatorFade, createTabMotion } from './tab-motion';
 
 /** How much of the next tab stays in view beside the selected one, in px. */
 const peek = 32;
@@ -105,6 +105,8 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
     let selected = selectedTab(list);
     let stop: (() => void) | undefined;
     const tabs = createTabMotion(list);
+    const fadeIndicator = createIndicatorFade(list);
+    fadeIndicator();
     motion.current = tabs;
     tabs.take();
     const settled = () => {
@@ -121,6 +123,7 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
 
       // While tabs fold, the selected one is not yet where it will be.
       const folding = tabs.apply(records, settled);
+      fadeIndicator();
       const next = selectedTab(list);
       if (next === selected) return;
       selected = next;
@@ -134,7 +137,8 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['aria-selected'],
+      // The indicator's own two, to know where it was when it goes.
+      attributeFilter: ['aria-selected', 'hidden', 'style'],
     });
 
     // Fires once on observing, which brings the default tab into view, and then
