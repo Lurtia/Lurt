@@ -1,6 +1,7 @@
 import { type Fixtures } from '../../../test/ssr-fixtures';
 import { BarChart } from './bar-chart';
 import { LineChart } from './line-chart';
+import { ScatterChart } from './scatter-chart';
 
 const data = [
   { label: 'Jan', values: { a: 1, b: 2 } },
@@ -17,5 +18,8 @@ export const fixtures: Fixtures = {
   ),
   LineChart: () => (
     <LineChart aria-label="Sales" data={data} series={series} defaultActiveIndex={1} />
+  ),
+  ScatterChart: () => (
+    <ScatterChart aria-label="Times" points={[{ key: 'a', x: 1, y: 2, label: 'A' }]} />
   ),
 };
