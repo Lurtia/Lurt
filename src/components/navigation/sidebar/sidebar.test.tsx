@@ -15,9 +15,11 @@ import {
   SidebarSearch,
   SidebarTrigger,
   useSidebar,
+  type SidebarMode,
   type SidebarProps,
 } from './sidebar';
 import { SidebarAction } from './sidebar-action';
+import { SidebarContent, SidebarLayout } from './sidebar-layout';
 import * as stories from './sidebar.stories';
 
 // Of the definition of done (docs/quality.md), these do not apply: there is no
@@ -779,6 +781,167 @@ describe('Sidebar actions and density', () => {
 
   it('is accessible with actions', async () => {
     render(<WithActions density="compact" />);
+    await expectNoA11yViolations();
+  });
+});
+
+describe('Sidebar modes and the docked variant', () => {
+  const sidebar = () => screen.getByRole('complementary', { name: 'Workspace', hidden: true });
+  const trigger = () => screen.getByRole('button', { name: 'Toggle sidebar' });
+  const link = (name: string) => screen.getByRole('link', { name });
+  const initialsOf = (name: string) =>
+    screen
+      .getByRole('button', { name })
+      .querySelector('[data-sidebar-initials]')
+      ?.getAttribute('data-sidebar-initials');
+
+  const Docked = (props: SidebarProps) => (
+    <SidebarLayout>
+      <Sidebar aria-label="Workspace" variant="docked" {...props}>
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup label="Mobile" mark="Mob">
+            <SidebarItem icon="iOS">Apple</SidebarItem>
+            <SidebarItem>Android</SidebarItem>
+            <SidebarItem>Public API</SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup label="Platform">
+            <SidebarItem
+              icon={<House />}
+              href="#web"
+              defaultOpen
+              items={<SidebarItem href="#web/app">App shell</SidebarItem>}
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem items={<SidebarItem href="#brand">Brand</SidebarItem>}>Design</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <SidebarContent>Board</SidebarContent>
+    </SidebarLayout>
+  );
+
+  it('starts in its mode and changes it from the trigger', async () => {
+    const onModeChange = vi.fn();
+    const onCollapsedChange = vi.fn();
+    render(
+      <Docked
+        defaultMode="rail"
+        onModeChange={onModeChange}
+        onCollapsedChange={onCollapsedChange}
+      />,
+    );
+    expect(sidebar()).toHaveAttribute('data-mode', 'rail');
+    expect(sidebar()).toHaveAttribute('data-collapsed');
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(trigger());
+    expect(sidebar()).toHaveAttribute('data-mode', 'expanded');
+    expect(onModeChange).toHaveBeenLastCalledWith('expanded');
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+    await userEvent.click(trigger());
+    expect(onModeChange).toHaveBeenLastCalledWith('rail');
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('takes mode over collapsed, and collapsed where there is no mode', () => {
+    const { rerender } = render(<Docked collapsed />);
+    expect(sidebar()).toHaveAttribute('data-mode', 'rail');
+    rerender(<Docked collapsed mode="expanded" />);
+    expect(sidebar()).toHaveAttribute('data-mode', 'expanded');
+    expect(sidebar()).not.toHaveAttribute('data-collapsed');
+  });
+
+  it('is out of reach while hidden, and keeps the layout it had', () => {
+    const { rerender } = render(<Docked mode="rail" />);
+    rerender(<Docked mode="hidden" />);
+    expect(sidebar()).toHaveAttribute('data-mode', 'hidden');
+    expect(sidebar()).toHaveAttribute('data-collapsed');
+    expect(sidebar()).toHaveProperty('inert', true);
+    rerender(<Docked mode="expanded" />);
+    expect(sidebar()).toHaveProperty('inert', false);
+    rerender(<Docked mode="hidden" />);
+    expect(sidebar()).not.toHaveAttribute('data-collapsed');
+  });
+
+  it('gives focus to the content when it hides with focus inside', () => {
+    const { rerender } = render(<Docked mode="expanded" />);
+    link('App shell').focus();
+    rerender(<Docked mode="hidden" />);
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('leaves focus alone when it hides without it', () => {
+    const { rerender } = render(
+      <>
+        <button type="button">Outside</button>
+        <Docked mode="expanded" />
+      </>,
+    );
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    rerender(
+      <>
+        <button type="button">Outside</button>
+        <Docked mode="hidden" />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+  });
+
+  it('gives its mode to useSidebar, which can set it', async () => {
+    function Chooser() {
+      const { mode, setMode } = useSidebar();
+      const next: SidebarMode = mode === 'hidden' ? 'expanded' : 'hidden';
+      return (
+        <button type="button" onClick={() => setMode(next)}>
+          {mode}
+        </button>
+      );
+    }
+    const onModeChange = vi.fn();
+    render(
+      <Sidebar aria-label="Workspace" onModeChange={onModeChange}>
+        <Chooser />
+      </Sidebar>,
+    );
+    await userEvent.click(screen.getByText('expanded'));
+    expect(onModeChange).toHaveBeenLastCalledWith('hidden');
+    expect(sidebar()).toHaveAttribute('data-mode', 'hidden');
+  });
+
+  it('keeps open branches open in its rail, and opens one there without leaving it', async () => {
+    const onModeChange = vi.fn();
+    render(<Docked defaultMode="rail" onModeChange={onModeChange} />);
+    expect(link('App shell')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Brand' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Design' }));
+    expect(link('Brand')).toBeInTheDocument();
+    expect(sidebar()).toHaveAttribute('data-mode', 'rail');
+    expect(onModeChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Toggle Web' })).not.toBeInTheDocument();
+  });
+
+  it('gives every item with no icon the initials of its label', () => {
+    render(<Docked defaultMode="rail" />);
+    expect(initialsOf('Android')).toBe('An');
+    expect(initialsOf('Public API')).toBe('PA');
+    expect(initialsOf('Design')).toBe('De');
+    // A mark of its own, and no initials, which would be part of no name anyway.
+    expect(screen.getByRole('button', { name: 'Apple' })).toHaveTextContent('iOSApple');
+    expect(link('App shell').querySelector('[data-sidebar-initials]')).not.toBeNull();
+  });
+
+  it('marks the groups in its rail, with a line where there is no mark', () => {
+    render(<Docked defaultMode="rail" />);
+    const marks = sidebar().querySelectorAll('[data-sidebar-group-mark]');
+    expect(marks).toHaveLength(2);
+    expect(marks[0]).toHaveTextContent('Mob');
+    expect(marks[1]!.firstElementChild).not.toBeNull();
+    expect(screen.getAllByRole('list', { name: 'Platform' })).toHaveLength(1);
+  });
+
+  it('is accessible in the rail', async () => {
+    render(<Docked defaultMode="rail" />);
     await expectNoA11yViolations();
   });
 });

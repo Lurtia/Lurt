@@ -105,6 +105,56 @@
   }
 }
 
+/* The sidebar as a whole: motion-resize, and the ways it leaves and comes back
+   (data-mode). Hidden, it slides under what is beside it and fades, and is
+   visible until it gets there. It drops under at once and rises above only when
+   it has arrived. Under reduced motion it fades, then gives up its room. */
+@utility motion-sidebar {
+  transition-property:
+    width, height, padding, gap, margin, border-radius, color, background-color, box-shadow,
+    opacity, visibility, z-index;
+  transition-duration:
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-base), var(--lurt-duration-base), 0s;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-mode='hidden'] {
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-duration: var(--lurt-duration-quick);
+    transition-delay: 0s;
+
+    &[data-mode='hidden'] {
+      transition-property: color, background-color, box-shadow, opacity, visibility, margin;
+      transition-duration:
+        var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+        var(--lurt-duration-quick), var(--lurt-duration-quick), 0s;
+      transition-delay: 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
+    }
+  }
+}
+
+/* The card beside a sidebar, whose margin changes when the sidebar hides. */
+@utility motion-sidebar-content {
+  transition-property: margin;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+
+    [data-sidebar][data-mode='hidden'] ~ & {
+      transition-delay: var(--lurt-duration-quick);
+    }
+  }
+}
+
 /* A sidebar item: motion-state plus the padding that grows with its hover pill.
    The label follows the sliding pill: the one selected turns late, as the pill
    arrives, and the one left turns at once, so neither vanishes on the way. */

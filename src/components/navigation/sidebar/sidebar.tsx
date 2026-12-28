@@ -42,8 +42,12 @@ import { useSidebarIndicator } from './use-sidebar-indicator';
 interface SidebarContextValue {
   /** The id of the Sidebar, for what controls it. */
   id: string;
+  mode: SidebarMode;
+  setMode: (mode: SidebarMode) => void;
+  /** Laid out as a rail; a hidden sidebar keeps the layout it had. */
   collapsed: boolean;
   compact: boolean;
+  docked: boolean;
   setCollapsed: (collapsed: boolean) => void;
   value: string | undefined;
   select: (value: string) => void;
@@ -57,13 +61,22 @@ function useSidebarContext() {
   return context;
 }
 
-/** Whether the surrounding Sidebar is an icon rail, and a way to change that. */
+/**
+ * The mode of the surrounding Sidebar, and whether it is an icon rail (when it
+ * is hidden: whether it was one), with a way to change each.
+ */
 export function useSidebar() {
-  const { collapsed, setCollapsed } = useSidebarContext();
-  return { collapsed, setCollapsed };
+  const { collapsed, setCollapsed, mode, setMode } = useSidebarContext();
+  return { collapsed, setCollapsed, mode, setMode };
 }
 
 export type SidebarDensity = 'default' | 'compact';
+
+/** A raised card of its own, or part of the page beside a `SidebarContent`. */
+export type SidebarVariant = 'floating' | 'docked';
+
+/** Always shown, icons only, or out of the way. */
+export type SidebarMode = 'expanded' | 'rail' | 'hidden';
 
 // The sizes of the rows, read by every part.
 const densities: Record<SidebarDensity, string> = {
@@ -90,6 +103,22 @@ export interface SidebarProps extends Omit<ComponentProps<'aside'>, 'defaultValu
   defaultCollapsed?: boolean;
   /** Called when a part of the sidebar asks to collapse or expand it. */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /**
+   * Which of the three modes it is in, when controlled. It takes precedence over
+   * `collapsed`. Pointer hover never changes it.
+   */
+  mode?: SidebarMode;
+  /** The mode it starts in, when uncontrolled. @default from `defaultCollapsed` */
+  defaultMode?: SidebarMode;
+  /** Called when a part of the sidebar asks for another mode. */
+  onModeChange?: (mode: SidebarMode) => void;
+  /**
+   * `floating` is a raised card. `docked` has no background and belongs to the
+   * page: put it in a `SidebarLayout`, before a `SidebarContent`. Its rail keeps
+   * open branches open.
+   * @default 'floating'
+   */
+  variant?: SidebarVariant;
   /** The `value` of the active item, when controlled. An empty string marks none. */
   value?: string;
   /** The `value` of the item that starts active, when uncontrolled. */
@@ -107,30 +136,71 @@ export function Sidebar({
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapsedChange,
+  mode: modeProp,
+  defaultMode,
+  onModeChange,
+  variant = 'floating',
   value: valueProp,
   defaultValue,
   onValueChange,
   density = 'default',
   className,
   id,
+  ref,
   ...props
 }: SidebarProps) {
   const generatedId = useId();
-  const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed);
+  const [uncontrolledMode, setUncontrolledMode] = useState<SidebarMode>(
+    defaultMode ?? (defaultCollapsed ? 'rail' : 'expanded'),
+  );
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const collapsed = collapsedProp ?? uncontrolledCollapsed;
+  const mode =
+    modeProp ??
+    (collapsedProp === undefined ? uncontrolledMode : collapsedProp ? 'rail' : 'expanded');
   const value = valueProp ?? uncontrolledValue;
+  const docked = variant === 'docked';
+
+  // Hidden, it keeps the layout it had, so that nothing in it changes on its way.
+  const [shownMode, setShownMode] = useState(mode === 'rail' ? 'rail' : 'expanded');
+  if (mode !== 'hidden' && mode !== shownMode) setShownMode(mode);
+  const collapsed = (mode === 'hidden' ? shownMode : mode) === 'rail';
+
+  const setMode = (next: SidebarMode) => {
+    if (next === mode) return;
+    if (modeProp === undefined && collapsedProp === undefined) setUncontrolledMode(next);
+    onModeChange?.(next);
+    if (next !== 'hidden' && (next === 'rail') !== collapsed) onCollapsedChange?.(next === 'rail');
+  };
+
+  const aside = useRef<HTMLElement | null>(null);
+  const setRefs = useCallback<RefCallback<HTMLElement>>(
+    (element) => {
+      aside.current = element;
+      if (typeof ref === 'function') return ref(element);
+      if (ref) ref.current = element;
+    },
+    [ref],
+  );
+  // Out of the way it takes no focus and no pointer, on its way there too.
+  useLayoutEffect(() => {
+    const element = aside.current;
+    if (!element) return;
+    const hidden = mode === 'hidden';
+    if (hidden && element.contains(document.activeElement)) {
+      element.parentElement?.querySelector<HTMLElement>(':scope > [data-sidebar-content]')?.focus();
+    }
+    element.inert = hidden;
+  }, [mode]);
 
   const context: SidebarContextValue = {
     id: id ?? generatedId,
+    mode,
+    setMode,
     collapsed,
     compact: density === 'compact',
+    docked,
     value,
-    setCollapsed: (next) => {
-      if (next === collapsed) return;
-      if (collapsedProp === undefined) setUncontrolledCollapsed(next);
-      onCollapsedChange?.(next);
-    },
+    setCollapsed: (next) => setMode(next ? 'rail' : 'expanded'),
     select: (next) => {
       if (next === value) return;
       if (valueProp === undefined) setUncontrolledValue(next);
@@ -142,17 +212,34 @@ export function Sidebar({
     <SidebarContext.Provider value={context}>
       <aside
         {...props}
+        ref={setRefs}
         id={context.id}
         data-sidebar=""
         data-collapsed={collapsed ? '' : undefined}
         data-density={density}
+        data-mode={mode}
+        data-variant={variant}
         className={cn(
-          'relative flex shrink-0 flex-col gap-(--sidebar-group-gap) rounded-2xl bg-surface-raised p-3 shadow-soft-4 motion-resize',
+          'relative flex w-(--sidebar-width) shrink-0 flex-col gap-(--sidebar-group-gap) p-3 motion-sidebar',
           densities[density],
-          // Forced colours drop the shadow, which is all that bounds the sidebar.
-          'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
+          docked
+            ? [
+                // The design's gap; a compact sidebar has its own.
+                density === 'default' && '[--sidebar-group-gap:--spacing(4)]',
+                collapsed
+                  ? 'ms-1 [--sidebar-start:--spacing(1)] [--sidebar-width:--spacing(17)]'
+                  : 'z-0 [--sidebar-width:--spacing(60)]',
+              ]
+            : [
+                'rounded-2xl bg-surface-raised shadow-soft-4',
+                // Forced colours drop the shadow, which is all that bounds the sidebar.
+                'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
+                collapsed ? '[--sidebar-width:--spacing(17)]' : '[--sidebar-width:--spacing(66)]',
+              ],
           // The rail's hover pills reach over the page.
-          collapsed ? 'z-dropdown w-17' : 'w-66',
+          collapsed && 'z-dropdown',
+          mode === 'hidden' &&
+            'invisible z-0 me-[calc(-1*(var(--sidebar-width)+var(--sidebar-start,0px)))] opacity-0',
           className,
         )}
       />
@@ -180,7 +267,7 @@ export function SidebarHeader({
   className,
   ...props
 }: SidebarHeaderProps) {
-  const { collapsed } = useSidebarContext();
+  const { collapsed, docked } = useSidebarContext();
   const swaps = collapsed && Boolean(action);
 
   return (
@@ -188,7 +275,7 @@ export function SidebarHeader({
       {...props}
       className={cn(
         'group/header relative flex h-10 shrink-0 items-center motion-resize',
-        collapsed ? 'gap-0 ps-0.5' : 'gap-3 ps-1',
+        collapsed ? 'gap-0 ps-0.5' : cn('gap-3', docked ? 'ps-0.5' : 'ps-1'),
         className,
       )}
     >
@@ -252,12 +339,13 @@ export function SidebarHeader({
 export type SidebarTriggerProps = useRender.ComponentProps<'button'>;
 
 /**
- * Collapses the sidebar to its rail and back; `aria-expanded` says which it is.
+ * Collapses the sidebar to its rail and back, and brings a hidden one back in
+ * full; `aria-expanded` says whether it is.
  * `render` gives it a look, for example
  * `render={<IconButton variant="ghost" aria-label="Toggle sidebar" />}`.
  */
 export function SidebarTrigger({ render, ref, className, ...props }: SidebarTriggerProps) {
-  const { id, collapsed, setCollapsed } = useSidebarContext();
+  const { id, mode, collapsed, setMode } = useSidebarContext();
 
   return useRender({
     render,
@@ -267,9 +355,9 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
       {
         type: 'button',
         'aria-label': 'Toggle sidebar',
-        'aria-expanded': !collapsed,
+        'aria-expanded': mode === 'expanded',
         'aria-controls': id,
-        onClick: () => setCollapsed(!collapsed),
+        onClick: () => setMode(mode === 'expanded' ? 'rail' : 'expanded'),
         className: render
           ? className
           : cn(
@@ -404,8 +492,13 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
 
 /** Besides these, takes every prop of a `<div>`. */
 export interface SidebarGroupProps extends ComponentProps<'div'> {
-  /** An overline above the items, which also names their list. It folds away in the rail. */
+  /**
+   * An overline above the items, which also names their list. In the rail it
+   * folds away, unless there is a `mark`; a docked sidebar draws a short line.
+   */
   label?: ReactNode;
+  /** A few letters or a small icon in place of `label` in the rail, such as `WEB`. */
+  mark?: ReactNode;
   /**
    * Buttons at the end of the header, such as a `SidebarAction`. They fold away
    * with it in the rail.
@@ -422,14 +515,22 @@ export interface SidebarGroupProps extends ComponentProps<'div'> {
 /** A list of SidebarItems. Items added or removed later animate in and out. */
 export function SidebarGroup({
   label,
+  mark,
   action,
   actionVisibility = 'always',
   className,
   children,
   ...props
 }: SidebarGroupProps) {
-  const { collapsed, compact } = useSidebarContext();
+  const { collapsed, compact, docked } = useSidebarContext();
   const id = useId();
+  // What the header shows in the rail, where its label has no room.
+  const railMark =
+    mark !== undefined && mark !== null && mark !== false ? (
+      mark
+    ) : docked ? (
+      <span className="h-0.5 w-5 rounded-full bg-neutral-soft forced-colors:bg-[CanvasText]" />
+    ) : null;
   const hasAction = action !== undefined && action !== null && action !== false;
   const header = useRef<HTMLDivElement>(null);
   // For an action with focus that goes, or folds away with the header in the
@@ -446,15 +547,18 @@ export function SidebarGroup({
     focusFirst();
   }, [label, hasAction, focusFirst]);
 
+  // On the page, where the subtle text falls short of the contrast it needs.
+  const overline = docked ? 'text-text-muted' : 'text-text-subtle';
+
   return (
     <div {...props} data-sidebar-group="" className={cn('flex flex-col', className)}>
       <Presence present={Boolean(label) || hasAction}>
-        <div className="motion-fold" data-collapsed={collapsed ? '' : undefined}>
+        <div className="motion-fold" data-collapsed={collapsed && !railMark ? '' : undefined}>
           <div>
             <div
               ref={header}
               className={cn(
-                'group/sidebar-row flex ps-4 motion-resize',
+                'group/sidebar-row relative flex ps-4 motion-resize',
                 compact && 'ps-2.5',
                 hasAction
                   ? 'h-(--sidebar-row) items-center gap-2 pe-(--sidebar-inset) pb-0'
@@ -463,10 +567,31 @@ export function SidebarGroup({
             >
               <div
                 id={id}
-                className="min-w-0 flex-1 overflow-hidden text-overline-sm leading-[13px] whitespace-nowrap text-text-subtle uppercase"
+                className={cn(
+                  'min-w-0 flex-1 overflow-hidden text-overline-sm leading-[13px] whitespace-nowrap uppercase motion-state',
+                  overline,
+                  // One after the other: the two would read as one word.
+                  collapsed ? 'opacity-0' : railMark && 'delay-(--lurt-duration-quick)',
+                )}
               >
                 {label}
               </div>
+              {railMark ? (
+                // Where the middle of the rail will be, so it only has to fade in.
+                <span
+                  aria-hidden
+                  data-sidebar-group-mark=""
+                  className={cn(
+                    'pointer-events-none absolute start-0 top-0 flex w-11 items-center justify-center',
+                    'text-overline-sm leading-[13px] whitespace-nowrap uppercase motion-state [&_svg]:size-3.5',
+                    overline,
+                    hasAction ? 'h-full' : 'h-[13px]',
+                    collapsed ? 'delay-(--lurt-duration-quick)' : 'opacity-0',
+                  )}
+                >
+                  {railMark}
+                </span>
+              ) : null}
               <SidebarActions
                 present={hasAction && !collapsed}
                 visibility={actionVisibility}
@@ -488,13 +613,32 @@ export function SidebarGroup({
   );
 }
 
+const iconBox = cn(
+  'grid size-(--sidebar-icon) shrink-0 place-items-center justify-center motion-resize',
+  '[&_svg]:size-(--sidebar-icon) [&_svg]:motion-resize',
+);
+
+// Drawn from an attribute when made up here, so that it is not part of any text.
+const shortMark =
+  'text-[10px] leading-none font-semibold whitespace-nowrap uppercase before:content-[attr(data-sidebar-initials)]';
+
+/** The first letters of the first two words, or of the only one. */
+function initials(label: ReactNode) {
+  if (typeof label !== 'string') return undefined;
+  const words = label.trim().split(/\s+/);
+  const [first = '', second] = words;
+  return second
+    ? `${Array.from(first)[0]}${Array.from(second)[0]}`
+    : Array.from(first).slice(0, 2).join('');
+}
+
 /** Besides these, takes every prop of an `<a>`; they reach the link or button, not its `li`. */
 export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'className'> {
   /** Merged with the classes of the link or button. */
   className?: string;
   /**
-   * A 20px icon. Give every top-level item one: it is all the rail shows. Nested
-   * items can do without.
+   * A 20px icon, or a mark of up to three letters, such as `"IOS"`. It is all a
+   * rail shows; without one, the rail shows the initials of the label.
    */
   icon?: ReactNode;
   /** A badge after the label, shown in the rail while the item is hovered or focused. */
@@ -563,7 +707,7 @@ export function SidebarItem({
   children,
   ...props
 }: SidebarItemProps) {
-  const { collapsed, compact, setCollapsed, value: selected, select } = useSidebarContext();
+  const { collapsed, compact, docked, setCollapsed, value: selected, select } = useSidebarContext();
   const entry = useContext(SidebarEntryContext);
   const parent = useContext(SidebarBranchContext);
   const depth = parent?.depth ?? 0;
@@ -579,10 +723,12 @@ export function SidebarItem({
   const rowToggle = branch && !ownToggle;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
-  const shown = branch && open && !collapsed;
+  // The floating rail shows no nested items; a docked one keeps them.
+  const tucked = collapsed && !docked;
+  const shown = branch && open && !tucked;
   const setOpen = (next: boolean) => {
-    // The rail shows no nested items: opening them opens the sidebar.
-    if (next && collapsed) setCollapsed(false);
+    // Opening them opens the sidebar.
+    if (next && tucked) setCollapsed(false);
     if (next === open) return;
     if (openProp === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
@@ -613,7 +759,7 @@ export function SidebarItem({
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || collapsed) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || tucked) return;
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
     if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
       if (!branch || disabled) return;
@@ -738,15 +884,34 @@ export function SidebarItem({
           <>
             {depth > 0 ? <SidebarGuides depth={depth} hidden={filled || collapsed} /> : null}
             {depth === 0 || icon ? (
+              <span aria-hidden className={cn(iconBox, onFill)}>
+                {typeof icon === 'string' ? (
+                  <span className={shortMark}>{icon}</span>
+                ) : (
+                  (icon ?? (
+                    // Stands for an item with no icon in the rail.
+                    <span
+                      className={cn(shortMark, 'motion-state', !collapsed && 'opacity-0')}
+                      data-sidebar-initials={initials(children)}
+                    />
+                  ))
+                )}
+              </span>
+            ) : docked ? (
               <span
                 aria-hidden
                 className={cn(
-                  'grid size-(--sidebar-icon) shrink-0 place-items-center motion-resize',
-                  '[&_svg]:size-(--sidebar-icon) [&_svg]:motion-resize',
-                  onFill,
+                  'shrink-0 motion-item',
+                  compact ? '[--collapse-gap:--spacing(2)]' : '[--collapse-gap:--spacing(3)]',
                 )}
+                data-collapsed={collapsed ? undefined : ''}
               >
-                {icon}
+                {/* As wide as the track, which clips the mark while it opens. */}
+                <span className="flex overflow-hidden">
+                  <span className={cn(iconBox, onFill)}>
+                    <span className={shortMark} data-sidebar-initials={initials(children)} />
+                  </span>
+                </span>
               </span>
             ) : null}
             <span
@@ -923,7 +1088,7 @@ export function SidebarAccount({
   className,
   ...props
 }: SidebarAccountProps) {
-  const { collapsed } = useSidebarContext();
+  const { collapsed, docked } = useSidebarContext();
   const actionRef = useRef<HTMLSpanElement>(null);
   const hidden = collapsed || !action;
 
@@ -951,7 +1116,10 @@ export function SidebarAccount({
         'mt-auto flex shrink-0 items-center overflow-hidden motion-resize',
         collapsed
           ? 'h-11 gap-0 rounded-[22px] bg-transparent ps-0.5 pe-0'
-          : 'h-16 gap-3 rounded-[20px] bg-surface-inset ps-3 pe-2',
+          : docked
+            ? // Part of the page, with the avatar where the rail has it.
+              'h-11 gap-2.5 rounded-[22px] bg-transparent ps-0.5 pe-0'
+            : 'h-16 gap-3 rounded-[20px] bg-surface-inset ps-3 pe-2',
         className,
       )}
     >

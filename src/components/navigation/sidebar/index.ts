@@ -9,6 +9,8 @@ export {
   SidebarTrigger,
   useSidebar,
   type SidebarDensity,
+  type SidebarMode,
+  type SidebarVariant,
   type SidebarAccountProps,
   type SidebarGroupProps,
   type SidebarHeaderProps,
@@ -23,3 +25,9 @@ export {
   type SidebarActionProps,
   type SidebarActionVisibility,
 } from './sidebar-action';
+export {
+  SidebarContent,
+  SidebarLayout,
+  type SidebarContentProps,
+  type SidebarLayoutProps,
+} from './sidebar-layout';

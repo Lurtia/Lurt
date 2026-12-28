@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { Avatar } from '../../data/avatar';
 import { Badge } from '../../data/badge';
 import { Button, IconButton } from '../../forms/button';
+import { Segment, SegmentedControl } from '../segmented-control';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import { FigmaMatrix } from '../story-matrix';
 import {
@@ -27,9 +28,11 @@ import {
   SidebarNav,
   SidebarSearch,
   SidebarTrigger,
+  type SidebarMode,
   type SidebarProps,
 } from './sidebar';
 import { SidebarAction } from './sidebar-action';
+import { SidebarContent, SidebarLayout } from './sidebar-layout';
 
 const meta = {
   title: 'Navigation/Sidebar',
@@ -499,3 +502,90 @@ export const Empty: Story = {
     </Sidebar>
   ),
 };
+
+function DockedExample({ defaultMode = 'expanded', ...props }: SidebarProps) {
+  const [mode, setMode] = useState<SidebarMode>(defaultMode);
+
+  return (
+    <SidebarLayout className="h-160 w-240 rounded-xl">
+      <Sidebar
+        aria-label="Workspace"
+        defaultValue="Inbox"
+        {...props}
+        variant="docked"
+        mode={mode}
+        onModeChange={setMode}
+      >
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem data-testid="inbox" icon={<Mail />} badge={badge}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem data-testid="mine" icon={<FileText />}>
+              My issues
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup data-testid="mobile" label="Mobile" mark="Mob">
+            <SidebarItem data-testid="android" icon="And">
+              Android
+            </SidebarItem>
+            <SidebarItem data-testid="ios" icon="iOS">
+              iOS
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup data-testid="platform" label="Platform">
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              action={add('New issue in Web')}
+              items={
+                <>
+                  <SidebarItem data-testid="app" href="#web/app">
+                    App shell
+                  </SidebarItem>
+                  <SidebarItem data-testid="sync" href="#web/sync" icon="Syn">
+                    Sync engine
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem data-testid="api">Public API</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+        <SidebarAccount avatar={avatar} name="Anna Kowalska" email="anna@lurt.dev" />
+      </Sidebar>
+      <SidebarContent>
+        <div className="flex flex-col gap-5 p-6">
+          <SegmentedControl
+            aria-label="Sidebar"
+            value={mode}
+            onValueChange={(next) => setMode(next as SidebarMode)}
+            className="self-start"
+          >
+            <Segment value="expanded">Always shown</Segment>
+            <Segment value="rail">Icons only</Segment>
+            <Segment value="hidden">Hidden</Segment>
+          </SegmentedControl>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="h-28 rounded-lg bg-row" />
+            <div className="h-28 rounded-lg bg-row" />
+            <div className="h-28 rounded-lg bg-row" />
+          </div>
+          <div className="h-72 rounded-lg bg-row" />
+        </div>
+      </SidebarContent>
+    </SidebarLayout>
+  );
+}
+
+/**
+ * Part of the page, with the app in a card beside it. The reader chooses the
+ * mode: always shown, icons only or hidden. In the rail, groups keep a mark or a
+ * line, and open branches stay open.
+ */
+export const Docked: Story = { render: (args) => <DockedExample {...args} /> };

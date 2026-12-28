@@ -1093,3 +1093,206 @@ test.describe('density and actions', () => {
     expect(action.x - row.x).toBeCloseTo(3, 0);
   });
 });
+
+test.describe('docked', () => {
+  const docked = 'navigation-sidebar--docked';
+  const card = (page: Page) => page.getByRole('main');
+  const modes = { expanded: 'Always shown', rail: 'Icons only', hidden: 'Hidden' } as const;
+  type Mode = keyof typeof modes;
+  const choose = (page: Page, mode: Mode) => page.getByRole('radio', { name: modes[mode] }).click();
+  const link = (page: Page, name: string) => nav(page).getByRole('link', { name });
+  const sidebar = (page: Page) => page.locator('[data-sidebar]');
+
+  const watched: Record<string, string> = {
+    sidebar: '[data-sidebar]',
+    card: '[data-sidebar-content]',
+    brand: '[data-sidebar] > div:first-child > span:first-child',
+    inbox: '[data-testid=inbox]',
+    inboxIcon: '[data-testid=inbox] > span:first-child',
+    groupLabel: '[data-testid=mobile] .motion-fold',
+    android: '[data-testid=android]',
+    web: '[data-testid=web]',
+    app: '[data-testid=app]',
+    appMark: inItem('app', '.motion-item'),
+    sync: '[data-testid=sync]',
+    account: '[data-sidebar] > div:last-child',
+  };
+
+  /** Left edge and width of the sidebar, and left edge of the card, in the layout. */
+  const places = (page: Page) =>
+    page.locator('[data-sidebar-layout]').evaluate((layout) => {
+      const left = layout.getBoundingClientRect().left;
+      const box = (selector: string) => layout.querySelector(selector)!.getBoundingClientRect();
+      const nav = box('[data-sidebar]');
+      return [nav.left - left, nav.width, box('[data-sidebar-content]').left - left];
+    });
+
+  test('lies on the page beside the card, as the design places them', async ({ page }) => {
+    await openStory(page, docked);
+    await expect(sidebar(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(sidebar(page)).toHaveCSS('box-shadow', 'none');
+    await expect.poll(() => places(page)).toEqual([0, 240, 248]);
+    await choose(page, 'rail');
+    await expect.poll(() => places(page)).toEqual([4, 68, 80]);
+    await choose(page, 'hidden');
+    // Under the card, which takes its room.
+    await expect.poll(async () => (await places(page))[2]).toBe(16);
+    await expect(sidebar(page)).toBeHidden();
+  });
+
+  for (const from of ['expanded', 'rail'] as const) {
+    test(`changes mode smoothly, from ${modes[from]}`, async ({ page }) => {
+      await openStory(page, docked);
+      const other = from === 'rail' ? 'expanded' : 'rail';
+      if (from === 'rail') {
+        await choose(page, 'rail');
+        await settle(page);
+      }
+      for (const mode of [other, 'hidden', other, from, 'hidden', from] as const) {
+        // As for the floating rail, rows narrowing while their parts leave may
+        // turn back by a pixel.
+        await expectSmoothAction(page, () => choose(page, mode), { ignore: ['backward'] }, watched);
+      }
+    });
+  }
+
+  test('comes out of hiding in the other layout smoothly', async ({ page }) => {
+    await openStory(page, docked);
+    await expectSmoothAction(page, () => choose(page, 'hidden'), {}, watched);
+    await expectSmoothAction(page, () => choose(page, 'rail'), { ignore: ['backward'] }, watched);
+  });
+
+  test('slides under the card, which stays on top of it', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be slowed down to look halfway.');
+    await openStory(page, docked);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Animation.enable');
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.02 });
+    await choose(page, 'hidden');
+    await halfway(page, 3000);
+    const covered = await sidebar(page).evaluate((element) => {
+      const content = document.querySelector('[data-sidebar-content]')!.getBoundingClientRect();
+      const own = element.getBoundingClientRect();
+      // Where the two overlap, the card is what there is.
+      const x = content.left + 4;
+      const y = content.top + content.height / 2;
+      return own.right > x && Boolean(document.elementFromPoint(x, y)?.closest('main'));
+    });
+    expect(covered).toBe(true);
+    await expect(sidebar(page)).toHaveCSS('visibility', 'visible');
+  });
+
+  test('never changes under the pointer', async ({ page }) => {
+    await openStory(page, docked);
+    for (const mode of ['expanded', 'rail'] as const) {
+      await choose(page, mode);
+      await settle(page);
+      const before = await places(page);
+      await link(page, 'App shell').hover();
+      await settle(page);
+      expect(await places(page)).toEqual(before);
+      await card(page).hover();
+      await settle(page);
+      expect(await places(page)).toEqual(before);
+      await expect(sidebar(page)).toHaveAttribute('data-mode', mode);
+    }
+  });
+
+  test('marks every item and group of its rail', async ({ page }) => {
+    await openStory(page, docked);
+    await choose(page, 'rail');
+    await settle(page);
+    const marks = await nav(page).evaluate((element) =>
+      [...element.querySelectorAll('[data-sidebar-row] > :is(a, button) > span[aria-hidden]')]
+        .filter((mark) => mark.getBoundingClientRect().width > 0)
+        .filter((mark) => getComputedStyle(mark).opacity === '1')
+        .map((mark) => {
+          const icon = mark.querySelector('svg');
+          if (icon) return icon.getAttribute('class')!;
+          const text = mark.querySelector('[data-sidebar-initials]');
+          return text?.getAttribute('data-sidebar-initials') ?? mark.textContent!;
+        }),
+    );
+    expect(marks).toHaveLength(8);
+    expect(new Set(marks).size).toBe(8);
+    for (const id of ['mobile', 'platform']) {
+      const mark = page.locator(`[data-testid=${id}] [data-sidebar-group-mark]`);
+      await expect(mark).toHaveCSS('opacity', '1');
+      const box = (await mark.boundingBox())!;
+      const row = (await link(page, 'App shell').boundingBox())!;
+      expect(box.x + box.width / 2).toBeCloseTo(row.x + row.width / 2, 0);
+    }
+  });
+
+  test('raises the labelled pill of its rail above the card', async ({ page }) => {
+    await openStory(page, docked);
+    await choose(page, 'rail');
+    await settle(page);
+    await link(page, 'App shell').hover();
+    await settle(page);
+    const onTop = await link(page, 'App shell').evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.right - 8, box.top + box.height / 2);
+      return box.right > 96 && element.contains(hit);
+    });
+    expect(onTop).toBe(true);
+  });
+
+  test('takes no focus while hidden', async ({ page }) => {
+    await openStory(page, docked);
+    await link(page, 'App shell').focus();
+    // Chosen by script, so that focus stays where it is until the sidebar goes.
+    await page
+      .getByRole('radio', { name: modes.hidden })
+      .evaluate((radio: HTMLElement) => radio.click());
+    await expect(card(page)).toBeFocused();
+    await settle(page);
+    for (let step = 0; step < 6; step++) {
+      await pressTab(page);
+      const inside = await page.evaluate(() =>
+        Boolean(document.activeElement?.closest('[data-sidebar]')),
+      );
+      expect(inside).toBe(false);
+    }
+  });
+
+  test('has no axe violations in any mode and both themes', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await openStory(page, docked, { theme, reducedMotion: true });
+      for (const mode of ['expanded', 'rail', 'hidden'] as const) {
+        await choose(page, mode);
+        await settle(page);
+        await expectNoAxeViolations(page);
+      }
+    }
+  });
+
+  test('mirrors right to left', async ({ page }) => {
+    await openStory(page, docked, { dir: 'rtl' });
+    const overlap = async () => {
+      const own = (await sidebar(page).boundingBox())!;
+      const content = (await card(page).boundingBox())!;
+      return own.x - (content.x + content.width);
+    };
+    await expect.poll(overlap).toBe(8);
+    await choose(page, 'hidden');
+    await expect
+      .poll(async () => {
+        const layout = (await page.locator('[data-sidebar-layout]').boundingBox())!;
+        const content = (await card(page).boundingBox())!;
+        return layout.x + layout.width - (content.x + content.width);
+      })
+      .toBe(16);
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('changes mode without moving', async ({ page }) => {
+      await openStory(page, docked);
+      for (const mode of ['rail', 'hidden', 'expanded', 'hidden', 'rail', 'expanded'] as const) {
+        await expectSmoothAction(page, () => choose(page, mode), { reducedMotion: true }, watched);
+      }
+    });
+  });
+});
