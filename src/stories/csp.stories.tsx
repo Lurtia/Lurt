@@ -1,9 +1,10 @@
 // What a Content Security Policy sees: the components that add a <style>
-// element, under CSPProvider. The browser test adds the policy.
+// element, under CSPProvider, and the editor, which adds none. The browser test adds the policy.
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { ScrollArea } from '../components/data/scroll-area';
 import { PasswordInput } from '../components/forms/password-input';
+import { RichTextEditor } from '../components/forms/rich-text-editor';
 import { Select } from '../components/forms/select';
 import { CSPProvider } from '../lib/csp-provider';
 
@@ -35,6 +36,7 @@ export const Playground: Story = {
           ]}
         />
         <PasswordInput label="Password" />
+        <RichTextEditor label="Notes" defaultValue="Ship it on **Friday**." />
         <ScrollArea aria-label="Releases" className="h-30">
           {Array.from({ length: 12 }, (_, index) => (
             <p key={index} className="px-4 py-1 text-body-md">

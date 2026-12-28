@@ -22,6 +22,8 @@ or give them the nonce of the request, with `style-src 'self' 'nonce-…'`:
 </CSPProvider>
 ```
 
+`RichTextEditor` needs neither: the rules of its editor are in the stylesheet, and it adds no element. A table inside it writes `style` attributes for its column widths, which `style-src-attr 'unsafe-inline'` allows.
+
 Use the `CSPProvider` of Lurt: one from another copy of Base UI does not reach the components.
 
 ## Server rendering

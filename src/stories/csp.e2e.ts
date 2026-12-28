@@ -58,6 +58,11 @@ test('left out, the stylesheet does their work', async ({ page }) => {
   await open(page, { disableStyleElements: true });
   expect(await added(page)).toEqual([]);
   expect(await scrollbar(page)).toBe('none');
+  // Nor does the editor, whose rules are in the stylesheet too.
+  await page.keyboard.press('Escape');
+  const editor = page.getByRole('textbox', { name: 'Notes' });
+  await expect(editor).toHaveCSS('white-space', /break-spaces|pre-wrap/);
+  await expect(page.locator('style[data-tiptap-style]')).toHaveCount(0);
 });
 
 test('nothing sets a style attribute on a page rendered in the browser', async ({ page }) => {
