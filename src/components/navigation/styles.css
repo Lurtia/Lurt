@@ -251,6 +251,30 @@
   transition-timing-function: var(--lurt-ease-standard);
 }
 
+/* The size of the pagination items, on their row. Registered, so that it can be
+   eased when a new count needs wider or narrower numbers. */
+@property --pagination-item {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 36px;
+}
+
+@property --pagination-ratio {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@utility motion-page-size {
+  transition-property: --pagination-item, --pagination-ratio;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
 /* The pill under the current page, in a size container as large as the row.
    --pagination-at is how many items lie before it, --pagination-ratio the width
    of an item over its height. The number is what slides, not the position: items
