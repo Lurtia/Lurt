@@ -274,6 +274,27 @@ export const LongContent: Story = {
   ),
 };
 
+/** A message longer than the window is tall scrolls in its toast. */
+export const TallMessage: Story = {
+  args: { timeout: 0 },
+  render: (args) => (
+    <ToastProvider {...args}>
+      <div className="h-96">
+        <ShowButton
+          label="Show a long report"
+          options={[
+            {
+              type: 'danger',
+              title: 'Import failed',
+              description: 'One more row could not be read. '.repeat(80),
+            },
+          ]}
+        />
+      </div>
+    </ToastProvider>
+  ),
+};
+
 /** A title alone, a message alone, and neither. */
 export const MissingParts: Story = {
   args: { timeout: 0 },
