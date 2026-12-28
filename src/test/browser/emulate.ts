@@ -13,6 +13,28 @@ export const emulate = {
   reflow: { viewport: { width: 320, height: 640 } },
 };
 
+/** A system colour as the browser paints it here, under forced colours too. */
+export const systemColor = (page: Page, name: string) =>
+  page.evaluate((color) => {
+    const probe = document.createElement('i');
+    probe.style.cssText = `forced-color-adjust: none; color: ${color}`;
+    document.body.append(probe);
+    const painted = getComputedStyle(probe).color;
+    probe.remove();
+    return painted;
+  }, name);
+
+/**
+ * In forced colours: a control with an edge of its own shows one edge at rest,
+ * and focus turns the ring round it to the highlight colour.
+ */
+export async function expectOneEdge(control: Locator, focus: () => Promise<unknown>) {
+  const page = control.page();
+  await expect(control).toHaveCSS('outline-color', await systemColor(page, 'Canvas'));
+  await focus();
+  await expect(control).toHaveCSS('outline-color', await systemColor(page, 'Highlight'));
+}
+
 /** Nothing makes the page scroll sideways. */
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(
