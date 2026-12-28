@@ -15,7 +15,7 @@ export {
   type TableHeadProps,
   type TablePersonProps,
 } from './table-cell';
-export type { TableSort, TableVariant } from './table-context';
+export type { TableDensity, TableSort, TableVariant } from './table-context';
 export { TableRow, type TableRowProps } from './table-row';
 export type { TableCheckboxProps, TableSelectionProps } from './table-selection';
 export { TableSelectionBar, type TableSelectionBarProps } from './table-selection-bar';

@@ -10,6 +10,7 @@ export function RangeFooter({
   end,
   labels,
   disabled,
+  blocked = false,
   onCancel,
   onApply,
 }: {
@@ -17,6 +18,8 @@ export function RangeFooter({
   end: number | null;
   labels: DatePickerLabels;
   disabled: boolean;
+  /** The range shown may not be taken. */
+  blocked?: boolean;
   onCancel: () => void;
   onApply: () => void;
 }) {
@@ -36,7 +39,7 @@ export function RangeFooter({
         <Button variant="ghost" onClick={onCancel} disabled={disabled}>
           {labels.cancel}
         </Button>
-        <Button onClick={onApply} disabled={disabled || end === null} focusableWhenDisabled>
+        <Button onClick={onApply} disabled={disabled || end === null || blocked} focusableWhenDisabled>
           {labels.apply}
         </Button>
       </div>

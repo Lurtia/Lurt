@@ -1,19 +1,3 @@
-/** Whether `file` is one of those the `accept` of a file input asks for. */
-export function accepts(file: File, accept: string | undefined) {
-  const rules = (accept ?? '')
-    .split(',')
-    .map((rule) => rule.trim().toLowerCase())
-    .filter(Boolean);
-  if (rules.length === 0) return true;
-  const name = file.name.toLowerCase();
-  const type = file.type.toLowerCase();
-  return rules.some((rule) => {
-    if (rule.startsWith('.')) return name.endsWith(rule);
-    if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
-    return type === rule;
-  });
-}
-
 /**
  * The files of a paste that is meant as files. An application may put a picture
  * of the copied text next to the text itself: that is a paste of text. A copied

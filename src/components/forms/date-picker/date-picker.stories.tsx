@@ -276,6 +276,21 @@ export const Constraints: Story = {
   ),
 };
 
+/** A range cannot run over a day that cannot be picked. */
+export const RangeConstraints: Story = {
+  render: () => (
+    <div className="flex w-78 max-w-full flex-col">
+      <DateRangePicker
+        label="Stay"
+        helper="Weekends are booked."
+        size="md"
+        isDateDisabled={weekend}
+        today={today}
+      />
+    </div>
+  ),
+};
+
 /** Submitting, resetting and the browser's validation. */
 export const InForm: Story = {
   render: function Render() {

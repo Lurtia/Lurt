@@ -23,6 +23,20 @@ type Part = 'hour' | 'minute';
 const hourPage = 6;
 const minutePage = 15;
 
+/** The keys of a box that have a name; those that type a character have none. */
+const boxKeys = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  'Backspace',
+  'Delete',
+]);
+
 /** An hour box and a minute box to type in, with shortcuts below. */
 export function TimeTyped({
   value,
@@ -139,7 +153,6 @@ export function TimeTyped({
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const { key } = event;
     const other = part === 'hour' ? 'minute' : 'hour';
-    if (key === 'Tab' || key === 'Escape') return;
     if (key === 'Enter') {
       flush(part);
       if (onCommit) {
@@ -148,6 +161,9 @@ export function TimeTyped({
       }
       return;
     }
+    // Only what the box takes is kept from the browser: the keys it acts on, and
+    // a character, which would otherwise be written into it. F5 and the like stay.
+    if (!boxKeys.has(key) && [...key].length !== 1) return;
     event.preventDefault();
     if (key === 'ArrowLeft' || key === 'ArrowRight' || key === ':') {
       if ((key === 'ArrowLeft') === (part === 'minute')) inputs.current[other]?.focus();

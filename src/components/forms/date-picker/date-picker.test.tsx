@@ -14,6 +14,12 @@ import { DateRangePicker } from './date-range-picker';
 import { isoDay, toDay } from './dates';
 import { datePresets } from './presets';
 
+// A British visitor, whatever the machine is set to. What a picker without a
+// `locale` writes is in date-locale.test.tsx.
+vi.mock('../../../lib/use-locale', () => ({
+  useLocale: (locale?: string) => locale ?? 'en-GB',
+}));
+
 const today = new Date(2026, 11, 27);
 const december = (day: number) => new Date(2026, 11, day);
 const holiday = { start: december(14), end: december(18) };
@@ -372,6 +378,128 @@ describe('Calendar with a range', () => {
     await user.click(apply);
     expect(onValueChange).toHaveBeenCalledOnce();
     expect(iso(onValueChange.mock.lastCall![0].end)).toBe('2026-12-02');
+  });
+});
+
+describe('a range around days that cannot be picked', () => {
+  const weekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
+  const across = '17 December 2026 – 22 December 2026';
+  const reason = 'The range includes a date that is not available';
+  const band = (name: number) =>
+    day(name).closest('[role=row]')!.querySelector('[data-range-band]:not([data-empty])');
+
+  it('starts anew at a day beyond one of them, to either side', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Calendar
+        mode="range"
+        today={today}
+        isDateDisabled={weekend}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(day(17));
+    // No band is offered to a day that could not end the range.
+    await user.hover(day(18));
+    expect(band(18)).not.toBeNull();
+    await user.hover(day(22));
+    expect(band(17)).toBeNull();
+    expect(day(22)).not.toHaveAttribute('data-preview');
+
+    await user.click(day(22));
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: december(22), end: null });
+    expect(day(17)).toHaveAttribute('aria-selected', 'false');
+    await user.click(day(17));
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: december(17), end: null });
+    await user.click(day(14));
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: december(14), end: december(17) });
+  });
+
+  it('runs over them where that is allowed', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Calendar
+        mode="range"
+        today={today}
+        isDateDisabled={weekend}
+        allowUnavailableInRange
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(day(17));
+    await user.click(day(22));
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: december(17), end: december(22) });
+  });
+
+  it('is not applied from a value that already runs over one', () => {
+    render(
+      <Calendar
+        mode="range"
+        confirm
+        today={today}
+        isDateDisabled={weekend}
+        defaultValue={{ start: december(17), end: december(22) }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Apply' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('is an error when typed into a DateRangePicker', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        aria-label="Stay"
+        today={today}
+        isDateDisabled={weekend}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.type(field(), across);
+    await user.tab();
+    expect(screen.getByText(reason)).toBeInTheDocument();
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
+    expect((field() as HTMLInputElement).validationMessage).toBe(reason);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('can be typed where that is allowed', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        aria-label="Stay"
+        today={today}
+        isDateDisabled={weekend}
+        allowUnavailableInRange
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.type(field(), across);
+    await user.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: december(17), end: december(22) });
+    expect((field() as HTMLInputElement).validationMessage).toBe('');
+  });
+
+  it('is a fault of a value it was given, and of no preset offered', async () => {
+    const user = userEvent.setup();
+    render(
+      <DateRangePicker
+        aria-label="Stay"
+        today={today}
+        presets={datePresets}
+        isDateDisabled={(date) => date.getDate() === 24}
+        defaultValue={{ start: december(23), end: december(25) }}
+      />,
+    );
+    expect((field() as HTMLInputElement).validationMessage).toBe(reason);
+    await user.click(screen.getByRole('button', { name: /^Change dates/ }));
+    const presets = await screen.findByRole('radiogroup', { name: 'Date presets' });
+    // The last 7 days have the 24th in them, today does not.
+    expect(within(presets).queryByRole('radio', { name: 'Last 7 days' })).toBeNull();
+    expect(within(presets).getByRole('radio', { name: 'Today' })).toBeInTheDocument();
   });
 });
 
