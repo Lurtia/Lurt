@@ -21,6 +21,19 @@ export interface FieldProps {
    * the helper text red and keeps it.
    */
   error?: ReactNode;
+  /**
+   * Shows the loading line along the bottom of the field and marks the control
+   * `aria-busy`. Nothing else changes, and the field can still be used. Inside a
+   * `Field`, its `validating` state does the same.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * What a screen reader announces when loading starts. An empty string says
+   * nothing.
+   * @default 'Loading'
+   */
+  loadingLabel?: string;
 }
 
 const present = (node: ReactNode) =>

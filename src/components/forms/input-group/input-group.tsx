@@ -9,6 +9,7 @@ import { CrossFade } from '../../data/internal/cross-fade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { InField } from '../field/in-field';
 import { fieldInput, fieldLabel, type FieldSize } from '../field/field-styles';
+import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { useControlPress } from '../field/use-control-press';
 import { useSwapKey } from '../field/use-swap-key';
 import {
@@ -101,10 +102,14 @@ export function InputGroup({
   leadingAddon,
   trailingAddon,
   disabled = false,
+  loading: loadingProp,
+  loadingLabel,
+  'aria-busy': ariaBusy,
   ...props
 }: InputGroupProps) {
   const press = useControlPress(input);
   const field = useContext(InField);
+  const busy = useFieldLoading(loadingProp, loadingLabel);
 
   return (
     <InputGroupContext.Provider
@@ -128,7 +133,7 @@ export function InputGroup({
           data-field-control=""
           className={cn(
             // With the border, the addons are 4px from the edge of the pill.
-            'field-border flex w-full cursor-text items-center rounded-full px-[3px] motion-state',
+            'field-border relative flex w-full cursor-text items-center rounded-full px-[3px] motion-state',
             'has-[[data-input-group-input]:disabled]:cursor-not-allowed',
             controlHeights[size],
           )}
@@ -138,6 +143,7 @@ export function InputGroup({
           <Input
             {...props}
             disabled={disabled}
+            aria-busy={busy.loading || ariaBusy}
             data-input-group-input=""
             className={cn(
               // Long texts give up room in proportion, so that some of the value
@@ -149,6 +155,7 @@ export function InputGroup({
             )}
           />
           <Slot addon={trailingAddon} size={size} end />
+          <LoadingLine loading={busy.loading} label={busy.loadingLabel} area={input} />
         </div>
       </FieldFrame>
     </InputGroupContext.Provider>

@@ -16,6 +16,7 @@ import {
   fieldSizes,
   type FieldSize,
 } from '../field/field-styles';
+import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { useControlPress } from '../field/use-control-press';
 import { useSwapKey } from '../field/use-swap-key';
 
@@ -127,9 +128,12 @@ export function TextFieldBase({
   renderInput = (inputProps) => <Input {...inputProps} />,
   end,
   controlClassName,
+  loading: loadingProp,
+  loadingLabel,
   ...props
 }: TextFieldBaseProps) {
   const press = useControlPress();
+  const busy = useFieldLoading(loadingProp, loadingLabel);
 
   return (
     // Without min-w-0 the input's own width keeps the field from shrinking in a row.
@@ -147,7 +151,7 @@ export function TextFieldBase({
       <div
         data-field-control=""
         className={cn(
-          'field-border flex w-full cursor-text items-center rounded-full motion-state',
+          'field-border relative flex w-full cursor-text items-center rounded-full motion-state',
           'has-[input:disabled]:cursor-not-allowed',
           fieldSizes[size],
           controlClassName,
@@ -157,10 +161,12 @@ export function TextFieldBase({
         <Adornment icon={leadingIcon} size={size} />
         {renderInput({
           ...props,
+          'aria-busy': busy.loading || props['aria-busy'],
           disabled,
           className: cn('min-w-0 flex-1', fieldInput),
         })}
         {end ?? <Adornment icon={trailingIcon} size={size} />}
+        <LoadingLine loading={busy.loading} label={busy.loadingLabel} />
       </div>
     </FieldFrame>
   );

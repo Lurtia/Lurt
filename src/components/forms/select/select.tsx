@@ -21,6 +21,7 @@ import { CheckboxBox } from '../checkbox/checkbox-box';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { InField } from '../field/in-field';
 import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
+import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { FoldRow } from './fold-row';
 import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
 import { keepLeaving, toRows, toRuns, type Row } from './rows';
@@ -299,6 +300,8 @@ export function Select<Multiple extends boolean | undefined = false>({
   searchPlaceholder = 'Search…',
   emptyMessage = 'No results',
   resultsMessage = countResults,
+  loading: loadingProp,
+  loadingLabel,
   className,
   popupClassName,
   ref,
@@ -332,6 +335,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   ...triggerProps
 }: SelectProps<Multiple>) {
   const look = useContext(SelectLookContext);
+  const busy = useFieldLoading(loadingProp, loadingLabel);
   const [query, setQuery] = useState('');
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
@@ -417,6 +421,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         {...triggerProps}
         ref={ref}
         data-field-control=""
+        aria-busy={busy.loading || triggerProps['aria-busy']}
         // Spread only when given: an explicit undefined would unhook Select.Label.
         {...(ariaLabel && { 'aria-label': ariaLabel })}
         {...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy })}
@@ -424,7 +429,7 @@ export function Select<Multiple extends boolean | undefined = false>({
           look
             ? look.trigger
             : cn(
-                'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
+                'field-border group/trigger relative flex w-full cursor-pointer select-none items-center rounded-full',
                 'text-start text-text motion-state',
                 'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
                 // Also `disabled:`, for a disabled <fieldset> around the field.
@@ -448,6 +453,7 @@ export function Select<Multiple extends boolean | undefined = false>({
         >
           <ChevronDown />
         </BaseSelect.Icon>
+        {look ? null : <LoadingLine loading={busy.loading} label={busy.loadingLabel} />}
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
@@ -473,7 +479,9 @@ export function Select<Multiple extends boolean | undefined = false>({
             {searchable ? (
               <div
                 className={cn(
-                  'flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  'relative flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  // No border to measure the loading line from.
+                  '[--field-loading-edge:0px]',
                   'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid',
                   'forced-colors:outline-[CanvasText] forced-colors:focus-within:outline-[Highlight]',
                 )}
@@ -482,8 +490,11 @@ export function Select<Multiple extends boolean | undefined = false>({
                 <BaseSelect.Input
                   aria-label={searchPlaceholder}
                   placeholder={searchPlaceholder}
+                  aria-busy={busy.loading || undefined}
                   className="min-w-0 flex-1 bg-transparent text-body-md text-text outline-none placeholder:text-text-muted"
                 />
+                {/* The trigger has said it. */}
+                <LoadingLine loading={busy.loading} label="" />
               </div>
             ) : null}
             {searchable ? (

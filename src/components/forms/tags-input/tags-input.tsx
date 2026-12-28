@@ -27,6 +27,7 @@ import { useWrapMotion } from '../../data/tag/use-wrap-motion';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
 import { InField } from '../field/in-field';
+import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { useFormReset } from '../select/use-form-reset';
 import { Suggestions } from './suggestions';
 import { useInputState } from './use-input-state';
@@ -89,7 +90,8 @@ export interface TagsInputProps
   removedMessage?: (tags: string[]) => string;
   /**
    * Offers these under the field, narrowed by what is typed; those already added
-   * are left out. Pass `[]`, not `undefined`, while they are still on their way.
+   * are left out. Pass `[]`, not `undefined`, while they are still on their way,
+   * with `loading`.
    */
   suggestions?: readonly string[];
   /** The heading over the suggestions, and their accessible name. @default 'Suggestions' */
@@ -155,6 +157,8 @@ export function TagsInput({
   label,
   helper,
   error,
+  loading: loadingProp,
+  loadingLabel,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -189,8 +193,10 @@ export function TagsInput({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': describedBy,
+  'aria-busy': ariaBusy,
   ...inputProps
 }: TagsInputProps) {
+  const busy = useFieldLoading(loadingProp, loadingLabel);
   const id = useId();
   const labelId = `${id}label`;
   const tagsId = `${id}tags`;
@@ -448,6 +454,7 @@ export function TagsInput({
     // Asks for a tag, not for text: the tags are not in this input.
     required: required && tags.length === 0,
     'aria-required': required || undefined,
+    'aria-busy': busy.loading || ariaBusy,
     placeholder,
     'data-has-tags': tags.length ? '' : undefined,
     ...(ariaLabel && { 'aria-label': ariaLabel }),
@@ -531,6 +538,13 @@ export function TagsInput({
           <Input {...fieldProps} value={text} onValueChange={handleText} />
         )}
       </div>
+      <LoadingLine
+        key="loading"
+        loading={busy.loading}
+        label={busy.loadingLabel}
+        area="[data-tags-field] input"
+        slides
+      />
     </div>
   );
 

@@ -24,6 +24,8 @@ export type InputAddonSelectProps = Omit<
   | 'searchable'
   | 'searchPlaceholder'
   | 'resultsMessage'
+  | 'loading'
+  | 'loadingLabel'
   | 'aria-label'
   | 'aria-labelledby'
 > &
