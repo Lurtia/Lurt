@@ -176,6 +176,18 @@ export const ChangingText: Story = {
   },
 };
 
+/** Named by a `<label>` of your own, with a description and no `label`. */
+export const OwnLabel: Story = {
+  render: () => (
+    <div className="flex items-center gap-2.5">
+      <label htmlFor="own-label" className="text-label-md">
+        Accept the terms
+      </label>
+      <Checkbox id="own-label" description="Version 2, changed in May." />
+    </div>
+  ),
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex max-w-80 flex-col items-start gap-4">

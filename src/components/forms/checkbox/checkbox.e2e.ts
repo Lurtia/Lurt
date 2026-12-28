@@ -376,6 +376,19 @@ test.describe('keyboard and focus', () => {
 });
 
 test.describe('forms', () => {
+  // The browser's own name, not the one a test library works out.
+  test('a label of yours names a box with only a description', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--own-label');
+    const control = page.getByRole('checkbox');
+    await expect(control).toHaveAccessibleName('Accept the terms');
+    await expect(control).toHaveAccessibleDescription('Version 2, changed in May.');
+    await page.getByText('Version 2, changed in May.').click();
+    await expect(control).toBeChecked();
+    await expect(control).toBeFocused();
+    await page.getByText('Accept the terms').click();
+    await expect(control).not.toBeChecked();
+  });
+
   test('a disabled fieldset keeps its boxes from being changed', async ({ page }) => {
     await openStory(page, 'forms-checkbox--fieldset');
     const push = page.getByRole('checkbox', { name: 'Push' });

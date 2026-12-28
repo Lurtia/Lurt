@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Crossfade } from '../../feedback/shared/crossfade';
@@ -52,6 +52,22 @@ function Line({ text, className }: { text: ReactNode; className?: string | false
   );
 }
 
+/**
+ * A click on a description that is not inside a `<label>` still reaches the
+ * control.
+ */
+function clickControl(event: MouseEvent<HTMLElement>) {
+  if ((event.target as Element).closest('a, button, input, select, textarea')) return;
+  const control = event.currentTarget
+    .closest('[data-choice]')
+    ?.querySelector<HTMLElement>('[role=checkbox], [role=radio], [role=switch]');
+  if (!control || control.hasAttribute('data-disabled')) return;
+  // Or a <label> of the caller's around the row would toggle it back.
+  event.preventDefault();
+  control.focus();
+  control.click();
+}
+
 /** The text beside a control, mounted with the first it ever has. */
 function Text({
   id,
@@ -74,6 +90,7 @@ function Text({
       </span>
       <span
         id={`${id}description`}
+        onClick={present(label) ? undefined : clickControl}
         className="text-body-xs text-text-muted motion-state group-has-data-disabled/choice:text-disabled-text forced-colors:group-has-data-disabled/choice:text-[GrayText]"
       >
         {/* The space between the lines is the description's, to ease with it. */}
@@ -84,8 +101,10 @@ function Text({
 }
 
 /**
- * A checkbox, radio or switch with its text. The whole row is a `<label>`, so it
- * all toggles the control and hovers it (`group-hover/choice`).
+ * A checkbox, radio or switch with its text. With a label the whole row is a
+ * `<label>`, so it all toggles the control and hovers it (`group-hover/choice`).
+ * A description alone is not one: it would be read as the name, over a label of
+ * the caller's own.
  */
 export function Choice({
   label,
@@ -107,10 +126,11 @@ export function Choice({
     ...(hasLabel && { 'aria-labelledby': `${id}label` }),
     ...(hasDescription && { 'aria-describedby': `${id}description` }),
   };
-  const Root = hasText ? 'label' : 'span';
+  const Root = hasLabel ? 'label' : 'span';
 
   return (
     <Root
+      data-choice=""
       className={cn(
         // Relative, or the control's hidden input, which is absolute, escapes a
         // scrolling box around the row and makes the whole page scroll.

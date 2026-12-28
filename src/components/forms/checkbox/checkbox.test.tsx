@@ -185,6 +185,66 @@ describe('Checkbox', () => {
     await waitFor(() => expect(screen.queryByText('All.')).toBeNull());
   });
 
+  it('is named by a label of yours, not by a description alone', async () => {
+    const onCheckedChange = vi.fn();
+    render(
+      <>
+        <label htmlFor="terms">Accept the terms</label>
+        <Checkbox id="terms" description="Version 2." onCheckedChange={onCheckedChange} />
+      </>,
+    );
+    expect(box()).toHaveAccessibleName('Accept the terms');
+    expect(box()).toHaveAccessibleDescription('Version 2.');
+    // The description still toggles it, once.
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(box()).toBeChecked();
+    expect(box()).toHaveFocus();
+    expect(onCheckedChange).toHaveBeenCalledOnce();
+  });
+
+  it('toggles once on a description inside a label of yours', async () => {
+    render(
+      <label>
+        Accept the terms
+        <Checkbox description="Version 2." />
+      </label>,
+    );
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(box()).toBeChecked();
+  });
+
+  it('leaves a link in a description alone, and a disabled box', async () => {
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(
+      <Checkbox
+        aria-label="Terms"
+        description={<a href="#terms">Read them</a>}
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('link'));
+    rerender(
+      <Checkbox
+        aria-label="Terms"
+        description="Version 2."
+        disabled
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+    await userEvent.click(screen.getByText('Version 2.'));
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    expect(box()).not.toHaveFocus();
+  });
+
+  it('keeps the same control as a description comes and goes', () => {
+    const { rerender } = render(<Checkbox aria-label="Push" />);
+    const control = box();
+    rerender(<Checkbox aria-label="Push" description="Version 2." />);
+    expect(box()).toBe(control);
+    rerender(<Checkbox aria-label="Push" />);
+    expect(box()).toBe(control);
+  });
+
   it('takes empty text for none', () => {
     render(<Checkbox aria-label="Email" label="" description="" />);
     expect(box()).toHaveAccessibleName('Email');
