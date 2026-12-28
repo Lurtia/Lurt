@@ -70,6 +70,48 @@
   }
 }
 
+/* The colours of a text control and its placeholder, in place of motion-state.
+   Chromium and WebKit transition ::placeholder itself. Firefox transitions
+   nothing there, so it alone transitions the colour on the control for the
+   placeholder to inherit; in WebKit that would make the border jump. Colours
+   only, so reduced motion keeps it. */
+@property --lurt-placeholder-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@utility field-text-motion {
+  transition-property: color, background-color, border-color, outline-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &::placeholder {
+    color: var(--lurt-text-muted);
+    transition: color var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+
+  &:disabled::placeholder {
+    color: var(--lurt-disabled-text);
+  }
+
+  /* Firefox only, by its old name for the pseudo-element. */
+  @supports selector(::-moz-placeholder) {
+    --lurt-placeholder-color: var(--lurt-text-muted);
+    transition-property:
+      color, background-color, border-color, outline-color, --lurt-placeholder-color;
+
+    &:disabled {
+      --lurt-placeholder-color: var(--lurt-disabled-text);
+    }
+
+    &::-moz-placeholder,
+    &:disabled::-moz-placeholder {
+      color: var(--lurt-placeholder-color);
+    }
+  }
+}
+
 /* The tick and dash of a checkbox (11). checkbox-mark fades them, and
    checkbox-stroke draws the path when it appears and takes it back when it
    goes. */
