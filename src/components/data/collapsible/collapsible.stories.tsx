@@ -57,12 +57,14 @@ const meta = {
     variant: 'inline',
     disabled: false,
     keepMounted: false,
+    hiddenUntilFound: false,
   },
   argTypes: {
     title: { control: 'text' },
     variant: { control: 'inline-radio', options: variants },
     disabled: { control: 'boolean' },
     keepMounted: { control: 'boolean' },
+    hiddenUntilFound: { control: 'boolean' },
   },
   render: (args) => (
     <Collapsible {...args} className="w-80">
