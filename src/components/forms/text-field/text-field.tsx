@@ -2,21 +2,22 @@
 
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import {
-  isValidElement,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
-import { fieldGaps, fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
+import {
+  fieldGaps,
+  fieldIcons,
+  fieldInput,
+  fieldLabel,
+  fieldSizes,
+  type FieldSize,
+} from '../field/field-styles';
+import { useControlPress } from '../field/use-control-press';
+import { useSwapKey } from '../field/use-swap-key';
 
 /**
  * Besides these, takes every prop of an `<input>` and of Base UI's `Input`. Give
@@ -60,19 +61,6 @@ const disabledText = [
   'forced-colors:group-has-[input:disabled]/field:text-[GrayText]',
 ];
 
-/**
- * A name for what the icon is, so that another one in its place cross-fades and
- * one that returns halfway comes back from where it was.
- */
-function useSwapKey(icon: ReactNode) {
-  const type: unknown = isValidElement(icon) ? icon.type : typeof icon;
-  const key = isValidElement(icon) ? icon.key : String(icon);
-  const [known, setKnown] = useState<{ type: unknown; key: string | null }[]>([]);
-  const index = known.findIndex((other) => other.type === type && other.key === key);
-  if (index < 0 && icon) setKnown([...known, { type, key }]);
-  return String(index < 0 ? known.length : index);
-}
-
 function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
   const present = Boolean(icon);
   const swapKey = useSwapKey(icon);
@@ -112,19 +100,6 @@ function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
   );
 }
 
-/** A press on the padding or an icon belongs to the input. */
-function focusInput(event: MouseEvent<HTMLDivElement>) {
-  const field = event.currentTarget;
-  const target = event.target as Element;
-  // React also sends what is pressed in a popover of a trailing button this way.
-  if (!field.contains(target)) return;
-  const own = target.closest('input, button, a, [tabindex]');
-  // Only inside the field: a dialog around it has a tabindex too.
-  if (own && field.contains(own)) return;
-  event.preventDefault();
-  field.querySelector('input')?.focus();
-}
-
 /** What a field built on this one, such as PasswordInput, swaps out. Not public. */
 export interface TextFieldBaseProps extends TextFieldProps {
   /** For an input that is not Base UI's `Input`. It gets the same props. */
@@ -154,8 +129,7 @@ export function TextFieldBase({
   controlClassName,
   ...props
 }: TextFieldBaseProps) {
-  // Whether the input had focus when the pointer went down.
-  const typing = useRef(false);
+  const press = useControlPress();
 
   return (
     // Without min-w-0 the input's own width keeps the field from shrinking in a row.
@@ -166,10 +140,7 @@ export function TextFieldBase({
       disabled={disabled}
     >
       {label ? (
-        <Field.Label
-          aria-disabled={disabled || undefined}
-          className={cn(fieldLabel, disabledText)}
-        >
+        <Field.Label aria-disabled={disabled || undefined} className={cn(fieldLabel, disabledText)}>
           {label}
         </Field.Label>
       ) : null}
@@ -181,36 +152,13 @@ export function TextFieldBase({
           fieldSizes[size],
           controlClassName,
         )}
-        onMouseDown={(event) => {
-          typing.current = document.activeElement === event.currentTarget.querySelector('input');
-          focusInput(event);
-        }}
-        // Safari gives a clicked button no focus and only takes the input's
-        // away: a button that then leaves, such as "clear", leaves it nowhere.
-        onClick={(event) => {
-          const field = event.currentTarget;
-          const focused = document.activeElement;
-          if (typing.current && (!focused || focused.contains(field))) {
-            field.querySelector('input')?.focus();
-          }
-          typing.current = false;
-        }}
+        {...press}
       >
         <Adornment icon={leadingIcon} size={size} />
         {renderInput({
           ...props,
           disabled,
-          className: cn(
-            // outline-none, not outline-hidden: the border shows focus, and a
-            // transparent outline would box the input in forced colours.
-            'min-w-0 flex-1 self-stretch bg-transparent text-text outline-none field-text-motion',
-            'disabled:cursor-not-allowed disabled:text-disabled-text',
-            'forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]',
-            // The browser's own clear button and steppers come and go at once.
-            '[&::-webkit-search-cancel-button]:appearance-none',
-            '[&::-webkit-inner-spin-button]:appearance-none [&[type=number]]:[appearance:textfield]',
-            '[&::-webkit-outer-spin-button]:appearance-none',
-          ),
+          className: cn('min-w-0 flex-1', fieldInput),
         })}
         {end ?? <Adornment icon={trailingIcon} size={size} />}
       </div>
