@@ -111,7 +111,7 @@ export const Controlled: Story = {
 /** More items than fit: dragging near an edge scrolls. */
 export const Long: Story = {
   render: (args) => (
-    <div data-testid="scroller" className="h-80 w-96 max-w-full overflow-y-auto rounded-xl">
+    <div data-testid="scroller" className="h-80 w-96 max-w-full overflow-y-auto rounded-[16px]">
       <SortableList {...args}>
         {Array.from({ length: 30 }, (_, index) => (
           <SortableItem key={index} value={`${index}`} data-testid={`item-${index}`}>
