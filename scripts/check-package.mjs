@@ -56,6 +56,31 @@ try {
   fail(`attw:\n${error.stdout}${error.stderr}`);
 }
 
+// --- The tarball ---------------------------------------------------------------
+
+const packed = JSON.parse(
+  execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }),
+);
+// A list in npm up to 11, keyed by package name after it.
+const shipped = Object.values(packed)[0].files.map((file) => file.path);
+const documents = ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md'];
+// The fonts are under the Open Font License, which travels with them.
+const licences = ['inter', 'jetbrains-mono'].map((name) => `dist/fonts/${name}.LICENSE.txt`);
+for (const file of [...documents, ...licences]) {
+  if (!shipped.includes(file)) fail(`the tarball has no ${file}`);
+}
+for (const file of shipped) {
+  const unexpected = !documents.includes(file) && !file.startsWith('dist/');
+  const source = /\.tsx?$/.test(file) && !file.endsWith('.d.ts');
+  const test = /\.(test|spec|stories|e2e|ssr)\./.test(file);
+  const hidden = /(^|\/)\./.test(file);
+  if (unexpected || source || test || hidden) fail(`the tarball should not have ${file}`);
+}
+
 // --- 'use client' ------------------------------------------------------------
 
 const files = (folder, extension) =>
@@ -82,9 +107,6 @@ for (const file of scripts) {
   if (isClient(code) && /\bconst \w+Variants = cva\(/.test(code)) {
     fail(`${name} declares a class-variants function in a client module`);
   }
-}
-for (const file of scripts) {
-  if (/\.(test|stories|e2e|ssr)\./.test(file)) fail(`${relative(dist, file)} should not ship`);
 }
 
 // --- Server: Node resolves every import and renders ---------------------------

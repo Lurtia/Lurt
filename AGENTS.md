@@ -13,4 +13,6 @@ React 19, TypeScript, Tailwind CSS v4, Base UI (behaviour and accessibility), St
 ## Commits
 Split a pull request into several logical commits. Merge with a merge commit, never squash.
 
+Commit messages follow Conventional Commits: the versions and the changelog are made from them (`docs/releasing.md`).
+
 Write commit messages, pull requests and everything in the repository in English. Split commits naturally, never as one big commit. Add no AI attribution: no co-author trailers and no "generated with" lines.
