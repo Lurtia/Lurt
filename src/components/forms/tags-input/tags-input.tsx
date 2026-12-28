@@ -7,11 +7,13 @@ import {
   useCallback,
   useContext,
   useId,
+  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ClipboardEvent,
+  type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -23,7 +25,7 @@ import { cn } from '../../../lib/cn';
 import { Tag } from '../../data/tag/tag';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
-import { InField } from '../field/in-field';
+import { FormTags, InField } from '../field/in-field';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { useFormReset } from '../select/use-form-reset';
 import { Suggestions } from './suggestions';
@@ -129,6 +131,13 @@ const results = (count: number) => (count === 1 ? '1 suggestion' : `${count} sug
 const refused = (message: ReactNode) =>
   message !== undefined && message !== null && message !== false && message !== '';
 
+/** The browser's own words for a required field, in its own language. */
+function requiredMessage() {
+  const probe = document.createElement('input');
+  probe.required = true;
+  return probe.validationMessage;
+}
+
 // One line: the padding of Figma less the border, and 4px between. Once the tags
 // wrap: 10px all round, 6px between and the radius stops being half the height.
 const controlSizes: Record<FieldSize, string> = {
@@ -141,6 +150,11 @@ const inputHeights: Record<FieldSize, string> = { sm: 'h-6', md: 'h-7', lg: 'h-8
 
 /** Puts the placeholder where Figma has it while there is no tag before it. */
 const emptyIndent: Record<FieldSize, string> = { sm: 'ms-2', md: 'ms-2.5', lg: 'ms-3' };
+
+/** The input without its name, which is kept where it can be read and submits nothing. */
+const nameless = ({ name, ...props }: ComponentProps<'input'>) => (
+  <input {...props} data-name={name} />
+);
 
 /**
  * A field that turns what you type into removable tags, on Enter or a separator.
@@ -210,13 +224,48 @@ export function TagsInput({
   const [announcement, request] = useTagAnnouncement(tags, addedMessage, removedMessage);
 
   const control = useRef<HTMLDivElement>(null);
-  const fieldLabelId = useContext(InField)?.labelId;
+  const field = useContext(InField);
+  const fieldLabelId = field?.labelId;
   const input = useRef<HTMLInputElement | null>(null);
   const around = useInputState(input, Boolean(suggestions));
   const disabled = disabledProp || around.disabled;
   const locked = disabled || readOnly;
   // As Base UI has it, the name of a Field wins.
   const fieldName = around.name ?? name;
+
+  // The input holds what is being typed. The tags are what a Field validates and
+  // a Form reads, and a refusal is for the Field to show.
+  const fieldValue = field?.value;
+  useInsertionEffect(() => {
+    if (!fieldValue) return;
+    fieldValue.current = tags;
+    return () => {
+      fieldValue.current = undefined;
+    };
+  }, [fieldValue, tags]);
+  const report = field?.report;
+  useLayoutEffect(() => {
+    if (!report) return;
+    report({ name, error: refusal });
+    return () => report({});
+  }, [report, name, refusal]);
+  const formTags = useContext(FormTags);
+  const submits = disabled ? undefined : fieldName;
+  useLayoutEffect(() => {
+    if (!formTags || !submits) return;
+    formTags.set(id, { name: submits, tags });
+    return () => void formTags.delete(id);
+  }, [formTags, id, submits, tags]);
+
+  // `required` is the browser's and looks at the input only: with text in it but
+  // no tag, that has to be said.
+  const unmet = required && !locked && tags.length === 0 && text !== '';
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!unmet || !element) return;
+    element.setCustomValidity(requiredMessage());
+    return () => element.setCustomValidity('');
+  }, [unmet]);
 
   const resetRef = useFormReset(ref, () => {
     setOwnValue(defaultValue ?? none);
@@ -379,6 +428,7 @@ export function TagsInput({
   };
 
   const fieldProps = {
+    render: nameless,
     ...inputProps,
     ref: inputRef,
     // Only its own: what is around the input turns it off itself, and is read back.
@@ -460,6 +510,7 @@ export function TagsInput({
   return (
     <FieldFrame
       className={cn('min-w-0', className)}
+      name={name}
       helper={helper}
       error={refused(refusal) ? refusal : error}
       disabled={disabled}

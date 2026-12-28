@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ButtonGroup } from '../../forms/button-group';
+import { Field, Form } from '../../forms/field';
+import { TextField } from '../../forms/text-field';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
   AlertDialog,
@@ -378,6 +380,63 @@ describe('AlertDialog', () => {
     await userEvent.click(button('Continue'));
     await gone();
     expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('stays open while the form its button submits is invalid', async () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    const onConfirm = vi.fn();
+    render(
+      <Example
+        content={{
+          onConfirm,
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <form id="name" onSubmit={onSubmit}>
+              <input aria-label="Name" required />
+            </form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.click(button('Continue'));
+    expect(dialog()).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas');
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it('stays open while a Form refuses what it was sent', async () => {
+    const onFormSubmit = vi.fn();
+    render(
+      <Example
+        content={{
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" onFormSubmit={onFormSubmit}>
+              <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
+                <TextField />
+              </Field>
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.click(button('Continue'));
+    expect(await screen.findByText('Name it.')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(dialog()).toBeInTheDocument();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas{Enter}');
+    await gone();
+    expect(onFormSubmit).toHaveBeenCalledOnce();
   });
 
   it('forwards to the popup and keeps the handlers of the caller', async () => {

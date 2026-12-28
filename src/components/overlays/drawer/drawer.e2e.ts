@@ -389,6 +389,21 @@ test.describe('focus and keyboard', () => {
     await expect.poll(async () => (await dialog(page).boundingBox())!.x).toBeCloseTo(before.x, 0);
   });
 
+  test('submits a form with a button that also closes it', async ({ page }) => {
+    await openStory(page, 'overlays-drawer--submit-and-close');
+    const field = page.getByRole('textbox', { name: 'Name' });
+    for (const [name, submit] of [
+      ['Atlas', () => button(page, 'Save').click()],
+      ['Borealis', () => field.press('Enter')],
+    ] as const) {
+      await button(page, 'Edit').click();
+      await field.fill(name);
+      await submit();
+      await expect(page.locator('output')).toHaveText(name);
+      await expect(dialog(page)).toHaveCount(0);
+    }
+  });
+
   test('runs an action once while it closes', async ({ page }) => {
     await openStory(page, 'overlays-drawer--controlled');
     await button(page, 'Edit').click();

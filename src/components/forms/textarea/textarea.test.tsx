@@ -109,6 +109,22 @@ describe('Textarea', () => {
     expect(screen.getByRole('textbox', { name: 'Feedback' })).toBeInTheDocument();
   });
 
+  it('has a wrapper that shrinks to a width of its own, but not to a percentage', () => {
+    const wrapper = (width: number | string | undefined) => {
+      const { unmount } = render(<Textarea aria-label="Note" style={{ width }} />);
+      const shrinks = screen.getByRole('textbox').parentElement!.classList.contains('w-fit');
+      unmount();
+      return shrinks;
+    };
+    expect([200, '12rem', '100%', 'calc(100% - 8px)', undefined].map(wrapper)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
   it('forwards attributes to the textarea and className to the outermost element', () => {
     const { container } = render(
       <Textarea

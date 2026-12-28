@@ -41,6 +41,10 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const busy = useFieldLoading(loadingProp, loadingLabel);
+  // A width in percent is measured against the wrapper, which then must not
+  // shrink to the textarea.
+  const width = props.style?.width;
+  const ownWidth = width !== undefined && width !== '' && !String(width).includes('%');
 
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
@@ -58,7 +62,7 @@ export function Textarea({
         </Field.Label>
       ) : null}
       {/* For the loading line. It is as wide as a textarea given a width of its own. */}
-      <div className="relative flex flex-col [--field-loading-edge:0px] has-[>textarea:is([style^='width:'],[style*='_width:'])]:w-fit">
+      <div className={cn('relative flex flex-col [--field-loading-edge:0px]', ownWidth && 'w-fit')}>
         <Field.Control
           id={id}
           name={name}

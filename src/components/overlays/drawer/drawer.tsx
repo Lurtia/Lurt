@@ -157,6 +157,7 @@ export function DrawerContent({
   container,
   children,
   onClickCapture,
+  onKeyDownCapture,
   onSubmitCapture,
   ...props
 }: DrawerContentProps) {
@@ -172,6 +173,16 @@ export function DrawerContent({
   const hasDescription = Boolean(description);
   const hasFooter = Boolean(footer);
   const hasChildren = Boolean(children);
+  // True from a press made while the drawer is open until what it sets off has
+  // happened: the button that submits a form may close the drawer first.
+  const pressed = useRef(false);
+  const press = () => {
+    pressed.current = true;
+    // Not a microtask, which would run before the browser submits.
+    setTimeout(() => {
+      pressed.current = false;
+    });
+  };
   // A sheet eases its own height: a part easing too would leave it measuring a
   // height that is only on the way.
   const Ease = sheet ? Fragment : EaseHeight;
@@ -219,10 +230,17 @@ export function DrawerContent({
             if (event.currentTarget.hasAttribute('data-closed')) {
               event.preventDefault();
               event.stopPropagation();
-            } else onClickCapture?.(event);
+            } else {
+              press();
+              onClickCapture?.(event);
+            }
+          }}
+          onKeyDownCapture={(event) => {
+            if (!event.currentTarget.hasAttribute('data-closed')) press();
+            onKeyDownCapture?.(event);
           }}
           onSubmitCapture={(event) => {
-            if (event.currentTarget.hasAttribute('data-closed')) {
+            if (event.currentTarget.hasAttribute('data-closed') && !pressed.current) {
               event.preventDefault();
               event.stopPropagation();
             } else onSubmitCapture?.(event);

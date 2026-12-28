@@ -327,6 +327,14 @@ describe('Toast', () => {
     expect(screen.getByRole('dialog', { name: 'Saved' })).toBeInTheDocument();
   });
 
+  it('takes no action button, which it would not draw', () => {
+    const manager = setup();
+    const actionProps = { children: 'Undo' };
+    // @ts-expect-error actionProps is left out of the types.
+    act(() => void manager.add({ title: 'Deleted', actionProps }));
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+
   it('adds one toast per call in Strict Mode', async () => {
     const manager = createToastManager();
     const view = render(

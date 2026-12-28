@@ -36,6 +36,46 @@ export interface ToastData {
   close?: boolean;
 }
 
+// Base UI's manager, without `actionProps`: a toast has no action button, so
+// one given to it would be silently left out.
+type BaseManager<Data extends object> = ReturnType<typeof Toast.createToastManager<Data>>;
+type NoAction<Options> = Options extends object ? Omit<Options, 'actionProps'> : Options;
+type AddOptions<Data extends object> = NoAction<Parameters<BaseManager<Data>['add']>[0]>;
+type UpdateOptions<Data extends object> = NoAction<
+  Exclude<Parameters<BaseManager<Data>['update']>[1], (...args: never[]) => unknown>
+>;
+type Previous<Data extends object> = ReturnType<
+  typeof Toast.useToastManager<Data>
+>['toasts'][number];
+type Settled<Data extends object, Result> =
+  string | UpdateOptions<Data> | ((result: Result) => string | UpdateOptions<Data>);
+
+/** What a toast manager does. */
+export interface ToastActions<Data extends object = any> {
+  add: <T extends Data = Data>(options: AddOptions<T>) => string;
+  update: <T extends Data = Data>(
+    id: string,
+    options: UpdateOptions<T> | ((previous: Previous<T>) => UpdateOptions<T>),
+  ) => void;
+  close: (id?: string) => void;
+  promise: <Value, T extends Data = Data>(
+    promise: Promise<Value>,
+    options: {
+      loading: string | AddOptions<T>;
+      success: Settled<T, Value>;
+      error: Settled<T, any>;
+    },
+  ) => Promise<Value>;
+}
+
+/** What `createToastManager` makes, for `toastManager` of a `ToastProvider`. */
+export type ToastManager<Data extends object = any> = ToastActions<Data> &
+  Pick<BaseManager<Data>, ' subscribe'>;
+/** What `useToastManager` returns. */
+export type ToastManagerValue<Data extends object = any> = ToastActions<Data> & {
+  toasts: Previous<Data>[];
+};
+
 /**
  * Besides these, `ref`, `style`, `id`, `data-*`, `aria-*` and event handlers go
  * to the viewport that holds the stack. Its accessible name is `Notifications`;
@@ -373,6 +413,8 @@ export function ToastProvider({
 }
 
 /** Inside a `ToastProvider`: the toasts, and `add`, `update`, `close` and `promise`. */
-export const useToastManager = Toast.useToastManager;
+export const useToastManager: <Data extends object = any>() => ToastManagerValue<Data> =
+  Toast.useToastManager;
 /** A manager to pass as `toastManager`, to add toasts from outside React. */
-export const createToastManager = Toast.createToastManager;
+export const createToastManager: <Data extends object = any>() => ToastManager<Data> =
+  Toast.createToastManager;

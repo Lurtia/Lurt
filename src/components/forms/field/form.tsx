@@ -1,9 +1,10 @@
 'use client';
 
 import { Form as BaseForm } from '@base-ui/react/form';
-import type { Ref } from 'react';
+import { useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { FormTags, tagValues } from './in-field';
 
 export interface FormProps<
   Values extends Record<string, unknown> = Record<string, unknown>,
@@ -20,7 +21,21 @@ export interface FormProps<
  */
 export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
   className,
+  onFormSubmit,
   ...props
 }: FormProps<Values>) {
-  return <BaseForm<Values> {...props} className={cn('flex flex-col gap-4', className)} />;
+  const [tags] = useState(() => new Map<string, { name: string; tags: readonly string[] }>());
+  return (
+    <FormTags value={tags}>
+      <BaseForm<Values>
+        {...props}
+        // Base UI reads a tags input by the text in it: its values are its tags.
+        onFormSubmit={
+          onFormSubmit &&
+          ((values, details) => onFormSubmit({ ...values, ...tagValues(tags) }, details))
+        }
+        className={cn('flex flex-col gap-4', className)}
+      />
+    </FormTags>
+  );
 }

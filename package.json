@@ -43,7 +43,7 @@
     "tokens": "node scripts/generate-tokens.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.10.0",
+    "@base-ui/react": "~1.10.0",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "class-variance-authority": "^0.7.1",
