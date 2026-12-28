@@ -169,7 +169,9 @@ export function ModalContent({
     <BaseDialog.Portal container={container}>
       {/* The `starting:` classes fade it in when it is open from its first render. */}
       <BaseDialog.Backdrop className="fixed inset-0 z-modal bg-overlay motion-backdrop starting:opacity-0" />
-      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4">
+      {/* The gutter is kept, or a scrollbar that takes room would push the
+          dialog aside as its content outgrows the screen. */}
+      <BaseDialog.Viewport className="fixed inset-0 z-modal grid grid-cols-1 items-center justify-items-center overflow-y-auto p-4 [scrollbar-gutter:stable_both-edges]">
         <BaseDialog.Popup
           // An explicit `role={undefined}` would erase Base UI's own.
           {...(type === 'danger' && { role: 'alertdialog' })}

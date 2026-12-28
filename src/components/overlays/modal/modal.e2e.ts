@@ -284,6 +284,31 @@ test('does not jump when a dialog scrolled to its end loses a row', async ({ pag
   );
 });
 
+test('keeps room for a scrollbar, so that it cannot push the dialog aside', async ({
+  page,
+  browserName,
+}) => {
+  // Windows draws scrollbars that take room. Playwright hides them, but Chromium
+  // still reserves the gutter of a styled one.
+  test.skip(browserName !== 'chromium', 'no scrollbar with a width to be had');
+  await page.setViewportSize({ width: 500, height: 320 });
+  await openStory(page, 'overlays-modal--rows-come-and-go');
+  await page.addStyleTag({ content: '::-webkit-scrollbar { width: 16px }' });
+  await button(page, 'Profile').click();
+  await opened(page);
+  const place = () =>
+    dialog(page).evaluate((element) => {
+      const view = element.parentElement!;
+      return [element.getBoundingClientRect().x, view.offsetWidth - view.clientWidth];
+    });
+  const before = await place();
+  expect(before[1]).toBe(32);
+  // Taller than the screen now.
+  await box(page, 'Work account').click();
+  await expect(page.locator('[data-row="company"]')).toHaveCSS('opacity', '1');
+  expect(await place()).toEqual(before);
+});
+
 test('keeps one copy of the content when it changes faster than it fades', async ({ page }) => {
   await openSteps(page);
   for (let index = 0; index < 4; index++) {
