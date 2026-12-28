@@ -24,6 +24,7 @@ import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/fie
 import { FoldRow } from './fold-row';
 import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
 import { keepLeaving, toRows, toRuns, type Row } from './rows';
+import { SelectLookContext } from './select-look';
 import { useFormReset } from './use-form-reset';
 import { ValueText } from './value-text';
 
@@ -117,7 +118,11 @@ function OptionContent({
     <>
       {/* The picked option turns medium by degrees. */}
       <span className="min-w-0 flex-1 wrap-anywhere motion-weight">{item.label}</span>
-      <span aria-hidden className="size-4 shrink-0 motion-swap" data-inactive={!selected || undefined}>
+      <span
+        aria-hidden
+        className="size-4 shrink-0 motion-swap"
+        data-inactive={!selected || undefined}
+      >
         <Check className="size-4" />
       </span>
     </>
@@ -326,6 +331,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   'aria-labelledby': ariaLabelledBy,
   ...triggerProps
 }: SelectProps<Multiple>) {
+  const look = useContext(SelectLookContext);
   const [query, setQuery] = useState('');
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
@@ -351,6 +357,7 @@ export function Select<Multiple extends boolean | undefined = false>({
     const text = toValues(current)
       .map((entry) => flat.find((item) => item.value === entry)?.label ?? entry)
       .join(', ');
+    if (look) return look.value(text || String(placeholder));
     return <ValueText id={text}>{text || placeholder}</ValueText>;
   };
 
@@ -413,23 +420,31 @@ export function Select<Multiple extends boolean | undefined = false>({
         // Spread only when given: an explicit undefined would unhook Select.Label.
         {...(ariaLabel && { 'aria-label': ariaLabel })}
         {...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy })}
-        className={cn(
-          'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
-          'text-start text-text motion-state',
-          'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
-          // Also `disabled:`, for a disabled <fieldset> around the field.
-          'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
-          'disabled:cursor-not-allowed disabled:text-disabled-text',
-          fieldSizes[size],
-        )}
+        className={
+          look
+            ? look.trigger
+            : cn(
+                'field-border group/trigger flex w-full cursor-pointer select-none items-center rounded-full',
+                'text-start text-text motion-state',
+                'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
+                // Also `disabled:`, for a disabled <fieldset> around the field.
+                'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+                'disabled:cursor-not-allowed disabled:text-disabled-text',
+                fieldSizes[size],
+              )
+        }
       >
         <BaseSelect.Value className="min-w-0 flex-1">{renderValue}</BaseSelect.Value>
         <BaseSelect.Icon
-          className={cn(
-            'grid shrink-0 place-items-center text-text-muted motion-state data-popup-open:rotate-180',
-            'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
-            fieldIcons[size],
-          )}
+          className={
+            look
+              ? look.icon
+              : cn(
+                  'grid shrink-0 place-items-center text-text-muted motion-state data-popup-open:rotate-180',
+                  'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
+                  fieldIcons[size],
+                )
+          }
         >
           <ChevronDown />
         </BaseSelect.Icon>
@@ -505,20 +520,18 @@ export function Select<Multiple extends boolean | undefined = false>({
     </BaseSelect.Root>
   );
 
+  const filtered = searchable ? (
+    <BaseSelect.FilterProvider filter={null} autoHighlight value={query} onValueChange={setQuery}>
+      {select}
+    </BaseSelect.FilterProvider>
+  ) : (
+    select
+  );
+
+  if (look) return filtered;
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
-      {searchable ? (
-        <BaseSelect.FilterProvider
-          filter={null}
-          autoHighlight
-          value={query}
-          onValueChange={setQuery}
-        >
-          {select}
-        </BaseSelect.FilterProvider>
-      ) : (
-        select
-      )}
+      {filtered}
     </FieldFrame>
   );
 }
