@@ -1,6 +1,6 @@
 # Lurt design export
 
-Snapshot of the Figma file "Lurt", taken 2026-12-27; pages 67 to 82 were added on 2026-12-28. Build components from these files; you do not need Figma.
+Snapshot of the Figma file "Lurt", taken 2026-12-27; pages 67 to 82 were added on 2026-12-28. The field loading states came later that day: pages 09, 10, 28, 29, 31, 43, 47, 49, 54, 67, 71, 72, 74 and 76 were exported again. Build components from these files; you do not need Figma.
 
 - [rules.md](rules.md): design rules that every component follows. Read it first.
 - [tokens/](tokens): variables by collection (`theme.json` has Light and Dark), plus text, effect and grid styles.

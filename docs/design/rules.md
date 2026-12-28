@@ -35,7 +35,7 @@ Lurt is its own library. It must not look like Material Design.
 - Text contrast is at least 4.5:1.
 
 ## Details
-- Lines and arcs (stepper, progress, spinner) are at least 4px with round caps.
+- Lines and arcs (stepper, progress, spinner) are at least 4px with round caps. The field loading line is the exception: 2px.
 - Date range: a continuous pale `accent-soft` band with full circles at both ends.
 - Docked icon rail: hover expands only the hovered item, as a 44px pill with the same height, left edge and icon axis as the active circle, with the `float/label` shadow.
 - Tooltips and floating labels use `float/label`.
@@ -47,6 +47,15 @@ Lurt is its own library. It must not look like Material Design.
 - A hover card never holds anything that cannot be reached elsewhere.
 - A scroll area has its own thin scrollbar; under the pointer the thumb grows and a track appears.
 - A collapsible is one region under its own trigger; several in a set are an accordion.
+
+## Loading fields
+- A field that is loading shows an indeterminate line inside it, never a spinner: 2px at every size, round ends, `accent`, no track. The segment is about 35% of the line and travels left to right. The time of one pass is not decided yet.
+- The line ends 5px above the field's bottom edge, 3px inside the 2px focus border, and stays there when the field is resting, focused or in error. It is 24px in from both sides.
+- Text, icons, clear and reveal buttons stay as they are. Nothing moves or resizes when loading starts.
+- Where addons, tags, chips or filled buttons sit in the bottom strip (input group, tags input, combobox, number input, chat composer), the line spans only the text area between them and follows it as it changes. A wrapped tags input has its tags above the strip and keeps the 24px inset.
+- A multi-line field reserves the strip, so scrolled text never passes behind the line.
+- A field with no component of its own uses the one of its parts: date and time fields are a text field; the search box of a select menu and of the command palette takes the same line.
+- OTP input has no line. Its circles light up in `accent` one after another, left to right, 120ms (`duration/fast`) apart, in a 1.4s loop. Each rises over 120ms to a 1px accent border with a 1px inner accent ring, and fades over 240ms (`duration/base`), with `easing/standard`. All circles rest from 960ms until the loop ends. Digits stay and nothing moves.
 
 ## Motion
 Nothing appears, disappears or changes state abruptly.
@@ -76,4 +85,4 @@ Nothing appears, disappears or changes state abruptly.
 | Banner, floating bar | `base` · `emphasized` | `quick` · `exit` |
 | Accordion, indicator | `base` · `standard` | same |
 
-- With `prefers-reduced-motion`, nothing moves, scales or changes size; fades and colour changes stay. Decorative loops (shimmer, pulse) stop. A spinner keeps turning, at a steady pace, because it is the only sign of progress.
+- With `prefers-reduced-motion`, nothing moves, scales or changes size; fades and colour changes stay. Decorative loops (shimmer, pulse) stop. A spinner keeps turning, at a steady pace, because it is the only sign of progress. For the same reason the field loading line keeps travelling, and the OTP wave, which only changes colour, keeps running.
