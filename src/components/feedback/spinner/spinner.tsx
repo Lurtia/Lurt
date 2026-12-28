@@ -62,7 +62,9 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 /**
  * A wait of unknown length. It turns once a second on average, speeding up and
  * slowing down; under reduced motion it turns steadily. It fades in by itself. To
- * fade it out, wrap it in `Presence`. Set `aria-busy` on what is loading.
+ * fade it out, wrap it in `Presence`; with something after it in a row, wrap a
+ * `motion-collapse-x` box around it in that, so the space eases too. Set
+ * `aria-busy` on what is loading.
  */
 export function Spinner({
   tone = 'accent',
