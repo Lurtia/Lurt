@@ -76,20 +76,27 @@ const refusing = (form: HTMLFormElement) =>
   form.querySelector('[data-invalid]:not([data-disabled])') !== null;
 
 /**
+ * The invalid fields a `Form` judges. A control turned off is not judged, though
+ * its field may still show what was wrong with it.
+ */
+const invalid = (form: HTMLFormElement) =>
+  Array.from(form.querySelectorAll('[data-field][data-invalid]:not([data-disabled])')).filter(
+    (field) => field.querySelector(':is(input, select, textarea):enabled') !== null,
+  );
+
+/**
  * Whether the handlers of a `Form` that was sent marked a field. What fails
  * validation only now came after the send, as when the handler empties the form.
  */
 const complaining = (form: HTMLFormElement) =>
-  Array.from(form.querySelectorAll('[data-field][data-invalid]:not([data-disabled])')).some(
-    (field) => field.matches('[data-marked]') || !field.querySelector(':invalid'),
-  );
+  invalid(form).some((field) => field.matches('[data-marked]') || !field.querySelector(':invalid'));
 
 /**
  * Whether a `Form` holds something `onConfirm` cannot answer for: any invalid
  * field but one marked by its owner alone, who may take the mark back there.
  */
 const failing = (form: HTMLFormElement) =>
-  form.querySelector('[data-field][data-invalid]:not([data-disabled], [data-marked])') !== null ||
+  invalid(form).some((field) => !field.matches('[data-marked]')) ||
   // A marked field may fail validation as well.
   Array.from(form.elements).some((element) => {
     const input = element as HTMLInputElement;

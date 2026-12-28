@@ -681,6 +681,45 @@ describe('AlertDialog', () => {
     expect(dialog()).toBeInTheDocument();
   });
 
+  it.each([
+    ['nothing', () => undefined],
+    ['a promise', () => Promise.resolve()],
+    ['no onConfirm', undefined],
+  ])('is not held by the error of a field since turned off, returning %s', async (_, result) => {
+    const onConfirm = result && vi.fn(result);
+    const onFormSubmit = vi.fn();
+    function Optional() {
+      const [off, setOff] = useState(false);
+      return (
+        <Example
+          content={{
+            onConfirm,
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form id="name" onFormSubmit={onFormSubmit}>
+                <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
+                  <TextField disabled={off} />
+                </Field>
+                <button type="button" onClick={() => setOff(true)}>
+                  Skip the name
+                </button>
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Optional />);
+    await open();
+    await userEvent.click(button('Continue'));
+    expect(await screen.findByText('Name it.')).toBeInTheDocument();
+    await userEvent.click(button('Skip the name'));
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+    if (onConfirm) expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
   it('stays open, with nothing sent, when your error is taken back only later', async () => {
     const onFormSubmit = vi.fn();
     function Late() {
