@@ -1,0 +1,76 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { expectStoriesAccessible } from '../../../test/a11y';
+import { ScatterChart, type ScatterChartProps } from './scatter-chart';
+import * as stories from './scatter-chart.stories';
+
+const points = [
+  { key: 'b', label: 'B', x: 5, y: 2, series: 'bug' },
+  { key: 'a', label: 'A', x: 1, y: 8, series: 'feature' },
+  { key: 'c', label: 'C', x: 9, y: 4, series: 'bug' },
+  { key: 'broken', label: 'Broken', x: Number.NaN, y: 1 },
+];
+const series = [
+  { key: 'feature', name: 'Feature' },
+  { key: 'bug', name: 'Bug' },
+];
+
+const Example = (props: Partial<ScatterChartProps>) => (
+  <ScatterChart aria-label="Times" points={points} xLabel="Day" yLabel="Days" {...props} />
+);
+
+const slider = () => screen.getByRole('slider', { name: 'Times' });
+
+describe('ScatterChart', () => {
+  it('has accessible stories', () => expectStoriesAccessible(stories));
+
+  it('walks the dots from left to right', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    await user.tab();
+    expect(slider()).toHaveAttribute('aria-valuetext', 'A: Day 1, Days 8');
+    await user.keyboard('{ArrowRight}');
+    expect(slider()).toHaveAttribute('aria-valuetext', 'B: Day 5, Days 2');
+    await user.keyboard('{End}');
+    expect(slider()).toHaveAttribute('aria-valuetext', 'C: Day 9, Days 4');
+    expect(slider()).toHaveAttribute('aria-valuemax', '2');
+  });
+
+  it('counts the active index in the points as given', async () => {
+    const user = userEvent.setup();
+    const onActiveIndexChange = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <Example
+        defaultActiveIndex={0}
+        onActiveIndexChange={onActiveIndexChange}
+        onSelect={onSelect}
+      />,
+    );
+    expect(slider()).toHaveAttribute('aria-valuetext', 'B: Day 5, Days 2');
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(onActiveIndexChange).toHaveBeenLastCalledWith(2);
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledWith(points[2], 2);
+  });
+
+  it('names the series of each dot', () => {
+    render(<Example series={series} />);
+    expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('FeatureBug');
+    const table = screen.getByRole('table', { name: 'Times' });
+    expect(within(table).getByRole('row', { name: /^A/ })).toHaveTextContent('A18Feature');
+  });
+
+  it('leaves out what it cannot place', () => {
+    render(<Example />);
+    expect(document.querySelectorAll('[data-chart-point]')).toHaveLength(3);
+  });
+
+  it('is empty without points', () => {
+    render(<Example points={[]} />);
+    expect(screen.getByText('No data')).toBeInTheDocument();
+  });
+});

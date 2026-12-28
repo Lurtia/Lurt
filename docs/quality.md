@@ -64,6 +64,8 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
 | Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
 | Card | a link or button when interactive, otherwise no role |
+| BarChart, LineChart, ScatterChart | one focusable [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) that moves over the points; the values also in a table for screen readers |
+| VirtualList | a list with `aria-posinset` and `aria-setsize`, or table rows with `aria-rowindex`; one Tab stop moved with the arrow keys |
 | Alert | [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) |
 | Toast | [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) / status live region |
 | Progress, Spinner, Skeleton | `progressbar` or `status`; `aria-busy` on what is loading |
@@ -72,6 +74,9 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Drawer | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/); docked: navigation landmark |
 | Popover | [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) / non-modal dialog |
 | CommandPalette | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) with a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) over its list |
+| MarkdownEditor, RichTextEditor | [Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) over a multiline textbox; `/` and `@` open a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)-like listbox that the textbox drives |
+| CodeBlock | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) for variants; a button and a `status` for copying |
+| Markdown | semantics of its content |
 | Menu, ContextMenu | [Menu and menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) |
 | Tabs | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | Breadcrumbs | [Breadcrumb](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/) |
