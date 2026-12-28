@@ -153,6 +153,25 @@ describe('MarkdownEditor', () => {
     });
   });
 
+  it('keeps every file of uploads that end together while the focus is elsewhere', async () => {
+    let finish = () => {};
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const onUpload: EditorUpload = async (file) => {
+      await gate;
+      return { url: `/${file.name}` };
+    };
+    const onValueChange = vi.fn();
+    const { user, container } = draw({ onUpload, onValueChange, defaultValue: 'Hi' });
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await user.upload(input, [new File(['x'], 'a.txt'), new File(['x'], 'b.txt')]);
+    text().setSelectionRange(2, 2);
+    act(() => text().blur());
+    await act(async () => finish());
+    expect(text().value).toMatch(/^Hi\n\n\[a\.txt\]\(\/a\.txt\)\n\n\[b\.txt\]\(\/b\.txt\)\s*$/);
+    expect(onValueChange).toHaveBeenLastCalledWith(text().value);
+    expect(text()).not.toHaveFocus();
+  });
+
   it('offers a retry when an upload fails', async () => {
     let fail = true;
     const onUpload: EditorUpload = async (file) => {

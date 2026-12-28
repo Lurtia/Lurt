@@ -334,9 +334,11 @@ export function MarkdownEditor({
         type(element, { ...edit, selection: { start: moved(start), end: moved(end) } });
         remember(element);
       } else {
-        const next = applyEdit(element.value, edit);
-        seen.current = { text: next, ...edit.selection };
-        commit(next);
+        // Into the field at once: the next file may arrive before a render.
+        element.setRangeText(edit.insert, edit.start, edit.end, 'end');
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        // Nobody is typing, so an `@` or `/` before the file opens nothing.
+        setTrigger(null);
       }
     },
   });
