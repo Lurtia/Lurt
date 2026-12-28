@@ -60,14 +60,29 @@
     overflow: hidden;
   }
 
+  &[data-starting-style],
+  &[data-ending-style],
   &[data-collapsed] {
     grid-template-rows: minmax(0, 0fr);
     opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-collapsed] {
     visibility: hidden;
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition-property: opacity, visibility;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
+    }
   }
 }
 
@@ -153,6 +168,48 @@
     &[data-starting-style],
     &[data-ending-style] {
       height: --spacing(11);
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* A child of the sidebar's nav, usually a group, joining or leaving it. Takes
+   one child. Like an item it is clipped only while it moves, and only upright:
+   the rail's hover pill reaches out sideways. */
+@utility motion-sidebar-section {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+  }
+
+  &[data-moving] > * {
+    overflow-y: clip;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: minmax(0, 0fr);
+    /* The gap of the nav, which closes with it. */
+    margin-bottom: calc(-1 * --spacing(5));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
       margin-bottom: 0;
     }
   }
