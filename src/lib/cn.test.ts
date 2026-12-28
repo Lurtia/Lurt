@@ -19,6 +19,8 @@ describe('cn', () => {
     ['z-modal', 'z-toast'],
     ['blur-1', 'blur-6'],
     ['rounded-xl', 'rounded-full'],
+    ['max-w-page-xs', 'max-w-none'],
+    ['max-w-md', 'max-w-page-lg'],
   ])('lets the later of %s and %s win', (first, second) => {
     expect(cn(first, second)).toBe(second);
   });

@@ -47,6 +47,15 @@ export const textKeys = [
   'code-2xs',
 ] as const;
 
+export const containerKeys = [
+  'page-xs',
+  'page-sm',
+  'page-md',
+  'page-lg',
+  'page-xl',
+  'page-2xl',
+] as const;
+
 export const shadowKeys = [
   'elevation-1',
   'elevation-2',
