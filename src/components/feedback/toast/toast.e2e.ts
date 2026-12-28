@@ -250,6 +250,20 @@ test('is closed on its own over a modal dialog', async ({ page }) => {
   await expect(save).toBeFocused();
 });
 
+test('closes the front toast, not the dialog, with Escape right after F6', async ({ page }) => {
+  await open(page, 'over-a-modal');
+  await button(page, 'Open dialog').click();
+  const save = button(page, 'Save');
+  await save.click();
+  await save.focus();
+  await page.keyboard.press('F6');
+  await expect(viewport(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-tone][role="dialog"]')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(save).toBeFocused();
+});
+
 test.describe('swipe', () => {
   const drag = async (page: Page, dx: number, dy: number) => {
     const box = (await toast(page, 1).boundingBox())!;

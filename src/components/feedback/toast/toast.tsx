@@ -8,6 +8,7 @@ import {
   useRef,
   type ComponentProps,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -121,6 +122,7 @@ function ToastList({
   emptyLabel,
   viewport,
   cameFrom,
+  closeFront,
 }: {
   top: boolean;
   swipeSides: ('left' | 'right')[];
@@ -128,8 +130,9 @@ function ToastList({
   emptyLabel: string;
   viewport: RefObject<HTMLDivElement | null>;
   cameFrom: RefObject<HTMLElement | null>;
+  closeFront: RefObject<(() => void) | null>;
 }) {
-  const { toasts } = Toast.useToastManager<ToastData>();
+  const { toasts, close } = Toast.useToastManager<ToastData>();
 
   // Base UI hands focus on when a focused toast closes, but knows where it came
   // from only after F6. Nothing on its way out may keep focus.
@@ -166,6 +169,9 @@ function ToastList({
   }, [toasts]);
 
   const front = toasts.find((toast) => toast.transitionStatus !== 'ending')?.id;
+  useLayoutEffect(() => {
+    closeFront.current = front === undefined ? null : () => close(front);
+  });
 
   return toasts.map((toast) => {
     const tone = toneOf(toast.type);
@@ -258,8 +264,8 @@ function ToastList({
  * `loading`, and neutral when left out. `data: { close: false }` drops the X.
  *
  * A toast is announced politely; with `priority: 'high'` it interrupts. It never
- * takes focus: F6 moves focus to the stack, Escape closes the focused toast, and
- * a swipe towards the nearest edge closes one too.
+ * takes focus: F6 moves focus to the stack, Escape closes the focused toast (the
+ * front one while the stack itself has focus), and a swipe towards the nearest edge closes one too.
  */
 export function ToastProvider({
   position = 'bottom-right',
@@ -270,6 +276,7 @@ export function ToastProvider({
   children,
   className,
   onFocus,
+  onKeyDown,
   ...props
 }: ToastProviderProps) {
   const rtl = useDirection() === 'rtl';
@@ -279,10 +286,20 @@ export function ToastProvider({
 
   const viewport = useRef<HTMLDivElement | null>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
+  const closeFront = useRef<(() => void) | null>(null);
   const rememberOrigin = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event);
     const from = event.relatedTarget as HTMLElement | null;
     if (from && !event.currentTarget.contains(from)) cameFrom.current = from;
+  };
+  // F6 puts the ring on the front toast: Escape there closes that one, not a
+  // dialog behind the stack.
+  const escapeStack = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    if (event.key !== 'Escape' || event.target !== event.currentTarget) return;
+    if (!closeFront.current) return;
+    event.stopPropagation();
+    closeFront.current();
   };
 
   return (
@@ -292,6 +309,7 @@ export function ToastProvider({
         <Toast.Viewport
           {...props}
           onFocus={rememberOrigin}
+          onKeyDown={escapeStack}
           className={cn(
             // Not outline-hidden: forced colours would draw it around the empty box.
             'fixed z-toast w-85 max-w-[calc(100vw-2rem)] outline-none',
@@ -308,6 +326,7 @@ export function ToastProvider({
               emptyLabel={props['aria-label'] ?? 'Notifications'}
               viewport={viewport}
               cameFrom={cameFrom}
+              closeFront={closeFront}
             />
           </div>
         </Toast.Viewport>
