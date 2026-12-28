@@ -369,3 +369,73 @@
   transition-duration: var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 }
+
+/* The panel of a navigation menu: it enters and leaves like any popup, and its
+   size eases when another trigger brings other content. Under reduced motion it
+   takes the new size at once, when what was there has faded out. */
+@utility motion-navigation-popup {
+  @apply motion-pop;
+  transition-property: opacity, transform, width, height;
+  transition-duration:
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-base),
+    var(--lurt-duration-base);
+  transition-timing-function:
+    var(--lurt-ease-enter), var(--lurt-ease-enter), var(--lurt-ease-standard),
+    var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, width, height;
+    transition-duration: var(--lurt-duration-quick), 1ms, 1ms;
+    transition-delay: 0s, var(--lurt-duration-quick), var(--lurt-duration-quick);
+  }
+}
+
+/* What is in that panel: it cross-fades with what another trigger brings, both
+   drifting the way the triggers lie. */
+@utility motion-navigation-content {
+  transition-property: opacity, translate;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-starting-style][data-activation-direction='left'],
+  &[data-ending-style][data-activation-direction='right'] {
+    translate: -12px 0;
+  }
+
+  &[data-starting-style][data-activation-direction='right'],
+  &[data-ending-style][data-activation-direction='left'] {
+    translate: 12px 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      translate: none !important;
+    }
+  }
+}
+
+/* The positioner of that panel, sliding to another trigger (data-moving). */
+@utility motion-navigation-move {
+  &[data-moving] {
+    transition-property: left, top, right, bottom;
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
+}
