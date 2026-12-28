@@ -244,6 +244,14 @@ export function TagsInput({
       fieldValue.current = undefined;
     };
   }, [fieldValue, tags]);
+  // Base UI judges a field as its text changes, which tags can do without.
+  const listed = JSON.stringify(tags);
+  const seen = useRef(listed);
+  useLayoutEffect(() => {
+    if (seen.current === listed) return;
+    seen.current = listed;
+    field?.changed(input.current?.getAttribute('aria-invalid') === 'true');
+  });
   const report = field?.report;
   useLayoutEffect(() => {
     if (!report) return;

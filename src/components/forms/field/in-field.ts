@@ -28,7 +28,8 @@ export const tagValues = (inputs: Map<string, { name: string; tags: readonly str
  * parts Base UI does not tell, such as the addons of an input group. `loading`
  * is the field's `validating` state, and `said` that its message has a screen
  * reader hear of it. A control whose value is not the text in its input puts it
- * in `value`, for the field's `validate`, and says the rest with `report`.
+ * in `value`, for the field's `validate`, and says the rest with `report`. It
+ * calls `changed` when that value does, which Base UI would not see.
  */
 export const InField = createContext<{
   labelId: string | undefined;
@@ -37,4 +38,5 @@ export const InField = createContext<{
   said: boolean;
   value: RefObject<unknown>;
   report: (report: ControlReport) => void;
+  changed: (invalid: boolean) => void;
 } | null>(null);

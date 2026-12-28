@@ -781,6 +781,56 @@ describe('TagsInput in a Form', () => {
     expect(onFormSubmit).toHaveBeenCalledOnce();
   });
 
+  it.each(['onChange', 'onBlur'] as const)(
+    'judges the tags again as they change, validating %s',
+    async (validationMode) => {
+      const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+      const user = userEvent.setup();
+      render(
+        <form onSubmit={onSubmit}>
+          <Field
+            label="Topics"
+            validationMode={validationMode}
+            validate={(tags) => ((tags as string[]).length > 2 ? 'At most 2.' : null)}
+          >
+            <TagsInput defaultValue={['a', 'b']} />
+          </Field>
+          <button type="submit">Save</button>
+        </form>,
+      );
+      await user.type(input(), 'c{Enter}');
+      expect(await screen.findByText('At most 2.')).toBeInTheDocument();
+
+      await user.click(x('c'));
+      await waitFor(() => expect(screen.queryByText('At most 2.')).not.toBeInTheDocument());
+      await user.click(save());
+      expect(onSubmit).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('drops the error of a failed send as soon as the tags are right', async () => {
+    const actionsRef = { current: null as { validate: () => void } | null };
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={() => {}}>
+        <Field
+          label="Topics"
+          actionsRef={actionsRef}
+          validate={(tags) => ((tags as string[]).length ? null : 'Pick one.')}
+        >
+          <TagsInput suggestions={['zed']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    expect(actionsRef.current).not.toBeNull();
+    await user.click(save());
+    expect(await screen.findByText('Pick one.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'zed' }));
+    await waitFor(() => expect(screen.queryByText('Pick one.')).not.toBeInTheDocument());
+  });
+
   it('is not satisfied, when required, by text that is not a tag', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const user = userEvent.setup();

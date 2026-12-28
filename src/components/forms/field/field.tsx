@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, TriangleAlert, type LucideIcon } from 'lucide-rea
 import {
   useContext,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type MouseEvent,
@@ -143,6 +144,8 @@ export function Field({
   invalid,
   name,
   validate,
+  validationMode,
+  actionsRef,
   className,
   children,
   ...props
@@ -151,6 +154,14 @@ export function Field({
   // What the control has to say takes the place of the field's own.
   const [own, report] = useState<ControlReport>({});
   const value = useRef<unknown>(undefined);
+  const actions = useRef<BaseField.Root.Actions>(null);
+  useImperativeHandle(actionsRef, () => ({ validate: () => actions.current?.validate() }));
+  // An error that stands, and a mode that judges while the field is used.
+  const changed = (wasInvalid: boolean) => {
+    if (wasInvalid || validationMode === 'onChange' || validationMode === 'onBlur') {
+      actions.current?.validate();
+    }
+  };
   const formTags = useContext(FormTags);
   const refused = present(own.error);
   const shownState = refused ? 'invalid' : state;
@@ -167,6 +178,8 @@ export function Field({
   return (
     <BaseField.Root
       {...props}
+      actionsRef={actions}
+      {...(validationMode && { validationMode })}
       data-field=""
       data-layout={layout}
       disabled={disabled}
@@ -249,6 +262,7 @@ export function Field({
               said: state === 'validating' && hasMessage,
               value,
               report,
+              changed,
             }}
           >
             {children}
