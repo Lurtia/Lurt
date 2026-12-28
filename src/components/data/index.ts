@@ -8,6 +8,7 @@ export * from './divider';
 export * from './emoji-picker';
 export * from './filter-bar';
 export * from './keyboard-key';
+export * from './reactions';
 export * from './scroll-area';
 export * from './sortable-list';
 export * from './table';
