@@ -251,3 +251,91 @@
     }
   }
 }
+
+/* The card of a chat composer (54). Its radius is concentric with what is in
+   the corners, 6px in: 16px of a button, and 22px of an attachment pill. The
+   2px border of focus is an outline, so nothing shifts. Not motion-state, which
+   leaves out the corners. */
+@utility chat-composer {
+  border-radius: 22px;
+  background-color: var(--lurt-surface-raised);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition-property: background-color, box-shadow, outline-color, border-radius;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-attaching] {
+    border-radius: 28px;
+  }
+
+  &:has(textarea:focus),
+  &[data-dragging] {
+    outline-color: var(--lurt-accent);
+  }
+
+  &:has(textarea:disabled) {
+    background-color: var(--lurt-disabled-bg);
+    box-shadow: none;
+  }
+
+  /* Forced colours drop the shadow and the fill, which are the only edge. */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    /* System colours cannot be blended. */
+    transition-property: border-radius;
+
+    &:has(textarea:focus),
+    &[data-dragging] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    &:has(textarea:disabled) {
+      outline-color: GrayText;
+    }
+  }
+}
+
+/* The files of a chat composer, over its text: the 8px between them opens and
+   closes with the first and the last file. Without motion it changes at once,
+   when the last file has faded. */
+@utility chat-composer-files {
+  transition: padding-bottom var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  &:has([data-tag-item]:not([data-exiting], [data-gone])) {
+    padding-bottom: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:has([data-tag-item]:not([data-gone])) {
+      padding-bottom: 8px;
+    }
+  }
+}
+
+/* On top of field-text-motion: while a message that was sent fades out, the
+   placeholder waits, and fades in once it is gone. */
+@utility chat-composer-input {
+  &[data-clearing]::placeholder {
+    color: transparent;
+    transition-duration: 0s;
+  }
+
+  /* Firefox colours its placeholder from the textarea (field-text-motion). */
+  @supports selector(::-moz-placeholder) {
+    &[data-clearing] {
+      --lurt-placeholder-color: transparent;
+    }
+  }
+
+  /* Forced colours paint even a transparent text. */
+  @media (forced-colors: active) {
+    &[data-clearing]::placeholder {
+      opacity: 0;
+    }
+  }
+}
