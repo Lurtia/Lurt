@@ -40,7 +40,7 @@ import {
   Textarea,
   ToastProvider,
   Tooltip,
-} from 'lurt';
+} from '@lurtia/lurt';
 
 export default function Page() {
   return (

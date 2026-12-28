@@ -211,7 +211,6 @@ describe('this repository', () => {
       const { specs } = selectTests([{ path: own[0] }], real);
       expect(specs).toContain(file);
     }
-    // One walk of the whole graph for each component, so it takes longer with
-    // every component: more than the default 5s on a busy machine.
+    // One selection per component test over the whole tree: too slow for the default on CI.
   }, 30_000);
 });

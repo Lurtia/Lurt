@@ -4,7 +4,7 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 ## 0.1.0 - 2026-12-28
 
-The first release: React 19 components built on [Base UI](https://base-ui.com) and Tailwind CSS v4.
+The first release: React 19 components built on [Base UI](https://base-ui.com) and Tailwind CSS v4, published as `@lurtia/lurt`.
 
 ### Components
 
@@ -25,7 +25,7 @@ The first release: React 19 components built on [Base UI](https://base-ui.com) a
 
 ### Styles
 
-- `lurt/theme.css`, the theme for apps with Tailwind CSS v4.
-- `lurt/styles.css`, one compiled stylesheet for apps without Tailwind.
-- `lurt/fonts.css`, Inter and JetBrains Mono.
+- `@lurtia/lurt/theme.css`, the theme for apps with Tailwind CSS v4.
+- `@lurtia/lurt/styles.css`, one compiled stylesheet for apps without Tailwind.
+- `@lurtia/lurt/fonts.css`, Inter and JetBrains Mono.
 - Light and dark themes, motion that respects reduced motion, and focus that stays visible in forced colours.
