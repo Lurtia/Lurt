@@ -212,14 +212,24 @@ for (const variant of variants) {
 
     test('the action turns round halfway', async ({ page }) => {
       const targets = { action, indicator };
+      // By its width, not by the clock: on a slow machine a press can land after
+      // the action has already left.
+      const halfway = (way: 'in' | 'out') =>
+        page.waitForFunction(
+          ([css, joining]) => {
+            const width = document.querySelector(css)?.getBoundingClientRect().width ?? 0;
+            return joining ? width > 30 : width < 30;
+          },
+          [action, way === 'in'] as const,
+        );
       await record(
         page,
         targets,
         async () => {
           await press(page, 'Toggle action');
-          await partly(page);
+          await halfway('in');
           await press(page, 'Toggle action');
-          await partly(page);
+          await halfway('out');
           await press(page, 'Toggle action');
         },
         turns,
