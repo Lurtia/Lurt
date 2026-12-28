@@ -54,6 +54,8 @@ export interface DateFieldProps extends DateFieldTextProps {
   submitted: string[];
   /** What a `Form` and the `validate` of a `Field` get. */
   value: unknown;
+  /** The value taken: a change of it has a `Field` judge it again. */
+  committed: unknown;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerLabel: string;
@@ -76,6 +78,7 @@ export function DateField({
   problem,
   submitted,
   value,
+  committed,
   open,
   onOpenChange,
   triggerLabel,
@@ -100,9 +103,6 @@ export function DateField({
   const panel = useRef<HTMLDivElement>(null);
   const popupId = useId();
   const entry = useRef<HTMLInputElement>(null);
-  useFieldValue(value, () =>
-    entry.current?.matches(':disabled') ? undefined : entry.current?.name,
-  );
   /** Whether focus is in the calendar, or on its way there, and so kept in it. */
   const [entered, setEntered] = useState(true);
   /**
@@ -127,6 +127,13 @@ export function DateField({
   useLayoutEffect(() => {
     input.current?.setCustomValidity(validity);
   }, [validity]);
+
+  // After the validity, which a Field that judges again reads.
+  useFieldValue(
+    value,
+    () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
+    { control: input, committed },
+  );
 
   // A press anywhere on the field opens the calendar.
   const press = useRef({ shown, locked, onOpenChange });

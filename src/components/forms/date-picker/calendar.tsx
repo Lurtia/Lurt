@@ -195,7 +195,9 @@ export function Calendar({
     // The first day alone is emitted too, and is the value until the second.
     emit(next);
   };
-  const resetRef = useFormReset(undefined, () => {
+  /** The input a Field marks invalid. */
+  const judged = useRef<HTMLInputElement>(null);
+  const resetRef = useFormReset(judged, () => {
     setOwn(daysOf(defaultValue, range));
     setDraft(null);
     const day = toDay(defaultMonth);
@@ -225,6 +227,7 @@ export function Calendar({
         ? { start: isoDay(start), end: isoDay(end) }
         : isoDay(start),
     () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
+    { control: judged },
   );
   const panel = useRef<HTMLDivElement | null>(null);
   const forwarded = props.ref;

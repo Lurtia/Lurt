@@ -4,6 +4,7 @@ import { createRef, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { AlertDialog, AlertDialogContent } from '../../overlays/alert-dialog';
 import { Field, Form } from '../field';
 import { Calendar } from './calendar';
 import { DatePicker } from './date-picker';
@@ -1091,5 +1092,82 @@ describe('what a Field and a Form are given', () => {
   it('adds nothing to a Calendar with neither a name nor a Field', () => {
     render(<Calendar today={today} />);
     expect(document.querySelector('input')).not.toBeInTheDocument();
+  });
+});
+
+describe('when a date changes without typing', () => {
+  const ninth = () => screen.getAllByRole('gridcell', { name: /\b9 December 2026/ })[0]!;
+  const pick = () => userEvent.click(ninth());
+  const apply = async () => {
+    await userEvent.click(screen.getByRole('button', { name: /Choose dates/ }));
+    await pick();
+    await pick();
+    await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+  };
+
+  it.each([
+    [
+      'a DatePicker',
+      <DatePicker key="one" aria-label="Day" today={today} />,
+      async () => {
+        await userEvent.click(screen.getByRole('button', { name: 'Choose date' }));
+        await pick();
+      },
+    ],
+    ['a DateRangePicker', <DateRangePicker key="two" aria-label="Days" today={today} />, apply],
+    ['a Calendar', <Calendar key="three" today={today} />, pick],
+  ])('has a Field that validates on blur judge %s again', async (_, control, change) => {
+    render(
+      <Field validationMode="onBlur" validate={(value) => (value ? 'Not then.' : null)}>
+        {control}
+      </Field>,
+    );
+    await change();
+    expect(await screen.findByText('Not then.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a DatePicker', <DatePicker key="one" name="day" aria-label="Day" today={today} />],
+    ['a Calendar', <Calendar key="two" name="day" today={today} />],
+  ])('drops what a Form said of %s', async (what, control) => {
+    render(<Form errors={{ day: 'Taken.' }}>{control}</Form>);
+    expect(screen.getByText('Taken.')).toBeInTheDocument();
+    if (what === 'a DatePicker') {
+      await userEvent.click(screen.getByRole('button', { name: 'Choose date' }));
+    }
+    await pick();
+    await waitFor(() => expect(screen.queryByText('Taken.')).not.toBeInTheDocument());
+  });
+
+  it('gives an AlertDialog its values, and holds it while a date is refused', async () => {
+    const onConfirm = vi.fn();
+    const onFormSubmit = vi.fn();
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent
+          title="Book?"
+          confirmProps={{ type: 'submit', form: 'booking' }}
+          onConfirm={onConfirm}
+        >
+          <Form id="booking" onFormSubmit={onFormSubmit}>
+            <Field label="Day" name="day" validate={(value) => (value ? null : 'Pick a day.')}>
+              <Calendar today={today} />
+            </Field>
+            <DatePicker label="Due" name="due" today={today} defaultValue={december(3)} />
+          </Form>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await confirm();
+    expect(await screen.findByText('Pick a day.')).toBeInTheDocument();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+
+    await pick();
+    await confirm();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onFormSubmit.mock.lastCall![0]).toEqual({ day: '2026-12-09', due: '2026-12-03' });
   });
 });

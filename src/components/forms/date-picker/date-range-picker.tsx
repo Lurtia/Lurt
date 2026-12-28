@@ -193,6 +193,7 @@ export function DateRangePicker({
       problem={draft.left && draft.problem ? message(draft.problem) : undefined}
       submitted={draft.problem || !days ? [''] : [isoDay(days[0]), isoDay(days[1])]}
       value={next ? { start: isoDay(next[0]), end: isoDay(next[1]) } : ''}
+      committed={key}
       open={open}
       onOpenChange={changeOpen}
       triggerLabel={

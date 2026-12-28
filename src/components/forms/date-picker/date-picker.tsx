@@ -148,6 +148,7 @@ export function DatePicker({
       problem={draft.left && draft.problem ? message(draft.problem) : undefined}
       submitted={[draft.problem || day === null ? '' : isoDay(day)]}
       value={next === null ? '' : isoDay(next)}
+      committed={day}
       open={open}
       onOpenChange={changeOpen}
       triggerLabel={
