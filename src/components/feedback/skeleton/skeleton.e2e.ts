@@ -74,6 +74,30 @@ for (const story of ['widening', 'narrowing']) {
   });
 }
 
+test('eases on to content that grows during the swap', async ({ page }) => {
+  await open(page, 'widening');
+  const card = '[data-testid=region]';
+  const recording = await recordMotion(page, {
+    targets: { card },
+    action: async () => {
+      await finish(page);
+      await wait(page, 250);
+      // As a picture without a size of its own would.
+      await page.locator(targets.content).evaluate((text) => {
+        const picture = document.createElement('div');
+        picture.style.height = '80px';
+        text.after(picture);
+      });
+    },
+  });
+  await expectSmooth(recording);
+  await settle(page);
+  const [box, content] = await page
+    .locator(targets.box)
+    .evaluate((box) => [box.clientHeight, box.querySelector('p')!.parentElement!.clientHeight]);
+  expect(box).toBe(content);
+});
+
 test('turns back halfway without a jump', async ({ page }) => {
   await open(page, 'resizing');
   for (const [first, second] of [

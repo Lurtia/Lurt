@@ -94,6 +94,8 @@ export function Crossfade({
               // Its own `inert`, not an ancestor's: Tailwind's `inert:` matches both,
               // and a surface that is closing must keep its height.
               resize && '[&[inert]]:absolute [&[inert]]:inset-x-0 [&[inert]]:top-0',
+              // Its own height, not the row's, to tell when that changes.
+              resize === 'both' && 'self-start',
             )}
           >
             {layer.node}
@@ -167,6 +169,7 @@ function useResize(box: RefObject<HTMLElement | null>, swapKey: string, resize: 
       if (!wider && Math.abs(to.height - from.height) <= 0.5) return;
 
       const layer = both ? element.querySelector(':scope > :not([inert])') : null;
+      const natural = layer ? sizeOf(layer).height : 0;
       const timing = motionTiming(element, 'base', 'standard');
       const frame = (size: Size): Keyframe => ({
         height: `${size.height}px`,
@@ -178,10 +181,20 @@ function useResize(box: RefObject<HTMLElement | null>, swapKey: string, resize: 
       const held = wider
         ? layer?.animate([{ width: `${to.width}px` }, { width: `${to.width}px` }], timing)
         : undefined;
+      // Content that changes height on the way, such as a picture arriving, is eased to as well.
+      let watch: ResizeObserver | undefined;
+      if (layer && typeof ResizeObserver === 'function') {
+        watch = new ResizeObserver(() => {
+          if (animation.playState !== 'running') return;
+          if (Math.abs(sizeOf(layer).height - natural) > 0.5) ease(sizeOf(element));
+        });
+        watch.observe(layer, { box: 'border-box' });
+      }
       easing.current = {
         animation,
         width: to.width,
         stop: () => {
+          watch?.disconnect();
           held?.cancel();
           animation.cancel();
         },
