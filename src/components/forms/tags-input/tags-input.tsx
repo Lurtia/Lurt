@@ -259,14 +259,18 @@ export function TagsInput({
   }, [formTags, id, submits, tags]);
 
   // `required` is the browser's and looks at the input only: with text in it but
-  // no tag, that has to be said.
+  // no tag, that has to be said. With suggestions a `Form` judges the hidden
+  // input of the autocomplete, so both are told.
   const unmet = required && !locked && tags.length === 0 && text !== '';
+  const judged = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
-    const element = input.current;
-    if (!unmet || !element) return;
-    element.setCustomValidity(requiredMessage());
-    return () => element.setCustomValidity('');
-  }, [unmet]);
+    const elements = [input.current, judged.current].filter((element) => element !== null);
+    if (!unmet) return;
+    for (const element of elements) element.setCustomValidity(requiredMessage());
+    return () => {
+      for (const element of elements) element.setCustomValidity('');
+    };
+  }, [unmet, suggestions !== undefined]);
 
   const resetRef = useFormReset(ref, () => {
     setOwnValue(defaultValue ?? none);
@@ -638,6 +642,9 @@ export function TagsInput({
           openOnInputClick
           disabled={disabledProp}
           readOnly={readOnly}
+          required={required && tags.length === 0}
+          form={form}
+          inputRef={judged}
         >
           {row}
           <Suggestions

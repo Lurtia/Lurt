@@ -752,6 +752,35 @@ describe('TagsInput in a Form', () => {
     expect(screen.getByText('Who to invite.')).toBeInTheDocument();
   });
 
+  it.each([
+    ['', 'empty'],
+    ['bo', 'with text in it'],
+  ])('asks a required one with suggestions for a tag, %s (%s)', async (typed) => {
+    const onFormSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LurtForm onFormSubmit={onFormSubmit}>
+        <TagsInput label="Own" name="own" required addOnBlur={false} suggestions={['zed']} />
+        <Field label="Topics" name="topics">
+          <TagsInput required addOnBlur={false} suggestions={['zed']} defaultValue={['a']} />
+        </Field>
+        <button type="submit">Save</button>
+      </LurtForm>,
+    );
+    const own = screen.getByRole('combobox', { name: 'Own' });
+    if (typed) await user.type(own, typed);
+    await user.click(save());
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(own).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(own, '{Enter}');
+    await user.clear(own);
+    await user.type(own, 'design{Enter}');
+    await user.keyboard('{Escape}');
+    await user.click(save());
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+  });
+
   it('is not satisfied, when required, by text that is not a tag', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const user = userEvent.setup();
