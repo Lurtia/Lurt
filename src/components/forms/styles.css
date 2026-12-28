@@ -32,7 +32,7 @@
   }
 
   &[data-invalid],
-  &:has(input[data-invalid]) {
+  &:has(input[data-invalid], [data-editor-text][data-invalid]) {
     border-color: var(--lurt-danger);
     outline-color: var(--lurt-danger);
     background-color: var(--lurt-danger-field);
@@ -40,7 +40,7 @@
 
   /* Focus wins over error: an invalid select trigger has no caret, so the
      border is all that shows where the keyboard is. */
-  &:has(input:focus),
+  &:has(input:focus, [data-editor-text]:focus),
   &:is(textarea):focus,
   &:is(button):focus-visible,
   &[data-popup-open] {
@@ -51,7 +51,7 @@
   /* Not the hidden input of a disabled select in an addon of the field. */
   &[data-disabled],
   &:disabled,
-  &:has(input:disabled:not(:where([data-field-addon] *))) {
+  &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
     border-color: var(--lurt-line);
     outline-color: transparent;
     background-color: var(--lurt-disabled-bg);
@@ -105,12 +105,12 @@
     outline-style: none;
 
     &[data-invalid],
-    &:has(input[data-invalid]) {
+    &:has(input[data-invalid], [data-editor-text][data-invalid]) {
       outline-style: solid;
       outline-color: CanvasText;
     }
 
-    &:has(input:focus),
+    &:has(input:focus, [data-editor-text]:focus),
     &:is(textarea):focus,
     &:is(button):focus-visible,
     &[data-popup-open] {
@@ -120,7 +120,7 @@
 
     &[data-disabled],
     &:disabled,
-    &:has(input:disabled:not(:where([data-field-addon] *))) {
+    &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
       border-color: GrayText;
       outline-style: none;
     }
