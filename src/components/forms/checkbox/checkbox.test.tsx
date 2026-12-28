@@ -397,6 +397,22 @@ describe('Checkbox', () => {
       expect(data().get('news')).toBe('on');
     });
 
+    it('sends what a controlled one shows when onReset changes it', async () => {
+      function Restored() {
+        const [checked, setChecked] = useState(true);
+        return (
+          <form data-testid="form" onReset={() => setChecked(true)}>
+            <Checkbox label="News" name="news" checked={checked} onCheckedChange={setChecked} />
+          </form>
+        );
+      }
+      render(<Restored />);
+      await userEvent.click(box());
+      await reset();
+      expect(box()).toBeChecked();
+      expect(data().get('news')).toBe('on');
+    });
+
     it('stays when the reset is cancelled', async () => {
       render(
         <form data-testid="form" onReset={(event) => event.preventDefault()}>
