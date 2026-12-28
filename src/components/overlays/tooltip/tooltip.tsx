@@ -207,13 +207,22 @@ export function Tooltip({
             className={cn(
               'flex min-h-8.5 max-w-64 items-center rounded-[17px] px-3.5 py-2 text-label-sm',
               'shadow-float-label motion-pop in-data-anchor-hidden:opacity-0',
+              // Another `variant` on an open bubble cross-fades like the rest.
+              '[transition-property:opacity,transform,background-color,color]',
+              'motion-reduce:[transition-property:opacity,background-color,color]',
               // Forced colours drop the fill and the shadow.
               'forced-colors:border',
               variants[variant].popup,
               className,
             )}
           >
-            <BaseTooltip.Arrow className={cn(arrowStyles.sm, variants[variant].arrow)}>
+            <BaseTooltip.Arrow
+              className={cn(
+                arrowStyles.sm,
+                'transition-colors duration-quick ease-enter',
+                variants[variant].arrow,
+              )}
+            >
               <ArrowShape size="sm" />
             </BaseTooltip.Arrow>
             <span ref={labelRef} className="relative block min-w-0 overflow-clip">

@@ -215,6 +215,35 @@ test('fades away with a trigger scrolled out of view, and back', async ({ page }
   await scrollTo(0, '1');
 });
 
+test('cross-fades to another style', async ({ page }) => {
+  await openStory(page, playground);
+  await hoverOpen(page);
+  // Every colour the bubble and its arrow take on the way.
+  const watch = await page.evaluateHandle(() => {
+    const state = { popup: new Set<string>(), arrow: new Set<string>(), done: false };
+    const tick = () => {
+      const popup = document.querySelector('[role=tooltip]')!;
+      state.popup.add(getComputedStyle(popup).backgroundColor);
+      state.arrow.add(getComputedStyle(popup.querySelector(':scope > [data-side]')!).color);
+      if (!state.done) requestAnimationFrame(tick);
+    };
+    tick();
+    return state;
+  });
+  await page.evaluate((storyId) => {
+    const { __STORYBOOK_ADDONS_CHANNEL__: channel } = window as unknown as {
+      __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: unknown) => void };
+    };
+    channel.emit('updateStoryArgs', { storyId, updatedArgs: { variant: 'accent' } });
+  }, playground);
+  await page.waitForTimeout(600);
+  const steps = await watch.evaluate((state) => {
+    state.done = true;
+    return [state.popup.size, state.arrow.size];
+  });
+  for (const size of steps) expect(size, 'colours on the way').toBeGreaterThan(3);
+});
+
 test('hands over to a neighbour of its group smoothly', async ({ page }) => {
   await openStory(page, motion);
   await hoverOpen(page);
