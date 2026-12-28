@@ -204,8 +204,11 @@ export function DockedDrawerItem({
                 // text would lie bare on the page beside the rail.
                 'not-hover:not-focus-visible:duration-(--lurt-duration-base)',
                 !disabled && [
-                  'hover:z-10 hover:not-focus-visible:shadow-float-label',
-                  'data-dismissed:not-focus-visible:shadow-none!',
+                  // The focus ring over either shadow. Not with
+                  // not-focus-visible:, which Storybook's pseudo states widen
+                  // to match a focused item as well.
+                  'hover:z-10 hover:shadow-float-label hover:focus-visible:shadow-focus-accent',
+                  'data-dismissed:shadow-none! data-dismissed:focus-visible:shadow-focus-accent!',
                 ],
               ]
             : 'w-full',

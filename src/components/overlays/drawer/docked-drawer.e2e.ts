@@ -188,7 +188,12 @@ test.describe('keyboard and pointer', () => {
     await page.keyboard.press('Escape');
     await expect.poll(() => width(page, item(2))).toBeCloseTo(44, 0);
     await expect(projects(page)).toBeFocused();
+    // The ring itself, 4px out: the screenshots alone can differ by other things.
+    await expect(projects(page)).toHaveCSS('box-shadow', /0px 0px 0px 4px/);
     await expectFocusVisible(projects(page));
+    // Also with the pointer on it.
+    await projects(page).hover();
+    await expect(projects(page)).toHaveCSS('box-shadow', /0px 0px 0px 4px/);
   });
 
   test('treats a link item like a button', async ({ page }) => {
