@@ -807,3 +807,30 @@ test('gives the columns of a row to its cells, the last fraction whole', async (
     expect(laid.fraction).toBeCloseTo(160 + 72, 1);
   }
 });
+
+const firstBodyRow = '[role=table] > div:last-child [role=row]';
+
+test('goes to compact rows and back without a jump', async ({ page }) => {
+  await openStory(page, 'data-table--compact');
+  const row = page.locator(firstBodyRow).first();
+  await expect(row).toHaveCSS('height', '48px');
+  const recording = await recordMotion(page, {
+    targets: { row: firstBodyRow },
+    action: () => click(page, 'Compact rows'),
+  });
+  await expectSmooth(recording);
+  await expect(row).toHaveCSS('height', '68px');
+});
+
+test.describe('compact rows with reduced motion', () => {
+  test.use(emulate.reducedMotion);
+
+  test('take their height at once', async ({ page }) => {
+    await openStory(page, 'data-table--compact');
+    const row = page.locator(firstBodyRow).first();
+    await expect(row).toHaveCSS('height', '48px');
+    await expect(row).not.toHaveCSS('transition-property', /min-height/);
+    await button(page, 'Compact rows').click();
+    await expect(row).toHaveCSS('height', '68px');
+  });
+});

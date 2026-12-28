@@ -27,6 +27,7 @@ import { useListMotion } from '../internal/list-motion';
 import {
   TableContext,
   TableSectionContext,
+  type TableDensity,
   type TableSort,
   type TableStatus,
   type TableVariant,
@@ -38,6 +39,12 @@ import { useControlledState } from './use-controlled-state';
 export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
   /** Rows are tiles, or plain with lines and no card around them. @default 'tiled' */
   variant?: TableVariant;
+  /**
+   * How high the body rows are at least. `'compact'` is for long lists, such as
+   * issues: 48px instead of 68px for tiles, 40px instead of 48px for plain rows.
+   * @default 'default'
+   */
+  density?: TableDensity;
   /**
    * The column widths, as CSS `grid-template-columns`: `'300px 160px 1fr'`.
    * Equal columns without it. Use lengths and fractions, not `auto`: every row
@@ -66,6 +73,7 @@ export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
  */
 export function Table({
   variant = 'tiled',
+  density = 'default',
   columns,
   sort: sortProp,
   defaultSort = null,
@@ -105,6 +113,7 @@ export function Table({
     <TableContext.Provider
       value={{
         variant,
+        density,
         columns,
         sort,
         setSort,
