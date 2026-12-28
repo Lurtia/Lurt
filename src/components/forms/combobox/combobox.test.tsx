@@ -784,3 +784,22 @@ describe('Combobox', () => {
     unmount();
   });
 });
+
+describe('Combobox turned off for a while', () => {
+  it('comes back when it is turned on again', async () => {
+    const view = (disabled: boolean) => (
+      <Combobox
+        label="Fruit"
+        options={[{ value: 'a', label: 'Apple' }]}
+        defaultValue={['a']}
+        disabled={disabled}
+      />
+    );
+    const { rerender } = render(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(screen.getByRole('combobox')).toBeDisabled());
+    rerender(view(false));
+    await waitFor(() => expect(screen.getByRole('combobox')).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Remove Apple' })).toBeEnabled();
+  });
+});

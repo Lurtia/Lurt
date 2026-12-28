@@ -595,7 +595,8 @@ export function Combobox<Multiple extends boolean | undefined = true>({
       className={cn('min-w-0', className)}
       helper={helper}
       error={error}
-      disabled={disabled}
+      // Its own only: what is read back from the input would keep it off for good.
+      disabled={disabledProp}
     >
       {label ? (
         <Field.Label
