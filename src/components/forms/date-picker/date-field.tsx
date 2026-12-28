@@ -1,0 +1,319 @@
+'use client';
+
+import { Field } from '@base-ui/react/field';
+import { Input } from '@base-ui/react/input';
+import type { Popover as BasePopover } from '@base-ui/react/popover';
+import { Calendar as CalendarIcon } from 'lucide-react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { flushSync } from 'react-dom';
+
+import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
+import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
+import { InField } from '../field/in-field';
+import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
+
+/** The props of a field that a date picker passes on to its text field. */
+export type DateFieldTextProps = Omit<
+  TextFieldProps,
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'type'
+  | 'leadingIcon'
+  | 'trailingIcon'
+  | 'children'
+  | 'min'
+  | 'max'
+  | 'ref'
+>;
+
+export interface DateFieldProps extends DateFieldTextProps {
+  inputRef: Ref<HTMLInputElement>;
+  text: string;
+  onType: (text: string) => void;
+  onCommit: () => void;
+  /** Why the text cannot be submitted, for the browser's validation. */
+  validity: string;
+  /** The error to show for what was typed. */
+  problem: string | undefined;
+  /** One entry of the form for each, under the field's `name`. */
+  submitted: string[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  triggerLabel: string;
+  dialogLabel: string;
+  popupClassName: string;
+  popup: ReactNode;
+}
+
+/**
+ * The text field of a date with the calendar in a popup: an APG date picker
+ * combobox. The field is typed into; its icon, a press on it or Arrow Down open
+ * the calendar.
+ */
+export function DateField({
+  inputRef,
+  text,
+  onType,
+  onCommit,
+  validity,
+  problem,
+  submitted,
+  open,
+  onOpenChange,
+  triggerLabel,
+  dialogLabel,
+  popupClassName,
+  popup,
+  disabled: disabledProp = false,
+  readOnly = false,
+  error,
+  onBlur,
+  onFocus,
+  onKeyDown,
+  ...props
+}: DateFieldProps) {
+  const field = useContext(InField);
+  const disabled = disabledProp || (field?.disabled ?? false);
+  const locked = disabled || readOnly;
+  const shown = open && !locked;
+
+  const input = useRef<HTMLInputElement | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const popupId = useId();
+  /** Whether focus is in the calendar, or on its way there, and so kept in it. */
+  const [entered, setEntered] = useState(true);
+  /**
+   * Whether a finger was the last to press. Base UI does not say for a popup
+   * that a day or a button of its content closes.
+   */
+  const finger = useRef(false);
+
+  const setInput = useCallback(
+    (element: HTMLInputElement | null) => {
+      input.current = element;
+      if (typeof inputRef === 'function') inputRef(element);
+      else if (inputRef) inputRef.current = element;
+    },
+    [inputRef],
+  );
+
+  const control = () => input.current?.closest<HTMLElement>('[data-field-control]') ?? null;
+  const dayInFocus = () =>
+    panel.current?.querySelector<HTMLElement>("[data-state='current'] [tabindex='0']") ?? null;
+
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(validity);
+  }, [validity]);
+
+  // A press anywhere on the field opens the calendar.
+  const press = useRef({ shown, locked, onOpenChange });
+  useLayoutEffect(() => {
+    press.current = { shown, locked, onOpenChange };
+  });
+  useEffect(() => {
+    const box = control();
+    if (!box) return;
+    let touch = false;
+    let pressed = false;
+    const ours = (event: Event) => !trigger.current?.contains(event.target as Node);
+    const onPointerDown = (event: PointerEvent) => {
+      touch = event.pointerType === 'touch';
+      // Not the click that a label sends on to its input.
+      pressed = event.button === 0 && ours(event);
+    };
+    const onMouseDown = (event: MouseEvent) => {
+      // A first tap opens the calendar alone: the keyboard of a phone would cover
+      // it. A second one goes to the input.
+      if (!touch || !ours(event) || press.current.shown || press.current.locked) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!pressed || !ours(event)) return;
+      pressed = false;
+      if (press.current.shown || press.current.locked) return;
+      setEntered(touch);
+      press.current.onOpenChange(true);
+    };
+    box.addEventListener('pointerdown', onPointerDown);
+    box.addEventListener('mousedown', onMouseDown);
+    box.addEventListener('click', onClick);
+    return () => {
+      box.removeEventListener('pointerdown', onPointerDown);
+      box.removeEventListener('mousedown', onMouseDown);
+      box.removeEventListener('click', onClick);
+    };
+  }, []);
+
+  const handleOpenChange = (next: boolean, details: BasePopover.Root.ChangeEventDetails) => {
+    if (!next && (details.reason === 'outside-press' || details.reason === 'focus-out')) {
+      const to =
+        details.reason === 'focus-out'
+          ? (details.event as FocusEvent).relatedTarget
+          : details.event.target;
+      // The field is part of it.
+      if (to instanceof Node && control()?.contains(to)) {
+        details.cancel();
+        return;
+      }
+    }
+    if (next) setEntered(true);
+    onOpenChange(next);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event as Parameters<NonNullable<typeof onKeyDown>>[0]);
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        if (locked) return;
+        setEntered(true);
+        if (shown) dayInFocus()?.focus();
+        else onOpenChange(true);
+        return;
+      case 'ArrowUp':
+        if (!shown || !event.altKey) return;
+        event.preventDefault();
+        onOpenChange(false);
+        return;
+      case 'Enter':
+        // Before the browser submits the form.
+        flushSync(onCommit);
+        if (!shown) return;
+        event.preventDefault();
+        onOpenChange(false);
+        return;
+      case 'Escape':
+        if (!shown) return;
+        event.preventDefault();
+        // A dialog around the field stays open.
+        event.stopPropagation();
+        onOpenChange(false);
+        return;
+      case 'Tab':
+        // Before focus moves on: what Base UI puts round an open trigger would
+        // catch it.
+        if (shown) flushSync(() => onOpenChange(false));
+    }
+  };
+
+  return (
+    <Popover open={shown} onOpenChange={handleOpenChange} modal={entered ? 'trap-focus' : false}>
+      <TextFieldBase
+        autoComplete="off"
+        {...props}
+        ref={setInput}
+        type="text"
+        value={text}
+        onValueChange={onType}
+        disabled={disabledProp}
+        readOnly={readOnly}
+        error={error ?? problem}
+        aria-invalid={problem ? true : props['aria-invalid']}
+        role="combobox"
+        aria-haspopup="dialog"
+        aria-expanded={shown}
+        aria-controls={shown ? popupId : undefined}
+        aria-autocomplete="none"
+        onKeyDown={handleKeyDown}
+        onFocus={(event) => {
+          onFocus?.(event);
+          setEntered(false);
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          onCommit();
+        }}
+        leadingIcon={
+          <PopoverTrigger
+            ref={trigger}
+            // The input is the one Tab stop, and Arrow Down opens from it.
+            tabIndex={-1}
+            disabled={locked}
+            aria-label={triggerLabel}
+            className={cn(
+              'grid cursor-pointer place-items-center rounded-full disabled:cursor-not-allowed',
+              ...rowFocusRing,
+            )}
+          >
+            <CalendarIcon />
+          </PopoverTrigger>
+        }
+        renderInput={(inputProps) => (
+          <Input
+            {...inputProps}
+            // The text is not what is submitted: that is beside it, under the
+            // name Base UI gives, which may be that of a Field.
+            render={(given) => {
+              const { name, ...rest } = given as InputHTMLAttributes<HTMLInputElement>;
+              return (
+                <>
+                  <input {...rest} />
+                  {name
+                    ? submitted.map((entry, index) => (
+                        <input
+                          key={index}
+                          type="hidden"
+                          name={name}
+                          form={rest.form}
+                          disabled={rest.disabled}
+                          value={entry}
+                        />
+                      ))
+                    : null}
+                </>
+              );
+            }}
+          />
+        )}
+      />
+      <PopoverContent
+        ref={panel}
+        id={popupId}
+        aria-label={dialogLabel}
+        placement="bottom"
+        arrow={false}
+        anchor={control}
+        className={popupClassName}
+        initialFocus={() => (entered ? (dayInFocus() ?? true) : false)}
+        finalFocus={(closedBy) => {
+          // Focus that is in the field already, or gone elsewhere, stays there.
+          const active = input.current?.ownerDocument.activeElement;
+          const lost = !active || active === input.current?.ownerDocument.body;
+          if (!lost && !panel.current?.contains(active)) return false;
+          // Not into the input after a tap: that would bring up the keyboard.
+          return closedBy === 'touch' || finger.current ? trigger.current : input.current;
+        }}
+        onFocus={() => setEntered(true)}
+        onPointerDownCapture={(event) => {
+          finger.current = event.pointerType === 'touch';
+        }}
+        onKeyDownCapture={() => {
+          finger.current = false;
+        }}
+      >
+        {/* What is in the popup is no control of a Field around the picker, and
+            must not take its name, its value or its state from it. */}
+        <InField.Provider value={null}>
+          <Field.Root className="contents">{popup}</Field.Root>
+        </InField.Provider>
+      </PopoverContent>
+    </Popover>
+  );
+}
