@@ -57,6 +57,7 @@ export function Card({
     ref,
     props: mergeProps<'div'>(
       {
+        ...({ 'data-slot': 'card' } as object),
         // A button is only as wide as its content; a card fills its place.
         className: cn(
           cardVariants({ variant, interactive }),
