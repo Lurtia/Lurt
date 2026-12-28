@@ -5,7 +5,6 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
   type ComponentProps,
   type ReactNode,
   type Ref,
@@ -111,8 +110,7 @@ export function TimePicker({
 }: TimePickerProps) {
   const [value, setValue, setOwn] = useControlled(controlled, defaultValue, onValueChange);
   const minutes = toMinutes(value);
-  const [initial] = useState(defaultValue);
-  const resetRef = useFormReset(inputRef, () => setOwn(initial));
+  const resetRef = useFormReset(inputRef, () => setOwn(defaultValue));
   const input = useRef<HTMLInputElement | null>(null);
   const panel = useRef<HTMLDivElement | null>(null);
   const labelId = useId();

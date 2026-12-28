@@ -1,5 +1,5 @@
 import { DirectionProvider } from '@base-ui/react/direction-provider';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -654,5 +654,18 @@ describe('TimePicker picked on its panel', () => {
     );
     await pick();
     expect(await screen.findByText('Too early.')).toBeInTheDocument();
+  });
+
+  it('resets to the default it has by then', async () => {
+    const view = (value: string) => (
+      <form>
+        <TimePicker type="slots" slots={['09:00', '10:00']} name="time" defaultValue={value} />
+      </form>
+    );
+    const { rerender } = render(view('09:00'));
+    rerender(view('10:00'));
+    const form = document.querySelector('form')!;
+    act(() => form.reset());
+    await waitFor(() => expect(new FormData(form).get('time')).toBe('10:00'));
   });
 });

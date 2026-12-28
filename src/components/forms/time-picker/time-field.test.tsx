@@ -470,4 +470,16 @@ describe('TimeField after a change that was not typed', () => {
     await pick();
     await waitFor(() => expect(screen.queryByText('Taken.')).not.toBeInTheDocument());
   });
+
+  it('resets to the default it has by then', async () => {
+    const view = (value: string) => (
+      <form>
+        <TimeField label="Start" name="time" defaultValue={value} />
+      </form>
+    );
+    const { rerender } = render(view('09:00'));
+    rerender(view('10:00'));
+    act(() => document.querySelector('form')!.reset());
+    await waitFor(() => expect(submitted()).toEqual(['10:00']));
+  });
 });

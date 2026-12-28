@@ -152,9 +152,8 @@ export function TimeField({
     { control: input },
   );
 
-  const [initial] = useState(defaultValue);
   const hidden = useFormReset(entry, () => {
-    setOwn(initial);
+    setOwn(defaultValue);
     setDraft(null);
   });
 
