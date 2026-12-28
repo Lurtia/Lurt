@@ -71,6 +71,23 @@ test('the tooltip opens, glides along and closes smoothly', async ({ page }) => 
   );
 });
 
+test('a tooltip shown from the start opens in its place', async ({ page }) => {
+  await page.addInitScript(() => {
+    const glides: string[] = [];
+    Object.assign(window, { glides });
+    document.addEventListener('transitionrun', (event) => {
+      const element = event.target as Element;
+      if (event.propertyName === 'translate' && element.matches('.chart-tip')) {
+        glides.push(element.textContent ?? '');
+      }
+    });
+  });
+  await openStory(page, 'data-barchart--variants');
+  await page.locator(tooltip).first().waitFor();
+  await settle(page);
+  expect(await page.evaluate(() => (window as unknown as { glides: string[] }).glides)).toEqual([]);
+});
+
 test('is one Tab stop, and the arrows read the categories', async ({ page }) => {
   await playground(page);
   const plot = chart(page);

@@ -53,7 +53,7 @@ export function ChartTooltip({
   useLayoutEffect(() => {
     const element = positioner.current;
     const wasOpen = open.current;
-    open.current = Boolean(point);
+    open.current = false;
     if (!element || !plot || !point) return;
     const surface = element.firstElementChild as HTMLElement | null;
     // The content on its way in, at its own size: the box around it still eases.
@@ -65,6 +65,7 @@ export function ChartTooltip({
     const pixels = (value: string) => parseFloat(value) || 0;
     const width = content.offsetWidth + pixels(style.paddingLeft) + pixels(style.paddingRight);
     const height = content.offsetHeight + pixels(style.paddingTop) + pixels(style.paddingBottom);
+    open.current = true;
     const { x, y } = place(point, width, height, plot);
     const rtl = getComputedStyle(plot).direction === 'rtl';
     const left = rtl ? plot.clientWidth - x - width : x;
