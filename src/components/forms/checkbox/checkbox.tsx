@@ -4,7 +4,7 @@ import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { useState } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { Choice, type ChoiceTextProps } from '../choice/choice';
+import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
 import { checkboxBox, CheckboxMark, checkboxSizes, type CheckboxSize } from './checkbox-box';
 import { useFormReset } from './use-form-reset';
 
@@ -48,12 +48,7 @@ export function Checkbox({
       {(aria) => (
         <BaseCheckbox.Root
           {...props}
-          aria-labelledby={props['aria-labelledby'] ?? aria['aria-labelledby']}
-          // The description stays when the caller adds its own, an error say.
-          aria-describedby={
-            [aria['aria-describedby'], props['aria-describedby']].filter(Boolean).join(' ') ||
-            undefined
-          }
+          {...choiceAria(aria, props)}
           checked={checked ?? uncontrolled}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);

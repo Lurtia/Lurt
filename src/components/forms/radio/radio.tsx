@@ -3,7 +3,7 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 
 import { cn } from '../../../lib/cn';
-import { Choice, type ChoiceTextProps } from '../choice/choice';
+import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
 
 /** 16px or 20px across. */
 export type RadioSize = 'sm' | 'md';
@@ -35,7 +35,8 @@ const sizes: Record<RadioSize, { control: string; dot: string }> = {
 
 /**
  * `ref`, `style`, `data-*`, `aria-*` and handlers go on the control. `id` goes on
- * the native input behind it, so that `<label htmlFor>` works.
+ * the native input behind it, so that `<label htmlFor>` works. An
+ * `aria-describedby` of your own is added to the description.
  */
 export interface RadioProps<Value = string>
   extends Omit<BaseRadio.Root.Props<Value>, 'className' | 'children'>, ChoiceTextProps {
@@ -56,7 +57,11 @@ export function Radio<Value = string>({
   return (
     <Choice className={className} label={label} description={description}>
       {(aria) => (
-        <BaseRadio.Root {...aria} {...props} className={cn(circle, sizes[size].control)}>
+        <BaseRadio.Root
+          {...props}
+          {...choiceAria(aria, props)}
+          className={cn(circle, sizes[size].control)}
+        >
           <BaseRadio.Indicator className={cn(dot, sizes[size].dot)} />
         </BaseRadio.Root>
       )}

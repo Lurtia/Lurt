@@ -4,7 +4,7 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { useState } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { Choice, type ChoiceTextProps } from '../choice/choice';
+import { Choice, choiceAria, type ChoiceTextProps } from '../choice/choice';
 import { useFormReset } from './use-form-reset';
 
 /** The Figma sizes: a 16, 20 or 24px high track. */
@@ -79,12 +79,6 @@ export interface SwitchProps
   id?: string;
 }
 
-/** Both lists of ids as one attribute, or none: an empty one would hide Base UI's. */
-function describe(...ids: (string | undefined)[]) {
-  const all = ids.filter(Boolean).join(' ');
-  return all ? { 'aria-describedby': all } : {};
-}
-
 /** Turns a setting on or off at once. */
 export function Switch({
   className,
@@ -95,7 +89,6 @@ export function Switch({
   defaultChecked = false,
   onCheckedChange,
   inputRef,
-  'aria-describedby': describedBy,
   ...props
 }: SwitchProps) {
   const [own, setOwn] = useState(defaultChecked);
@@ -108,10 +101,8 @@ export function Switch({
     <Choice className={className} label={label} description={description}>
       {(aria) => (
         <BaseSwitch.Root
-          {...aria}
           {...props}
-          // Yours is read after the description, not instead of it.
-          {...describe(aria['aria-describedby'], describedBy)}
+          {...choiceAria(aria, props)}
           checked={checked ?? own}
           onCheckedChange={(next, details) => {
             onCheckedChange?.(next, details);

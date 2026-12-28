@@ -21,6 +21,22 @@ describe('Radio', () => {
     expect(radio).toBeChecked();
   });
 
+  it('reads a description of yours after its own, not instead of it', () => {
+    render(
+      <>
+        <RadioGroup aria-label="Plan">
+          <Radio value="pro" label="Pro" description="Unlimited projects." aria-describedby="hint" />
+          <Radio value="free" label="Free" description="One project." aria-describedby={undefined} />
+        </RadioGroup>
+        <p id="hint">Billed yearly.</p>
+      </>,
+    );
+    expect(screen.getByRole('radio', { name: 'Pro' })).toHaveAccessibleDescription(
+      'Unlimited projects. Billed yearly.',
+    );
+    expect(screen.getByRole('radio', { name: 'Free' })).toHaveAccessibleDescription('One project.');
+  });
+
   it.each([
     ['sm', 'size-4'],
     ['md', 'size-5'],

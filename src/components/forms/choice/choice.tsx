@@ -11,10 +11,25 @@ export interface ChoiceTextProps {
   description?: ReactNode;
 }
 
-/** What names and describes the control. Props of the control's own win. */
+/** What names and describes the control. */
 export interface ChoiceAria {
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
+}
+
+/**
+ * The names and descriptions for the control. A name of the caller's own replaces
+ * the label; a description, an error say, is read after the description, not
+ * instead of it. Spread after the control's own props. An attribute with nothing
+ * in it is left out, so that it does not hide one of Base UI's.
+ */
+export function choiceAria(aria: ChoiceAria, own: ChoiceAria): ChoiceAria {
+  const labelledBy = own['aria-labelledby'] ?? aria['aria-labelledby'];
+  const describedBy = [aria['aria-describedby'], own['aria-describedby']].filter(Boolean).join(' ');
+  return {
+    ...(labelledBy && { 'aria-labelledby': labelledBy }),
+    ...(describedBy && { 'aria-describedby': describedBy }),
+  };
 }
 
 const present = (node: ReactNode) =>
