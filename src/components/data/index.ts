@@ -7,5 +7,6 @@ export * from './collapsible';
 export * from './divider';
 export * from './keyboard-key';
 export * from './scroll-area';
+export * from './sortable-list';
 export * from './table';
 export * from './tag';

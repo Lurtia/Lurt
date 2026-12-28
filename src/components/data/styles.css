@@ -339,3 +339,31 @@
     }
   }
 }
+
+/* A row of a SortableList: how it lifts and settles, and how the others make
+   room. The one under a pointer follows it as it is. */
+@utility sortable-item {
+  transition:
+    background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+    box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+    border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+
+  [data-sorting] > &:not([data-lifted]),
+  [data-sorting='keyboard'] > & {
+    transition:
+      background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+      box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+      border-radius var(--lurt-duration-quick) var(--lurt-ease-standard),
+      translate var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sorting] > &:not([data-lifted]),
+    [data-sorting='keyboard'] > & {
+      transition:
+        background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+        box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+        border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+    }
+  }
+}
