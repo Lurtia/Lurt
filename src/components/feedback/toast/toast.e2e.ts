@@ -287,6 +287,57 @@ test('closes the front toast, not the dialog, with Escape right after F6', async
   await expect(save).toBeFocused();
 });
 
+for (const position of ['bottom-right', 'top-right'] as const) {
+  test(`keeps the stack inside a short window: ${position}`, async ({ page }) => {
+    await open(page, 'motion', { args: { position, timeout: 0 } });
+    // Room for two toasts, not three.
+    await page.setViewportSize({ width: 1280, height: 200 });
+    await add(page, 2);
+    const press = (name: string) => button(page, name).dispatchEvent('click');
+    const hidden = async (n: number) => {
+      await expect(toast(page, n)).toHaveCSS('opacity', '0');
+      await expect(toast(page, n)).toHaveAttribute('inert', '');
+    };
+
+    for (const name of ['Add', 'Close newest']) {
+      await expectSmooth(
+        await recordMotion(page, { targets: targets(1, 2, 3), action: () => press(name) }),
+        { ignore: ['missing'] },
+      );
+      if (name === 'Add') await hidden(1);
+    }
+    await expect(toast(page, 1)).toHaveCSS('opacity', '1');
+
+    await press('Add');
+    await settle(page);
+    await hidden(1);
+    for (const n of [2, 4]) {
+      const box = (await toast(page, n).boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(200);
+    }
+    // Closing them all does not flash the one that was waiting.
+    await expectSmooth(
+      await recordMotion(page, { targets: targets(1, 2, 4), action: () => press('Close all') }),
+    );
+    await expect(page.locator('[data-tone][role="dialog"]')).toHaveCount(0);
+
+    await add(page, 3);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.getByRole('dialog')).toHaveCount(3);
+  });
+}
+
+test('moves focus on to a toast that there was no room for', async ({ page }) => {
+  await open(page, 'motion');
+  await page.setViewportSize({ width: 1280, height: 120 });
+  await add(page, 2);
+  await toast(page, 2).focus();
+  await page.keyboard.press('Escape');
+  await expect(toast(page, 1)).toHaveCSS('opacity', '1');
+  await expect(toast(page, 1)).toBeFocused();
+});
+
 test.describe('swipe', () => {
   const drag = async (page: Page, dx: number, dy: number) => {
     const box = (await toast(page, 1).boundingBox())!;
