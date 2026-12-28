@@ -247,6 +247,72 @@ function ShowButton({ label, options }: { label: string; options: ToastOptions[]
   );
 }
 
+function ActionControls() {
+  const toast = useToastManager();
+  const [last, setLast] = useState('Nothing pressed yet');
+  const [id, setId] = useState<string>();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        size="md"
+        onClick={() =>
+          setId(
+            toast.add({
+              title: 'Issue deleted',
+              description: 'LUR-12 was moved to the bin.',
+              actionProps: { children: 'Undo', onClick: () => setLast('Undone') },
+            }),
+          )
+        }
+      >
+        Delete
+      </Button>
+      <Button
+        size="md"
+        variant="secondary"
+        onClick={() =>
+          setId(
+            toast.add({
+              type: 'success',
+              title: 'Issue created',
+              actionProps: { children: 'Open', onClick: () => setLast('Opened') },
+            }),
+          )
+        }
+      >
+        Create
+      </Button>
+      <Button
+        size="md"
+        variant="secondary"
+        onClick={() => id && toast.update(id, { actionProps: { children: 'View changes' } })}
+      >
+        Rename action
+      </Button>
+      <Button
+        size="md"
+        variant="secondary"
+        onClick={() => id && toast.update(id, { actionProps: undefined })}
+      >
+        Remove action
+      </Button>
+      <span className="text-body-sm text-text-muted">{last}</span>
+    </div>
+  );
+}
+
+/** A button on the toast, to take something back or to open what was made. */
+export const WithAction: Story = {
+  args: { timeout: 0 },
+  render: (args) => (
+    <ToastProvider {...args}>
+      <div className="h-96">
+        <ActionControls />
+      </div>
+    </ToastProvider>
+  ),
+};
+
 /** Long lines and a word with nowhere to break wrap inside the card. */
 export const LongContent: Story = {
   args: { timeout: 0 },

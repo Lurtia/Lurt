@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -16,6 +17,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
+import { buttonVariants } from '../../forms/button/button-variants';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { Crossfade } from '../shared/crossfade';
 import { dismissStyles } from '../shared/dismiss-styles';
@@ -36,13 +38,11 @@ export interface ToastData {
   close?: boolean;
 }
 
-// Base UI's manager, without `actionProps`: a toast has no action button, so
-// one given to it would be silently left out.
 type BaseManager<Data extends object> = ReturnType<typeof Toast.createToastManager<Data>>;
-type NoAction<Options> = Options extends object ? Omit<Options, 'actionProps'> : Options;
-type AddOptions<Data extends object> = NoAction<Parameters<BaseManager<Data>['add']>[0]>;
-type UpdateOptions<Data extends object> = NoAction<
-  Exclude<Parameters<BaseManager<Data>['update']>[1], (...args: never[]) => unknown>
+type AddOptions<Data extends object> = Parameters<BaseManager<Data>['add']>[0];
+type UpdateOptions<Data extends object> = Exclude<
+  Parameters<BaseManager<Data>['update']>[1],
+  (...args: never[]) => unknown
 >;
 type Previous<Data extends object> = ReturnType<
   typeof Toast.useToastManager<Data>
@@ -168,6 +168,12 @@ const frontOfFocusedViewport = [
   'forced-colors:in-focus-visible:before:outline-[Highlight]',
 ];
 
+/**
+ * The button of a toast that offers an action. It is as high as `Button`'s `xs`,
+ * and takes no height of its own in the row.
+ */
+const action = cn(buttonVariants({ variant: 'ghost', size: 'xs' }), '-my-1 font-semibold');
+
 function ToastList({
   top,
   swipeSides,
@@ -278,6 +284,36 @@ function ToastList({
         <Toast.Content className={cn(toastRow, 'motion-toast-content')}>
           <ToastBody
             tone={tone}
+            action={
+              <Presence present={has(toast.actionProps?.children)}>
+                <span
+                  // One on its way out leaves the row at once, and stays where it was.
+                  style={
+                    {
+                      '--toast-action-end':
+                        toast.data?.close === false ? '0.875rem' : '2.625rem',
+                    } as CSSProperties
+                  }
+                  className={cn(
+                    'flex max-w-[45%] shrink-0 motion-fade',
+                    '[&[inert]]:absolute [&[inert]]:end-(--toast-action-end)',
+                  )}
+                >
+                  <Toast.Action
+                    className={action}
+                    // After the toast's own `onClick`, which keeps it open with
+                    // `event.preventDefault()`.
+                    onClick={(event) => {
+                      if (!event.defaultPrevented) close(toast.id);
+                    }}
+                  >
+                    <Crossfade swapKey={textKey(toast.actionProps?.children, toast.updateKey)}>
+                      {toast.actionProps?.children}
+                    </Crossfade>
+                  </Toast.Action>
+                </span>
+              </Presence>
+            }
             close={
               <Presence present={toast.data?.close !== false}>
                 {/* 32px to aim at, 16px in the layout, as drawn. The text takes or
@@ -339,6 +375,19 @@ function ToastList({
  *
  * `type` is the Figma tone: `success`, `warning`, `danger` (or `error`), `info`,
  * `loading`, and neutral when left out. `data: { close: false }` drops the X.
+ *
+ * `actionProps` adds a button, such as "Undo" or "Open": its `children` is the
+ * label. Pressing it runs its `onClick` and closes the toast, unless that calls
+ * `event.preventDefault()`. Give such a toast a longer `timeout`, or `0`, so
+ * that there is time to reach it, and offer the action somewhere else as well.
+ *
+ *     toast.add({
+ *       title: 'Issue deleted',
+ *       timeout: 10000,
+ *       actionProps: { children: 'Undo', onClick: restore },
+ *     })
+ *
+ * An update keeps the action until it is given `actionProps: undefined`.
  *
  * A toast is announced politely; with `priority: 'high'` it interrupts. It never
  * takes focus: F6 moves focus to the stack, Escape closes the focused toast (the
