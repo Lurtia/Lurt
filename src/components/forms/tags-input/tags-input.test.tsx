@@ -831,6 +831,67 @@ describe('TagsInput in a Form', () => {
     await waitFor(() => expect(screen.queryByText('Pick one.')).not.toBeInTheDocument());
   });
 
+  describe('after the server refused the tags', () => {
+    function Server({ inField, onSubmit }: { inField: boolean; onSubmit: () => void }) {
+      const [errors, setErrors] = useState<Record<string, string>>({});
+      const [sends, setSends] = useState(0);
+      const tagsInput = <TagsInput defaultValue={['a', 'b']} suggestions={['zed']} />;
+      return (
+        <LurtForm
+          errors={errors}
+          onFormSubmit={() => {
+            onSubmit();
+            if (!sends) setErrors({ topics: 'Not those.' });
+            setSends(sends + 1);
+          }}
+        >
+          {inField ? (
+            <Field label="Topics" name="topics">
+              {tagsInput}
+            </Field>
+          ) : (
+            <TagsInput
+              label="Topics"
+              name="topics"
+              defaultValue={['a', 'b']}
+              suggestions={['zed']}
+            />
+          )}
+          <button type="submit">Save</button>
+        </LurtForm>
+      );
+    }
+
+    it.each([
+      ['on its own, after the X', false, 'x'],
+      ['on its own, after Backspace', false, 'backspace'],
+      ['on its own, after a suggestion', false, 'suggestion'],
+      ['in a Field, after the X', true, 'x'],
+      ['in a Field, after a suggestion', true, 'suggestion'],
+    ])('takes them again once they change: %s', async (_, inField, how) => {
+      const onSubmit = vi.fn();
+      const user = userEvent.setup();
+      render(<Server inField={inField} onSubmit={onSubmit} />);
+      await user.click(save());
+      expect(await screen.findByText('Not those.')).toBeInTheDocument();
+      // A label of a list that is closed names the input all the same.
+      const combobox = screen.getByRole('combobox', { name: 'Topics' });
+
+      if (how === 'x') await user.click(x('b'));
+      if (how === 'backspace') await user.type(combobox, '{Backspace}{Backspace}');
+      if (how === 'suggestion') {
+        await user.click(combobox);
+        await user.click(await screen.findByRole('option', { name: 'zed' }));
+      }
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(screen.queryByText('Not those.')).not.toBeInTheDocument());
+      expect(combobox).not.toHaveAttribute('aria-invalid');
+      await user.click(save());
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('is not satisfied, when required, by text that is not a tag', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const user = userEvent.setup();

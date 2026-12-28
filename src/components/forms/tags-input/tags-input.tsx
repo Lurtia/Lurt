@@ -151,6 +151,22 @@ const nameless = ({ name, ...props }: ComponentProps<'input'>) => (
   <input {...props} data-name={name} />
 );
 
+/**
+ * Base UI drops what a `Form` said of a name once the value of its control
+ * changes, and to it that is the text in the input. This stands for the tags: a
+ * control of the same name, disabled, so it is neither sent nor judged.
+ */
+const Drops = ({ name, tags }: { name: string; tags: string }) => (
+  <Field.Root name={name} disabled render={<span hidden />}>
+    {/* Without `autoFocus`, which means nothing here and does not survive hydration. */}
+    <Field.Control
+      value={tags}
+      onValueChange={() => {}}
+      render={({ autoFocus, ...props }) => <span {...props} />}
+    />
+  </Field.Root>
+);
+
 const tagButtons = (control: HTMLElement) => [
   ...control.querySelectorAll<HTMLButtonElement>(
     ':scope > [data-tag-value]:not([data-leaving]) button',
@@ -674,6 +690,7 @@ export function TagsInput({
           {tags.join(', ')}
         </span>
       ) : null}
+      {fieldName ? <Drops name={fieldName} tags={listed} /> : null}
       <span role="status" data-tags-announcement="" className="sr-only">
         {announcement}
       </span>
