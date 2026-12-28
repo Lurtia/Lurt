@@ -113,7 +113,8 @@ export function Sidebar({
           // Forced colours drop the shadow, which is all that bounds the sidebar.
           'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
           // The rail's hover pills reach over the page.
-          collapsed ? 'z-dropdown w-17' : 'w-66',
+          // The rail is the 44px of an item and the padding on both sides of it.
+          collapsed ? 'z-dropdown w-[calc(--spacing(11)+var(--lurt-gap,--spacing(2))*2)]' : 'w-66',
           className,
         )}
       />
@@ -332,7 +333,7 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         // would be there before they have grown.
         'has-[[data-sidebar-section]:not([data-moving])_li:not([data-moving])~li:not([data-moving])]:min-h-22',
         // Set by useSidebarIndicator. The padding is room for the focus ring.
-        'data-scrolls:-mx-3 data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-3 data-scrolls:py-1',
+        'data-scrolls:-mx-surface data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-surface data-scrolls:py-1',
         'data-scrolls:overflow-x-hidden data-scrolls:overflow-y-auto',
         'data-scrolls:[scrollbar-width:none] data-scrolls:[&::-webkit-scrollbar]:hidden',
         // A scroller clips sideways too, so in the rail it is made wide enough
