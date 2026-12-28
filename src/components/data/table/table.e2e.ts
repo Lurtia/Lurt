@@ -30,6 +30,12 @@ const member = (page: Page, id: string) => page.locator(`[data-member=${id}]`);
 const click = (page: Page, name: string) => button(page, name).click({ force: true });
 const search = (page: Page, value: string) => page.getByRole('textbox').fill(value, { force: true });
 
+/** The layer on show is marked, so that what is recorded is the one that replaces it. */
+async function next(page: Page, box: string) {
+  await page.locator(`${box} > div > *`).evaluate((layer) => layer.setAttribute('data-old', ''));
+  return `${box} > div > :not([data-old])`;
+}
+
 const members = (page: Page, options?: Parameters<typeof openStory>[2]) =>
   openStory(page, 'data-table--members', options);
 
@@ -206,14 +212,9 @@ test.describe('motion', () => {
   });
 
   test('cross-fades the count in the bar and the summary under the table', async ({ page }) => {
-    // The layer on show is marked, so that what is recorded is the one that replaces it.
-    const next = async (box: string) => {
-      await page.locator(`${box} > div > *`).evaluate((layer) => layer.setAttribute('data-old', ''));
-      return `${box} > div > :not([data-old])`;
-    };
-    const count = await next('[aria-hidden=true]:has(> div > div)');
+    const count = await next(page, '[aria-hidden=true]:has(> div > div)');
     await smooth(page, { count }, () => checkbox(page, 'Select all rows').click());
-    const summary = await next('[role=status]:has(> div)');
+    const summary = await next(page, '[role=status]:has(> div)');
     await smooth(page, { summary }, () => search(page, 'a k'));
     await expect(page.locator(summary)).toHaveText('Showing 1 of 24 members');
   });
@@ -287,6 +288,103 @@ test.describe('motion of stacked rows', () => {
     await smooth(page, stacked, () => search(page, ''));
     await smooth(page, { card: body.card }, () => search(page, 'zzz'));
     await smooth(page, { card: body.card }, () => search(page, ''));
+  });
+});
+
+test.describe('what changes under a table', () => {
+  test.beforeEach(({ page }) => openStory(page, 'data-table--changes'));
+
+  const parts = {
+    header: '[role=columnheader]:not([data-table-check])',
+    cell: '[role=cell]:not([data-table-check])',
+    check: '[data-table-check] > div',
+    footer: 'nav',
+    card: '.shadow-soft-4',
+  };
+  const place = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().x);
+  const name = (page: Page) => page.getByRole('cell', { name: /Anna Kowalska/ }).last();
+  // Only what is on the page from the start to the end.
+  const column = { header: parts.header, cell: parts.cell };
+
+  test('opens and closes the check column', async ({ page }) => {
+    const before = await place(name(page));
+    await smooth(page, column, () => click(page, 'Select'));
+    await expect(checkbox(page, 'Select Anna Kowalska')).toBeVisible();
+    expect(await place(name(page))).toBe(before + 56);
+    await smooth(page, column, () => click(page, 'Done'));
+    await expect(page.locator('[data-table-check]')).toHaveCount(0);
+    expect(await place(name(page))).toBe(before);
+    // And halfway back again.
+    await turns(page, column, async () => {
+      await click(page, 'Select');
+      await page.waitForTimeout(250);
+      await click(page, 'Done');
+      await page.waitForTimeout(150);
+      await click(page, 'Select');
+    });
+  });
+
+  test('fades its checkboxes, which take no focus on the way out', async ({ page }) => {
+    await smooth(page, { check: parts.check }, () => click(page, 'Select'));
+    await checkbox(page, 'Select Anna Kowalska').focus();
+    await button(page, 'Done').evaluate((element: HTMLElement) => element.click());
+    // The focus has moved on to what follows, never to the page.
+    await expect(button(page, 'Page 1')).toBeFocused();
+    await expect(page.locator('[data-table-check]')).toHaveCount(0);
+  });
+
+  test('makes room for a summary that was not there', async ({ page }) => {
+    await smooth(page, { footer: parts.footer, card: parts.card }, () => click(page, 'Load'));
+    await expect(page.getByRole('status').filter({ hasText: 'of 24 members' })).toHaveCount(1);
+  });
+
+  test('cross-fades a summary made of elements', async ({ page }) => {
+    await click(page, 'Load');
+    await settle(page);
+    const summary = await next(page, '[role=status]:has(> div)');
+    await smooth(page, { summary }, () => click(page, 'Load'));
+    await expect(page.locator(summary)).toHaveText('Showing 3 of 25 members');
+  });
+
+  test('fades a new description of the empty state, and eases the tile', async ({ page }) => {
+    await click(page, 'Search');
+    await settle(page);
+    await smooth(page, { card: parts.card }, () => click(page, 'Search'));
+    await expect(
+      page.getByRole('status').filter({ hasText: 'No members found. Nobody is called "zz".' }),
+    ).toHaveCount(1);
+    await expect(button(page, 'Clear search')).toBeVisible();
+  });
+
+  test('has an accessible check column, summary and empty state', async ({ page }) => {
+    for (const step of ['Select', 'Load', 'Search', 'Search']) {
+      await button(page, step).click();
+      await settle(page);
+      await expectNoAxeViolations(page);
+    }
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('only fades', async ({ page }) => {
+      const still: AnalyzeOptions = { reducedMotion: true };
+      await smooth(page, { check: parts.check }, () => click(page, 'Select'), still);
+      await smooth(page, { check: parts.check }, () => click(page, 'Done'), still);
+      await smooth(page, { footer: parts.footer }, () => click(page, 'Load'), still);
+    });
+  });
+});
+
+test.describe('the check column of stacked rows', () => {
+  test('is at rest where it was: the checkbox, its gap, the person', async ({ page }) => {
+    await openStory(page, 'data-table--narrow');
+    const box = (await checkbox(page, 'Select Anna Kowalska').boundingBox())!;
+    const person = (await page.getByText('Anna Kowalska', { exact: true }).boundingBox())!;
+    // The checkbox, 12px, the 40px avatar and 12px.
+    expect(person.x - box.x).toBe(20 + 12 + 40 + 12);
+    await checkbox(page, 'Select Anna Kowalska').focus();
+    await expectFocusVisible(checkbox(page, 'Select Anna Kowalska'));
   });
 });
 
