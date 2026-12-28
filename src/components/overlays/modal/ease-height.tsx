@@ -3,23 +3,12 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+import { changesHeight } from '../changes-height';
 import { animateChildren, onlyGhostsLeft } from './child-motion';
 
 const removesElements = (records: MutationRecord[]) =>
   !onlyGhostsLeft(records) &&
   records.some((record) => Array.from(record.removedNodes).some((node) => node instanceof Element));
-
-/** Whether an animation or a transition in `scope` is changing a height. */
-const changesHeight = (scope: Element) =>
-  (scope.getAnimations?.({ subtree: true }) ?? []).some((animation) => {
-    const effect = animation.effect as KeyframeEffect | null;
-    return (
-      animation.playState !== 'finished' &&
-      // A loop goes nowhere.
-      effect?.getComputedTiming().endTime !== Infinity &&
-      (effect?.getKeyframes().some((frame) => 'height' in frame) ?? false)
-    );
-  });
 
 /**
  * Eases to the new height when something is added to or removed from its

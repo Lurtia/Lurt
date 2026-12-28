@@ -14,6 +14,7 @@ export function FoldRow({
   name,
   present,
   appear = false,
+  instant = false,
   onExit,
   ghost,
   className,
@@ -24,6 +25,8 @@ export function FoldRow({
   present: boolean;
   /** Also unfold when already present on the first render. */
   appear?: boolean;
+  /** Leaves without folding, as a row that is out of sight does. */
+  instant?: boolean;
   /** Runs once the row has left. */
   onExit?: (() => void) | undefined;
   ghost: ReactNode;
@@ -37,7 +40,7 @@ export function FoldRow({
     if (left) onExit?.();
   }, [left, onExit]);
 
-  if (!mounted) return null;
+  if (!mounted || (instant && !present)) return null;
 
   return (
     <div

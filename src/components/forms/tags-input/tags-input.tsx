@@ -7,7 +7,6 @@ import {
   useCallback,
   useContext,
   useId,
-  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -16,24 +15,30 @@ import {
   type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
-  type MouseEvent,
   type ReactNode,
   type Ref,
 } from 'react';
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
-import { useListEntries } from '../../data/internal/list-motion';
 import { Tag } from '../../data/tag/tag';
-import { useWrapMotion } from '../../data/tag/use-wrap-motion';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
-import { FormTags, InField } from '../field/in-field';
+import { InField } from '../field/in-field';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { Suggestions } from './suggestions';
+import {
+  handleTagKeys,
+  pressTagRow,
+  stepToTags,
+  TagRowField,
+  TagRowItems,
+  useTagAnnouncement,
+  useTagRow,
+} from './tag-row';
 import { useInputState } from './use-input-state';
-import { useWrapped } from './use-wrapped';
 
 /**
  * Besides these, takes every prop of an `<input>` and of Base UI's `Input`; they
@@ -168,12 +173,6 @@ const Drops = ({ name, tags }: { name: string; tags: string }) => (
   </Field.Root>
 );
 
-const tagButtons = (control: HTMLElement) => [
-  ...control.querySelectorAll<HTMLButtonElement>(
-    ':scope > [data-tag-value]:not([data-leaving]) button',
-  ),
-];
-
 /**
  * A field that turns what you type into removable tags, on Enter or a separator.
  * It is a pill on one line and grows, with a smaller radius, as the tags wrap.
@@ -239,7 +238,7 @@ export function TagsInput({
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   /** Why the last tag was refused, until the text changes. */
   const [refusal, setRefusal] = useState<ReactNode>(null);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, request] = useTagAnnouncement(tags, addedMessage, removedMessage);
 
   const control = useRef<HTMLDivElement>(null);
   const field = useContext(InField);
@@ -253,35 +252,15 @@ export function TagsInput({
 
   // The input holds what is being typed. The tags are what a Field validates and
   // a Form reads, and a refusal is for the Field to show.
-  const fieldValue = field?.value;
-  useInsertionEffect(() => {
-    if (!fieldValue) return;
-    fieldValue.current = tags;
-    return () => {
-      fieldValue.current = undefined;
-    };
-  }, [fieldValue, tags]);
-  // Base UI judges a field as its text changes, which tags can do without.
+  useFieldValue(tags, () => (disabled ? undefined : fieldName), { control: input });
+  // For `Drops`: what the input holds says nothing of the tags.
   const listed = JSON.stringify(tags);
-  const seen = useRef(listed);
-  useLayoutEffect(() => {
-    if (seen.current === listed) return;
-    seen.current = listed;
-    field?.changed(input.current?.getAttribute('aria-invalid') === 'true');
-  });
   const report = field?.report;
   useLayoutEffect(() => {
     if (!report) return;
     report({ name, error: refusal });
     return () => report({});
   }, [report, name, refusal]);
-  const formTags = useContext(FormTags);
-  const submits = disabled ? undefined : fieldName;
-  useLayoutEffect(() => {
-    if (!formTags || !submits) return;
-    formTags.set(id, { name: submits, tags });
-    return () => void formTags.delete(id);
-  }, [formTags, id, submits, tags]);
 
   // `required` is the browser's and looks at the input only: with text in it but
   // no tag, that has to be said. With suggestions a `Form` judges the hidden
@@ -310,11 +289,6 @@ export function TagsInput({
     [resetRef],
   );
 
-  // What the user last asked for: it is announced when it happens, which a
-  // parent may do later, or never.
-  const requested = useRef<string | null>(null);
-  const previousTags = useRef(tags);
-
   const setText = (next: string) => {
     if (next === text) return;
     setOwnText(next);
@@ -322,7 +296,7 @@ export function TagsInput({
   };
 
   const setTags = (next: string[]) => {
-    requested.current = JSON.stringify(next);
+    request(next);
     setOwnValue(next);
     onValueChange?.(next);
   };
@@ -404,29 +378,7 @@ export function TagsInput({
       );
     });
   }, [tags, size, readOnly, disabled, removeLabel]);
-  const { entries, remove: forget } = useListEntries(elements);
-
-  // Before the motion, so that it sees the layout the row ends up with.
-  useWrapped(control);
-  const measure = useWrapMotion(control, (key, gone) => {
-    if (gone) forget(key);
-  });
-
-  useLayoutEffect(() => {
-    // One Tab stop: the arrows reach the tags from the input.
-    for (const button of tagButtons(control.current!)) button.tabIndex = -1;
-
-    const before = previousTags.current;
-    previousTags.current = tags;
-    if (requested.current !== JSON.stringify(tags)) return;
-    requested.current = null;
-    const came = tags.filter((tag) => !before.includes(tag));
-    const went = before.filter((tag) => !tags.includes(tag));
-    if (came.length) setAnnouncement(addedMessage(came));
-    else if (went.length) setAnnouncement(removedMessage(went));
-  });
-
-  const rtl = () => getComputedStyle(control.current!).direction === 'rtl';
+  const { entries, measure } = useTagRow(control, elements);
 
   const highlighted = useRef<string | undefined>(undefined);
   const { contains } = Autocomplete.useFilter();
@@ -458,35 +410,7 @@ export function TagsInput({
       // Held down, it stops at the text: it does not eat through the tags.
       const last = tags.at(-1);
       if (last !== undefined && !event.repeat) remove(last);
-    } else if (event.key === (rtl() ? 'ArrowRight' : 'ArrowLeft') && !event.shiftKey) {
-      // Some types, such as email, have no caret to ask about.
-      const atStart = field.value === '' || (field.selectionStart === 0 && !field.selectionEnd);
-      const button = tagButtons(control.current!).at(-1);
-      if (!atStart || !button) return;
-      event.preventDefault();
-      button.focus();
-    }
-  };
-
-  /** Keys on the X of a tag. */
-  const handleTagKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    const buttons = tagButtons(event.currentTarget);
-    const index = buttons.indexOf(event.target as HTMLButtonElement);
-    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    const [back, forward] = rtl() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-    let next: HTMLElement | null | undefined;
-    if (event.key === back) next = buttons[index - 1];
-    else if (event.key === forward) next = buttons[index + 1] ?? input.current;
-    else if (event.key === 'Home') next = buttons[0];
-    else if (event.key === 'End' || event.key === 'Escape') next = input.current;
-    else if (event.key === 'Backspace' || event.key === 'Delete') {
-      const item = buttons[index]!.closest<HTMLElement>('[data-slot="tag"]')!;
-      if (!event.repeat) remove(item.dataset.value!);
-    } else return;
-    event.preventDefault();
-    // Escape stops here: a dialog around the field stays open.
-    event.stopPropagation();
-    next?.focus();
+    } else stepToTags(event, control.current!);
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -510,15 +434,6 @@ export function TagsInput({
     // Base UI leaves a controlled menu open when Tab takes focus away.
     if (open) changeOpen(false);
     if (addOnBlur && !control.current!.contains(event.relatedTarget)) commit();
-  };
-
-  /** A press on the padding or a tag belongs to the input, and focus stays there. */
-  const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    const target = event.target as Element;
-    if (event.button !== 0 || !event.currentTarget.contains(target)) return;
-    if (target === input.current) return;
-    event.preventDefault();
-    if (!target.closest('button')) input.current?.focus();
   };
 
   const fieldProps = {
@@ -569,54 +484,28 @@ export function TagsInput({
         'overflow-clip has-[button:focus-visible]:overflow-visible',
         'has-[input:disabled]:cursor-not-allowed',
       )}
-      onMouseDown={handleMouseDown}
-      onKeyDown={handleTagKeys}
+      onMouseDown={(event) => pressTagRow(event, input.current)}
+      onKeyDown={(event) => handleTagKeys(event, input.current, remove)}
     >
       <BeforeUpdate take={measure} />
-      {entries.map((entry) => (
-        <div
-          key={entry.key}
-          data-tag-item=""
-          data-tag-key={entry.key}
-          data-tag-value=""
-          data-leaving={entry.exiting ? '' : undefined}
-          data-exiting={entry.exiting ? '' : undefined}
-          aria-hidden={entry.exiting || undefined}
-          className="flex max-w-full min-w-0"
-        >
-          {entry.element}
-        </div>
-      ))}
-      <div
+      <TagRowItems entries={entries} />
+      <TagRowField
         key="input"
-        data-tag-item=""
-        data-tag-key="input"
-        data-tags-field=""
+        sizer={text}
+        sizerClassName={tags.length > 0 ? 'px-0.5' : undefined}
         className={cn(
-          'grid max-w-full min-w-1 flex-auto grid-cols-[minmax(0,1fr)] overflow-clip',
           inputHeights[size],
           // After tags, the caret may stand in the end padding: a full line
           // does not grow for an input with nothing in it.
           tags.length === 0 ? emptyIndent[size] : '-me-1.5',
         )}
       >
-        {/* As wide as the text, so that the input moves to a new line when it must. */}
-        <span
-          aria-hidden
-          data-tags-sizer=""
-          className={cn(
-            'invisible col-start-1 row-start-1 w-max overflow-hidden whitespace-pre',
-            tags.length > 0 && 'px-0.5',
-          )}
-        >
-          {text}
-        </span>
         {suggestions ? (
           <Autocomplete.Input {...fieldProps} />
         ) : (
           <Input {...fieldProps} value={text} onValueChange={handleText} />
         )}
-      </div>
+      </TagRowField>
       <LoadingLine
         key="loading"
         loading={busy.loading}
