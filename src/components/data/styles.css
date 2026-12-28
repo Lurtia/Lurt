@@ -1,0 +1,144 @@
+/* CSS owned by the data group. Utilities first; put only keyframes and
+   selectors Tailwind cannot express here. */
+
+/* How far the muted text of a table row has stepped towards the text colour. */
+@property --table-row-contrast {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* The check column of a table as it opens and closes, and how much of its
+   checkboxes shows. Registered, so that they can be transitioned and every row
+   follows. */
+@property --table-check-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --table-check-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+[data-slot='table'] {
+  --table-text-muted: var(--lurt-text-muted);
+
+  transition:
+    --table-check-width var(--lurt-duration-base) var(--lurt-ease-standard),
+    --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+}
+
+/* Nothing changes size: the column is there at once, and is gone only after its
+   checkboxes have faded. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='table'] {
+    transition:
+      --table-check-width 0s,
+      --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  [data-slot='table']:not([data-selecting]) {
+    transition:
+      --table-check-width 0s linear var(--lurt-duration-base),
+      --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+}
+
+/* On a selected row under the pointer, muted text on row-selected-hover is
+   4.33:1 in light and 4.05:1 in dark. A fifth of the way to text passes. */
+@utility table-row-contrast {
+  &[data-selected]:not([data-disabled]) {
+    --lurt-text-muted: color-mix(
+      in srgb,
+      var(--table-text-muted),
+      var(--lurt-text) var(--table-row-contrast)
+    );
+
+    @media (hover: hover) {
+      &:hover {
+        --table-row-contrast: 20%;
+      }
+    }
+  }
+}
+
+/* A ghost button on the selection bar: the accent on row-selected is 3.64:1 in
+   dark, its hover shade 5.3:1. In light the accent already passes. */
+@utility table-bar-contrast {
+  & .text-accent:not([data-disabled]) {
+    color: light-dark(var(--lurt-accent), var(--lurt-accent-hover));
+  }
+}
+
+/* A badge: motion-state, plus the padding, which is 1px wider with an outline. */
+@utility motion-badge {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, filter, translate, scale, rotate, transform, padding;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow, filter;
+  }
+}
+
+/* A tile in a segmented list (table row, accordion item). motion-state, plus the
+   corners: they depend on the position, so sorting and removing change them. */
+@utility motion-tile {
+  transition-property:
+    color, background-color, border-radius, box-shadow, opacity, --table-row-contrast;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+}
+
+/* The title of a plain accordion item: motion-tile, plus the margin and height
+   it gives up or takes back as its item becomes the first or last one, or stops
+   being it. */
+@utility motion-tile-edge {
+  transition-property:
+    color, background-color, border-radius, box-shadow, opacity, margin, min-height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, border-radius, box-shadow, opacity;
+  }
+}
+
+/* A plain accordion item and the line under it, which fades with the 1px that
+   holds it as the item becomes the last one or stops being it. */
+@utility motion-divider {
+  transition: padding-bottom var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  &::after {
+    transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &::after {
+      transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+  }
+}
+
+/* A key cap: motion-state, except that `pressed`, which :active does not see,
+   goes down like a press and comes up like any other state. */
+@utility motion-key {
+  @apply motion-state;
+
+  &[data-pressed] {
+    transition-duration: var(--lurt-duration-instant);
+  }
+}

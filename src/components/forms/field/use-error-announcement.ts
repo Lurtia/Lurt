@@ -1,0 +1,82 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+import { withoutCounts } from './without-counts';
+
+// A region of its own, outside the field: one that arrives with the message
+// would not be read, and it goes in the closest dialog, because a modal hides
+// the rest of the page.
+function announce(message: string, from: Element) {
+  const region = from.ownerDocument.createElement('div');
+  region.setAttribute('role', 'status');
+  region.className = 'sr-only';
+  const dialog = from.closest('dialog, [role="dialog"], [role="alertdialog"]');
+  (dialog ?? from.ownerDocument.body).append(region);
+  // A region that arrives with its text already in it is not announced.
+  setTimeout(() => (region.textContent = message), 100);
+  setTimeout(() => region.remove(), 5000);
+}
+
+/**
+ * Announces an error message once when it appears or changes, after the label of
+ * its field, but not one that is there from the start. Attach the returned ref
+ * to what holds the messages, and `data-field-error` to each error message.
+ */
+export function useErrorAnnouncement() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const messages = ref.current;
+    const field = messages?.closest('[data-field]');
+    if (!messages || !field) return;
+
+    // A message on its way out has been replaced or taken back, and so has the
+    // inert text still fading behind a changed one.
+    const read = () => {
+      const message = messages
+        .querySelector('[data-field-error]:not([data-ending-style], [data-leaving])')
+        ?.cloneNode(true) as Element | undefined;
+      message?.querySelectorAll('[inert]').forEach((old) => old.remove());
+      return message?.textContent ?? '';
+    };
+    let shown = read();
+
+    let focused = 0;
+    const onFocus = () => (focused = Date.now());
+    field.addEventListener('focusin', onFocus);
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new MutationObserver(() => {
+      const next = read();
+      // Only a count changed: it is the same message.
+      if (withoutCounts(next) === withoutCounts(shown)) return;
+      shown = next;
+      clearTimeout(timer);
+      if (!next) return;
+      timer = setTimeout(() => {
+        // Focus that has just arrived, as on a failed submit, reads the message
+        // with the field.
+        const active = field.ownerDocument.activeElement;
+        if (field.contains(active) && Date.now() - focused < 500) return;
+        // A select's label is not a <label>.
+        const name = field.querySelector('label, [data-field-label]')?.textContent;
+        announce(name ? `${name}: ${next}` : next, field);
+      }, 100);
+    });
+    observer.observe(messages, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributeFilter: ['data-ending-style', 'data-leaving'],
+    });
+
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      field.removeEventListener('focusin', onFocus);
+    };
+  }, []);
+
+  return ref;
+}

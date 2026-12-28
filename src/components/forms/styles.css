@@ -1,0 +1,254 @@
+/* CSS owned by the forms group. Utilities first; put only keyframes and
+   selectors Tailwind cannot express here. */
+
+/* The border of a text field, textarea and select trigger (09, 10). The 2px
+   focus and error border is an outline drawn over the 1px one, so it is one
+   stroke, only its colour changes and nothing shifts. A nested rule list,
+   because the order decides: hover < error < focus and open < disabled. Pair it
+   with motion-state. */
+@utility field-border {
+  border: 1px solid var(--lurt-line-input);
+  background-color: var(--lurt-surface);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+
+  &:hover {
+    border-color: var(--lurt-text-muted);
+  }
+
+  &[data-invalid],
+  &:has(input[data-invalid]) {
+    border-color: var(--lurt-danger);
+    outline-color: var(--lurt-danger);
+    background-color: var(--lurt-danger-field);
+  }
+
+  /* Focus wins over error: an invalid select trigger has no caret, so the
+     border is all that shows where the keyboard is. */
+  &:has(input:focus),
+  &:is(textarea):focus,
+  &:is(button):focus-visible,
+  &[data-popup-open] {
+    border-color: var(--lurt-accent);
+    outline-color: var(--lurt-accent);
+  }
+
+  &[data-disabled],
+  &:disabled,
+  &:has(input:disabled) {
+    border-color: var(--lurt-line);
+    outline-color: transparent;
+    background-color: var(--lurt-disabled-bg);
+  }
+
+  /* Forced colours paint every outline, even a transparent one, over the border
+     that is the edge at rest: draw it only when it says something. An error is
+     a heavier edge, and focus takes the highlight colour. */
+  @media (forced-colors: active) {
+    outline-style: none;
+
+    &[data-invalid],
+    &:has(input[data-invalid]) {
+      outline-style: solid;
+      outline-color: CanvasText;
+    }
+
+    &:has(input:focus),
+    &:is(textarea):focus,
+    &:is(button):focus-visible,
+    &[data-popup-open] {
+      outline-style: solid;
+      outline-color: Highlight;
+    }
+
+    &[data-disabled],
+    &:disabled,
+    &:has(input:disabled) {
+      border-color: GrayText;
+      outline-style: none;
+    }
+  }
+}
+
+/* The colours of a text control and its placeholder, in place of motion-state.
+   Chromium and WebKit transition ::placeholder itself. Firefox transitions
+   nothing there, so it alone transitions the colour on the control for the
+   placeholder to inherit; in WebKit that would make the border jump. Colours
+   only, so reduced motion keeps it. */
+@property --lurt-placeholder-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@utility field-text-motion {
+  transition-property: color, background-color, border-color, outline-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &::placeholder {
+    color: var(--lurt-text-muted);
+    transition: color var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+
+  &:disabled::placeholder {
+    color: var(--lurt-disabled-text);
+  }
+
+  /* Firefox only, by its old name for the pseudo-element. */
+  @supports selector(::-moz-placeholder) {
+    --lurt-placeholder-color: var(--lurt-text-muted);
+    transition-property:
+      color, background-color, border-color, outline-color, --lurt-placeholder-color;
+
+    &:disabled {
+      --lurt-placeholder-color: var(--lurt-disabled-text);
+    }
+
+    &::-moz-placeholder,
+    &:disabled::-moz-placeholder {
+      color: var(--lurt-placeholder-color);
+    }
+  }
+}
+
+/* The tick and dash of a checkbox (11). checkbox-mark fades them, and
+   checkbox-stroke draws the path when it appears and takes it back when it
+   goes. */
+@utility checkbox-mark {
+  transition-property: opacity;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-enter);
+
+  &[data-inactive],
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+}
+
+@utility checkbox-stroke {
+  /* For pathLength 1: a dash as long as the path, then a longer gap. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Starts once the box has some colour to draw on, and moves at the steady
+       pace of a pen: an easing curve would jump through the short leg. */
+    transition: stroke-dashoffset var(--lurt-duration-base) var(--lurt-ease-linear)
+      var(--lurt-duration-instant);
+
+    .checkbox-mark:is([data-inactive], [data-starting-style], [data-ending-style]) & {
+      /* Just past 1, or the round cap leaves a dot. */
+      stroke-dashoffset: 1.01;
+      transition: stroke-dashoffset var(--lurt-duration-fast) var(--lurt-ease-exit);
+    }
+  }
+}
+
+/* The box of an emptying checkbox keeps its colour while the mark is taken
+   back; a white stroke on a white box cannot be seen leaving. */
+@utility checkbox-hold {
+  @media (prefers-reduced-motion: no-preference) {
+    &:has(> [data-inactive], > [data-ending-style]) {
+      transition-delay: var(--lurt-duration-instant);
+    }
+  }
+}
+
+/* The thumb of a switch (13). While the switch or its text is pressed it
+   stretches into a pill toward the other side, as on iOS, and turns round again
+   where it lands. The switch sets --switch-size, --switch-travel,
+   --switch-stretch and --switch-knob, the thumb's colour. It slides with a
+   logical inset, which follows the direction however it was set; a translate
+   would have to be told. Not motion-state: the pace must not depend on whether
+   the press landed on the thumb or beside it. */
+@utility switch-thumb {
+  --switch-grow: 0px;
+  position: relative;
+  inset-inline-start: 0px;
+  width: calc(var(--switch-size) + var(--switch-grow));
+  background-color: var(--switch-knob);
+  transition-property: inset-inline-start, width, background-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-checked] {
+    inset-inline-start: calc(var(--switch-travel) - var(--switch-grow));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .group\/choice:active &:not([data-disabled], [data-readonly]) {
+      --switch-grow: var(--switch-stretch);
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+
+  /* Without motion nothing slides: the thumb fades out at one end while a
+     second disc fades in at the other. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: var(--switch-travel);
+      width: 100%;
+      border-radius: inherit;
+      background-color: transparent;
+      transition: background-color var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+
+    &[data-checked] {
+      inset-inline-start: 0px;
+      background-color: transparent;
+
+      &::after {
+        background-color: var(--switch-knob);
+      }
+    }
+  }
+}
+
+/* A row of a select's list folding away or unfolding (10). A grid track, so a
+   wrapped label needs no measuring. Unfolding starts from @starting-style, in
+   the same frame as the rows that fold: a frame apart, the list would dip and
+   come back. Without motion the rows only fade, and the list changes size once,
+   between the fade out and the fade in. */
+@utility select-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &[data-entering] {
+    @starting-style {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
+  &[data-ending-style] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s, var(--lurt-duration-base);
+    transition-delay: var(--lurt-duration-base);
+
+    &[data-ending-style] {
+      transition-delay: var(--lurt-duration-base), 0s;
+    }
+  }
+}

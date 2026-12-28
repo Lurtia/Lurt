@@ -1,0 +1,454 @@
+/* CSS owned by the navigation group. Utilities first; put only keyframes and
+   selectors Tailwind cannot express here. These cover what the shared motion-*
+   utilities cannot: parts that change size. */
+
+/* A crumb or a part of a row that joins, leaves or folds away
+   (data-collapsed). Takes one child of any width. Set --collapse-gap to the
+   row's gap so the gap closes with it, and --collapse-bleed if the child casts a
+   shadow further than its focus ring. */
+@utility motion-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition-property: grid-template-columns, margin, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-width: 0;
+    clip-path: inset(var(--collapse-bleed, -6px));
+  }
+
+  &[data-starting-style],
+  &[data-ending-style],
+  &[data-collapsed] {
+    grid-template-columns: minmax(0, 0fr);
+    margin-inline-end: calc(-1 * var(--collapse-gap, 0px));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-collapsed] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-columns: minmax(0, 1fr);
+      margin-inline-end: 0;
+    }
+  }
+}
+
+/* A block that folds to no height (data-collapsed). Takes one child; padding
+   goes inside that child. */
+@utility motion-fold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style],
+  &[data-collapsed] {
+    grid-template-rows: minmax(0, 0fr);
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  &[data-collapsed] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
+    }
+  }
+}
+
+/* The parts of the sidebar that change size when it collapses; they may also
+   have a hover colour, which is quicker than the resize. Both sides of an end
+   offset are listed, for the two reading directions. */
+@utility motion-resize {
+  transition-property:
+    width, height, padding, gap, right, left, border-radius, color, background-color, box-shadow;
+  transition-duration:
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow;
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* A sidebar item: motion-state plus the padding that grows with its hover pill.
+   The label follows the sliding pill: the one selected turns late, as the pill
+   arrives, and the one left turns at once, so neither vanishes on the way. */
+@utility motion-rail-item {
+  transition-property: color, background-color, box-shadow, padding, max-width;
+  transition-duration:
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[aria-current] {
+    transition-duration:
+      var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
+      var(--lurt-duration-quick), var(--lurt-duration-base);
+    transition-timing-function:
+      var(--lurt-ease-exit), var(--lurt-ease-standard), var(--lurt-ease-standard),
+      var(--lurt-ease-standard), var(--lurt-ease-standard);
+  }
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+
+  /* The pill jumps, so the colour has nothing to wait for. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, box-shadow;
+
+    &[aria-current] {
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+}
+
+/* A sidebar item joining or leaving its group. It is clipped only while its
+   height changes (data-moving): at rest the rail's hover pill and its shadow
+   reach out of it. --entry-gap is the gap of the group, which closes with it. */
+@utility motion-sidebar-entry {
+  transition-property: height, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-moving] {
+    clip-path: inset(0 -100vmax);
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+    margin-bottom: calc(-1 * var(--entry-gap, 0.25rem));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: --spacing(11);
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* A child of the sidebar's nav, usually a group, joining or leaving it. Takes
+   one child. Like an item it is clipped only while it moves, and only upright:
+   the rail's hover pill reaches out sideways. */
+@utility motion-sidebar-section {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition-property: grid-template-rows, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-height: 0;
+  }
+
+  &[data-moving] > * {
+    overflow-y: clip;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    grid-template-rows: minmax(0, 0fr);
+    /* The gap of the nav, which closes with it. */
+    margin-bottom: calc(-1 * --spacing(5));
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      grid-template-rows: minmax(0, 1fr);
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* The label of a sidebar item. In the icon rail (data-collapsed) it has no
+   width, and grows and fades in while its own item is hovered or focused. */
+@utility motion-rail-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition-property: grid-template-columns, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & > * {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &[data-collapsed] {
+    grid-template-columns: minmax(0, 0fr);
+    opacity: 0;
+    transition-duration: var(--lurt-duration-fast);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  [data-rail-item]:focus-visible > &[data-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+    opacity: 1;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-enter);
+  }
+
+  @media (hover: hover) {
+    [data-rail-item]:hover > &[data-collapsed] {
+      grid-template-columns: minmax(0, 1fr);
+      opacity: 1;
+      transition-duration: var(--lurt-duration-quick);
+      transition-timing-function: var(--lurt-ease-enter);
+    }
+  }
+
+  /* No growing: the width snaps, after the fade when leaving. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, grid-template-columns;
+    transition-duration: var(--lurt-duration-quick), 0s;
+
+    &[data-collapsed] {
+      transition-duration: var(--lurt-duration-fast), 0s;
+      transition-delay: 0s, var(--lurt-duration-fast);
+    }
+
+    /* Again, or the rules of the hovered and focused item above would give the
+       width their duration. */
+    [data-rail-item]:focus-visible > &[data-collapsed],
+    [data-rail-item]:hover > &[data-collapsed] {
+      transition-duration: var(--lurt-duration-quick), 0s;
+      transition-delay: 0s;
+    }
+  }
+}
+
+/* The sliding pill of the bottom navigation: a calmer motion-indicator. Only its
+   fade is a transition; the component animates the slide, so that the pill keeps
+   up with a bar that is changing width. The duration and easing here are its
+   timing too. */
+@utility motion-bottom-pill {
+  @apply motion-indicator;
+  transition-property: opacity;
+  transition-duration: var(--lurt-duration-slow);
+}
+
+/* A destination of the bottom navigation joining or leaving (data-collapsed).
+   While its width changes (data-moving) it is clipped, and what is in it keeps
+   the width it settles on (--item-width), so no label rewraps on the way. The
+   list's gap (--item-gap) closes with it. Neither opacity nor clip-path on the
+   item itself: either would paint its tile over the sliding pill, so the tile
+   and what is in it (data-content) fade instead. data-spread is for the line,
+   with the number of destinations that stay in --items. */
+@utility motion-destination {
+  transition-property: width, margin;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & [data-content] {
+    transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  &[data-moving] {
+    flex-shrink: 0;
+    overflow: clip;
+
+    & > * {
+      min-width: var(--item-width);
+    }
+  }
+
+  &[data-collapsed] [data-content],
+  &[data-collapsed] > *::before {
+    opacity: 0;
+  }
+
+  &[data-leaving] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+
+    & [data-content] {
+      transition-duration: var(--lurt-duration-quick);
+      transition-timing-function: var(--lurt-ease-exit);
+    }
+  }
+
+  /* In the line its neighbours' margins take up the room, so it has to keep
+     their time, or for a moment there is more in the line than it holds. */
+  &[data-spread][data-leaving] {
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  &[data-still],
+  &[data-still] *,
+  &[data-still] *::before {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-collapsed] {
+      width: 0 !important;
+      margin-inline-end: calc(-1 * var(--item-gap, 0px));
+    }
+
+    /* The free space of the line, before every destination but the first:
+       what justify-content would do, but this can be transitioned. */
+    &[data-spread]:not([data-first], [data-collapsed], [data-leaving]) {
+      margin-inline-start: max(0px, (100% - var(--items) * 5rem) / (var(--items) - 1));
+    }
+  }
+
+  /* The room is made and given up at once. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* A tile of the bottom navigation: motion-indicated, and its corners turn as it
+   becomes or stops being an outer one. */
+@utility motion-bottom-tile {
+  @apply motion-indicated;
+  transition-property: color, background-color, box-shadow, border-radius;
+  transition-duration:
+    var(--indicator-duration, var(--lurt-duration-base)),
+    var(--indicator-duration, var(--lurt-duration-base)), var(--lurt-duration-quick),
+    var(--lurt-duration-base);
+}
+
+/* An item over a sliding indicator: like motion-state, but selecting it changes
+   the label's colour at the indicator's pace (--indicator-duration), so the old
+   label stays readable until the indicator has left it. Hover stays quick. */
+@utility motion-indicated {
+  transition-property: color, background-color, box-shadow;
+  transition-duration:
+    var(--indicator-duration, var(--lurt-duration-base)),
+    var(--indicator-duration, var(--lurt-duration-base)), var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (hover: hover) {
+    &:not([aria-current], [data-checked], [data-active]):hover {
+      transition-duration: var(--lurt-duration-quick);
+    }
+  }
+}
+
+/* A number that moves into or out of its pagination slot. --step-fade shortens
+   the fade of one that leaves the pager, --step-wait holds back one that joins. */
+@utility motion-step {
+  transition-property: translate, opacity;
+  transition-duration: var(--lurt-duration-base), var(--step-fade, var(--lurt-duration-base));
+  transition-delay: 0s, var(--step-wait, 0s);
+  transition-timing-function: var(--lurt-ease-standard);
+}
+
+/* The size of the pagination items, on their row. Registered, so that it can be
+   eased when a new count needs wider or narrower numbers. */
+@property --pagination-item {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 36px;
+}
+
+@property --pagination-ratio {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@utility motion-page-size {
+  transition-property: --pagination-item, --pagination-ratio;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The pill under the current page, in a size container as large as the row.
+   --pagination-at is how many items lie before it, --pagination-ratio the width
+   of an item over its height. The number is what slides, not the position: items
+   change size while others join or leave, and a transition of the position would
+   start over on every frame. The size is in cqh, as WebKit rounds a shrunk box
+   to whole pixels before it takes a percentage of it. */
+@property --pagination-at {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@utility motion-page-pill {
+  --pagination-width: calc(100cqh * var(--pagination-ratio, 1));
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: var(--pagination-width);
+  height: 100cqh;
+  translate: calc(
+    var(--pagination-direction, 1) * var(--pagination-at) * (var(--pagination-width) + 0.25rem)
+  );
+  transition-property: --pagination-at;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* A label that turns semibold when selected. The variable font animates it. */
+@utility motion-weight {
+  transition-property: font-weight;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+}

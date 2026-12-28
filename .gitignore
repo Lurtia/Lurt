@@ -2,5 +2,10 @@ node_modules/
 dist/
 storybook-static/
 coverage/
+test-results/
+playwright-report/
 .DS_Store
 *.log
+*.tgz
+.serena/
+.storybook/storybook.lock
