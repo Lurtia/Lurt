@@ -25,7 +25,7 @@ const outline = (element: Locator) =>
   });
 
 const shared = 'solid 4px 0px';
-const row = 'solid 4px 0px';
+const row = 'solid 2px 2px';
 
 /**
  * The focused element has its outline, in a colour it does not rest in. A
