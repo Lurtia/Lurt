@@ -208,6 +208,52 @@ describe('Tabs, definition of done', () => {
     expect(document.body).toHaveFocus();
   });
 
+  it('lets a removed tab and its panel leave as pictures of themselves', async () => {
+    const finish: (() => void)[] = [];
+    const animate = vi.fn(() => ({
+      finished: new Promise<void>((resolve) => finish.push(resolve)),
+      cancel: () => {},
+    }));
+    Element.prototype.animate = animate as unknown as Element['animate'];
+    const Files = ({ names }: { names: string[] }) => (
+      <Tabs value={names[0]}>
+        <TabsList aria-label="Files">
+          {names.map((name) => (
+            <Tab key={name} value={name}>
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
+        {names.map((name) => (
+          <TabsPanel key={name} value={name}>
+            {name} panel
+          </TabsPanel>
+        ))}
+      </Tabs>
+    );
+    try {
+      const { rerender } = render(<Files names={['One', 'Two']} />);
+      const gone = screen.getByRole('tab', { name: 'One' });
+      const panel = screen.getByRole('tabpanel');
+      rerender(<Files names={['Two']} />);
+
+      await waitFor(() => expect(gone).toBeInTheDocument());
+      for (const picture of [gone, panel]) {
+        expect(picture).toHaveAttribute('aria-hidden', 'true');
+        expect(picture).toHaveAttribute('data-leaving');
+        expect(picture).not.toHaveAttribute('id');
+        expect(picture).not.toHaveAttribute('role');
+      }
+      expect(screen.getAllByRole('tab', { hidden: true })).toHaveLength(1);
+
+      finish.forEach((resolve) => resolve());
+      await waitFor(() => expect(gone).not.toBeInTheDocument());
+      expect(panel).not.toBeInTheDocument();
+    } finally {
+      delete (Element.prototype as Partial<Element>).animate;
+    }
+  });
+
   it('keeps focus that was in a panel when the value changes', async () => {
     const Steps = () => {
       const [value, setValue] = useState('first');

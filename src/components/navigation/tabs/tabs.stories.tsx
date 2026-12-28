@@ -144,7 +144,7 @@ export const LongContent: Story = {
   ),
 };
 
-function ClosableTabs() {
+function ClosableTabs({ variant = 'pill' }: { variant?: TabsVariant }) {
   const [open, setOpen] = useState(['One', 'Two', 'Three']);
   const [value, setValue] = useState('Two');
   const close = (name: string) => {
@@ -152,34 +152,49 @@ function ClosableTabs() {
     setOpen(rest);
     if (value === name) setValue(rest[Math.min(open.indexOf(name), rest.length - 1)] ?? '');
   };
+  const add = () => {
+    const name = ['One', 'Two', 'Three', 'Four', 'Five'].find((other) => !open.includes(other));
+    if (!name) return;
+    setOpen([...open, name]);
+    setValue(name);
+  };
   return (
-    <Tabs variant="pill" value={value} onValueChange={(next) => setValue(String(next))}>
-      <TabsList aria-label="Files">
+    <div className="flex flex-col items-start gap-4">
+      <Tabs variant={variant} value={value} onValueChange={(next) => setValue(String(next))}>
+        <TabsList aria-label="Files">
+          {open.map((name) => (
+            <Tab
+              key={name}
+              value={name}
+              data-testid={`tab-${name}`}
+              onKeyDown={(event) => {
+                if (event.key === 'Delete') close(name);
+              }}
+            >
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
         {open.map((name) => (
-          <Tab
-            key={name}
-            value={name}
-            onKeyDown={(event) => {
-              if (event.key === 'Delete') close(name);
-            }}
-          >
-            {name}
-          </Tab>
+          <TabsPanel key={name} value={name} data-testid={`panel-${name}`}>
+            <button type="button" className="underline" onClick={() => close(name)}>
+              Close {name.toLowerCase()}
+            </button>
+          </TabsPanel>
         ))}
-      </TabsList>
-      {open.map((name) => (
-        <TabsPanel key={name} value={name}>
-          <button type="button" className="underline" onClick={() => close(name)}>
-            Close {name.toLowerCase()}
-          </button>
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+      <button type="button" className="text-label-sm underline" onClick={add}>
+        Add tab
+      </button>
+    </div>
   );
 }
 
-/** Delete on a tab, or the button in its panel, closes it. */
-export const Closable: Story = { render: () => <ClosableTabs /> };
+/** Delete on a tab, or the button in its panel, closes it. Closed tabs fold away. */
+export const Closable: Story = {
+  render: (args) => <ClosableTabs variant={args.variant ?? 'pill'} />,
+  args: { variant: 'pill' },
+};
 
 /** Tabs inside a panel keep their own selection and height. */
 export const Nested: Story = {
