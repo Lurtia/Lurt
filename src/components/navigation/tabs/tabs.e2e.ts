@@ -79,16 +79,57 @@ test.describe('motion', () => {
             }
           },
         }),
-        // Turning back is the point. WebKit records some frames under 1ms apart,
-        // which the analysis counts as 1ms, so a steady pace can look like a
-        // jump: hence the higher ratio.
-        { allowReturn: true, ignore: ['backward', 'jitter'], jumpRatio: 8 },
+        // Turning back is the point.
+        { allowReturn: true, ignore: ['backward', 'jitter'] },
       );
       await expect(page.getByRole('tabpanel')).toHaveCount(1);
       await short.click();
       await settle(page);
     }
   });
+
+  for (const variant of ['underline', 'pill'] as const) {
+    for (const reducedMotion of [false, true]) {
+      const how = reducedMotion ? 'fades, without moving,' : 'folds';
+      test(`${how} closed and added tabs: ${variant}`, async ({ page }) => {
+        await openStory(page, story('closable'), { args: { variant }, reducedMotion });
+        const part = (name: string) => `[data-testid=${name}]`;
+        const tabs = {
+          list: '[role=tablist]',
+          indicator: '[data-indicator]',
+          one: part('tab-One'),
+          two: part('tab-Two'),
+          three: part('tab-Three'),
+        };
+        const panels = { first: part('panel-One'), second: part('panel-Two') };
+        const press = (name: string) => () => page.getByRole('button', { name }).click();
+        const remove = (name: string) => () => tab(page, name).press('Delete');
+
+        for (const { action, targets, leaving } of [
+          // The selected tab in the middle, then an unselected first one.
+          { action: press('Close two'), targets: { ...tabs, ...panels }, leaving: 'two' },
+          { action: remove('One'), targets: tabs, leaving: 'one' },
+          // It is added at the end and selected. The panels are left out: a closing
+          // one takes the width of the column, which changes nothing on screen.
+          { action: press('Add tab'), targets: tabs },
+          // The selected last one.
+          { action: remove('One'), targets: tabs, leaving: 'one' },
+        ]) {
+          const recording = await recordMotion(page, { targets, action });
+          await expectSmooth(recording, { ignore: ['missing'], reducedMotion });
+          if (!leaving) continue;
+          // It is seen on its way out, not only gone.
+          const fading = recording.frames.filter((frame) => {
+            const opacity = frame.targets[leaving]?.opacity;
+            return opacity !== undefined && opacity > 0.1 && opacity < 0.9;
+          });
+          expect(fading.length).toBeGreaterThan(2);
+        }
+        await expect(page.getByRole('tab')).toHaveCount(1);
+        await expect(page.locator('[data-leaving]')).toHaveCount(0);
+      });
+    }
+  }
 
   test('keeps the list and the panels in place while the height eases', async ({ page }) => {
     await openStory(page, story('panel-heights'));
