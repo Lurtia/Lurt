@@ -147,7 +147,7 @@ describe('Spinner', () => {
   it('lets a class of the caller win', () => {
     render(<Spinner className="absolute text-on-accent" />);
     const spinner = screen.getByRole('status');
-    expect(spinner).toHaveClass('absolute', 'text-on-accent', 'motion-fade');
+    expect(spinner).toHaveClass('absolute', 'text-on-accent', 'motion-spinner');
     expect(spinner).not.toHaveClass('relative');
     expect(spinner).not.toHaveClass('text-accent');
   });
