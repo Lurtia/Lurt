@@ -7,6 +7,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -51,9 +52,10 @@ interface State {
   opener: RefObject<Element | null>;
   /**
    * Stays pending until `result` settles, and closes if it succeeds. Where a
-   * `Form` was to be sent, `sent` says whether it was: if not, the dialog stays.
+   * `Form` was to be sent, `answered` says whether it was, with nothing marked
+   * wrong since: if not, the dialog stays.
    */
-  run: (result: PromiseLike<unknown>, sent?: () => boolean) => void;
+  run: (result: PromiseLike<unknown>, answered?: () => boolean) => void;
   /** Closes once `form` is sent with nothing left to correct in it. */
   closeOnSubmit: (form: HTMLFormElement) => void;
 }
@@ -137,6 +139,16 @@ export function AlertDialog<Payload = unknown>({
     [],
   );
 
+  // Asks `answered` once what a promise set has been drawn. An update of our own
+  // goes in line behind those, which a timer alone would not.
+  const [question, setQuestion] = useState<() => void>();
+  useEffect(() => {
+    if (!question) return;
+    // Later still: a `Form` takes its `errors` in a second pass.
+    const later = setTimeout(question);
+    return () => clearTimeout(later);
+  }, [question]);
+
   const opener = useRef<Element | null>(null);
   const running = useRef(false);
   const pending = useRef(false);
@@ -153,7 +165,7 @@ export function AlertDialog<Payload = unknown>({
     clearTimeout(shows.current);
   }, [isOpen]);
 
-  const run = useCallback((result: PromiseLike<unknown>, sent?: () => boolean) => {
+  const run = useCallback((result: PromiseLike<unknown>, answered?: () => boolean) => {
     const asked = session.current;
     const current = () => session.current === asked && openNow.current;
     running.current = true;
@@ -169,12 +181,13 @@ export function AlertDialog<Payload = unknown>({
       settle();
       if (!close) return;
       setWorking(false);
-      // What was not sent still holds what was typed.
-      if (!sent || sent()) actions.current?.close();
+      // What was not sent, or came back refused, still holds what was typed.
+      if (!answered || answered()) actions.current?.close();
     };
     result.then(
-      // A promise can settle before the press that returned it has sent the form.
-      sent ? () => setTimeout(done) : done,
+      // Not at once where a form was to be sent: a promise can settle before the
+      // press that returned it has sent it.
+      answered ? () => setQuestion(() => done) : done,
       (error: unknown) => {
         const here = current();
         settle();
@@ -281,7 +294,8 @@ export interface AlertDialogContentProps extends Omit<
    * A confirm button that submits a form does not run it, nor close the dialog,
    * while something in the form is refused or fails validation. An `error` of
    * your own does not hold it back: take it back here, before the first `await`,
-   * or the `Form` will not send and the dialog stays.
+   * or the `Form` will not send and the dialog stays. It stays as well when the
+   * `Form` was sent and a field is then marked wrong, as with what a server says.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -404,7 +418,7 @@ export function AlertDialogContent({
     if (event.defaultPrevented) event.preventBaseUIHandler();
     else if (isThenable(result)) {
       event.preventBaseUIHandler();
-      state.run(result, held && (() => held.sends !== sends));
+      state.run(result, held && (() => held.sends !== sends && !complaining(form!)));
     } else if (form) {
       event.preventBaseUIHandler();
       state.closeOnSubmit(form);

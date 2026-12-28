@@ -649,14 +649,14 @@ describe('AlertDialog', () => {
   it.each([
     ['without a promise', () => undefined],
     ['with a promise', () => Promise.resolve()],
-  ])('stays open when the handler of a sent Form marks a field, %s', async (kind, result) => {
+  ])('stays open when the handler of a sent Form marks a field, %s', async (_, result) => {
     const onFormSubmit = vi.fn();
     function Taken() {
       const [error, setError] = useState('');
       return (
         <Example
           content={{
-            onConfirm: kind === 'without a promise' ? () => void result() : undefined,
+            onConfirm: result,
             confirmProps: { type: 'submit', form: 'name' },
             children: (
               <Form
@@ -719,6 +719,41 @@ describe('AlertDialog', () => {
     expect(onFormSubmit).toHaveBeenCalledOnce();
     if (onConfirm) expect(onConfirm).toHaveBeenCalledOnce();
   });
+
+  it.each(['error', 'the errors of the Form'])(
+    'stays open over what a resolved promise says was wrong, through %s',
+    async (how) => {
+      const onFormSubmit = vi.fn();
+      function Refused() {
+        const [error, setError] = useState('');
+        const [errors, setErrors] = useState<Record<string, string>>({});
+        return (
+          <Example
+            content={{
+              onConfirm: async () => {
+                await new Promise((resolve) => setTimeout(resolve, 5));
+                if (how === 'error') setError('Taken.');
+                else setErrors({ name: 'Taken.' });
+              },
+              confirmProps: { type: 'submit', form: 'name' },
+              children: (
+                <Form id="name" errors={errors} onFormSubmit={onFormSubmit}>
+                  <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
+                </Form>
+              ),
+            }}
+          />
+        );
+      }
+      render(<Refused />);
+      await open();
+      await userEvent.click(button('Continue'));
+      expect(await screen.findByText('Taken.')).toBeInTheDocument();
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      expect(onFormSubmit).toHaveBeenCalledOnce();
+      expect(dialog()).toBeInTheDocument();
+    },
+  );
 
   it('stays open, with nothing sent, when your error is taken back only later', async () => {
     const onFormSubmit = vi.fn();
