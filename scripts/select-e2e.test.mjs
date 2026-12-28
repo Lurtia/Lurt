@@ -211,5 +211,6 @@ describe('this repository', () => {
       const { specs } = selectTests([{ path: own[0] }], real);
       expect(specs).toContain(file);
     }
-  });
+    // One selection per component test over the whole tree: too slow for the default on CI.
+  }, 30_000);
 });
