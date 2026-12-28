@@ -185,7 +185,10 @@ export interface TabsPanelProps extends Omit<BaseTabs.Panel.Props, 'className'> 
   className?: string;
 }
 
-/** What a tab shows. Unmounted while closed, unless `keepMounted`. */
+/**
+ * What a tab shows. Unmounted while closed, unless `keepMounted`. The height
+ * eases from one panel to the next, and when what is in it changes.
+ */
 export function TabsPanel({ className, ...props }: TabsPanelProps) {
   return (
     <BaseTabs.Panel
@@ -201,6 +204,8 @@ export function TabsPanel({ className, ...props }: TabsPanelProps) {
         '[&[inert]]:absolute [&[inert]]:inset-x-0 [&[inert]]:top-0',
         // It never reaches past the new height, over what follows the tabs.
         '[&[inert]]:max-h-full [&[inert]]:overflow-clip',
+        // Room for focus rings while a wrapped panel changes height.
+        '[overflow-clip-margin:4px]',
         className,
       )}
     />
