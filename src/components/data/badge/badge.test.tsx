@@ -28,7 +28,7 @@ describe('Badge', () => {
         Label
       </Badge>,
     );
-    expect(badge()).toHaveClass(expected, 'motion-state');
+    expect(badge()).toHaveClass(expected, 'motion-badge');
   });
 
   it('adds and removes the dot', async () => {
