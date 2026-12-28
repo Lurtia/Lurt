@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { assignees, labels } from '../../../stories/rich-options';
 import { Tag } from '../../data/tag';
 import { Modal, ModalClose, ModalContent, ModalTrigger } from '../../overlays/modal';
 import { Button } from '../button';
@@ -156,6 +157,17 @@ export const ManyChips: Story = {
 };
 
 /** No match offers to create what was typed. */
+/** An avatar or a colour dot before each label, in the chips and before a single pick. */
+export const RichOptions: Story = {
+  render: () => (
+    <div className="flex w-80 max-w-full flex-col gap-4">
+      <Combobox label="Reviewers" options={assignees} defaultValue={['anna', 'marek']} />
+      <Combobox label="Labels" options={labels} defaultValue={['bug']} onCreate={() => {}} />
+      <Combobox label="Assignee" options={assignees} multiple={false} defaultValue="ola" />
+    </div>
+  ),
+};
+
 export const CreateAction: Story = {
   render: function CreateActionStory(args) {
     const [options, setOptions] = useState(people);
