@@ -65,12 +65,12 @@ const AlertDialogContext = createContext<State>({
   closeOnSubmit: () => {},
 });
 
-/** Whether the browser, or a `Form` as it was sent, refused something in it. */
+/**
+ * Whether a `Form`, as it was sent, marked something in it invalid. What the
+ * browser refuses itself is not sent at all, so its validity says nothing here.
+ */
 const refusing = (form: HTMLFormElement) =>
-  form.querySelector('[data-invalid]') !== null ||
-  Array.from(form.elements).some(
-    (element) => (element as HTMLInputElement).validity?.valid === false,
-  );
+  form.querySelector('[data-invalid]:not([data-disabled])') !== null;
 
 export type AlertDialogProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 

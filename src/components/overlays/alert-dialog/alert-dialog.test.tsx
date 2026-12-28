@@ -477,6 +477,29 @@ describe('AlertDialog', () => {
     expect(onFormSubmit).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['its form does not validate', { noValidate: true }, {}],
+    ['the invalid input is disabled', {}, { disabled: true }],
+  ])('closes once the form is sent, when %s', async (_, formProps, inputProps) => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <Example
+        content={{
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <form id="name" onSubmit={onSubmit} {...formProps}>
+              <input aria-label="Email" type="email" defaultValue="x" {...inputProps} />
+            </form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
   it('forwards to the popup and keeps the handlers of the caller', async () => {
     const ref = createRef<HTMLDivElement>();
     const onKeyDownCapture = vi.fn();
