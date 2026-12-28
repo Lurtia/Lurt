@@ -64,13 +64,14 @@ export function CrossFade({
   }
 
   const box = useRef<HTMLElement>(null);
-  const size = useRef({ width: 0, height: 0 });
+  const size = useRef({ width: 0, height: 0, rendered: false });
   // The width of the content on show, which it keeps while it fades out.
   const contentWidth = useRef(0);
   const measure = () => {
     const element = box.current!;
     const layer = element.querySelector<HTMLElement>(current);
-    size.current = sizeOf(element);
+    // No box at all under `display: none`; an empty box has one, of no size.
+    size.current = { ...sizeOf(element), rendered: element.getClientRects().length > 0 };
     if (layer) contentWidth.current = sizeOf(layer).width;
   };
   const measuredId = useRef(id);
@@ -79,7 +80,7 @@ export function CrossFade({
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const { width, height } = size.current;
+    const { width, height, rendered } = size.current;
     if (measuredId.current !== id) {
       measuredId.current = id;
       const layer = element.querySelector<HTMLElement>(current);
@@ -93,7 +94,6 @@ export function CrossFade({
         if (layer) layer.style.width = '';
       }
       // Nothing to ease from where it was not rendered, as in a hidden panel.
-      const rendered = width > 0 || height > 0;
       if (rendered && typeof element.animate === 'function' && !prefersReducedMotion()) {
         // Measure the new size, not one still on its way from the last change.
         for (const animation of running.current) animation.cancel();
