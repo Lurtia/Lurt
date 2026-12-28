@@ -15,3 +15,4 @@ export * from './button-group';
 export * from './tags-input';
 export * from './input-group';
 export * from './otp-input';
+export * from './number-input';
