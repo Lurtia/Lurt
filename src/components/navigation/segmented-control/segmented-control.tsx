@@ -19,6 +19,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
+import { enterSegment, leaveSegment, type GroupState } from './segment-motion';
 import { useSegmentPill } from './use-segment-pill';
 
 /** Segments are 24, 32 or 40px high. */
@@ -29,7 +30,8 @@ const SegmentedContext = createContext<{
   fullWidth: boolean;
   /** The sliding pill is there to show the selection. */
   sliding: boolean;
-}>({ size: 'md', fullWidth: false, sliding: false });
+  group: GroupState;
+}>({ size: 'md', fullWidth: false, sliding: false, group: { started: false, empty: false } });
 
 export interface SegmentedControlProps extends Omit<RadioGroup.Props<string>, 'className' | 'ref'> {
   /** The element of the track. */
@@ -73,7 +75,12 @@ export function SegmentedControl({
   const ref = useRef<HTMLDivElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!, []);
 
-  const { pillRef, measured: sliding, hidden } = useSegmentPill(ref);
+  const [group] = useState<GroupState>(() => ({ started: false, empty: false }));
+  const { pillRef, measured: sliding, hidden } = useSegmentPill(ref, group);
+  // After the segments that are there from the start have mounted.
+  useEffect(() => {
+    group.started = true;
+  }, [group]);
 
   // A first selection made after mounting fades its pill in.
   const [startedEmpty, setStartedEmpty] = useState(false);
@@ -121,7 +128,7 @@ export function SegmentedControl({
   const direction = useDirection();
 
   return (
-    <SegmentedContext.Provider value={{ size, fullWidth, sliding }}>
+    <SegmentedContext.Provider value={{ size, fullWidth, sliding, group }}>
       <RadioGroup
         data-direction={direction}
         {...props}
@@ -185,7 +192,7 @@ export interface SegmentProps extends Omit<Radio.Root.Props<string>, 'className'
 
 /** An option of a `SegmentedControl`; `value` is what selecting it sets. */
 export function Segment({ ref: forwardedRef, className, icon, children, ...props }: SegmentProps) {
-  const { size, fullWidth, sliding } = useContext(SegmentedContext);
+  const { size, fullWidth, sliding, group } = useContext(SegmentedContext);
 
   // Bare text in a flex button cannot get narrower than its longest word, so a
   // text label gets a box that can. Anything else is left as the caller built it.
@@ -194,18 +201,27 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
 
   const ref = useRef<HTMLElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current as HTMLButtonElement, []);
-  // Removed while focused: focus goes on to the group's tab stop, not the page.
+  // Joining and leaving are animated. Removed while focused, focus goes on to
+  // the group's tab stop, not the page.
+  const joined = useRef(false);
+  const copy = useRef<HTMLElement | undefined>(undefined);
   useLayoutEffect(() => {
     const element = ref.current;
+    if (!element) return;
+    // Strict Mode mounts twice: drop the copy made in between.
+    copy.current?.remove();
+    if (!joined.current && group.started) enterSegment(element, group);
+    joined.current = true;
     return () => {
-      if (!element || element !== element.ownerDocument.activeElement) return;
-      const group = element.closest('[role=radiogroup]');
+      copy.current = leaveSegment(element);
+      if (element !== element.ownerDocument.activeElement) return;
+      const radios = element.closest('[role=radiogroup]');
       setTimeout(() => {
         if (element.isConnected) return;
-        group?.querySelector<HTMLElement>('[role=radio][tabindex="0"]')?.focus();
+        radios?.querySelector<HTMLElement>('[role=radio][tabindex="0"]')?.focus();
       });
     };
-  }, []);
+  }, [group]);
 
   return (
     <Radio.Root
@@ -213,10 +229,13 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
       ref={ref}
       nativeButton
       render={<button type="button" />}
+      data-segment={String(props.value)}
       className={cn(
         'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[20px]',
         'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
+        // Clips the label while the segment grows or folds.
+        'data-moving:overflow-clip',
         // The track is a tinted fill, where surface-hover does not show.
         'before:absolute before:inset-0 before:-z-20 before:rounded-[20px] before:motion-state',
         'not-data-disabled:hover:before:bg-row-hover',

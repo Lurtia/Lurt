@@ -3,8 +3,10 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+import type { GroupState } from './segment-motion';
 
-const segments = '[role=radio]';
+/** The radios, and the copies of the ones that are on their way out. */
+const segments = '[role=radio], [data-leaving]';
 
 /** Where `element` is inside `container`; offset* ignore transforms. */
 function placeOf(element: HTMLElement, container: HTMLElement) {
@@ -35,7 +37,7 @@ interface Placed {
  * with the segment: a CSS transition of the position would start over on every
  * frame of a resize and barely move.
  */
-export function useSegmentPill(groupRef: RefObject<HTMLElement | null>) {
+export function useSegmentPill(groupRef: RefObject<HTMLElement | null>, state: GroupState) {
   const pill = useRef<HTMLSpanElement | null>(null);
   const placed = useRef<Placed | null>(null);
   // A control inside a hidden panel measures as nothing: no pill until it shows.
@@ -45,12 +47,15 @@ export function useSegmentPill(groupRef: RefObject<HTMLElement | null>) {
   const place = useCallback(() => {
     const group = groupRef.current;
     if (!group) return;
+    state.empty = !group.querySelector(segments);
     // No pill in a track nothing shows: it would measure as nothing, or keep a
     // track with no segments from hiding.
-    const gone = !group.querySelector(segments) || group.offsetWidth === 0;
+    const gone = state.empty || group.offsetWidth === 0;
     if (gone) setMeasured(false);
-    const target = group.querySelector<HTMLElement>('[data-checked]');
-    setHidden(!target);
+    const selected = group.querySelector<HTMLElement>('[data-checked]:not([data-leaving])');
+    // With nothing else selected it goes out with the segment that is leaving.
+    const target = selected ?? group.querySelector<HTMLElement>('[data-checked]');
+    setHidden(!selected);
     if (!target) {
       // It fades where it is, and comes back where it is wanted next.
       placed.current = null;
@@ -58,7 +63,7 @@ export function useSegmentPill(groupRef: RefObject<HTMLElement | null>) {
     }
     const to = placeOf(target, group);
     // A segment that is only now growing in has no width yet, and still a pill.
-    if (!gone) setMeasured(true);
+    if (selected && !gone) setMeasured(true);
 
     const element = pill.current;
     if (!element) return;
@@ -83,8 +88,9 @@ export function useSegmentPill(groupRef: RefObject<HTMLElement | null>) {
         (glide.effect as KeyframeEffect).setKeyframes([from!, box]);
       }
     }
-    placed.current = { pill: element, target, glide, from };
-  }, [groupRef]);
+    // Nothing selected: forget the spot, so that the next one is not slid to.
+    placed.current = selected ? { pill: element, target, glide, from } : null;
+  }, [groupRef, state]);
 
   const pillRef = useCallback(
     (element: HTMLSpanElement | null) => {
