@@ -147,38 +147,35 @@ test.describe('motion', () => {
     }
   });
 
-  // The recorder cannot reverse a transition it has paused in Firefox, so this
-  // one watches the real clock, with the transitions slowed down.
   test('a submenu reverses halfway from where it is', async ({ page }) => {
     await openOptions(page);
     await page.keyboard.press('s');
     await settle(page);
-    await page.addStyleTag({
-      content: ':root { --lurt-duration-quick: 600ms; --lurt-duration-fast: 400ms }',
-    });
-    const frames = await page.evaluateHandle((selector) => {
-      const seen: number[] = [];
-      const tick = () => {
-        const element = document.querySelector(selector);
-        seen.push(element ? Number(getComputedStyle(element).opacity) : 0);
-        requestAnimationFrame(tick);
-      };
-      tick();
-      return seen;
-    }, targets.submenu);
-    for (let index = 0; index < 3; index++) {
-      await page.keyboard.press('ArrowRight');
-      await page.waitForTimeout(200);
-      await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(150);
-    }
+    // Waits for the submenu to be well on its way in or out, however long the
+    // machine takes over the frames.
+    const halfway = (way: 'in' | 'out') =>
+      page.waitForFunction(
+        ([css, entering]) => {
+          const element = document.querySelector(css);
+          const opacity = element ? Number(getComputedStyle(element).opacity) : 0;
+          return entering ? opacity > 0.5 : opacity < 0.5;
+        },
+        [targets.submenu, way === 'in'] as const,
+      );
+    await smooth(
+      page,
+      async () => {
+        for (let index = 0; index < 3; index++) {
+          await page.keyboard.press('ArrowRight');
+          await halfway('in');
+          await page.keyboard.press('ArrowLeft');
+          await halfway('out');
+        }
+      },
+      reversed,
+    );
     await expect(submenu(page)).toHaveCount(0);
     await expect(item(page, 'Share')).toBeFocused();
-
-    const seen = await frames.jsonValue();
-    expect(Math.max(...seen)).toBeGreaterThan(0.5);
-    const steps = seen.slice(1).map((value, index) => Math.abs(value - seen[index]!));
-    expect(Math.max(...steps), `opacity per frame: ${seen.join(' ')}`).toBeLessThan(0.35);
   });
 
   test('checks draw in and out', async ({ page }) => {
