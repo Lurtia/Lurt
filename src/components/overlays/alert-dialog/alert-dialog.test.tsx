@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ButtonGroup } from '../../forms/button-group';
 import { Field, Form } from '../../forms/field';
+import { TagsInput } from '../../forms/tags-input';
 import { TextField } from '../../forms/text-field';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
@@ -502,6 +503,97 @@ describe('AlertDialog', () => {
     await open();
     await userEvent.click(button('Continue'));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  const held = {
+    'a tag that was refused': (
+      <TagsInput label="Invite" name="invite" defaultValue={['a']} addOnBlur={false} />
+    ),
+    'a tag that was refused inside a Field': (
+      <Field label="Invite" name="invite">
+        <TagsInput defaultValue={['a']} addOnBlur={false} />
+      </Field>
+    ),
+    'a read-only value that fails validation': (
+      <Field label="Invite" name="invite" validate={() => 'Not you.'}>
+        <TextField readOnly defaultValue="a" />
+      </Field>
+    ),
+  };
+
+  it.each(
+    Object.keys(held).flatMap((what) => [
+      [what, 'nothing', () => undefined],
+      [what, 'a promise', () => Promise.resolve()],
+    ]) as [keyof typeof held, string, () => unknown][],
+  )('does not run onConfirm on %s, returning %s', async (what, _, result) => {
+    const onConfirm = vi.fn(result);
+    render(
+      <Example
+        content={{
+          onConfirm,
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" onFormSubmit={() => {}}>
+              {held[what]}
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    if (what.startsWith('a tag')) await userEvent.type(screen.getByRole('textbox'), 'a{Enter}');
+    await userEvent.click(button('Continue'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('does not run onConfirm while what the server said stands', async () => {
+    const onConfirm = vi.fn(() => Promise.resolve());
+    const errors = { name: 'Taken.' };
+    render(
+      <Example
+        content={{
+          onConfirm,
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" errors={errors} onFormSubmit={() => {}}>
+              <TextField label="Name" name="name" defaultValue="Atlas" />
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.click(button('Continue'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('stays open after a promise while the Form still refuses to send', async () => {
+    const onConfirm = vi.fn(() => Promise.resolve());
+    const onFormSubmit = vi.fn();
+    render(
+      <Example
+        content={{
+          onConfirm,
+          confirmProps: { type: 'submit', form: 'name' },
+          children: (
+            <Form id="name" onFormSubmit={onFormSubmit}>
+              <TextField label="Name" name="name" defaultValue="Atlas" error="Taken." />
+            </Form>
+          ),
+        }}
+      />,
+    );
+    await open();
+    await userEvent.click(button('Continue'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(dialog()).toBeInTheDocument();
   });
 
   it.each([

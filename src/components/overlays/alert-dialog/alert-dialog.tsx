@@ -50,7 +50,8 @@ interface State {
   pending: RefObject<boolean>;
   opener: RefObject<Element | null>;
   /** Stays pending until `result` settles, and closes if it succeeds. */
-  run: (result: PromiseLike<unknown>) => void;
+  /** Closes on `result`, unless the `Form` that was to be sent still refuses. */
+  run: (result: PromiseLike<unknown>, form: HTMLFormElement | null) => void;
   /** Closes once `form` is sent with nothing left to correct in it. */
   closeOnSubmit: (form: HTMLFormElement) => void;
 }
@@ -73,10 +74,12 @@ const refusing = (form: HTMLFormElement) =>
   form.querySelector('[data-invalid]:not([data-disabled])') !== null;
 
 /**
- * Whether a field fails validation, as against being only marked invalid by its
- * owner, who may take that mark back in `onConfirm`.
+ * Whether a `Form` holds something `onConfirm` cannot answer for: any invalid
+ * field but one marked by its owner alone, who may take the mark back there.
  */
 const failing = (form: HTMLFormElement) =>
+  form.querySelector('[data-field][data-invalid]:not([data-disabled], [data-marked])') !== null ||
+  // A marked field may fail validation as well.
   Array.from(form.elements).some((element) => {
     const input = element as HTMLInputElement;
     return input.willValidate && !input.validity.valid && input.closest('[data-invalid]') !== null;
@@ -132,7 +135,7 @@ export function AlertDialog<Payload = unknown>({
     clearTimeout(shows.current);
   }, [isOpen]);
 
-  const run = useCallback((result: PromiseLike<unknown>) => {
+  const run = useCallback((result: PromiseLike<unknown>, form: HTMLFormElement | null) => {
     const asked = session.current;
     const current = () => session.current === asked && openNow.current;
     running.current = true;
@@ -143,14 +146,17 @@ export function AlertDialog<Payload = unknown>({
       running.current = false;
       clearTimeout(shows.current);
     };
+    const done = () => {
+      const close = current();
+      settle();
+      if (!close) return;
+      setWorking(false);
+      // What was not sent still holds what was typed.
+      if (!form || !refusing(form)) actions.current?.close();
+    };
     result.then(
-      () => {
-        const close = current();
-        settle();
-        if (!close) return;
-        setWorking(false);
-        actions.current?.close();
-      },
+      // Once what the promise set has been drawn.
+      form ? () => setTimeout(done) : done,
       (error: unknown) => {
         const here = current();
         settle();
@@ -250,8 +256,9 @@ export interface AlertDialogContentProps extends Omit<
    * stays for another try and the error is reported as uncaught. Call
    * `event.preventDefault()` to keep it open and close it yourself with `open`.
    * A confirm button that submits a form does not run it, nor close the dialog,
-   * while a value in the form fails validation. An `error` of your own does not
-   * hold it back: take it back here, or the `Form` will not send.
+   * while something in the form is refused or fails validation. An `error` of
+   * your own does not hold it back: take it back here, or the `Form` will not
+   * send and the dialog stays.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -373,7 +380,7 @@ export function AlertDialogContent({
     if (event.defaultPrevented) event.preventBaseUIHandler();
     else if (isThenable(result)) {
       event.preventBaseUIHandler();
-      state.run(result);
+      state.run(result, judge ? form : null);
     } else if (form) {
       event.preventBaseUIHandler();
       state.closeOnSubmit(form);

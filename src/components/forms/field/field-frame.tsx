@@ -61,9 +61,12 @@ export function FieldFrame({
   error,
   disabled,
   name,
+  refusal = false,
   className,
   children,
 }: Pick<FieldProps, 'helper' | 'error'> & {
+  /** The `error` is what the control itself refuses, not a mark of its owner. */
+  refusal?: boolean;
   disabled?: boolean | undefined;
   /** For a control that does not give its input a name itself. */
   name?: string | undefined;
@@ -89,6 +92,7 @@ export function FieldFrame({
   return (
     <Field.Root
       data-field=""
+      data-marked={(invalid && !refusal) || undefined}
       // Anywhere, or a word too long for the line widens the page.
       className={cn('group/field flex w-full flex-col wrap-anywhere', className)}
       disabled={disabled ?? false}

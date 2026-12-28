@@ -181,6 +181,8 @@ export function Field({
       actionsRef={actions}
       {...(validationMode && { validationMode })}
       data-field=""
+      // Invalid by its owner's word alone, which may be taken back.
+      data-marked={(!refused && (state === 'invalid' || invalid)) || undefined}
       data-layout={layout}
       disabled={disabled}
       invalid={shownState === 'invalid' || invalid}
