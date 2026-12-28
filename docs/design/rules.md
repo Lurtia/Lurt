@@ -47,6 +47,7 @@ Nothing appears, disappears or changes state abruptly.
 - Whatever animates in also animates out: tooltips, hover labels, popovers, menus, dialogs, drawers, toasts, banners, alerts, accordion panels, and items added to or removed from a list.
 - Entering and leaving is a fade, plus a small slide or scale where it helps. Drawers slide from their edge; accordion panels animate their height.
 - The indicator of tabs, segments and navigation slides to the new item. In the bottom navigation it takes `slow`.
+- A tab that is closed folds shut sideways and one that is added folds open; its panel fades. The indicator moves with them.
 - Content that replaces other content in the same spot (icon to spinner, copy to check) cross-fades. When the two differ in height, the height eases too.
 - Content that mounts inside a control does not move the layout.
 - Items in an overlapping row (an avatar group) never change size when they join or leave.
