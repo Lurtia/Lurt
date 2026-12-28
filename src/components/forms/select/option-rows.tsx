@@ -17,6 +17,10 @@ const groupLabel =
 const signature = (list: readonly Row[]) =>
   list.map((entry) => `${entry.key} ${entry.gone}`).join('\n');
 
+// Far more rows than a menu shows at once. Those past it leave at once: nobody
+// sees them go, and folding hundreds of them stalls the page for a moment.
+const inSight = 30;
+
 export function OptionRows({
   sections,
   shown,
@@ -45,6 +49,15 @@ export function OptionRows({
 
   const stays = (entry: Row) => !entry.gone && entry.option !== undefined && shown(entry.option);
 
+  // The options there were, to tell which of those leaving could not be seen.
+  const there = rows.filter(stays).map((entry) => entry.key);
+  const [last, setLast] = useState({ there, unseen: new Set<string>() });
+  if (there.join('\n') !== last.there.join('\n')) {
+    const now = new Set(there);
+    const unseen = new Set(last.there.slice(inSight).filter((key) => !now.has(key)));
+    setLast({ there, unseen });
+  }
+
   // The options without a group are not wrapped: they are told apart by their
   // own keys, so none mounts again when a group beside them comes or goes.
   return toRuns(rows).flatMap((run) => {
@@ -71,7 +84,13 @@ export function OptionRows({
         );
       }
       return (
-        <FoldRow key={entry.key} {...fold} present={stays(entry)} ghost={ghost(item)}>
+        <FoldRow
+          key={entry.key}
+          {...fold}
+          present={stays(entry)}
+          instant={last.unseen.has(entry.key)}
+          ghost={ghost(item)}
+        >
           {render(item)}
         </FoldRow>
       );
