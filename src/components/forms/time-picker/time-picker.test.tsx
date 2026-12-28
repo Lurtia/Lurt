@@ -639,3 +639,20 @@ describe('TimePicker', () => {
     expect(hour()).toHaveValue('14');
   });
 });
+
+describe('TimePicker picked on its panel', () => {
+  const pick = () => userEvent.click(screen.getByRole('radio', { name: '09:00' }));
+
+  it('is judged again by a Field that validates on blur', async () => {
+    render(
+      <Field
+        validationMode="onBlur"
+        validate={(value) => (value === '09:00' ? 'Too early.' : null)}
+      >
+        <TimePicker type="slots" slots={['09:00', '10:00']} />
+      </Field>,
+    );
+    await pick();
+    expect(await screen.findByText('Too early.')).toBeInTheDocument();
+  });
+});

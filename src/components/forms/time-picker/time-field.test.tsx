@@ -435,3 +435,39 @@ describe('TimeField in a Field and a Form', () => {
     expect(onFormSubmit.mock.lastCall![0]).toEqual({});
   });
 });
+
+describe('TimeField after a change that was not typed', () => {
+  const pick = async () => {
+    await userEvent.click(clock());
+    await userEvent.click(await screen.findByRole('radio', { name: '09:00' }));
+    await userEvent.keyboard('{Escape}');
+  };
+  const field = <TimeField type="slots" slots={['09:00', '10:00']} />;
+
+  it('is judged again by a Field that validates on blur', async () => {
+    render(
+      <Field
+        label="Start"
+        validationMode="onBlur"
+        validate={(value) => (value === '09:00' ? 'Too early.' : null)}
+      >
+        {field}
+      </Field>,
+    );
+    await pick();
+    expect(await screen.findByText('Too early.')).toBeInTheDocument();
+  });
+
+  it('drops what a Form said of it', async () => {
+    render(
+      <Form errors={{ start: 'Taken.' }}>
+        <Field label="Start" name="start">
+          {field}
+        </Field>
+      </Form>,
+    );
+    expect(screen.getByText('Taken.')).toBeInTheDocument();
+    await pick();
+    await waitFor(() => expect(screen.queryByText('Taken.')).not.toBeInTheDocument());
+  });
+});

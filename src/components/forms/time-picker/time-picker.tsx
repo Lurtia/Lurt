@@ -14,6 +14,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { FieldFrame } from '../field/field-frame';
 import { fieldLabel } from '../field/field-styles';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { defaultLabels, type TimeLabels } from './labels';
 import { fromMinutes, outOfRange, toMinutes, type TimeLimits } from './time';
@@ -121,6 +122,14 @@ export function TimePicker({
   useLayoutEffect(() => {
     input.current?.setCustomValidity(problem);
   }, [problem]);
+
+  // Its input holds the value, but a pick on the panel is no blur of it: a Field
+  // has to be told. After the validity, which it reads.
+  useFieldValue(
+    minutes === null ? '' : fromMinutes(minutes),
+    () => (input.current?.matches(':disabled') ? undefined : input.current?.name),
+    { control: input },
+  );
 
   return (
     <FieldFrame

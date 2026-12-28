@@ -146,8 +146,10 @@ export function TimeField({
   // The text is written for the reader: this is what is submitted and validated.
   const submitted = minutes === null ? '' : fromMinutes(minutes);
   const entry = useRef<HTMLInputElement>(null);
-  useFieldValue(submitted, () =>
-    entry.current?.matches(':disabled') ? undefined : entry.current?.name,
+  useFieldValue(
+    submitted,
+    () => (entry.current?.matches(':disabled') ? undefined : entry.current?.name),
+    { control: input },
   );
 
   const [initial] = useState(defaultValue);
