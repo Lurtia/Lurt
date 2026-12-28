@@ -47,6 +47,8 @@ const targets: Record<string, string> = {
   projects: '[data-testid=projects]',
   calendar: '[data-testid=calendar]',
   settings: '[data-testid=settings]',
+  library: '[data-sidebar-section]:has([data-testid=library])',
+  admin: '[data-sidebar-section]:has([data-testid=admin])',
   account: '[data-sidebar] > div:last-child',
   accountAction: '[data-sidebar] > div:last-child > .motion-item',
 };
@@ -116,7 +118,10 @@ test.describe('motion', () => {
 
   test('keeps the pill on its item while the sidebar changes size', async ({ page }) => {
     for (const dir of ['ltr', 'rtl'] as const) {
-      await openStory(page, playground, { dir, args: { defaultValue: 'Settings' } });
+      await openStory(page, playground, {
+        dir,
+        args: { defaultValue: 'Settings' },
+      });
       for (let round = 0; round < 2; round++) {
         const offsets = await pillOffsets(page, () => trigger(page).dispatchEvent('click'));
         expect(offsets.length).toBeGreaterThan(3);
@@ -171,7 +176,11 @@ test.describe('motion', () => {
     await expectSmooth(recording);
     const end = recording.settled.pill!;
     for (const frame of recording.frames.filter((frame) => frame.targets.pill!.opacity > 0)) {
-      expect(frame.targets.pill).toMatchObject({ x: end.x, y: end.y, height: end.height });
+      expect(frame.targets.pill).toMatchObject({
+        x: end.x,
+        y: end.y,
+        height: end.height,
+      });
     }
     expect(end.opacity).toBe(1);
   });
@@ -248,6 +257,52 @@ test.describe('motion', () => {
     }
   });
 
+  test('groups and their labels join and leave smoothly', async ({ page }) => {
+    await openStory(page, motion);
+    for (const what of ['library group', 'admin group', 'group label']) {
+      await expectSmoothAction(page, () => toggle(page, what).click());
+      await expectSmoothAction(page, () => toggle(page, what).click());
+    }
+    await expectSmoothAction(
+      page,
+      async () => {
+        await toggle(page, 'admin group').click();
+        await halfway(page, 250);
+        await toggle(page, 'admin group').click();
+        await halfway(page, 120);
+        await toggle(page, 'admin group').click();
+      },
+      reversed,
+    );
+  });
+
+  test('cuts the pill off where its group cuts its items off', async ({ page }) => {
+    await openStory(page, motion);
+    await toggle(page, 'admin group').click();
+    await item(page, 'People').click();
+    await settle(page);
+    await toggle(page, 'admin group').click();
+
+    // Stopped halfway: the pill keeps no more than the group shows.
+    const past = await nav(page).evaluate(async (element) => {
+      const box = element.querySelector('[data-sidebar-section]:has([data-testid=people]) > div')!;
+      const pill = element.querySelector<HTMLElement>(':scope > .motion-indicator')!;
+      while (box.getAnimations().length === 0 && !box.parentElement!.getAnimations().length) {
+        await new Promise(requestAnimationFrame);
+      }
+      for (const animation of element.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = Number(animation.effect!.getComputedTiming().duration) / 2;
+      }
+      // Two frames, for the ResizeObserver to run.
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const cut = Number(/inset\(0px 0px ([\d.]+)px/.exec(pill.style.clipPath)?.[1] ?? 0);
+      return pill.getBoundingClientRect().bottom - cut - box.getBoundingClientRect().bottom;
+    });
+    expect(Math.abs(past)).toBeLessThanOrEqual(1);
+  });
+
   test('the leaving current item takes its pill with it', async ({ page }) => {
     await openStory(page, motion);
     await toggle(page, 'items').click();
@@ -266,7 +321,9 @@ test.describe('reduced motion', () => {
     await openStory(page, motion);
     await expectSmoothAction(page, () => trigger(page).click(), still);
     await page.mouse.move(600, 600);
-    const header = { mark: '[data-sidebar] > div:first-child > span:first-child' };
+    const header = {
+      mark: '[data-sidebar] > div:first-child > span:first-child',
+    };
     const mark = page.locator(header.mark);
     await expectSmoothAction(page, () => mark.hover({ force: true }), still, header);
     await expectSmoothAction(page, () => page.mouse.move(600, 600), still, header);
@@ -276,7 +333,16 @@ test.describe('reduced motion', () => {
     await expectSmoothAction(page, () => page.mouse.move(600, 600), still);
     await trigger(page).focus();
     await expectSmoothAction(page, () => page.keyboard.press('Enter'), still);
-    for (const what of ['items', 'items', 'badge', 'account action']) {
+    for (const what of [
+      'items',
+      'items',
+      'badge',
+      'account action',
+      'library group',
+      'library group',
+      'group label',
+      'group label',
+    ]) {
       await expectSmoothAction(page, () => toggle(page, what).click(), still);
     }
   });
@@ -299,6 +365,71 @@ test.describe('reduced motion', () => {
     const inbox = item(page, 'Inbox');
     await expect(inbox).toHaveCSS('width', '44px');
     await expect(inbox).toHaveCSS('overflow', 'hidden');
+  });
+});
+
+test.describe('a sidebar that is too short', () => {
+  const scrolling = 'navigation-sidebar--scrolling';
+  const scrolled = (page: Page) => nav(page).evaluate((element) => element.scrollTop);
+
+  test('scrolls the items and keeps the header and account', async ({ page }) => {
+    await openStory(page, scrolling);
+    const box = (await aside(page).boundingBox())!;
+    const account = page.getByRole('button', { name: 'Sign out' });
+    const before = (await account.boundingBox())!;
+    expect(before.y + before.height).toBeLessThan(box.y + box.height);
+
+    await item(page, 'Home').hover();
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => scrolled(page)).toBeGreaterThan(100);
+    expect(await account.boundingBox()).toEqual(before);
+    await expect(trigger(page)).toBeInViewport();
+  });
+
+  test('brings a focused item into view, without a Tab stop for itself', async ({ page }) => {
+    await openStory(page, scrolling);
+    await tabTo(page, page.getByRole('button', { name: 'Search' }));
+    for (const name of ['Home', 'Projects', 'Calendar', 'Inbox', 'Team', 'Files', 'Settings']) {
+      await pressTab(page);
+      await expect(item(page, name)).toBeFocused();
+      await expect(item(page, name)).toBeInViewport({ ratio: 1 });
+    }
+    await expectFocusVisible(item(page, 'Settings'));
+  });
+
+  test('lets the rail pill reach out, and the page through beside it', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, scrolling, { dir, ...rail });
+      const projects = item(page, 'Projects');
+      await projects.hover();
+      await settle(page);
+      const pillBox = (await projects.boundingBox())!;
+      const end = dir === 'ltr' ? pillBox.x + pillBox.width - 8 : pillBox.x + 8;
+      // The pointer reaches the far end of the pill and stays on it.
+      await page.mouse.move(end, pillBox.y + 22);
+      await settle(page);
+      expect(await projects.boundingBox()).toEqual(pillBox);
+      expect(pillBox.width).toBeGreaterThan(100);
+
+      // Further out than any pill, the nav is not in the way.
+      const inNav = await page.evaluate(
+        ([x, y]) => Boolean(document.elementFromPoint(x!, y!)?.closest('nav')),
+        [end + (dir === 'ltr' ? 40 : -40), pillBox.y + 100],
+      );
+      expect(inNav).toBe(false);
+    }
+  });
+
+  test('keeps changing smoothly, and clips nothing when there is room', async ({ page }) => {
+    await openStory(page, motion);
+    await expect(nav(page)).not.toHaveAttribute('data-scrolls');
+    await aside(page).evaluate((element) => (element.style.height = '440px'));
+    await expect(nav(page)).toHaveAttribute('data-scrolls');
+    for (const what of ['admin group', 'library group', 'items', 'admin group']) {
+      await expectSmoothAction(page, () => toggle(page, what).click());
+    }
+    await aside(page).evaluate((element) => (element.style.height = ''));
+    await expect(nav(page)).not.toHaveAttribute('data-scrolls');
   });
 });
 
@@ -374,7 +505,11 @@ test('the active item is filled before the pill is measured', async ({ page }) =
 test.describe('accessibility', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`a rail item's pill and a current item with a badge (${theme})`, async ({ page }) => {
-      await openStory(page, playground, { theme, reducedMotion: true, ...rail });
+      await openStory(page, playground, {
+        theme,
+        reducedMotion: true,
+        ...rail,
+      });
       await item(page, 'Inbox').hover();
       await expectNoAxeViolations(page);
       await item(page, 'Inbox').click();
@@ -413,7 +548,9 @@ test.describe('content', () => {
       });
     });
     expect(inside).toBe(true);
-    for (const label of await nav(page).locator('.motion-rail-label > span > span:first-child').all()) {
+    for (const label of await nav(page)
+      .locator('.motion-rail-label > span > span:first-child')
+      .all()) {
       await expect(label).toHaveCSS('text-overflow', 'clip');
     }
 

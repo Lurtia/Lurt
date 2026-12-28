@@ -120,6 +120,9 @@ function MotionExample(props: SidebarProps) {
   const [unread, setUnread] = useState(true);
   const [extra, setExtra] = useState(false);
   const [signedIn, setSignedIn] = useState(true);
+  const [admin, setAdmin] = useState(false);
+  const [files, setFiles] = useState(true);
+  const [labelled, setLabelled] = useState(true);
 
   return (
     <div className="flex w-max items-start gap-40">
@@ -128,17 +131,48 @@ function MotionExample(props: SidebarProps) {
         <SidebarSearch />
         <SidebarNav>
           <SidebarGroup label="Workspace">
-            <SidebarItem data-testid="home" icon={<House />}>Home</SidebarItem>
-            {extra ? <SidebarItem data-testid="projects" icon={<Folder />}>Projects</SidebarItem> : null}
-            {extra ? <SidebarItem data-testid="calendar" icon={<Calendar />}>Calendar</SidebarItem> : null}
+            <SidebarItem data-testid="home" icon={<House />}>
+              Home
+            </SidebarItem>
+            {extra ? (
+              <SidebarItem data-testid="projects" icon={<Folder />}>
+                Projects
+              </SidebarItem>
+            ) : null}
+            {extra ? (
+              <SidebarItem data-testid="calendar" icon={<Calendar />}>
+                Calendar
+              </SidebarItem>
+            ) : null}
             <SidebarItem data-testid="inbox" icon={<Mail />} badge={unread ? badge : null}>
               Inbox
             </SidebarItem>
           </SidebarGroup>
-          <SidebarGroup label="Manage">
-            <SidebarItem data-testid="team" icon={<Users />}>Team</SidebarItem>
-            <SidebarItem data-testid="settings" icon={<Settings />}>Settings</SidebarItem>
+          {files ? (
+            <SidebarGroup data-testid="library" label="Library">
+              <SidebarItem data-testid="files" icon={<FileText />}>
+                Files
+              </SidebarItem>
+            </SidebarGroup>
+          ) : null}
+          <SidebarGroup label={labelled ? 'Manage' : undefined}>
+            <SidebarItem data-testid="team" icon={<Users />}>
+              Team
+            </SidebarItem>
+            <SidebarItem data-testid="settings" icon={<Settings />}>
+              Settings
+            </SidebarItem>
           </SidebarGroup>
+          {admin ? (
+            <SidebarGroup data-testid="admin" label="Admin">
+              <SidebarItem data-testid="people" icon={<Users />}>
+                People
+              </SidebarItem>
+              <SidebarItem data-testid="billing" icon={<FileText />}>
+                Billing
+              </SidebarItem>
+            </SidebarGroup>
+          ) : null}
         </SidebarNav>
         <SidebarAccount
           avatar={avatar}
@@ -163,12 +197,21 @@ function MotionExample(props: SidebarProps) {
         <Button variant="outline" onClick={() => setSignedIn((value) => !value)}>
           Toggle account action
         </Button>
+        <Button variant="outline" onClick={() => setFiles((value) => !value)}>
+          Toggle library group
+        </Button>
+        <Button variant="outline" onClick={() => setAdmin((value) => !value)}>
+          Toggle admin group
+        </Button>
+        <Button variant="outline" onClick={() => setLabelled((value) => !value)}>
+          Toggle group label
+        </Button>
       </div>
     </div>
   );
 }
 
-/** Items, the badge and the account action join and leave; the trigger makes the rail. */
+/** Items, groups, the badge and the account action join and leave; the trigger makes the rail. */
 export const Motion: Story = { render: (args) => <MotionExample {...args} /> };
 
 /** Text that does not fit is clipped, not truncated, and a rail label stops at 240px. */
@@ -201,6 +244,15 @@ export const LongContent: Story = {
         }
       />
     </Sidebar>
+  ),
+};
+
+/** With a set height that is too short for the items, they scroll and the rest stays. */
+export const Scrolling: Story = {
+  render: (args) => (
+    <div className="flex h-110 w-max items-start gap-40">
+      <App {...args} className="h-full" />
+    </div>
   ),
 };
 

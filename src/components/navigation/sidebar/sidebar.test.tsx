@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { House, Mail } from 'lucide-react';
 import { createRef, StrictMode } from 'react';
@@ -233,7 +233,11 @@ describe('Sidebar', () => {
       account: createRef<HTMLDivElement>(),
     };
     const clicks = vi.fn();
-    const extra = (name: string) => ({ 'data-testid': name, className: name, onClick: clicks });
+    const extra = (name: string) => ({
+      'data-testid': name,
+      className: name,
+      onClick: clicks,
+    });
     render(
       <Sidebar ref={refs.aside} {...extra('aside')} style={{ order: 1 }}>
         <SidebarHeader
@@ -342,6 +346,108 @@ describe('Sidebar', () => {
       rerender(<List names={['One']} />);
       expect(button('One')).toHaveFocus();
     });
+  });
+
+  describe('groups that come and go', () => {
+    const Admin = ({ allowed }: { allowed: boolean }) =>
+      allowed ? (
+        <SidebarGroup label="Admin">
+          <SidebarItem icon={<House />}>People</SidebarItem>
+        </SidebarGroup>
+      ) : null;
+    const Groups = ({ extra, label = 'Manage' }: { extra: boolean; label?: string }) => (
+      <StrictMode>
+        <Sidebar aria-label="Workspace">
+          <SidebarNav>
+            <SidebarGroup label="Workspace">
+              <SidebarItem icon={<House />}>Home</SidebarItem>
+            </SidebarGroup>
+            {extra ? (
+              <SidebarGroup label="Library">
+                <SidebarItem icon={<House />}>Files</SidebarItem>
+              </SidebarGroup>
+            ) : null}
+            <SidebarGroup label={label}>
+              <SidebarItem icon={<House />}>Team</SidebarItem>
+            </SidebarGroup>
+            <Admin allowed={extra} />
+          </SidebarNav>
+        </Sidebar>
+      </StrictMode>
+    );
+    const items = () => screen.queryAllByRole('listitem').map((li) => li.textContent);
+    const lists = () =>
+      screen.queryAllByRole('list').map((list) => list.getAttribute('aria-labelledby') !== null);
+
+    it('adds and removes them, also through a component of the caller', async () => {
+      const { rerender } = render(<Groups extra={false} />);
+      expect(items()).toEqual(['Home', 'Team']);
+      rerender(<Groups extra />);
+      expect(items()).toEqual(['Home', 'Files', 'Team', 'People']);
+      rerender(<Groups extra={false} />);
+      await waitFor(() => expect(items()).toEqual(['Home', 'Team']));
+      expect(screen.queryByText('Library')).not.toBeInTheDocument();
+    });
+
+    it('passes focus on from a removed group', () => {
+      const { rerender } = render(<Groups extra />);
+      screen.getByRole('button', { name: 'Files' }).focus();
+      rerender(<Groups extra={false} />);
+      expect(screen.getByRole('button', { name: 'Team' })).toHaveFocus();
+    });
+
+    it('takes a label away and gives it back', async () => {
+      const { rerender } = render(<Groups extra={false} />);
+      rerender(<Groups extra={false} label="" />);
+      await waitFor(() => expect(screen.queryByText('Manage')).not.toBeInTheDocument());
+      expect(lists()).toEqual([true, false]);
+      rerender(<Groups extra={false} />);
+      expect(screen.getByRole('list', { name: 'Manage' })).toBeInTheDocument();
+    });
+  });
+
+  it('passes focus on from the account action that is taken away', () => {
+    const Account = ({ signedIn }: { signedIn: boolean }) => (
+      <Sidebar>
+        <SidebarSearch />
+        <SidebarAccount
+          avatar="AK"
+          name="Anna"
+          action={signedIn ? <button type="button">Sign out</button> : null}
+        />
+      </Sidebar>
+    );
+    const { rerender } = render(<Account signedIn />);
+    screen.getByRole('button', { name: 'Sign out' }).focus();
+    rerender(<Account signedIn={false} />);
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus();
+  });
+
+  it('stays on this page when a link is opened in another tab', () => {
+    const onValueChange = vi.fn();
+    render(
+      <Sidebar onValueChange={onValueChange}>
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem icon={<House />} href="#a">
+              Files
+            </SidebarItem>
+            <SidebarItem icon={<House />} href="#b" target="_blank">
+              Help
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>,
+    );
+    for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      fireEvent.click(screen.getByRole('link', { name: 'Files' }), {
+        [modifier]: true,
+      });
+    }
+    fireEvent.click(screen.getByRole('link', { name: 'Help' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    expect(onValueChange).toHaveBeenCalledWith('#a');
   });
 
   it('passes focus on from the account action that the rail hides', () => {
