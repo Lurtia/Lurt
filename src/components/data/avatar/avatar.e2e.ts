@@ -288,6 +288,16 @@ test('a count reads left to right in a right-to-left row', async ({ page }) => {
   expect(plus).toBeLessThan(digit!);
 });
 
+test('one icon fades over to another', async ({ page }) => {
+  await openMotion(page);
+  const kind = '[data-testid=kind]';
+  await record(
+    page,
+    { old: `${kind} [data-layer=":icon:Users"]`, next: `${kind} [data-layer=":icon:Bot"]` },
+    () => press(page, 'Change icon'),
+  );
+});
+
 test('a count that changes again before it has faded in', async ({ page }) => {
   await openMotion(page);
   await press(page, 'Count up');

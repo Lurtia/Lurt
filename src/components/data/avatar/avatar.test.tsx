@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Bot, Users } from 'lucide-react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -118,6 +119,23 @@ describe('Avatar', () => {
   it('gives an icon no direction of its own', () => {
     const { container } = render(<Avatar />);
     expect(container.querySelector('[data-layer]')).not.toHaveAttribute('dir');
+  });
+
+  it('takes a new icon as new content', async () => {
+    const { container, rerender } = render(<Avatar icon={<Bot />} />);
+    rerender(<Avatar icon={<Users />} />);
+    await waitFor(() => expect(container.querySelectorAll('[data-layer]')).toHaveLength(1));
+    expect(container.querySelector('[data-layer=":icon:Users"] .lucide-users')).toBeInTheDocument();
+  });
+
+  it('keeps one layer for an icon whose component is new on every render', () => {
+    const icon = () => {
+      const Inline = () => <svg />;
+      return <Inline />;
+    };
+    const { container, rerender } = render(<Avatar icon={icon()} />);
+    rerender(<Avatar icon={icon()} />);
+    expect(container.querySelectorAll('[data-layer]')).toHaveLength(1);
   });
 
   it('shows the icon for empty initials', () => {

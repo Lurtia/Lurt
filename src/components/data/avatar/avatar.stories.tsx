@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Bot, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
@@ -96,6 +97,7 @@ export const Motion: Story = {
     const [shown, setShown] = useState(false);
     const [second, setSecond] = useState(false);
     const [missing, setMissing] = useState(false);
+    const [bot, setBot] = useState(false);
     const [members, setMembers] = useState(['AK', 'MN', 'JS']);
     const [joined, setJoined] = useState(0);
     const [rest, setRest] = useState(0);
@@ -125,11 +127,13 @@ export const Motion: Story = {
             size="2xl"
             src={missing ? 'data:image/png;base64,AA' : undefined}
           />
+          <Avatar data-testid="kind" size="2xl" icon={bot ? <Bot /> : <Users />} />
         </div>
         <div className="flex flex-wrap gap-2">
           {button('Toggle picture and status', () => setShown(!shown))}
           {button('Change picture', () => setSecond(!second))}
           {button('Toggle missing picture', () => setMissing(!missing))}
+          {button('Change icon', () => setBot(!bot))}
         </div>
         <div className="flex items-center gap-3">
           <AvatarGroup data-testid="group" size="lg" aria-label="Members">

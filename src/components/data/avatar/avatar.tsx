@@ -2,7 +2,7 @@
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { Image as ImageIcon, User } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { isValidElement, useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -31,6 +31,14 @@ const dotSize: Record<AvatarSize, string> = {
   xl: 'size-4 border-2',
   '2xl': 'size-5 border-[3px]',
 };
+
+/** Tells one icon from another, so that a new one fades over the old. */
+function iconId(icon: ReactNode) {
+  if (!isValidElement(icon)) return `:icon:${String(icon)}`;
+  // By name, not by the component itself: one declared during render is new every time.
+  const { displayName, name } = icon.type as { displayName?: string; name?: string };
+  return `:icon:${icon.key ?? displayName ?? name ?? String(icon.type)}`;
+}
 
 // On a selected table row the circle would sink into the row.
 const onSelectedRow = 'in-[[data-slot=table-row][data-selected]]:bg-surface-raised';
@@ -89,7 +97,7 @@ export function Avatar({
   // Read once: a name already says who this is, here or written next to it. In a
   // group without one they stay read, also under a picture, which has no name.
   const unread = alt !== undefined || !group || !initials;
-  const content = initials || (icon ? ':icon' : picture ? ':picture' : ':user');
+  const content = initials || (icon ? iconId(icon) : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
   // too faint to read.
