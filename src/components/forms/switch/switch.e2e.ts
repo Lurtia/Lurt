@@ -267,6 +267,15 @@ test.describe('right to left', () => {
     for (const size of sizes) expect((await room(control(page, size)))[0]).toBe(2);
   });
 
+  test('follows a direction set in CSS, without a dir attribute', async ({ page }) => {
+    await openStory(page, 'forms-switch--motion');
+    await control(page, 'md').evaluate((node) => (node.parentElement!.style.direction = 'rtl'));
+    await outside(page).click();
+    await settle(page);
+    expect((await room(control(page, 'md')))[0]).toBe(2);
+    expect((await room(control(page, 'lg')))[1]).toBe(2);
+  });
+
   test('follows the nearest dir', async ({ page }) => {
     await openStory(page, 'forms-switch--motion', { dir: 'rtl' });
     // A left-to-right island around the middle switch.
