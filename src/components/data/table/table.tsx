@@ -239,6 +239,7 @@ export function TableBody({
   skeleton,
   empty,
   error,
+  className,
   children,
   ref,
   onFocus,
@@ -296,6 +297,9 @@ export function TableBody({
       role="rowgroup"
       {...props}
       ref={body}
+      // As wide as the rows, or a table scrolled sideways would have them cut at
+      // the edge of its box while the body resizes.
+      className={cn('min-w-min', className)}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
         focused.current = event.target as HTMLElement;
