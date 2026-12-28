@@ -45,7 +45,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 
 | Component | APG pattern |
 |---|---|
-| Button, IconButton | [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) |
+| Button, IconButton | [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/); `unavailable` keeps it in the Tab order with `aria-disabled` and the reason as its description |
 | TextField, Textarea | native input and textarea with a label, description and error |
 | Select | [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) (select-only; searchable: with a listbox popup) |
 | Combobox | [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox popup |
@@ -74,6 +74,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Drawer | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/); docked: navigation landmark |
 | Popover | [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) / non-modal dialog |
 | CommandPalette | [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) with a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) over its list |
+| Picker | a button that opens a [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) with a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) over its list |
 | MarkdownEditor, RichTextEditor | [Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) over a multiline textbox; `/` and `@` open a [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)-like listbox that the textbox drives |
 | CodeBlock | [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) for variants; a button and a `status` for copying |
 | Markdown | semantics of its content |
