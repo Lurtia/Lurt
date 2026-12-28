@@ -8,9 +8,40 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Alert, type AlertProps } from './alert';
 import * as stories from './alert.stories';
+import { swapKey } from './swap-key';
 
 const activeTone = (alert: HTMLElement) =>
   alert.querySelector('[data-tone]:not([data-inactive])')?.getAttribute('data-tone');
+
+describe('swapKey', () => {
+  const First = (_: { size?: number }) => null;
+  const Second = () => null;
+
+  it('changes with plain text, also when JSX splits it', () => {
+    expect(swapKey(<>{2} files</>)).toBe(swapKey('2 files'));
+    expect(swapKey(<>{3} files</>)).not.toBe(swapKey(<>{2} files</>));
+  });
+
+  it('changes when an element is replaced, not when its props or text do', () => {
+    expect(swapKey(<First size={1} />)).toBe(swapKey(<First size={2} />));
+    expect(swapKey(<First />)).not.toBe(swapKey(<Second />));
+    expect(swapKey(<First key="a" />)).not.toBe(swapKey(<First key="b" />));
+    expect(swapKey(<b>2 files</b>)).toBe(swapKey(<b>3 files</b>));
+    expect(
+      swapKey(
+        <>
+          <First />
+        </>,
+      ),
+    ).not.toBe(
+      swapKey(
+        <>
+          <Second />
+        </>,
+      ),
+    );
+  });
+});
 
 describe('Alert', () => {
   it('shows its title, message and action', () => {
@@ -252,6 +283,41 @@ describe('Alert', () => {
     await userEvent.tab();
     rerender(<Alert title="Title" />);
     expect(screen.getByRole('button', { name: 'Dismiss' })).toHaveFocus();
+  });
+
+  it.each([
+    ['action', { action: <button type="button">Retry</button> }, { action: <a href="#a">Why</a> }],
+    ['link in the message', { message: <a href="#a">Why</a> }, { message: 'Fixed.' }],
+    ['link in a removed message', { message: <a href="#a">Why</a> }, {}],
+  ])('holds focus when the focused %s is replaced', async (_, before, after) => {
+    const { rerender } = render(<Alert title="Title" {...before} />);
+    await userEvent.tab();
+    rerender(<Alert title="Title" {...after} />);
+    const card = screen.getByRole('status');
+    expect(card).toHaveFocus();
+    await userEvent.tab();
+    expect(card).not.toHaveAttribute('tabindex');
+  });
+
+  it('keeps the action and its focus while only its props change', async () => {
+    const view = (label: string, busy: boolean) => (
+      <Alert
+        title="Title"
+        action={
+          <>
+            <button type="button" aria-busy={busy}>
+              {label}
+            </button>
+          </>
+        }
+      />
+    );
+    const { rerender } = render(view('Retry', false));
+    await userEvent.tab();
+    const button = screen.getByRole('button', { name: 'Retry' });
+    rerender(view('Retrying', true));
+    expect(button).toHaveFocus();
+    expect(button).toHaveTextContent('Retrying');
   });
 
   it('leaves focus alone when it is elsewhere', () => {

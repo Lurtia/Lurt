@@ -12,6 +12,7 @@ import {
   expectSmooth,
   expectTargetSize,
   openStory,
+  pressTab,
   recordMotion,
   settle,
   tabTo,
@@ -116,6 +117,81 @@ test('keeps one copy of the content when it changes faster than it fades', async
   await expect(alertIn(page).getByText('Upload failed')).toHaveCount(0);
 });
 
+const height = async (page: Page) => (await alertIn(page).boundingBox())!.height;
+
+for (const slowDown of [1, 4]) {
+  test(`eases what replaced content and the X do to its height, slowed ${slowDown}`, async ({
+    page,
+  }) => {
+    await openStory(page, 'feedback-alert--replaced-content');
+    const heights: number[] = [];
+    // Once round: each step changes the height, the last two only by the X.
+    for (let step = 0; step < 5; step++) {
+      await settle(page);
+      heights.push(await height(page));
+      await expectSmooth(
+        await recordMotion(page, { targets, action: () => next(page).click(), slowDown }),
+      );
+    }
+    for (let step = 1; step < 5; step++) expect(heights[step]).not.toBe(heights[step - 1]);
+  });
+}
+
+test('lands on the last content when it is replaced faster than it eases', async ({ page }) => {
+  await openStory(page, 'feedback-alert--replaced-content');
+  for (let index = 0; index < 10; index++) {
+    await next(page).click();
+    await page.waitForTimeout(60);
+  }
+  await settle(page);
+  expect(await height(page)).toBeCloseTo(115, 0);
+  await expect(alertIn(page).getByRole('button', { name: 'Retry' })).toHaveCount(1);
+  await expect(alertIn(page).getByRole('link')).toHaveCount(0);
+});
+
+test('fades a replaced icon and action', async ({ page }) => {
+  await openStory(page, 'feedback-alert--replaced-content');
+  await settle(page);
+  // Events, not getAnimations(): a fade can be over before it is asked for.
+  await alertIn(page).evaluate((element) => {
+    element.addEventListener('transitionrun', (event) => {
+      if ((event as TransitionEvent).propertyName === 'opacity') element.dataset.fades += '|';
+    });
+  });
+  const faded = () => alertIn(page).evaluate((element) => (element.dataset.fades ?? '').length);
+  await next(page).click();
+  // The icon, the title, the message and the action, out and in.
+  await expect.poll(faded).toBeGreaterThanOrEqual(8);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`holds focus when the focused action or link is replaced, ${theme}`, async ({ page }) => {
+    await openStory(page, 'feedback-alert--replaced-content', { theme });
+    const retry = page.getByRole('button', { name: 'Retry' });
+    await tabTo(page, retry);
+    await page.keyboard.press('Enter');
+    await expect(alertIn(page)).toBeFocused();
+    // Not expectFocusVisible: the alert cannot be focused again once blurred.
+    expect(
+      await alertIn(page).evaluate((element) => [
+        element.matches(':focus-visible'),
+        getComputedStyle(element).boxShadow !== 'none',
+      ]),
+    ).toEqual([true, true]);
+
+    // The next Tab reaches what is there now, and the alert leaves the Tab order.
+    const background = page.getByRole('link', { name: 'carry on in the background' });
+    await pressTab(page);
+    await expect(background).toBeFocused();
+    await expect(alertIn(page)).not.toHaveAttribute('tabindex');
+
+    // A link inside the message, replaced with the message.
+    await page.keyboard.press('Enter');
+    await expect(alertIn(page)).toBeFocused();
+    await expect(alertIn(page)).toContainText('Almost there.');
+  });
+}
+
 test('only fades under reduced motion', async ({ page }) => {
   await openStory(page, 'feedback-alert--dismissible', { reducedMotion: true });
   for (const action of [() => toggle(page).click(), () => toggle(page).click()]) {
@@ -123,6 +199,12 @@ test('only fades under reduced motion', async ({ page }) => {
   }
   await openStory(page, 'feedback-alert--content-changes', { reducedMotion: true });
   for (let step = 0; step < 3; step++) {
+    await expectSmooth(await recordMotion(page, { targets, action: () => next(page).click() }), {
+      reducedMotion: true,
+    });
+  }
+  await openStory(page, 'feedback-alert--replaced-content', { reducedMotion: true });
+  for (let step = 0; step < 5; step++) {
     await expectSmooth(await recordMotion(page, { targets, action: () => next(page).click() }), {
       reducedMotion: true,
     });
@@ -222,5 +304,15 @@ test.describe('forced colours', () => {
     await expectFocusVisible(x(page));
     await settle(page);
     expect(await x(page).evaluate(outline)).not.toBe(resting);
+  });
+
+  test('shows the focus the alert holds', async ({ page }) => {
+    await openStory(page, 'feedback-alert--replaced-content');
+    const resting = await alertIn(page).evaluate(outline);
+    await tabTo(page, page.getByRole('button', { name: 'Retry' }));
+    await page.keyboard.press('Enter');
+    await expect(alertIn(page)).toBeFocused();
+    await settle(page);
+    expect(await alertIn(page).evaluate(outline)).not.toBe(resting);
   });
 });
