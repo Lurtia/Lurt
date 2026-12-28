@@ -1,23 +1,24 @@
 'use client';
 
 import { Form as BaseForm } from '@base-ui/react/form';
-import {
-  useCallback,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type Ref,
-} from 'react';
+import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { forms, FormTags, tagValues } from './in-field';
+import { FormTags, tagValues } from './in-field';
+import { answer, letThrough, lurtForms } from './send-form';
 
 export interface FormProps<
   Values extends Record<string, unknown> = Record<string, unknown>,
-> extends Omit<BaseForm.Props<Values>, 'className'> {
+> extends Omit<BaseForm.Props<Values>, 'className' | 'onFormSubmit'> {
   /** Goes on the form, merged with its own classes. */
   className?: string;
+  /**
+   * Runs with the values of the fields once all of them are valid. Where the
+   * confirm button of an `AlertDialog` submits the form, what it returns answers
+   * for the dialog, as with `onConfirm`: a promise keeps it open and pending,
+   * and `false`, returned or resolved to, keeps it open.
+   */
+  onFormSubmit?: (values: Values, details: BaseForm.SubmitEventDetails) => unknown;
   /** The `<form>` element. */
   ref?: Ref<HTMLFormElement>;
 }
@@ -30,7 +31,6 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   className,
   onFormSubmit,
   onSubmit,
-  errors,
   ref,
   actionsRef,
   ...props
@@ -39,20 +39,12 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   useImperativeHandle(actionsRef, () => ({
     validate: (name?: string) => actions.current?.validate(name),
   }));
-  const given = useRef(errors);
-  useLayoutEffect(() => {
-    given.current = errors;
-  });
+  const own = useRef<HTMLFormElement>(null);
+  const calledOff = useRef(false);
   const element = useCallback(
     (form: HTMLFormElement | null) => {
-      // Kept when the ref is taken again, so that no send is forgotten.
-      if (form && !forms.has(form)) {
-        forms.set(form, {
-          judge: () => actions.current?.validate(),
-          sends: 0,
-          errors: () => given.current,
-        });
-      }
+      own.current = form;
+      if (form) lurtForms.add(form);
       if (typeof ref === 'function') return ref(form);
       if (ref) ref.current = form;
     },
@@ -63,19 +55,21 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
     <FormTags value={tags}>
       <BaseForm<Values>
         {...props}
-        errors={errors}
         ref={element}
         actionsRef={actions}
         // Base UI calls this for what it lets through, and only for that.
         onSubmit={(event) => {
-          const sent = forms.get(event.currentTarget);
-          if (sent) sent.sends += 1;
-          onSubmit?.(event);
+          calledOff.current = !letThrough(event.currentTarget);
+          if (calledOff.current) event.preventDefault();
+          else onSubmit?.(event);
         }}
         // Base UI reads a tags input by the text in it: its values are its tags.
         onFormSubmit={
           onFormSubmit &&
-          ((values, details) => onFormSubmit({ ...values, ...tagValues(tags) }, details))
+          ((values, details) => {
+            if (calledOff.current) return;
+            answer(own.current, () => onFormSubmit({ ...values, ...tagValues(tags) }, details));
+          })
         }
         className={cn('flex flex-col gap-4', className)}
       />

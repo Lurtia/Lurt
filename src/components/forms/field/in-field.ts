@@ -10,18 +10,6 @@ export interface ControlReport {
   error?: ReactNode;
 }
 
-export interface SentForm {
-  /** Judges the fields, as a submit would. */
-  judge: () => void;
-  /** How many times it has been sent: a refused submit does not count. */
-  sends: number;
-  /** The `errors` it was last given. */
-  errors: () => Readonly<Record<string, string | string[]>> | undefined;
-}
-
-/** What a dialog can ask of a `Form`, by its element. */
-export const forms = new WeakMap<HTMLFormElement, SentForm>();
-
 /** The tags of each tags input in a `Form`, which its values could not name. */
 export const FormTags = createContext<Map<
   string,

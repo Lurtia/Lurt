@@ -1,6 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode, useState, type ComponentProps, type FormEvent } from 'react';
+import {
+  createRef,
+  startTransition,
+  StrictMode,
+  useActionState,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+} from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -367,423 +375,305 @@ describe('AlertDialog', () => {
     expect(fireEvent.keyDown(button('Continue'), { key: 'Enter' })).toBe(true);
   });
 
-  it('submits the form its confirm button is tied to, and closes', async () => {
-    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
-    render(
-      <Example
-        content={{
-          confirmProps: { type: 'submit', form: 'name' },
-          children: <form id="name" onSubmit={onSubmit} />,
-        }}
-      />,
-    );
-    await open();
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onSubmit).toHaveBeenCalledOnce();
-  });
+  describe('submitting a form', () => {
+    const submits = { confirmProps: { type: 'submit', form: 'name' } } as const;
+    const soon = (ms = 5) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    /** Long enough for a dialog that is wrongly about to close. */
+    const settled = () => act(() => soon(40));
+    const name = () => screen.getByRole('textbox', { name: 'Name' });
+    const confirm = () => userEvent.click(button('Continue'));
 
-  it('stays open while the form its button submits is invalid', async () => {
-    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
-    const onConfirm = vi.fn();
-    render(
-      <Example
-        content={{
-          onConfirm,
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <form id="name" onSubmit={onSubmit}>
-              <input aria-label="Name" required />
-            </form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    await userEvent.click(button('Continue'));
-    expect(dialog()).toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(onConfirm).not.toHaveBeenCalled();
+    describe('runs nothing that the form refuses', () => {
+      it('in a plain form the browser refuses', async () => {
+        const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+        const onConfirm = vi.fn();
+        render(
+          <Example
+            content={{
+              ...submits,
+              onConfirm,
+              children: (
+                <form id="name" onSubmit={onSubmit}>
+                  <input aria-label="Name" required />
+                </form>
+              ),
+            }}
+          />,
+        );
+        await open();
+        await confirm();
+        await settled();
+        expect(dialog()).toBeInTheDocument();
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(onConfirm).not.toHaveBeenCalled();
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas');
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onSubmit).toHaveBeenCalledOnce();
-    expect(onConfirm).toHaveBeenCalledOnce();
-  });
+        await userEvent.type(name(), 'Atlas');
+        await confirm();
+        await gone();
+        expect(onSubmit).toHaveBeenCalledOnce();
+        expect(onConfirm).toHaveBeenCalledOnce();
+      });
 
-  it('stays open while a Form refuses what it was sent', async () => {
-    const onFormSubmit = vi.fn();
-    render(
-      <Example
-        content={{
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" onFormSubmit={onFormSubmit}>
-              <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
-                <TextField />
-              </Field>
-            </Form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    await userEvent.click(button('Continue'));
-    expect(await screen.findByText('Name it.')).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(dialog()).toBeInTheDocument();
-    expect(onFormSubmit).not.toHaveBeenCalled();
+      it.each([
+        ['nothing', () => undefined],
+        ['a promise', () => Promise.resolve()],
+        ['no onConfirm', undefined],
+      ])('in a Form with an invalid field, returning %s', async (_, result) => {
+        const onConfirm = result && vi.fn(result);
+        const onFormSubmit = vi.fn();
+        render(
+          <Example
+            content={{
+              ...submits,
+              onConfirm,
+              children: (
+                <Form id="name" onFormSubmit={onFormSubmit}>
+                  <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
+                    <TextField />
+                  </Field>
+                </Form>
+              ),
+            }}
+          />,
+        );
+        await open();
+        await confirm();
+        expect(await screen.findByText('Name it.')).toBeInTheDocument();
+        await settled();
+        expect(dialog()).toBeInTheDocument();
+        expect(onFormSubmit).not.toHaveBeenCalled();
+        if (onConfirm) expect(onConfirm).not.toHaveBeenCalled();
+        expect(name()).toHaveFocus();
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas{Enter}');
-    await gone();
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-  });
+        await userEvent.type(name(), 'Atlas');
+        await confirm();
+        await gone();
+        expect(onFormSubmit).toHaveBeenCalledOnce();
+        if (onConfirm) expect(onConfirm).toHaveBeenCalledOnce();
+      });
 
-  it.each([
-    ['nothing', () => undefined],
-    ['a promise', () => Promise.resolve()],
-  ])('does not run onConfirm, returning %s, on what a Form refuses', async (_, result) => {
-    const onConfirm = vi.fn(result);
-    const onFormSubmit = vi.fn();
-    const actionsRef = { current: null as { validate: (name?: string) => void } | null };
-    render(
-      <Example
-        content={{
-          onConfirm,
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" actionsRef={actionsRef} onFormSubmit={onFormSubmit}>
-              <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
-                <TextField />
-              </Field>
-            </Form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    expect(actionsRef.current).not.toBeNull();
-    await userEvent.click(button('Continue'));
-    expect(await screen.findByText('Name it.')).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(dialog()).toBeInTheDocument();
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+      it.each([
+        [
+          'a tag that was refused',
+          <TagsInput label="Name" name="name" defaultValue={['a']} addOnBlur={false} />,
+        ],
+        [
+          'a tag that was refused inside a Field',
+          <Field label="Name" name="name">
+            <TagsInput defaultValue={['a']} addOnBlur={false} />
+          </Field>,
+        ],
+        [
+          'a read-only value that fails validation',
+          <Field label="Name" name="name" validate={() => 'Not you.'}>
+            <TextField readOnly defaultValue="a" />
+          </Field>,
+        ],
+        [
+          'an error of your own',
+          <TextField label="Name" name="name" defaultValue="Atlas" error="Taken." />,
+        ],
+      ])('in a Form with %s', async (what, field) => {
+        const onConfirm = vi.fn();
+        const onFormSubmit = vi.fn();
+        render(
+          <Example
+            content={{
+              ...submits,
+              onConfirm,
+              children: (
+                <Form id="name" onFormSubmit={onFormSubmit}>
+                  {field}
+                </Form>
+              ),
+            }}
+          />,
+        );
+        await open();
+        if (what.startsWith('a tag')) await userEvent.type(screen.getByRole('textbox'), 'a{Enter}');
+        await confirm();
+        await settled();
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(onFormSubmit).not.toHaveBeenCalled();
+        expect(dialog()).toBeInTheDocument();
+      });
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Atlas');
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onConfirm).toHaveBeenCalledOnce();
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-  });
+      it('in a Form while what the server said stands', async () => {
+        const onConfirm = vi.fn();
+        const errors = { name: 'Taken.' };
+        render(
+          <Example
+            content={{
+              ...submits,
+              onConfirm,
+              children: (
+                <Form id="name" errors={errors} onFormSubmit={() => {}}>
+                  <TextField label="Name" name="name" defaultValue="Atlas" />
+                </Form>
+              ),
+            }}
+          />,
+        );
+        await open();
+        await confirm();
+        await settled();
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(dialog()).toBeInTheDocument();
 
-  it('leaves an error of your own for onConfirm to take back', async () => {
-    const onConfirm = vi.fn();
-    function Taken() {
-      const [error, setError] = useState('Name taken.');
-      return (
-        <Example
-          content={{
-            onConfirm: () => {
-              onConfirm();
-              setError('');
-            },
-            confirmProps: { type: 'submit', form: 'name' },
-            children: (
-              <Form id="name" onFormSubmit={() => {}}>
-                <TextField label="Name" name="name" required defaultValue="Atlas" error={error} />
-              </Form>
-            ),
-          }}
-        />
-      );
-    }
-    render(<Taken />);
-    await open();
-    await userEvent.click(button('Continue'));
-    expect(onConfirm).toHaveBeenCalledOnce();
-  });
+        await userEvent.type(name(), 'x');
+        await confirm();
+        await gone();
+        expect(onConfirm).toHaveBeenCalledOnce();
+      });
+    });
 
-  const held = {
-    'a tag that was refused': (
-      <TagsInput label="Invite" name="invite" defaultValue={['a']} addOnBlur={false} />
-    ),
-    'a tag that was refused inside a Field': (
-      <Field label="Invite" name="invite">
-        <TagsInput defaultValue={['a']} addOnBlur={false} />
-      </Field>
-    ),
-    'a read-only value that fails validation': (
-      <Field label="Invite" name="invite" validate={() => 'Not you.'}>
-        <TextField readOnly defaultValue="a" />
-      </Field>
-    ),
-  };
-
-  it.each(
-    Object.keys(held).flatMap((what) => [
-      [what, 'nothing', () => undefined],
-      [what, 'a promise', () => Promise.resolve()],
-    ]) as [keyof typeof held, string, () => unknown][],
-  )('does not run onConfirm on %s, returning %s', async (what, _, result) => {
-    const onConfirm = vi.fn(result);
-    render(
-      <Example
-        content={{
-          onConfirm,
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" onFormSubmit={() => {}}>
-              {held[what]}
-            </Form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    if (what.startsWith('a tag')) await userEvent.type(screen.getByRole('textbox'), 'a{Enter}');
-    await userEvent.click(button('Continue'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(dialog()).toBeInTheDocument();
-  });
-
-  it('does not run onConfirm while what the server said stands', async () => {
-    const onConfirm = vi.fn(() => Promise.resolve());
-    const errors = { name: 'Taken.' };
-    render(
-      <Example
-        content={{
-          onConfirm,
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" errors={errors} onFormSubmit={() => {}}>
-              <TextField label="Name" name="name" defaultValue="Atlas" />
-            </Form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    await userEvent.click(button('Continue'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(dialog()).toBeInTheDocument();
-  });
-
-  it('stays open after a promise while the Form still refuses to send', async () => {
-    const onConfirm = vi.fn(() => Promise.resolve());
-    const onFormSubmit = vi.fn();
-    render(
-      <Example
-        content={{
-          onConfirm,
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" onFormSubmit={onFormSubmit}>
-              <TextField label="Name" name="name" defaultValue="Atlas" error="Taken." />
-            </Form>
-          ),
-        }}
-      />,
-    );
-    await open();
-    await userEvent.click(button('Continue'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(onConfirm).toHaveBeenCalledOnce();
-    expect(onFormSubmit).not.toHaveBeenCalled();
-    expect(dialog()).toBeInTheDocument();
-  });
-
-  it.each([
-    ['onConfirm clears it and returns a promise', 'promise'],
-    ['onConfirm clears it', 'nothing'],
-    ['onFormSubmit clears it', 'submit'],
-  ])('closes after a send that empties a required field, when %s', async (_, how) => {
-    const onFormSubmit = vi.fn();
-    function Save() {
-      const [name, setName] = useState('Atlas');
-      const clear = () => setName('');
-      return (
-        <Example
-          content={{
-            onConfirm:
-              how === 'submit'
-                ? undefined
-                : how === 'promise'
-                  ? async () => {
-                      await new Promise((resolve) => setTimeout(resolve, 5));
-                      clear();
-                    }
-                  : () => void setTimeout(clear),
-            confirmProps: { type: 'submit', form: 'name' },
-            children: (
-              <Form
-                id="name"
-                onFormSubmit={() => {
-                  onFormSubmit();
-                  if (how === 'submit') clear();
-                }}
-              >
-                <TextField
-                  label="Name"
-                  name="name"
-                  required
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </Form>
-            ),
-          }}
-        />
-      );
-    }
-    render(<Save />);
-    await open();
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-  });
-
-  it.each([
-    ['without a promise', () => undefined],
-    ['with a promise', () => Promise.resolve()],
-  ])('stays open when the handler of a sent Form marks a field, %s', async (_, result) => {
-    const onFormSubmit = vi.fn();
-    function Taken() {
-      const [error, setError] = useState('');
-      return (
-        <Example
-          content={{
-            onConfirm: result,
-            confirmProps: { type: 'submit', form: 'name' },
-            children: (
-              <Form
-                id="name"
-                onFormSubmit={() => {
-                  onFormSubmit();
-                  setError('Taken.');
-                }}
-              >
-                <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
-              </Form>
-            ),
-          }}
-        />
-      );
-    }
-    render(<Taken />);
-    await open();
-    await userEvent.click(button('Continue'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-    expect(dialog()).toBeInTheDocument();
-  });
-
-  it.each([
-    ['nothing', () => undefined],
-    ['a promise', () => Promise.resolve()],
-    ['no onConfirm', undefined],
-  ])('is not held by the error of a field since turned off, returning %s', async (_, result) => {
-    const onConfirm = result && vi.fn(result);
-    const onFormSubmit = vi.fn();
-    function Optional() {
-      const [off, setOff] = useState(false);
-      return (
-        <Example
-          content={{
-            onConfirm,
-            confirmProps: { type: 'submit', form: 'name' },
-            children: (
-              <Form id="name" onFormSubmit={onFormSubmit}>
-                <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
-                  <TextField disabled={off} />
-                </Field>
-                <button type="button" onClick={() => setOff(true)}>
-                  Skip the name
-                </button>
-              </Form>
-            ),
-          }}
-        />
-      );
-    }
-    render(<Optional />);
-    await open();
-    await userEvent.click(button('Continue'));
-    expect(await screen.findByText('Name it.')).toBeInTheDocument();
-    await userEvent.click(button('Skip the name'));
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-    if (onConfirm) expect(onConfirm).toHaveBeenCalledOnce();
-  });
-
-  it.each(['error', 'the errors of the Form'])(
-    'stays open over what a resolved promise says was wrong, through %s',
-    async (how) => {
+    // Whatever the Form makes of these, the dialog and its handlers follow it.
+    it.each([
+      [
+        'an error of yours and one of the server',
+        <TextField label="Name" name="name" defaultValue="Atlas" error="Taken." />,
+      ],
+      [
+        'a validated field in a disabled fieldset',
+        <fieldset disabled>
+          <Field label="Name" name="name" validate={() => 'Not you.'}>
+            <TextField />
+          </Field>
+        </fieldset>,
+      ],
+      [
+        'a plain input with an error of the server',
+        <Field label="Name" name="name">
+          <input />
+        </Field>,
+      ],
+    ])('runs onConfirm exactly when the Form is sent, over %s', async (_, field) => {
+      const onConfirm = vi.fn();
       const onFormSubmit = vi.fn();
-      function Refused() {
-        const [error, setError] = useState('');
-        const [errors, setErrors] = useState<Record<string, string>>({});
+      const errors = { name: 'Taken.' };
+      render(
+        <Example
+          content={{
+            ...submits,
+            onConfirm,
+            children: (
+              <Form id="name" errors={errors} onFormSubmit={onFormSubmit}>
+                {field}
+              </Form>
+            ),
+          }}
+        />,
+      );
+      await open();
+      await confirm();
+      await settled();
+      const sent = onFormSubmit.mock.calls.length;
+      expect(onConfirm).toHaveBeenCalledTimes(sent);
+      expect(screen.queryAllByRole('alertdialog')).toHaveLength(sent ? 0 : 1);
+    });
+
+    it.each([
+      ['its form does not validate', { noValidate: true }, {}],
+      ['the invalid input is disabled', {}, { disabled: true }],
+    ])('is not held by an invalid input, when %s', async (_, formProps, inputProps) => {
+      const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+      render(
+        <Example
+          content={{
+            ...submits,
+            onConfirm: () => {},
+            children: (
+              <form id="name" onSubmit={onSubmit} {...formProps}>
+                <input aria-label="Email" type="email" defaultValue="x" {...inputProps} />
+              </form>
+            ),
+          }}
+        />,
+      );
+      await open();
+      await confirm();
+      await gone();
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
+    it('is not held by the error of a field since turned off', async () => {
+      const onConfirm = vi.fn();
+      const onFormSubmit = vi.fn();
+      function Optional() {
+        const [off, setOff] = useState(false);
         return (
           <Example
             content={{
-              onConfirm: async () => {
-                await new Promise((resolve) => setTimeout(resolve, 5));
-                if (how === 'error') setError('Taken.');
-                else setErrors({ name: 'Taken.' });
-              },
-              confirmProps: { type: 'submit', form: 'name' },
+              ...submits,
+              onConfirm,
               children: (
-                <Form id="name" errors={errors} onFormSubmit={onFormSubmit}>
-                  <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
+                <Form id="name" onFormSubmit={onFormSubmit}>
+                  <Field label="Name" name="name" validate={(value) => (value ? null : 'Name it.')}>
+                    <TextField disabled={off} />
+                  </Field>
+                  <button type="button" onClick={() => setOff(true)}>
+                    Skip the name
+                  </button>
                 </Form>
               ),
             }}
           />
         );
       }
-      render(<Refused />);
+      render(<Optional />);
       await open();
-      await userEvent.click(button('Continue'));
-      expect(await screen.findByText('Taken.')).toBeInTheDocument();
-      await new Promise((resolve) => setTimeout(resolve, 40));
+      await confirm();
+      expect(await screen.findByText('Name it.')).toBeInTheDocument();
+      await userEvent.click(button('Skip the name'));
+      await confirm();
+      await gone();
       expect(onFormSubmit).toHaveBeenCalledOnce();
-      expect(dialog()).toBeInTheDocument();
-    },
-  );
+      expect(onConfirm).toHaveBeenCalledOnce();
+    });
 
-  it.each([
-    ['without a promise', false],
-    ['with a promise', true],
-  ])('stays open over new errors of a Form that empties the field, %s', async (_, promise) => {
-    function Password() {
+    /**
+     * A password that `handler` answers for, sync or async. Either way it empties
+     * the required field, which leaves it invalid whatever the answer.
+     */
+    function Password({
+      handler,
+      later,
+      wrong,
+      through = 'errors',
+    }: {
+      handler: 'onConfirm' | 'onFormSubmit';
+      later: boolean;
+      wrong: boolean;
+      through?: 'errors' | 'error';
+    }) {
       const [value, setValue] = useState('guess');
-      const [errors, setErrors] = useState({});
-      const refuse = () => {
-        setErrors({ password: 'Wrong password.' });
+      const [said, setSaid] = useState('');
+      const check = () => {
         setValue('');
+        if (!wrong) return undefined;
+        setSaid('Wrong password.');
+        return false;
       };
+      const run = later ? () => soon().then(check) : check;
       return (
         <Example
           content={{
-            onConfirm: promise
-              ? async () => {
-                  await new Promise((resolve) => setTimeout(resolve, 5));
-                  refuse();
-                }
-              : undefined,
-            confirmProps: { type: 'submit', form: 'name' },
+            ...submits,
+            onConfirm: handler === 'onConfirm' ? run : undefined,
             children: (
-              <Form id="name" errors={errors} onFormSubmit={promise ? () => {} : refuse}>
+              <Form
+                id="name"
+                errors={through === 'errors' && said ? { name: said } : {}}
+                onFormSubmit={handler === 'onFormSubmit' ? run : undefined}
+                onSubmit={(event) => event.preventDefault()}
+              >
                 <TextField
-                  label="Password"
-                  name="password"
+                  label="Name"
+                  name="name"
                   required
                   value={value}
-                  onChange={(event) => setValue(event.target.value)}
+                  onValueChange={setValue}
+                  error={through === 'error' && said}
                 />
               </Form>
             ),
@@ -791,88 +681,247 @@ describe('AlertDialog', () => {
         />
       );
     }
-    render(<Password />);
-    await open();
-    await userEvent.click(button('Continue'));
-    expect(await screen.findByText('Wrong password.')).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    expect(dialog()).toBeInTheDocument();
-  });
 
-  it.each([
-    ['an error since typed over', { name: 'Taken.' }],
-    ['errors that say nothing, new each time', undefined],
-  ])('closes after a send, whatever is left of %s', async (_, stands) => {
-    const onFormSubmit = vi.fn();
-    render(
-      <Example
-        content={{
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <Form id="name" errors={stands ?? { name: undefined as never }} onFormSubmit={onFormSubmit}>
-              <TextField label="Name" name="name" defaultValue="Atlas" />
-            </Form>
-          ),
-        }}
-      />,
+    const handlers = [
+      ['onConfirm', false],
+      ['onConfirm', true],
+      ['onFormSubmit', false],
+      ['onFormSubmit', true],
+    ] as const;
+
+    it.each(handlers)(
+      'closes after %s saves and empties the field, later: %s',
+      async (handler, later) => {
+        render(<Password handler={handler} later={later} wrong={false} />);
+        await open();
+        await confirm();
+        await gone();
+      },
     );
-    await open();
-    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
-    await userEvent.click(button('Continue'));
-    await gone();
-    expect(onFormSubmit).toHaveBeenCalledOnce();
-  });
 
-  it('stays open, with nothing sent, when your error is taken back only later', async () => {
-    const onFormSubmit = vi.fn();
-    function Late() {
-      const [error, setError] = useState('Taken.');
-      return (
+    it.each(handlers.flatMap((row) => [[...row, 'errors'] as const, [...row, 'error'] as const]))(
+      'stays over a refused password when %s answers false, later: %s, through %s',
+      async (handler, later, through) => {
+        render(<Password handler={handler} later={later} wrong through={through} />);
+        await open();
+        await confirm();
+        expect(await screen.findByText('Wrong password.')).toBeInTheDocument();
+        await settled();
+        expect(dialog()).toBeInTheDocument();
+        expect(name()).toHaveValue('');
+        expect(button('Continue')).not.toHaveAttribute('aria-busy', 'true');
+      },
+    );
+
+    it('pends while onFormSubmit is under way, and takes no second press', async () => {
+      const answer = deferred();
+      const onFormSubmit = vi.fn(() => answer.promise);
+      render(
+        <Example
+          content={{ ...submits, children: <Form id="name" onFormSubmit={onFormSubmit} /> }}
+        />,
+      );
+      await open();
+      await confirm();
+      await pends('Continue');
+      await confirm();
+      await userEvent.keyboard('{Escape}');
+      expect(dialog()).toBeInTheDocument();
+      await act(async () => answer.resolve());
+      await gone();
+      expect(onFormSubmit).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      ['onConfirm', false],
+      ['onFormSubmit', false],
+      ['onConfirm', true],
+      ['onFormSubmit', true],
+    ])('stays when %s fails, later: %s, and reports the error', async (handler, later) => {
+      const error = new Error('offline');
+      const fail = later
+        ? () => Promise.reject(error)
+        : () => {
+            throw error;
+          };
+      const fine = vi.fn();
+      const isConfirm = handler === 'onConfirm';
+      render(
         <Example
           content={{
-            onConfirm: async () => {
-              await new Promise((resolve) => setTimeout(resolve, 5));
-              setError('');
+            ...submits,
+            onConfirm: isConfirm ? fail : fine,
+            children: <Form id="name" onFormSubmit={isConfirm ? fine : fail} />,
+          }}
+        />,
+      );
+      await open();
+      await confirm();
+      await waitFor(() => expect(reported).toEqual([error]));
+      await settled();
+      expect(dialog()).toBeInTheDocument();
+      // An onConfirm that throws at once sends nothing.
+      expect(fine).toHaveBeenCalledTimes(isConfirm && !later ? 0 : 1);
+    });
+
+    it('waits for both handlers, onConfirm first, and closes only if neither says no', async () => {
+      const saved = deferred();
+      const order: string[] = [];
+      let answer: unknown = false;
+      render(
+        <Example
+          content={{
+            ...submits,
+            onConfirm: () => {
+              order.push('onConfirm');
+              return answer;
             },
-            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form
+                id="name"
+                onFormSubmit={() => {
+                  order.push('onFormSubmit');
+                  return saved.promise;
+                }}
+              />
+            ),
+          }}
+        />,
+      );
+      await open();
+      await confirm();
+      await pends('Continue');
+      expect(order).toEqual(['onConfirm', 'onFormSubmit']);
+      await act(async () => saved.resolve());
+      await settled();
+      expect(dialog()).toBeInTheDocument();
+      answer = true;
+      await confirm();
+      await gone();
+    });
+
+    it.each(['Form', 'form'])('sends no %s when onConfirm prevents the press', async (kind) => {
+      const sent = vi.fn((event?: unknown) => (event as FormEvent).preventDefault?.());
+      render(
+        <Example
+          content={{
+            ...submits,
+            onConfirm: (event) => {
+              expect(event.currentTarget).toBe(button('Continue'));
+              event.preventDefault();
+            },
+            children:
+              kind === 'Form' ? (
+                <Form id="name" onSubmit={sent} onFormSubmit={sent} />
+              ) : (
+                <form id="name" onSubmit={sent} />
+              ),
+          }}
+        />,
+      );
+      await open();
+      await confirm();
+      await settled();
+      expect(sent).not.toHaveBeenCalled();
+      expect(dialog()).toBeInTheDocument();
+    });
+
+    it('stays when nothing it can hear answers: a plain form without onConfirm', async () => {
+      const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+      render(
+        <Example content={{ ...submits, children: <form id="name" onSubmit={onSubmit} /> }} />,
+      );
+      await open();
+      await confirm();
+      await settled();
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(dialog()).toBeInTheDocument();
+    });
+
+    it.each(['Form', 'form'])('leaves it to you to close after an action of a %s', async (kind) => {
+      let right = false;
+      const seen: unknown[] = [];
+      function Action() {
+        const [isOpen, setOpen] = useState(false);
+        const [errors, action, isPending] = useActionState(
+          async (_: Record<string, string>, data: FormData): Promise<Record<string, string>> => {
+            seen.push(data.get('name'));
+            await soon();
+            if (!right) return { name: 'Taken.' };
+            startTransition(() => setOpen(false));
+            return {};
+          },
+          {},
+        );
+        const Tag = kind === 'Form' ? Form : 'form';
+        return (
+          <Example
+            open={isOpen}
+            onOpenChange={setOpen}
+            content={{
+              ...submits,
+              pending: isPending,
+              children: (
+                <Tag id="name" action={action} {...(kind === 'Form' && { errors })}>
+                  <TextField label="Name" name="name" defaultValue="Atlas" />
+                  {kind === 'form' ? errors.name : null}
+                </Tag>
+              ),
+            }}
+          />
+        );
+      }
+      render(<Action />);
+      await open();
+      await confirm();
+      expect(await screen.findByText('Taken.')).toBeInTheDocument();
+      await settled();
+      expect(dialog()).toBeInTheDocument();
+
+      right = true;
+      await userEvent.type(name(), 'x');
+      await confirm();
+      await gone();
+      expect(seen).toHaveLength(2);
+      expect(seen[0]).toBe('Atlas');
+    });
+
+    it('lets a Form be submitted from elsewhere without answering the dialog', async () => {
+      const onConfirm = vi.fn();
+      const onFormSubmit = vi.fn();
+      render(
+        <Example
+          content={{
+            ...submits,
+            onConfirm,
             children: (
               <Form id="name" onFormSubmit={onFormSubmit}>
-                <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
+                <button type="submit">Save draft</button>
               </Form>
             ),
           }}
-        />
+        />,
       );
-    }
-    render(<Late />);
-    await open();
-    await userEvent.click(button('Continue'));
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    expect(onFormSubmit).not.toHaveBeenCalled();
-    expect(dialog()).toBeInTheDocument();
+      await open();
+      await userEvent.click(button('Save draft'));
+      await settled();
+      expect(onFormSubmit).toHaveBeenCalledOnce();
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(dialog()).toBeInTheDocument();
+    });
   });
 
   it.each([
-    ['its form does not validate', { noValidate: true }, {}],
-    ['the invalid input is disabled', {}, { disabled: true }],
-  ])('closes once the form is sent, when %s', async (_, formProps, inputProps) => {
-    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
-    render(
-      <Example
-        content={{
-          confirmProps: { type: 'submit', form: 'name' },
-          children: (
-            <form id="name" onSubmit={onSubmit} {...formProps}>
-              <input aria-label="Email" type="email" defaultValue="x" {...inputProps} />
-            </form>
-          ),
-        }}
-      />,
-    );
+    ['false', () => false],
+    ['a promise of false', () => Promise.resolve(false)],
+  ])('stays open when onConfirm returns %s', async (_, onConfirm) => {
+    render(<Example content={{ onConfirm }} />);
     await open();
     await userEvent.click(button('Continue'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(dialog()).toBeInTheDocument();
+    await userEvent.click(button('Cancel'));
     await gone();
-    expect(onSubmit).toHaveBeenCalledOnce();
   });
 
   it('forwards to the popup and keeps the handlers of the caller', async () => {
@@ -999,7 +1048,9 @@ describe('AlertDialog', () => {
     ['warning', 'centered'],
     ['danger', 'default'],
   ] as const)('is accessible when open, %s %s', async (tone, layout) => {
-    render(<Example defaultOpen content={{ tone, layout, children: <input aria-label="Name" /> }} />);
+    render(
+      <Example defaultOpen content={{ tone, layout, children: <input aria-label="Name" /> }} />,
+    );
     await screen.findByRole('alertdialog');
     await expectNoA11yViolations();
   });
