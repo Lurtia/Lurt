@@ -465,6 +465,24 @@ test('moves focus on when the trigger is deleted', async ({ page }) => {
     .toBe(false);
 });
 
+for (const [name, story] of [
+  ['while its row is still leaving', 'removes-trigger'],
+  ['after the modal has closed', 'removes-trigger-later'],
+] as const) {
+  test(`moves focus on from a trigger deleted ${name}`, async ({ page }) => {
+    await openStory(page, `overlays-modal--${story}`);
+    // The row is still fading when the dialog has gone.
+    await page.addStyleTag({ content: ':root { --lurt-duration-fast: 800ms }' });
+    await tabTo(page, button(page, 'Delete Atlas'));
+    await page.keyboard.press('Enter');
+    await opened(page);
+    await tabTo(page, button(page, 'Delete'));
+    await page.keyboard.press('Enter');
+    await expect(button(page, 'Delete Atlas')).toHaveCount(0);
+    await expect(button(page, 'Delete Borealis')).toBeFocused();
+  });
+}
+
 test('stays open on a double-click on its trigger', async ({ page }) => {
   await openStory(page, 'overlays-modal--types');
   await button(page, 'info').dblclick();

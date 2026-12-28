@@ -4,10 +4,17 @@ import { useCallback, useLayoutEffect, type RefObject } from 'react';
 
 const focusable = 'a[href], button, input, select, textarea, [tabindex]';
 
+/** What marks an element, or what is around it, as on its way out. */
+const leaving = ['inert', 'data-ending-style', 'data-exiting', 'data-leaving'];
+
+/** Removed already, or about to be. */
+const goes = (element: Element) =>
+  !element.isConnected || element.closest(leaving.map((name) => `[${name}]`).join()) !== null;
+
 /** Focuses the first Tab stop inside `scope`; false if there is none. */
 function focusWithin(scope: HTMLElement) {
   for (const element of scope.querySelectorAll<HTMLElement>(focusable)) {
-    if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[inert]')) continue;
+    if (element.tabIndex < 0 || element.matches(':disabled') || goes(element)) continue;
     element.focus();
     if (element.ownerDocument.activeElement === element) return true;
   }
@@ -44,9 +51,42 @@ export function useFocusKeeper() {
 }
 
 /**
+ * Moves focus on once `held`, which has it or has just lost it, is gone or on
+ * its way out, however long that takes. Stops when focus goes elsewhere.
+ */
+function whenGone(held: HTMLElement, rescue: () => void) {
+  const page = held.ownerDocument;
+  const look = () => {
+    const active = page.activeElement;
+    const dropped = !active || active === page.body;
+    if (!goes(held)) {
+      if (active !== held) stop();
+      return;
+    }
+    stop();
+    if (dropped || active === held) rescue();
+  };
+  // After the browser has moved focus on.
+  const later = () => setTimeout(look);
+  const changes = new MutationObserver(look);
+  const stop = () => {
+    changes.disconnect();
+    held.removeEventListener('focusout', later);
+  };
+  changes.observe(page.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: leaving,
+  });
+  held.addEventListener('focusout', later);
+  look();
+}
+
+/**
  * Base UI returns focus to the button that opened the dialog. When that button
- * is gone by then (the dialog deleted its row), focus would be left on <body>:
- * this moves it to the closest thing still there.
+ * is gone by then (the dialog deleted its row), or goes later, focus would be
+ * left on <body>: this moves it to the closest thing still there.
  */
 export function FocusRescue({ opener }: { opener: RefObject<Element | null> }) {
   useLayoutEffect(() => {
@@ -61,11 +101,10 @@ export function FocusRescue({ opener }: { opener: RefObject<Element | null> }) {
     }
 
     return () => {
-      if (path.length === 0) return;
-      // After Base UI has tried.
-      setTimeout(() => {
-        if (path[0]!.isConnected || document.activeElement !== document.body) return;
-        const around = path.filter((node) => node.isConnected);
+      const held = path[0];
+      if (!held) return;
+      const rescue = () => {
+        const around = path.filter((node) => !goes(node));
         if (around.some(focusWithin)) return;
         // Nothing to Tab to nearby: the closest container stands in, this once.
         // With none left, the whole view was replaced and focus is not ours.
@@ -76,7 +115,10 @@ export function FocusRescue({ opener }: { opener: RefObject<Element | null> }) {
           stand.addEventListener('blur', () => stand.removeAttribute('tabindex'), { once: true });
         }
         stand.focus();
-      });
+      };
+      // After Base UI has tried, and after a component around the button that
+      // knows a better place, such as a table, has had its frame.
+      requestAnimationFrame(() => setTimeout(() => whenGone(held, rescue)));
     };
   }, [opener]);
 

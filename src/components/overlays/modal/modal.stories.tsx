@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import { Presence } from '../../../lib/presence';
 import { Button } from '../../forms/button';
 import { Checkbox } from '../../forms/checkbox';
 import { Select } from '../../forms/select';
@@ -289,23 +290,25 @@ export const Nested: Story = {
   ),
 };
 
-function Projects() {
-  const [names, setNames] = useState(['Atlas', 'Borealis']);
+const projects = ['Atlas', 'Borealis'];
+
+/** `wait` is how long the server takes to delete; the row then fades out. */
+function Projects({ wait = 0 }: { wait?: number }) {
+  const [names, setNames] = useState(projects);
   const [target, setTarget] = useState('');
   const [open, setOpen] = useState(false);
   return (
     <Modal type="danger" open={open} onOpenChange={setOpen}>
       <ul className="flex flex-col gap-2">
-        {names.map((name) => (
-          <li key={name} className="flex items-center gap-3 text-body-md">
-            {name}
-            <ModalTrigger
-              render={<Button variant="soft" />}
-              onClick={() => setTarget(name)}
-            >
-              Delete {name}
-            </ModalTrigger>
-          </li>
+        {projects.map((name) => (
+          <Presence key={name} present={names.includes(name)}>
+            <li className="flex items-center gap-3 text-body-md motion-fade">
+              {name}
+              <ModalTrigger render={<Button variant="soft" />} onClick={() => setTarget(name)}>
+                Delete {name}
+              </ModalTrigger>
+            </li>
+          </Presence>
         ))}
       </ul>
       <ModalContent
@@ -315,7 +318,11 @@ function Projects() {
             <ModalClose render={<Button variant="ghost" size="md" />}>Cancel</ModalClose>
             <ModalClose
               render={<Button variant="danger" size="md" />}
-              onClick={() => setNames((all) => all.filter((other) => other !== target))}
+              onClick={() => {
+                const remove = () => setNames((all) => all.filter((other) => other !== target));
+                if (wait) setTimeout(remove, wait);
+                else remove();
+              }}
             >
               Delete
             </ModalClose>
@@ -328,6 +335,9 @@ function Projects() {
 
 /** Deleting takes the trigger away with it: focus moves to what is left. */
 export const RemovesTrigger: Story = { render: () => <Projects /> };
+
+/** The same, when the row only goes after the modal has closed. */
+export const RemovesTriggerLater: Story = { render: () => <Projects wait={600} /> };
 
 function Mounted() {
   const [shown, setShown] = useState(false);
