@@ -26,11 +26,22 @@ const templates = join(root, 'scripts/consumer');
 const { devDependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'lurt-consumer-'));
 
+// Their output is only shown on failure, so a command that hangs has to fail.
+const minutes = 5;
 const run = (command, args, cwd) => {
   try {
-    execFileSync(command, args, { cwd, stdio: 'pipe', encoding: 'utf8' });
+    execFileSync(command, args, {
+      cwd,
+      stdio: 'pipe',
+      encoding: 'utf8',
+      timeout: minutes * 60_000,
+      killSignal: 'SIGKILL',
+    });
   } catch (error) {
-    throw new Error(`${command} ${args.join(' ')} failed in ${cwd}\n${error.stdout}${error.stderr}`);
+    const outcome = error.code === 'ETIMEDOUT' ? `took over ${minutes} minutes` : 'failed';
+    throw new Error(
+      `${command} ${args.join(' ')} ${outcome} in ${cwd}\n${error.stdout}${error.stderr}`,
+    );
   }
 };
 const bin = (app, name) => join(app, 'node_modules/.bin', name);
