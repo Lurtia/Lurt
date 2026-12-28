@@ -121,7 +121,7 @@ const triggerStyles: Record<AccordionVariant, string> = {
     '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:mb-0 [[data-list-key]:last-child>[data-slot=accordion-header]>&]:min-h-13.5',
     '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:rounded-t-[16px]',
     '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:not-data-panel-open:rounded-b-[16px]',
-    'motion-tile',
+    'motion-tile-edge',
   ),
 };
 

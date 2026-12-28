@@ -101,6 +101,20 @@
   transition-timing-function: var(--lurt-ease-standard);
 }
 
+/* The title of a plain accordion item: motion-tile, plus the margin and height
+   it gives up or takes back as its item becomes the first or last one, or stops
+   being it. */
+@utility motion-tile-edge {
+  transition-property:
+    color, background-color, border-radius, box-shadow, opacity, margin, min-height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, border-radius, box-shadow, opacity;
+  }
+}
+
 /* A plain accordion item and the line under it, which fades with the 1px that
    holds it as the item becomes the last one or stops being it. */
 @utility motion-divider {
