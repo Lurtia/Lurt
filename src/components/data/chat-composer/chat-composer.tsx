@@ -465,9 +465,13 @@ export function ChatComposer({
   const press = useControlPress('textarea');
 
   const handleDrag = (event: DragEvent<HTMLFormElement>) => {
-    if (!event.dataTransfer.types.includes('Files') || !canAttach()) return false;
+    if (!event.dataTransfer.types.includes('Files') || !attachable) return false;
+    // Also while nothing can be attached, or the browser would open the file and
+    // leave the page, with the message that is on its way.
     event.preventDefault();
-    return true;
+    if (canAttach()) return true;
+    event.dataTransfer.dropEffect = 'none';
+    return false;
   };
 
   return (
