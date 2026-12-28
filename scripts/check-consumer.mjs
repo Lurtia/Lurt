@@ -76,6 +76,12 @@ function viteApp(name, { css, tailwind }) {
         `export default defineConfig({ plugins: [react()${tailwind ? ', tailwindcss()' : ''}] });`,
       ].join('\n'),
       'src/styles.css': css,
+      // What an app exports, it has to be able to name in its own declarations.
+      'src/toasts.ts': [
+        "import { createToastManager, useToastManager } from 'lurt';",
+        'export const toasts = createToastManager();',
+        'export const useToasts = () => useToastManager();',
+      ].join('\n'),
       'src/main.tsx': [
         "import './styles.css';",
         "import { createRoot } from 'react-dom/client';",
@@ -102,6 +108,18 @@ function viteApp(name, { css, tailwind }) {
     include: ['src/app.tsx'],
   });
   run(bin(app, 'tsc'), ['-p', 'tsconfig.node.json'], app);
+  json(join(app, 'tsconfig.declarations.json'), {
+    compilerOptions: {
+      ...compilerOptions,
+      noEmit: false,
+      declaration: true,
+      emitDeclarationOnly: true,
+      rootDir: 'src',
+      outDir: 'types',
+    },
+    include: ['src/toasts.ts'],
+  });
+  run(bin(app, 'tsc'), ['-p', 'tsconfig.declarations.json'], app);
   run(bin(app, 'vite'), ['build'], app);
   return join(app, 'dist');
 }

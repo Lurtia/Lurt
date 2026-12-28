@@ -50,7 +50,8 @@ type Previous<Data extends object> = ReturnType<
 type Settled<Data extends object, Result> =
   string | UpdateOptions<Data> | ((result: Result) => string | UpdateOptions<Data>);
 
-interface ToastActions<Data extends object> {
+/** What a toast manager does. */
+export interface ToastActions<Data extends object = any> {
   add: <T extends Data = Data>(options: AddOptions<T>) => string;
   update: <T extends Data = Data>(
     id: string,
@@ -67,8 +68,13 @@ interface ToastActions<Data extends object> {
   ) => Promise<Value>;
 }
 
-type ToastManager<Data extends object> = ToastActions<Data> & Pick<BaseManager<Data>, ' subscribe'>;
-type ToastManagerValue<Data extends object> = ToastActions<Data> & { toasts: Previous<Data>[] };
+/** What `createToastManager` makes, for `toastManager` of a `ToastProvider`. */
+export type ToastManager<Data extends object = any> = ToastActions<Data> &
+  Pick<BaseManager<Data>, ' subscribe'>;
+/** What `useToastManager` returns. */
+export type ToastManagerValue<Data extends object = any> = ToastActions<Data> & {
+  toasts: Previous<Data>[];
+};
 
 /**
  * Besides these, `ref`, `style`, `id`, `data-*`, `aria-*` and event handlers go
