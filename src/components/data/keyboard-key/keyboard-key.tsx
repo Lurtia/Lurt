@@ -46,11 +46,14 @@ export function KeyboardKey({
       data-pressed={pressed ? '' : undefined}
       className={cn(
         'relative inline-flex max-w-full shrink-0 items-center justify-center rounded-[6px] border border-divider py-0.5 text-center font-sans wrap-break-word motion-key',
+        // Forced colours, with system colours of its own in both states: opting
+        // out only while pressed would jump between these and the theme's.
+        'forced-colors:forced-color-adjust-none',
         size === 'sm' ? 'min-h-5 px-1.5 text-label-2xs' : 'min-h-7 px-[9px] text-label-sm',
         pressed
-          ? // Forced colours drop the fill and the shadow that tell it apart.
-            'bg-key-pressed text-text forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
-          : 'bg-key text-text-muted shadow-elevation-1',
+          ? // The fill and the shadow that tell it apart mean nothing there.
+            'bg-key-pressed text-text forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]'
+          : 'bg-key text-text-muted shadow-elevation-1 forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:text-[CanvasText] forced-colors:shadow-none',
         className,
       )}
     >

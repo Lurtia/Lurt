@@ -65,6 +65,7 @@ async function live(page: Page, options?: Parameters<typeof openStory>[2]) {
 interface Look {
   background: string;
   color: string;
+  border: string;
   shadow: string;
   box: string;
   contrast: number;
@@ -94,6 +95,7 @@ function press(page: Page, type: 'keydown' | 'keyup', frames = 12, until = 1) {
         return {
           background: style.backgroundColor,
           color: style.color,
+          border: style.borderTopColor,
           shadow: style.boxShadow,
           box: [x, y, width, height].join(),
           contrast: (high! + 0.05) / (low! + 0.05),
@@ -133,6 +135,7 @@ async function finish(page: Page): Promise<Omit<Look, 'contrast'>> {
     return {
       background: style.backgroundColor,
       color: style.color,
+      border: style.borderTopColor,
       shadow: style.boxShadow,
       box: [x, y, width, height].join(),
     };
@@ -285,6 +288,39 @@ test('shows a pressed key in forced colours', async ({ page, browserName }) => {
     expect(held.color).not.toBe(held.background);
     expect(plain.width).toBe('1px');
     expect(plain.border).not.toBe(plain.background);
+  }
+});
+
+test('fades between system colours in forced colours', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+  for (const theme of ['light', 'dark'] as const) {
+    // The colour scheme picks the system palette, whatever the theme is.
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await live(page, { theme, forcedColors: true });
+      const rest = await finish(page);
+      expect(rest.border).toBe(rest.color);
+      expect(depth(rest.shadow)).toBe(0);
+
+      let from = rest;
+      for (const type of ['keydown', 'keyup'] as const) {
+        const { frames } = await press(page, type);
+        const to = await finish(page);
+        // It leaves from the colours it had: no flash of the theme's own.
+        for (const part of ['background', 'color', 'border'] as const) {
+          expect(channels(frames[0]![part]), part).toEqual(channels(from[part]));
+          expect(channels(to[part]), part).not.toEqual(channels(from[part]));
+          expect(channels(frames.at(-1)![part]), part).toEqual(channels(to[part]));
+          expectEven(
+            frames.map((frame) => channels(frame[part])),
+            `the ${part}`,
+          );
+        }
+        for (const frame of frames) expect(depth(frame.shadow)).toBe(0);
+        from = to;
+      }
+      expect(from).toEqual(rest);
+    }
   }
 });
 
