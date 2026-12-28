@@ -3,7 +3,7 @@ import { Bell, Folder, House, PanelLeft, Settings, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
-import { IconButton } from '../../forms/button';
+import { Button, IconButton } from '../../forms/button';
 import { DockedDrawer, DockedDrawerItem, type DockedDrawerMode } from './docked-drawer';
 
 const avatar = <Avatar size="lg" initials="AK" />;
@@ -96,6 +96,39 @@ export const Toggle: Story = {
           >
             <PanelLeft />
           </IconButton>
+        </div>
+      </div>
+    );
+  },
+};
+
+/** Items and the account that arrive or leave later fold in and out. */
+export const ChangingItems: Story = {
+  args: { mode: 'expanded' },
+  render: function Render({ mode }) {
+    const [admin, setAdmin] = useState(false);
+    const [signedIn, setSignedIn] = useState(false);
+    return (
+      <div className="flex h-130 gap-4">
+        <DockedDrawer
+          aria-label="Main"
+          mode={mode}
+          brand={{ mark: 'L', name: 'Lurt' }}
+          account={signedIn ? { avatar, name: 'Anna Kowalska' } : undefined}
+        >
+          <DockedDrawerItem icon={<House />} active>
+            Home
+          </DockedDrawerItem>
+          {admin ? <DockedDrawerItem icon={<Users />}>Team</DockedDrawerItem> : null}
+          <DockedDrawerItem icon={<Settings />}>Settings</DockedDrawerItem>
+        </DockedDrawer>
+        <div className="flex flex-col items-start gap-2">
+          <Button variant="secondary" onClick={() => setAdmin(!admin)}>
+            Toggle team
+          </Button>
+          <Button variant="secondary" onClick={() => setSignedIn(!signedIn)}>
+            Toggle account
+          </Button>
         </div>
       </div>
     );
