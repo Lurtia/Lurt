@@ -29,7 +29,9 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
    */
   message?: ReactNode;
   /**
-   * `invalid` also marks the control. A disabled field is `disabled`, not a state.
+   * `invalid` also marks the control. `validating` shows the loading line in a
+   * Lurt text field, select, tags input or input group and marks it busy, unless
+   * its own `loading` says otherwise. A disabled field is `disabled`, not a state.
    * @default 'default'
    */
   state?: FieldState;
@@ -217,7 +219,16 @@ export function Field({
       </div>
       <div className={cn('flex min-w-0 flex-col', horizontal && 'flex-[1_1_14rem]')}>
         <div className="flex flex-col">
-          <InField value={{ labelId, disabled }}>{children}</InField>
+          <InField
+            value={{
+              labelId,
+              disabled,
+              loading: state === 'validating',
+              said: state === 'validating' && hasMessage,
+            }}
+          >
+            {children}
+          </InField>
         </div>
         <AutoHeight>
           <div ref={messages} className="grid text-body-xs">
