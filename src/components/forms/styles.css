@@ -393,3 +393,56 @@
     z-index: 1;
   }
 }
+
+/* The pill of a tags input: motion-state, plus the corners, which tighten as the
+   tags wrap. The height is eased by the component. */
+@utility motion-tags-input {
+  transition-property: color, background-color, border-color, outline-color, border-radius;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, border-color, outline-color;
+  }
+}
+
+/* The placeholder of a tags input, on top of field-text-motion. It stays an
+   attribute while there are tags, or it would come back at once, over the tags
+   that are still leaving: it is hidden, and fades in when they are gone. */
+@utility tags-input-placeholder {
+  /* With the element name, to outrank the shorthand of field-text-motion. */
+  input&::placeholder {
+    transition-delay: var(--lurt-duration-base);
+  }
+
+  input&[data-has-tags]::placeholder {
+    color: transparent;
+    /* Out of the way before the input moves on with it. */
+    transition-duration: var(--lurt-duration-instant);
+    transition-delay: 0s;
+  }
+
+  /* Forced colours paint even a transparent text. */
+  @media (forced-colors: active) {
+    input&[data-has-tags]::placeholder {
+      opacity: 0;
+    }
+  }
+
+  /* Firefox colours its placeholder from the input (field-text-motion). */
+  @supports selector(::-moz-placeholder) {
+    transition-delay: 0s, 0s, 0s, 0s, var(--lurt-duration-base);
+
+    input&[data-has-tags] {
+      --lurt-placeholder-color: transparent;
+      transition-duration: var(--lurt-duration-instant);
+      transition-delay: 0s;
+    }
+
+    @media (forced-colors: active) {
+      input&[data-has-tags]::-moz-placeholder {
+        opacity: 0;
+      }
+    }
+  }
+}
