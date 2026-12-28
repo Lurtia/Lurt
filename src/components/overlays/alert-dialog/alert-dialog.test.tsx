@@ -597,6 +597,120 @@ describe('AlertDialog', () => {
   });
 
   it.each([
+    ['onConfirm clears it and returns a promise', 'promise'],
+    ['onConfirm clears it', 'nothing'],
+    ['onFormSubmit clears it', 'submit'],
+  ])('closes after a send that empties a required field, when %s', async (_, how) => {
+    const onFormSubmit = vi.fn();
+    function Save() {
+      const [name, setName] = useState('Atlas');
+      const clear = () => setName('');
+      return (
+        <Example
+          content={{
+            onConfirm:
+              how === 'submit'
+                ? undefined
+                : how === 'promise'
+                  ? async () => {
+                      await new Promise((resolve) => setTimeout(resolve, 5));
+                      clear();
+                    }
+                  : () => void setTimeout(clear),
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form
+                id="name"
+                onFormSubmit={() => {
+                  onFormSubmit();
+                  if (how === 'submit') clear();
+                }}
+              >
+                <TextField
+                  label="Name"
+                  name="name"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Save />);
+    await open();
+    await userEvent.click(button('Continue'));
+    await gone();
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['without a promise', () => undefined],
+    ['with a promise', () => Promise.resolve()],
+  ])('stays open when the handler of a sent Form marks a field, %s', async (kind, result) => {
+    const onFormSubmit = vi.fn();
+    function Taken() {
+      const [error, setError] = useState('');
+      return (
+        <Example
+          content={{
+            onConfirm: kind === 'without a promise' ? () => void result() : undefined,
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form
+                id="name"
+                onFormSubmit={() => {
+                  onFormSubmit();
+                  setError('Taken.');
+                }}
+              >
+                <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Taken />);
+    await open();
+    await userEvent.click(button('Continue'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onFormSubmit).toHaveBeenCalledOnce();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it('stays open, with nothing sent, when your error is taken back only later', async () => {
+    const onFormSubmit = vi.fn();
+    function Late() {
+      const [error, setError] = useState('Taken.');
+      return (
+        <Example
+          content={{
+            onConfirm: async () => {
+              await new Promise((resolve) => setTimeout(resolve, 5));
+              setError('');
+            },
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form id="name" onFormSubmit={onFormSubmit}>
+                <TextField label="Name" name="name" defaultValue="Atlas" error={error} />
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Late />);
+    await open();
+    await userEvent.click(button('Continue'));
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it.each([
     ['its form does not validate', { noValidate: true }, {}],
     ['the invalid input is disabled', {}, { disabled: true }],
   ])('closes once the form is sent, when %s', async (_, formProps, inputProps) => {

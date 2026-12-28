@@ -24,7 +24,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button, type ButtonProps } from '../../forms/button';
 import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
-import { formChecks } from '../../forms/field/in-field';
+import { forms } from '../../forms/field/in-field';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
 import { EaseHeight } from '../modal/ease-height';
 import { useFocusKeeper } from '../modal/focus-rescue';
@@ -49,9 +49,11 @@ interface State {
   /** The `pending` of the content, for the Escape key. */
   pending: RefObject<boolean>;
   opener: RefObject<Element | null>;
-  /** Stays pending until `result` settles, and closes if it succeeds. */
-  /** Closes on `result`, unless the `Form` that was to be sent still refuses. */
-  run: (result: PromiseLike<unknown>, form: HTMLFormElement | null) => void;
+  /**
+   * Stays pending until `result` settles, and closes if it succeeds. Where a
+   * `Form` was to be sent, `sent` says whether it was: if not, the dialog stays.
+   */
+  run: (result: PromiseLike<unknown>, sent?: () => boolean) => void;
   /** Closes once `form` is sent with nothing left to correct in it. */
   closeOnSubmit: (form: HTMLFormElement) => void;
 }
@@ -67,11 +69,20 @@ const AlertDialogContext = createContext<State>({
 });
 
 /**
- * Whether a `Form`, as it was sent, marked something in it invalid. What the
+ * Whether a form, as it was sent, marked something in it invalid. What the
  * browser refuses itself is not sent at all, so its validity says nothing here.
  */
 const refusing = (form: HTMLFormElement) =>
   form.querySelector('[data-invalid]:not([data-disabled])') !== null;
+
+/**
+ * Whether the handlers of a `Form` that was sent marked a field. What fails
+ * validation only now came after the send, as when the handler empties the form.
+ */
+const complaining = (form: HTMLFormElement) =>
+  Array.from(form.querySelectorAll('[data-field][data-invalid]:not([data-disabled])')).some(
+    (field) => field.matches('[data-marked]') || !field.querySelector(':invalid'),
+  );
 
 /**
  * Whether a `Form` holds something `onConfirm` cannot answer for: any invalid
@@ -135,7 +146,7 @@ export function AlertDialog<Payload = unknown>({
     clearTimeout(shows.current);
   }, [isOpen]);
 
-  const run = useCallback((result: PromiseLike<unknown>, form: HTMLFormElement | null) => {
+  const run = useCallback((result: PromiseLike<unknown>, sent?: () => boolean) => {
     const asked = session.current;
     const current = () => session.current === asked && openNow.current;
     running.current = true;
@@ -152,11 +163,11 @@ export function AlertDialog<Payload = unknown>({
       if (!close) return;
       setWorking(false);
       // What was not sent still holds what was typed.
-      if (!form || !refusing(form)) actions.current?.close();
+      if (!sent || sent()) actions.current?.close();
     };
     result.then(
-      // Once what the promise set has been drawn.
-      form ? () => setTimeout(done) : done,
+      // A promise can settle before the press that returned it has sent the form.
+      sent ? () => setTimeout(done) : done,
       (error: unknown) => {
         const here = current();
         settle();
@@ -171,13 +182,18 @@ export function AlertDialog<Payload = unknown>({
   const closeOnSubmit = useCallback((form: HTMLFormElement) => {
     awaited.current?.();
     const asked = session.current;
-    const sent = () =>
+    const held = forms.get(form);
+    const sent = () => {
+      // Heard before the `Form` has judged what is submitted.
+      const before = held?.sends;
       // Once the form's own handlers have run and what they found is drawn.
       setTimeout(() => {
-        if (session.current !== asked || !openNow.current || refusing(form)) return;
+        if (session.current !== asked || !openNow.current) return;
+        if (held ? held.sends === before || complaining(form) : refusing(form)) return;
         awaited.current?.();
         actions.current?.close();
       });
+    };
     form.addEventListener('submit', sent, true);
     awaited.current = () => form.removeEventListener('submit', sent, true);
   }, []);
@@ -257,8 +273,8 @@ export interface AlertDialogContentProps extends Omit<
    * `event.preventDefault()` to keep it open and close it yourself with `open`.
    * A confirm button that submits a form does not run it, nor close the dialog,
    * while something in the form is refused or fails validation. An `error` of
-   * your own does not hold it back: take it back here, or the `Form` will not
-   * send and the dialog stays.
+   * your own does not hold it back: take it back here, before the first `await`,
+   * or the `Form` will not send and the dialog stays.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -365,22 +381,23 @@ export function AlertDialogContent({
     const button = event.currentTarget;
     const form = button.type === 'submit' ? button.form : null;
     // A `Form` judges its fields only as it is sent: it is asked to now.
-    const judge = form && formChecks.get(form);
-    if (judge) flushSync(judge);
+    const held = form ? forms.get(form) : undefined;
+    if (held) flushSync(held.judge);
+    const sends = held?.sends;
     // The form will not be sent: the dialog stays, for it to say why.
-    const refused = judge
-      ? failing(form)
+    const refused = held
+      ? failing(form!)
       : form && !form.noValidate && !button.formNoValidate && !form.checkValidity();
     if (refused) {
       // With nothing to run first, one sent from code once it is right closes it.
-      if (judge && !onConfirm) state.closeOnSubmit(form!);
+      if (held && !onConfirm) state.closeOnSubmit(form!);
       return event.preventBaseUIHandler();
     }
     const result = onConfirm?.(event);
     if (event.defaultPrevented) event.preventBaseUIHandler();
     else if (isThenable(result)) {
       event.preventBaseUIHandler();
-      state.run(result, judge ? form : null);
+      state.run(result, held && (() => held.sends !== sends));
     } else if (form) {
       event.preventBaseUIHandler();
       state.closeOnSubmit(form);

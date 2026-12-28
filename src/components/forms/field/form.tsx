@@ -4,7 +4,7 @@ import { Form as BaseForm } from '@base-ui/react/form';
 import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { formChecks, FormTags, tagValues } from './in-field';
+import { forms, FormTags, tagValues } from './in-field';
 
 export interface FormProps<
   Values extends Record<string, unknown> = Record<string, unknown>,
@@ -22,6 +22,7 @@ export interface FormProps<
 export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
   className,
   onFormSubmit,
+  onSubmit,
   ref,
   actionsRef,
   ...props
@@ -32,7 +33,10 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   }));
   const element = useCallback(
     (form: HTMLFormElement | null) => {
-      if (form) formChecks.set(form, () => actions.current?.validate());
+      // Kept when the ref is taken again, so that no send is forgotten.
+      if (form && !forms.has(form)) {
+        forms.set(form, { judge: () => actions.current?.validate(), sends: 0 });
+      }
       if (typeof ref === 'function') return ref(form);
       if (ref) ref.current = form;
     },
@@ -45,6 +49,12 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
         {...props}
         ref={element}
         actionsRef={actions}
+        // Base UI calls this for what it lets through, and only for that.
+        onSubmit={(event) => {
+          const sent = forms.get(event.currentTarget);
+          if (sent) sent.sends += 1;
+          onSubmit?.(event);
+        }}
         // Base UI reads a tags input by the text in it: its values are its tags.
         onFormSubmit={
           onFormSubmit &&

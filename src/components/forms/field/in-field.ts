@@ -10,8 +10,15 @@ export interface ControlReport {
   error?: ReactNode;
 }
 
-/** What a `Form` runs to judge its fields before it is submitted, by its element. */
-export const formChecks = new WeakMap<HTMLFormElement, () => void>();
+export interface SentForm {
+  /** Judges the fields, as a submit would. */
+  judge: () => void;
+  /** How many times it has been sent: a refused submit does not count. */
+  sends: number;
+}
+
+/** What a dialog can ask of a `Form`, by its element. */
+export const forms = new WeakMap<HTMLFormElement, SentForm>();
 
 /** The tags of each tags input in a `Form`, which its values could not name. */
 export const FormTags = createContext<Map<
