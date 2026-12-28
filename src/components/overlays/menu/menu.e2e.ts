@@ -467,6 +467,7 @@ test.describe('accessibility', () => {
           Selection: 'View',
           'In Dialog': 'Edit file',
           'Removable Items': 'Recent files',
+          'Key Shortcuts': 'Commands',
         };
         const name = names[story.name as keyof typeof names] ?? 'Options';
         await page.getByRole('button', { name }).click();
@@ -501,6 +502,23 @@ test.describe('accessibility', () => {
       });
     });
   }
+
+  test('the keys of a shortcut stand in a row, apart', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, 'overlays-menu--key-shortcuts', { dir });
+      await page.getByRole('button', { name: 'Commands' }).click();
+      await settle(page);
+      const caps = await item(page, /Command menu/)
+        .locator('kbd')
+        .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect()));
+      expect(caps).toHaveLength(3);
+      for (const [index, cap] of caps.slice(1).entries()) {
+        // In the order they are written, in either direction of the page.
+        expect(cap.x - (caps[index]!.x + caps[index]!.width)).toBeCloseTo(4, 0);
+        expect(cap.y).toBe(caps[index]!.y);
+      }
+    }
+  });
 
   test('items are large enough to hit', async ({ page }) => {
     await openOptions(page);

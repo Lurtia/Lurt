@@ -38,9 +38,14 @@ const trailingIcon =
 interface ItemContentProps {
   /** A 16px icon before the label. */
   icon?: ReactNode;
-  /** A key hint at the end, such as `⌘K`. */
+  /** A key hint at the end, such as `⌘K`, or a row of `KeyboardKey`s. */
   shortcut?: ReactNode;
 }
+
+const shortcutClass = cn(
+  'flex shrink-0 items-center gap-1 text-body-xs text-text-muted',
+  trailingIcon,
+);
 
 const items = '[role^="menuitem"]';
 
@@ -78,7 +83,7 @@ function ItemContent({ icon, shortcut, children }: ItemContentProps & { children
       </span>
       {shortcut ? (
         // A key hint keeps its own direction: `⌘N` must not read `N⌘` right to left.
-        <span dir="auto" className={cn('shrink-0 text-body-xs text-text-muted', trailingIcon)}>
+        <span dir="auto" className={shortcutClass}>
           {shortcut}
         </span>
       ) : null}

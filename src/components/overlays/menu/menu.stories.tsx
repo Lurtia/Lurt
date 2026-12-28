@@ -17,6 +17,7 @@ import {
 import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
+import { KeyboardKey } from '../../data/keyboard-key';
 import { Button } from '../../forms/button';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import {
@@ -278,6 +279,23 @@ export const RemovableItems: Story = {
         <MenuTrigger render={<Button variant="secondary" size="md" />}>Recent files</MenuTrigger>
         <MenuContent>
           <RecentFiles />
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
+const keys = (...caps: string[]) => caps.map((cap) => <KeyboardKey key={cap}>{cap}</KeyboardKey>);
+
+/** A shortcut of several keys, drawn as key caps. */
+export const KeyShortcuts: Story = {
+  render: () => (
+    <div className="flex h-56 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Commands</MenuTrigger>
+        <MenuContent>
+          <MenuItem shortcut={keys('⌘', 'N')}>New project</MenuItem>
+          <MenuItem shortcut={keys('⇧', '⌘', 'P')}>Command menu</MenuItem>
         </MenuContent>
       </Menu>
     </div>
