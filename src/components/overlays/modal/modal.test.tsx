@@ -39,6 +39,16 @@ const gone = (role = 'dialog') =>
   waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument());
 
 describe('Modal', () => {
+  it('leaves focus alone once the page is gone, as jsdom is after a test', async () => {
+    const view = render(<Example />);
+    await open();
+    view.unmount();
+    vi.stubGlobal('MutationObserver', undefined);
+    // Past the frame and the timer the dialog left behind.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    vi.unstubAllGlobals();
+  });
+
   it('is a dialog named by its title and described by its description', async () => {
     render(<Example />);
     await open();

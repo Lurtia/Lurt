@@ -118,7 +118,12 @@ export function FocusRescue({ opener }: { opener: RefObject<Element | null> }) {
       };
       // After Base UI has tried, and after a component around the button that
       // knows a better place, such as a table, has had its frame.
-      requestAnimationFrame(() => setTimeout(() => whenGone(held, rescue)));
+      requestAnimationFrame(() =>
+        setTimeout(() => {
+          // Not once the page itself is gone, as jsdom is after a test.
+          if (typeof MutationObserver !== 'undefined') whenGone(held, rescue);
+        }),
+      );
     };
   }, [opener]);
 
