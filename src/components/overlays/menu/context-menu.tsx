@@ -4,19 +4,19 @@ import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { useContext, useRef } from 'react';
 
 import { cn } from '../../../lib/cn';
-import { ContextKeyboardContext, MenuKindContext } from './menu-context';
+import { ContextRequestContext, MenuKindContext, type ContextRequest } from './menu-context';
 
 /**
  * A menu on right click, long press or Shift+F10. Its popup and items are the
  * ones of a dropdown: MenuContent, MenuItem and the rest.
  */
 export function ContextMenu(props: BaseContextMenu.Root.Props) {
-  const openedByKeyboard = useRef(false);
+  const request = useRef<ContextRequest>({ fromKeyboard: false });
   return (
     <MenuKindContext value="context">
-      <ContextKeyboardContext value={openedByKeyboard}>
+      <ContextRequestContext value={request}>
         <BaseContextMenu.Root {...props} />
-      </ContextKeyboardContext>
+      </ContextRequestContext>
     </MenuKindContext>
   );
 }
@@ -38,7 +38,7 @@ export function ContextMenuTrigger({
   onPointerDown,
   ...props
 }: ContextMenuTriggerProps) {
-  const openedByKeyboard = useContext(ContextKeyboardContext);
+  const request = useContext(ContextRequestContext);
   const fromKeyboard = useRef<Event | null>(null);
   return (
     <BaseContextMenu.Trigger
@@ -67,14 +67,15 @@ export function ContextMenuTrigger({
         target.dispatchEvent(fromKeyboard.current);
       }}
       onContextMenu={(event) => {
-        if (openedByKeyboard) {
-          openedByKeyboard.current = event.nativeEvent === fromKeyboard.current;
+        if (request) {
+          request.current.fromKeyboard = event.nativeEvent === fromKeyboard.current;
+          request.current.replace?.();
         }
         onContextMenu?.(event);
       }}
       onPointerDown={(event) => {
         // A long press opens without `contextmenu`.
-        if (openedByKeyboard) openedByKeyboard.current = false;
+        if (request) request.current.fromKeyboard = false;
         onPointerDown?.(event);
       }}
     />

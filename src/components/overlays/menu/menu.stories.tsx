@@ -342,6 +342,40 @@ export const RemovableItems: Story = {
   ),
 };
 
+function Drafts() {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <MenuCheckboxItem checked={shown} onCheckedChange={setShown}>
+        Show drafts
+      </MenuCheckboxItem>
+      {shown ? (
+        <>
+          <MenuSeparator />
+          <MenuItem icon={<File />}>Plan.md</MenuItem>
+          <MenuItem icon={<File />}>Budget.xlsx</MenuItem>
+        </>
+      ) : null}
+      <MenuSeparator />
+      <MenuItem icon={<Settings />}>Settings</MenuItem>
+    </>
+  );
+}
+
+/** Items that come and go fold open and shut, and the menu changes size with them. */
+export const ChangingItems: Story = {
+  render: () => (
+    <div className="flex h-80 items-start justify-center pt-4">
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" size="md" />}>Documents</MenuTrigger>
+        <MenuContent>
+          <Drafts />
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
+};
+
 const keys = (...caps: string[]) => caps.map((cap) => <KeyboardKey key={cap}>{cap}</KeyboardKey>);
 
 /** A shortcut of several keys, drawn as key caps. */
