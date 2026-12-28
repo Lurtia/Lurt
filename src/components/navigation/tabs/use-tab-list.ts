@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type RefObject } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+import { createTabMotion } from './tab-motion';
 
 /** How much of the next tab stays in view beside the selected one, in px. */
 const peek = 32;
@@ -53,11 +54,13 @@ function reveal(list: HTMLElement, smooth: boolean) {
 
 /**
  * What Base UI leaves to a tab list: the selected tab stays in view when the
- * list scrolls, Tab enters on the selected tab, and removing the focused tab
- * moves focus to its neighbour. Returns the list's focus handler.
+ * list scrolls, Tab enters on the selected tab, tabs that are added or removed
+ * fold in and out, and removing the focused tab moves focus to its neighbour.
+ * Returns the list's focus handler, and what to call before the list changes.
  */
 export function useTabList(ref: RefObject<HTMLElement | null>) {
   const tabbing = useRef(false);
+  const motion = useRef<ReturnType<typeof createTabMotion>>(null);
 
   useEffect(() => {
     const doc = ref.current?.ownerDocument;
@@ -101,7 +104,14 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
 
     let selected = selectedTab(list);
     let stop: (() => void) | undefined;
-    const mutation = new MutationObserver(() => {
+    const tabs = createTabMotion(list);
+    motion.current = tabs;
+    tabs.take();
+    const settled = () => {
+      stop?.();
+      stop = reveal(list, !prefersReducedMotion());
+    };
+    const mutation = new MutationObserver((records) => {
       if (focused && !focused.isConnected) {
         const rest = tabsOf(list);
         if (doc.activeElement === doc.body) {
@@ -109,10 +119,15 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
         } else focused = null;
       } else if (focused) focusedIndex = tabsOf(list).indexOf(focused);
 
+      // While tabs fold, the selected one is not yet where it will be.
+      const folding = tabs.apply(records, settled);
       const next = selectedTab(list);
       if (next === selected) return;
       selected = next;
       stop?.();
+      if (folding) return;
+      // Picked while tabs fold: the indicator takes its usual way from here.
+      tabs.stop();
       stop = reveal(list, !prefersReducedMotion());
     });
     mutation.observe(list, {
@@ -139,11 +154,15 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
       mutation.disconnect();
       resize.disconnect();
       stop?.();
+      tabs.stop();
+      motion.current = null;
     };
   }, [ref]);
 
+  const take = () => motion.current?.take();
+
   // A React handler, so that it runs together with Base UI's own.
-  return (event: FocusEvent<HTMLElement>) => {
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
     const list = event.currentTarget;
     const target = event.target;
     if (!tabbing.current || list.contains(event.relatedTarget)) return;
@@ -154,4 +173,6 @@ export function useTabList(ref: RefObject<HTMLElement | null>) {
       if (list.ownerDocument.activeElement === target) tab.focus();
     });
   };
+
+  return { onFocus, take };
 }

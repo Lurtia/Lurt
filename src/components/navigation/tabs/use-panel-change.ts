@@ -3,11 +3,12 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+import { fadePanels } from './tab-motion';
 
 /**
- * Follows a Tabs from one panel to the next: eases its height, and keeps focus
- * that was inside the old panel from falling to the body. The panel on its way
- * out must not take part in the layout.
+ * Follows a Tabs from one panel to the next: eases its height, keeps focus that
+ * was inside the old panel from falling to the body, and fades panels that are
+ * added or removed. The panel on its way out must not take part in the layout.
  */
 export function usePanelChange(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -53,7 +54,9 @@ export function usePanelChange(ref: RefObject<HTMLElement | null>) {
     resize.observe(root, { box: 'border-box' });
 
     // Runs after React has changed the panels and before the browser paints.
-    const mutation = new MutationObserver(() => {
+    const mutation = new MutationObserver((records) => {
+      // Not the panels that arrive as the tabs mount.
+      if (painted) fadePanels(root, records);
       const next = openPanel();
       if (next === panel) return;
       const previous = panel;

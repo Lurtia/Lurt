@@ -3,6 +3,7 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { createContext, useContext, useImperativeHandle, useRef } from 'react';
 
+import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
 import { usePanelChange } from './use-panel-change';
 import { useTabList } from './use-tab-list';
@@ -88,12 +89,15 @@ export interface TabsListProps extends Omit<BaseTabs.List.Props, 'className'> {
   className?: string;
 }
 
-/** The row of tabs. It scrolls sideways when they do not fit. */
+/**
+ * The row of tabs. It scrolls sideways when they do not fit, and tabs that are
+ * added or removed fold in and out.
+ */
 export function TabsList({ className, children, onFocus, ref, ...props }: TabsListProps) {
   const variant = useContext(VariantContext);
   const element = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
-  const enterOnSelected = useTabList(element);
+  const { onFocus: enterOnSelected, take } = useTabList(element);
   return (
     <BaseTabs.List
       {...props}
@@ -116,6 +120,7 @@ export function TabsList({ className, children, onFocus, ref, ...props }: TabsLi
         className={cn('motion-indicator -z-10 forced-colors:bg-[Highlight]', indicator[variant])}
       />
       {children}
+      <BeforeUpdate take={take} />
     </BaseTabs.List>
   );
 }
