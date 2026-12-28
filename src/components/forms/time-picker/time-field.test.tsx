@@ -392,3 +392,46 @@ describe('TimeField', () => {
     });
   });
 });
+
+describe('TimeField in a Field and a Form', () => {
+  it('gives them "HH:mm", whatever the clock it shows', async () => {
+    const user = userEvent.setup();
+    const onFormSubmit = vi.fn();
+    const validate = vi.fn((_value: unknown, _values: unknown) => null);
+    render(
+      <Form onFormSubmit={onFormSubmit}>
+        <Field label="Start" name="start" validate={validate}>
+          <TimeField hourCycle="h12" locale="en-US" defaultValue="14:30" />
+        </Field>
+        <TimeField label="End" name="end" hourCycle="h12" locale="en-US" />
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    expect(input()).toHaveValue('2:30 PM');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onFormSubmit.mock.lastCall![0]).toEqual({ start: '14:30', end: '' });
+    expect(validate).toHaveBeenLastCalledWith('14:30', { start: '14:30', end: '' });
+
+    await user.clear(input());
+    await user.type(input(), '9:15 AM');
+    await user.type(input('End'), '5pm');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onFormSubmit.mock.lastCall![0]).toEqual({ start: '09:15', end: '17:00' });
+  });
+
+  it('is turned off by a disabled Field, clock and all', async () => {
+    const onFormSubmit = vi.fn();
+    render(
+      <Form onFormSubmit={onFormSubmit}>
+        <Field label="Start" name="start" disabled>
+          <TimeField defaultValue="14:30" defaultOpen />
+        </Field>
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    expect(clock()).toBeDisabled();
+    expect(dialog()).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onFormSubmit.mock.lastCall![0]).toEqual({});
+  });
+});

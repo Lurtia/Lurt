@@ -4,6 +4,7 @@ import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
 import { Clock } from 'lucide-react';
 import {
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -18,6 +19,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../../overlay
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
 import { Button } from '../button';
 import { InField } from '../field/in-field';
+import { useFieldValue } from '../field/use-field-value';
 import { useFormReset } from '../select/use-form-reset';
 import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
 import { defaultLabels } from './labels';
@@ -77,7 +79,8 @@ export interface TimeFieldProps
 
 /**
  * A field for a time of day, which can be typed into or picked from a
- * `TimePicker` that its clock button opens. It submits "HH:mm" under its `name`.
+ * `TimePicker` that its clock button opens. It submits "HH:mm" under its `name`,
+ * which is also what a `Form` and the `validate` of a `Field` get, or `''`.
  */
 export function TimeField({
   value: controlled,
@@ -140,8 +143,15 @@ export function TimeField({
     validate(message);
   }, [message]);
 
+  // The text is written for the reader: this is what is submitted and validated.
+  const submitted = minutes === null ? '' : fromMinutes(minutes);
+  const entry = useRef<HTMLInputElement>(null);
+  useFieldValue(submitted, () =>
+    entry.current?.matches(':disabled') ? undefined : entry.current?.name,
+  );
+
   const [initial] = useState(defaultValue);
-  const hidden = useFormReset(undefined, () => {
+  const hidden = useFormReset(entry, () => {
     setOwn(initial);
     setDraft(null);
   });
@@ -176,7 +186,8 @@ export function TimeField({
     setValue(null);
   };
 
-  const locked = disabled || readOnly;
+  const inField = useContext(InField);
+  const locked = disabled || inField?.disabled || readOnly;
   const shown = open && !locked;
   const sheet = popup === 'sheet';
   const show = () => {
@@ -271,7 +282,7 @@ export function TimeField({
                   name={fieldName}
                   form={form}
                   disabled={shownProps.disabled}
-                  value={minutes === null ? '' : fromMinutes(minutes)}
+                  value={submitted}
                 />
               </>
             );
