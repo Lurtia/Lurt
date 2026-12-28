@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
 import { AccordionPanelElement } from './accordion-panel';
@@ -110,7 +111,8 @@ const itemStyles: Record<AccordionVariant, string> = {
 };
 
 const triggerStyles: Record<AccordionVariant, string> = {
-  tiles: 'min-h-14 pe-4 ps-5 motion-state',
+  // The tile draws the ring, not the title inside it.
+  tiles: 'min-h-14 pe-4 ps-5 motion-state focus-visible:shadow-none',
   // Its hover tile keeps 2px from the line, as in the simple table.
   plain: cn(
     'my-0.5 min-h-13 rounded-[6px] px-4 not-data-disabled:hover:bg-surface-hover',
@@ -166,12 +168,9 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text outline-hidden',
+            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
-            // Forced colours draw outline-hidden's outline at rest too, a box
-            // across the answer. The tiles and lines are the boundaries here.
-            // Not :not(:focus-visible), which Storybook's pseudo states rewrite.
-            'forced-colors:outline-0 forced-colors:focus-visible:outline-4 forced-colors:focus-visible:outline-solid',
+            rowFocusRing,
             triggerStyles[variant],
           )}
         >

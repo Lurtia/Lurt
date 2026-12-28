@@ -592,9 +592,10 @@ test.describe('forced colours', () => {
     expect(await color(page, tile, 'outline-style')).toBe('solid');
     // No box of its own around a title, across its answer, until it has focus.
     const first = page.locator(`${tile} [data-slot=accordion-trigger]`).first();
-    await expect(first).toHaveCSS('outline-width', '0px');
+    await expect(first).toHaveCSS('outline-style', 'none');
     await tabTo(page, first);
-    await expect(first).toHaveCSS('outline-width', '4px');
+    await expect(first).toHaveCSS('outline-style', 'solid');
+    await expect(first).toHaveCSS('outline-width', '2px');
     expect(line).not.toBe('rgba(0, 0, 0, 0)');
     expect(line).not.toBe(await color(page, 'body', 'background-color'));
 
