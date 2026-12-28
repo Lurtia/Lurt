@@ -1,17 +1,25 @@
+import type { OverlayPlacement } from '../types';
+
 // What a popover needs from the DOM and Base UI has no part for: easing a change
 // of content, scrolling what does not fit, a name without a title, the move to
 // another trigger, and focus when the focused control goes.
 
 /**
- * A callback ref for the content of the popup, inside the body that scrolls. It
- * cleans up after itself.
+ * Goes on the content of the popup, inside the body that scrolls, as a callback
+ * ref. `hold` is told the side the panel should keep, and `undefined` when it is
+ * free to pick one again. Returns the cleanup.
  */
-export function fitPopup(content: HTMLDivElement | null) {
+export function fitPopup(
+  content: HTMLDivElement | null,
+  hold: (side: OverlayPlacement | undefined) => void,
+) {
   if (!content) return;
   const body = content.parentElement!;
   const popup = body.parentElement!;
   const positioner = popup.parentElement!;
   const root = popup.getRootNode() as Document;
+
+  let previous = 0;
 
   // Gives the body the height of its content, so that a change of it eases, and
   // lets it scroll when the popup cannot grow that far.
@@ -25,6 +33,11 @@ export function fitPopup(content: HTMLDivElement | null) {
       body.toggleAttribute('data-clipped', height > body.clientHeight + 1);
       return;
     }
+    // Content that changes keeps the panel on the side it is on: a smaller one
+    // would otherwise be thrown back to the side it asked for.
+    if (previous && height !== previous) hold(popup.dataset.side as OverlayPlacement);
+    previous = height;
+
     const style = getComputedStyle(popup);
     // The body reaches as far into the popup's padding as the content has of its
     // own, on both sides, so that a focus ring is not cut off.
@@ -85,6 +98,8 @@ export function fitPopup(content: HTMLDivElement | null) {
     trigger = next;
     name();
     if (!moved) return;
+    // Another trigger has its own room.
+    hold(undefined);
     const current = ++move;
     positioner.setAttribute('data-moving', '');
     const arrive = () => {
@@ -106,10 +121,10 @@ export function fitPopup(content: HTMLDivElement | null) {
   // A control that is removed or disabled while it has focus leaves focus on the
   // page, and Firefox and WebKit do not say so: it goes to the panel instead.
   let held = popup.contains(root.activeElement) ? root.activeElement : null;
-  const hold = (event: FocusEvent) => {
+  const remember = (event: FocusEvent) => {
     held = event.target as Element;
   };
-  popup.addEventListener('focusin', hold);
+  popup.addEventListener('focusin', remember);
   const controls = new MutationObserver(() => {
     if (!held || (held.isConnected && !held.matches(':disabled'))) return;
     held = null;
@@ -145,7 +160,8 @@ export function fitPopup(content: HTMLDivElement | null) {
   });
 
   return () => {
-    popup.removeEventListener('focusin', hold);
+    popup.removeEventListener('focusin', remember);
+    hold(undefined);
     move++;
     controls.disconnect();
     sizes.disconnect();

@@ -1,7 +1,7 @@
 'use client';
 
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import type { ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
@@ -39,7 +39,8 @@ export interface PopoverContentProps extends Omit<
   description?: ReactNode;
   /**
    * The side of the trigger the panel opens on, the other one if it does not fit
-   * there. `left` and `right` are the sides of the screen in right-to-left too.
+   * there. While it is open, content that changes does not move it to another
+   * side. `left` and `right` are the sides of the screen in right-to-left too.
    * @default 'top'
    */
   placement?: OverlayPlacement;
@@ -82,11 +83,20 @@ export function PopoverContent({
   children,
   ...props
 }: PopoverContentProps) {
+  // The side the panel holds on to once its content has changed.
+  const [held, setHeld] = useState<OverlayPlacement>();
+  const [asked, setAsked] = useState(placement);
+  if (asked !== placement) {
+    setAsked(placement);
+    setHeld(undefined);
+  }
+  const fit = useCallback((content: HTMLDivElement | null) => fitPopup(content, setHeld), []);
+
   return (
     <BasePopover.Portal container={container}>
       <BasePopover.Positioner
         className="z-modal motion-popover-move"
-        side={placement}
+        side={held ?? placement}
         align={align}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
@@ -117,7 +127,7 @@ export function PopoverContent({
             )}
           >
             <div
-              ref={fitPopup}
+              ref={fit}
               className="flex flex-col self-stretch p-1 [align-items:inherit] [gap:inherit]"
             >
               {has(title) ? (

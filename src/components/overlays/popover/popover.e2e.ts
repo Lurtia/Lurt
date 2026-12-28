@@ -264,6 +264,35 @@ test('eases all the way as content outgrows the screen, and back', async ({ page
   await expect(body(page)).not.toHaveAttribute('data-scrollable');
 });
 
+test('stays on its side as the content that sent it there shrinks', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openStory(page, 'overlays-popover--long-content');
+  // Too long for below the trigger, so it opens beside it.
+  await button(page, 'Long list').click();
+  await popup(page).waitFor();
+  await settle(page);
+  const side = await popup(page).getAttribute('data-side');
+  expect(side).not.toBe('bottom');
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: resizing,
+      action: () =>
+        popup(page).evaluate((panel) => {
+          const items = panel.querySelectorAll('li');
+          items.forEach((item, index) => index > 2 && ((item as HTMLElement).style.display = 'none'));
+        }),
+    }),
+  );
+  await expect(popup(page)).toHaveAttribute('data-side', side!);
+
+  // The next time, it picks again.
+  await escape(page);
+  await page.setViewportSize({ width: 800, height: 6000 });
+  await button(page, 'Long list').click();
+  await popup(page).waitFor();
+  await expect(popup(page)).toHaveAttribute('data-side', 'bottom');
+});
+
 test('keeps its content as wide as the panel, however that aligns it', async ({ page }) => {
   await openStory(page, playground);
   await open(page);
