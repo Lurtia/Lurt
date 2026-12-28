@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useLayoutEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Crossfade } from '../../feedback/shared/crossfade';
+import { useFieldsetDisabled } from './use-fieldset-disabled';
 
 export interface ChoiceTextProps {
   /** Text beside the control. Without it, name the control with `aria-label`. */
@@ -113,9 +114,12 @@ export function Choice({
   children,
 }: ChoiceTextProps & {
   className?: string | undefined;
-  children: (aria: ChoiceAria) => ReactNode;
+  /** `inFieldset`: a disabled `<fieldset>` disables the control. */
+  children: (aria: ChoiceAria, inFieldset: boolean) => ReactNode;
 }) {
   const id = useId();
+  const row = useRef<HTMLLabelElement>(null);
+  const inFieldset = useFieldsetDisabled(row);
   const hasLabel = present(label);
   const hasDescription = present(description);
   const hasText = hasLabel || hasDescription;
@@ -130,6 +134,7 @@ export function Choice({
 
   return (
     <Root
+      ref={row}
       data-choice=""
       className={cn(
         // Relative, or the control's hidden input, which is absolute, escapes a
@@ -139,7 +144,7 @@ export function Choice({
         className,
       )}
     >
-      {children(aria)}
+      {children(aria, inFieldset)}
       {texted ? <Text id={id} appear={bare} label={label} description={description} /> : null}
     </Root>
   );

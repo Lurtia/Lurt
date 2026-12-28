@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,6 +19,31 @@ describe('Radio', () => {
     expect(radio).toHaveAccessibleDescription('Unlimited projects.');
     await userEvent.click(screen.getByText('Unlimited projects.'));
     expect(radio).toBeChecked();
+  });
+
+  it('is disabled by a disabled fieldset around it, as long as that lasts', async () => {
+    const onValueChange = vi.fn();
+    const group = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <RadioGroup aria-label="Plan" defaultValue="free" onValueChange={onValueChange}>
+          <Radio value="free" label="Free" />
+          <Radio value="pro" label="Pro" />
+        </RadioGroup>
+      </fieldset>
+    );
+    const { rerender } = render(group(true));
+    const [free, pro] = screen.getAllByRole('radio');
+    expect(pro).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(pro!);
+    await userEvent.click(screen.getByText('Pro'));
+    await userEvent.tab();
+    expect(document.body).toHaveFocus();
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    rerender(group(false));
+    await waitFor(() => expect(pro).not.toHaveAttribute('aria-disabled'));
+    await userEvent.tab();
+    expect(free).toHaveFocus();
   });
 
   it('reads a description of yours after its own, not instead of it', () => {

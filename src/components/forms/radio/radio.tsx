@@ -56,10 +56,11 @@ export function Radio<Value = string>({
 }: RadioProps<Value>) {
   return (
     <Choice className={className} label={label} description={description}>
-      {(aria) => (
+      {(aria, inFieldset) => (
         <BaseRadio.Root
           {...props}
           {...choiceAria(aria, props)}
+          disabled={props.disabled || inFieldset}
           className={cn(circle, sizes[size].control)}
         >
           <BaseRadio.Indicator className={cn(dot, sizes[size].dot)} />
