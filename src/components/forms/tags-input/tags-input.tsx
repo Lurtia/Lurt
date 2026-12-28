@@ -604,7 +604,8 @@ export function TagsInput({
       name={name}
       helper={helper}
       error={refused(refusal) ? refusal : error}
-      disabled={disabled}
+      // Its own only: what is read back from the input would keep it off for good.
+      disabled={disabledProp}
     >
       {label ? (
         <Field.Label

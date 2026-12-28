@@ -645,6 +645,44 @@ describe('TagsInput in a Field', () => {
   });
 });
 
+describe('TagsInput turned off for a while', () => {
+  it.each([
+    ['by its prop', false],
+    ['by its prop, with suggestions', true],
+  ])('comes back when it is turned on again %s', async (_, suggests) => {
+    const view = (disabled: boolean) => (
+      <TagsInput
+        label="Topics"
+        name="topics"
+        defaultValue={['a']}
+        disabled={disabled}
+        {...(suggests && { suggestions: ['zed'] })}
+      />
+    );
+    const { rerender } = render(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(input()).toBeDisabled());
+    rerender(view(false));
+    await waitFor(() => expect(input()).toBeEnabled());
+    expect(x('a')).toBeEnabled();
+    expect(document.querySelector('input[type=hidden][name=topics]')).toHaveValue('a');
+  });
+
+  it('comes back when the fieldset around it does', async () => {
+    const view = (disabled: boolean) => (
+      <fieldset disabled={disabled}>
+        <TagsInput label="Topics" name="topics" defaultValue={['a']} />
+      </fieldset>
+    );
+    const { rerender } = render(view(false));
+    rerender(view(true));
+    await waitFor(() => expect(document.querySelector('input[type=hidden]')).toBeNull());
+    rerender(view(false));
+    await waitFor(() => expect(input()).toBeEnabled());
+    await waitFor(() => expect(x('a')).toBeEnabled());
+  });
+});
+
 describe('TagsInput in a Form', () => {
   const save = () => screen.getByRole('button', { name: 'Save' });
 
