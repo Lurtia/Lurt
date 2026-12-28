@@ -7,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { iconSlot, type ButtonSize, type ButtonVariant } from './button-styles';
 import { iconButtonVariants } from './button-variants';
+import { IconSwap } from './icon-swap';
 import { useLoadingAnnouncement } from './use-loading-announcement';
 
 /** An icon alone has no text, so the button must be named. */
@@ -34,7 +35,10 @@ export type IconButtonProps = Omit<BaseButton.Props, 'className'> &
     loadingLabel?: string;
   };
 
-/** A round button holding one icon, its child. */
+/**
+ * A round button holding one icon, its child. Another icon cross-fades in; give
+ * two icons of the same component a `key` each.
+ */
 export function IconButton({
   className,
   variant = 'primary',
@@ -60,7 +64,7 @@ export function IconButton({
     >
       <span aria-hidden className={iconSlot[size]}>
         <span className="motion-swap" data-inactive={loading || undefined}>
-          {children}
+          <IconSwap>{children}</IconSwap>
         </span>
         <Presence present={loading}>
           <span ref={spinner} className="motion-swap">

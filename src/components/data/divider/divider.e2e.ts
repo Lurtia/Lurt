@@ -1,14 +1,16 @@
 // A divider is not interactive: it has no keys, focus ring, target size, popup,
 // form value or state of its own, so those points of docs/quality.md do not
-// apply. It does not animate either, which is checked below.
-import type { ElementHandle, Locator } from '@playwright/test';
+// apply. Only a label that arrives, changes or leaves animates.
+import type { ElementHandle, Locator, Page } from '@playwright/test';
 
 import {
   checkStoriesA11y,
   emulate,
   expect,
   expectNoHorizontalScroll,
+  expectSmooth,
   openStory,
+  recordMotion,
   tabSequence,
   test,
 } from '../../../test/browser';
@@ -24,8 +26,11 @@ const size = async (locator: Locator) => {
 const lineWidth = (separator: Locator) =>
   separator.evaluate((element) => parseFloat(getComputedStyle(element, '::before').width));
 
+/** The divider a label is in. */
+const dividerOf = (label: Locator) => label.locator('xpath=ancestor::*[@data-orientation][1]');
+
 /** The two lines beside a label. */
-const labelLines = (label: Locator) => label.locator('xpath=..').locator('[aria-hidden]');
+const labelLines = (label: Locator) => dividerOf(label).locator('> [aria-hidden]');
 
 /** Hiding the element changes what is on screen, so it was drawing something. */
 async function expectPainted(locator: Locator) {
@@ -60,7 +65,7 @@ test('has the sizes of the design', async ({ page }) => {
   expect(await size(vertical)).toEqual([1, 40]);
 
   const label = page.getByText('Label', { exact: true }).last();
-  const [width, height] = await size(label.locator('xpath=..'));
+  const [width, height] = await size(dividerOf(label));
   expect([width, height]).toEqual([240, 20]);
   const [first, second] = await labelLines(label).all();
   const lineBox = await size(first!);
@@ -126,7 +131,7 @@ test.describe('long labels', () => {
       for (const text of [/organisation/, /Donaudampf/]) {
         const label = page.getByText(text);
         const box = (await label.boundingBox())!;
-        const parent = (await label.locator('xpath=..').boundingBox())!;
+        const parent = (await dividerOf(label).boundingBox())!;
         expect(box.height).toBeGreaterThan(20);
         expect(box.x).toBeGreaterThanOrEqual(parent.x);
         expect(box.x + box.width).toBeLessThanOrEqual(parent.x + parent.width);
@@ -156,25 +161,103 @@ for (const [name, device] of [
   });
 }
 
-// Nothing appears, moves or fades, with or without reduced motion, so there is
-// no recording to analyse.
-for (const reducedMotion of [false, true]) {
-  test(`does not animate${reducedMotion ? ' with reduced motion' : ''}`, async ({ page }) => {
-    await openStory(page, id('variants'), { reducedMotion });
-    const moving = await page.locator('#storybook-root').evaluate((root) =>
-      [root, ...root.querySelectorAll('*')].flatMap((element) =>
-        [null, '::before'].flatMap((pseudo) => {
-          const style = getComputedStyle(element, pseudo);
-          return style.transitionDuration === '0s' && style.animationName === 'none'
-            ? []
-            : [`${element.outerHTML.slice(0, 80)} ${pseudo ?? ''}`];
-        }),
-      ),
-    );
-    expect(moving).toEqual([]);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+// A wrapped label is taller than one line: a column short of room must not
+// squeeze it under what comes next.
+test('keeps its height in a column that is too short', async ({ page }) => {
+  await openStory(page, id('long-content'));
+  const dividers = page.locator('#storybook-root [data-orientation]');
+  const heights = () =>
+    dividers.evaluateAll((all) => all.map((element) => element.getBoundingClientRect().height));
+  const free = await heights();
+  await dividers.first().evaluate((element) => {
+    const column = element.parentElement!;
+    column.style.height = '80px';
+    column.style.overflow = 'auto';
+  });
+  expect(await heights()).toEqual(free);
+});
+
+test('does not animate on its first render', async ({ page }) => {
+  await openStory(page, id('variants'));
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+const parts = {
+  divider: '#storybook-root [data-orientation]',
+  first: '#storybook-root [data-orientation] > span:first-child',
+  room: '#storybook-root [data-orientation] > span:nth-child(2)',
+  last: '#storybook-root [data-orientation] > span:last-child',
+  below: '#storybook-root p',
+};
+
+const choose = (page: Page, name: string) => page.getByRole('button', { name }).click();
+
+// From a plain line and through every kind of change, ending without a label.
+const changes = ['Short', 'Long', 'Wrapped', 'Short', 'None', 'Wrapped', 'None'];
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  test(`eases a label that arrives, changes and leaves, ${dir}`, async ({ page }) => {
+    await openStory(page, id('changing-label'), { dir });
+    const divider = page.locator(parts.divider);
+    await divider.evaluate((element) => (element.dataset.kept = ''));
+    for (const [index, name] of changes.entries()) {
+      // The two lines come with the first label: there is nothing to measure before.
+      const { divider: own, below, room } = parts;
+      const targets = index === 0 ? { divider: own, below } : { ...parts, room };
+      await test.step(`to ${name}`, async () => {
+        await expectSmooth(await recordMotion(page, { targets, action: () => choose(page, name) }));
+      });
+    }
+    // Still the same element, and a separator again.
+    await expect(divider).toHaveAttribute('data-kept', '');
+    await expect(divider).toHaveRole('separator');
+    expect((await size(divider))[1]).toBe(1);
   });
 }
+
+test('turns round halfway', async ({ page }) => {
+  await openStory(page, id('changing-label'));
+  await choose(page, 'Short');
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  for (const [to, back] of [
+    ['Wrapped', 'Short'],
+    ['None', 'Short'],
+  ] as const) {
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: parts,
+        action: async () => {
+          await choose(page, to);
+          await page.waitForTimeout(150);
+          await choose(page, back);
+        },
+      }),
+      // It goes back the way it came.
+      { allowReturn: true },
+    );
+  }
+});
+
+test('only fades under reduced motion', async ({ page }) => {
+  await openStory(page, id('changing-label'), { reducedMotion: true });
+  await choose(page, 'Short');
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  for (const name of ['Wrapped', 'None', 'Long']) {
+    const animated = await page.evaluate(() => document.getAnimations().length);
+    expect(animated).toBe(0);
+    await choose(page, name);
+    const properties = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .map((animation) =>
+          animation instanceof CSSTransition ? animation.transitionProperty : 'size',
+        ),
+    );
+    expect(properties).not.toContain('size');
+    expect(properties).not.toEqual([]);
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+  }
+});
 
 test('is accessible in both themes', async ({ page }) => {
   await checkStoriesA11y(page, 'Data/Divider');

@@ -145,7 +145,7 @@ describe('Button', () => {
         Save
       </Button>,
     );
-    const [icon, spinner] = [...screen.getByRole('button').querySelectorAll('.motion-swap')];
+    const [icon, spinner] = [...screen.getByRole('button').querySelectorAll('.motion-swap:not([data-icon-layer])')];
     expect(icon).toHaveAttribute('data-inactive');
     expect(spinner).not.toHaveAttribute('data-inactive');
     expect(spinner?.querySelector('svg')).toHaveClass('animate-spinner');
@@ -299,6 +299,67 @@ describe('Button announcing that it is loading', () => {
     wait(200);
     expect(screen.getByRole('dialog')).toContainElement(screen.getByRole('status'));
     wait(5000);
+  });
+
+  // Tailwind's space-* and divide-* style every child but the last.
+  it('leaves the last child of the dialog last', () => {
+    vi.useFakeTimers();
+    const dialog = (loading: boolean) => (
+      <div role="dialog" aria-label="Edit">
+        <p>Name</p>
+        <Button loading={loading}>Save</Button>
+      </div>
+    );
+    const { rerender } = render(dialog(false));
+    const last = screen.getByRole('button');
+    rerender(dialog(true));
+    expect(screen.getByRole('dialog').lastElementChild).toBe(last);
+    wait(5000);
+  });
+});
+
+describe('Button swapping icons', () => {
+  const layers = (button: HTMLElement) =>
+    [...button.querySelectorAll('[data-icon-layer]')].map((layer) => [
+      icons(layer as HTMLElement)[0],
+      layer.hasAttribute('inert'),
+    ]);
+
+  // Holds the old icon's exit open, as a running transition does in a browser.
+  beforeEach(() => {
+    Element.prototype.getAnimations = () => [
+      {
+        effect: { getComputedTiming: () => ({ endTime: 180 }) },
+        finished: new Promise(() => {}),
+      } as unknown as Animation,
+    ];
+  });
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).getAnimations;
+  });
+
+  it.each(['leftIcon', 'rightIcon'] as const)('fades from one %s to the next', (slot) => {
+    const { rerender } = render(<Button {...{ [slot]: <Plus /> }}>Copy</Button>);
+    rerender(<Button {...{ [slot]: <ArrowRight /> }}>Copy</Button>);
+    expect(layers(screen.getByRole('button'))).toEqual(
+      expect.arrayContaining([
+        ['plus', true],
+        ['arrow-right', false],
+      ]),
+    );
+  });
+
+  it('tells two icons of the same component apart by their keys', () => {
+    const icon = (name: string) => <svg key={name} data-name={name} />;
+    const { rerender } = render(<Button leftIcon={icon('play')}>Play</Button>);
+    rerender(<Button leftIcon={icon('pause')}>Play</Button>);
+    expect(screen.getByRole('button').querySelectorAll('svg')).toHaveLength(2);
+  });
+
+  it('keeps one icon that only changes its props', () => {
+    const { rerender } = render(<Button leftIcon={<Plus />}>Add</Button>);
+    rerender(<Button leftIcon={<Plus strokeWidth={3} />}>Add</Button>);
+    expect(screen.getByRole('button').querySelectorAll('svg')).toHaveLength(1);
   });
 });
 

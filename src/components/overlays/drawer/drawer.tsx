@@ -4,8 +4,10 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
 import {
   createContext,
+  Fragment,
   useCallback,
   useContext,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -13,7 +15,10 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Presence } from '../../../lib/presence';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button';
+import { EaseHeight } from '../modal/ease-height';
 import { FocusRescue } from '../modal/focus-rescue';
 import type { OverlayPlacement } from '../types';
 import { useFocusKeeper } from './use-focus-keeper';
@@ -31,6 +36,10 @@ const DrawerContext = createContext<{
   /** The button it was last opened with. */
   opener: RefObject<Element | null>;
 }>({ side: 'right', variant: 'edge', opener: { current: null } });
+
+/** Changes when plain text does, so the old line can fade out under the new one. */
+const textKey = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number' ? `text:${node}` : 'node';
 
 const swipeDirections = { right: 'right', left: 'left', bottom: 'down', top: 'up' } as const;
 
@@ -148,6 +157,26 @@ export function DrawerContent({
   const scrollTabStop = useScrollTabStop();
   const sheetHeight = useSheetHeight();
   const focusKeeper = useFocusKeeper();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const descriptionRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const hasDescription = Boolean(description);
+  const hasFooter = Boolean(footer);
+  const hasChildren = Boolean(children);
+  // A sheet eases its own height: a part easing too would leave it measuring a
+  // height that is only on the way.
+  const Ease = sheet ? Fragment : EaseHeight;
+
+  // A part on its way out is inert, which would drop its focus on <body>.
+  useLayoutEffect(() => {
+    const parts = [
+      [hasDescription, descriptionRef],
+      [hasFooter, footerRef],
+    ] as const;
+    for (const [present, part] of parts) {
+      if (!present && part.current?.contains(document.activeElement)) closeRef.current?.focus();
+    }
+  }, [hasDescription, hasFooter]);
   // On the header: it is always there, and the popup is its parent.
   const popupChild = useCallback(
     (node: HTMLDivElement | null) => {
@@ -214,9 +243,12 @@ export function DrawerContent({
           {side === 'bottom' ? handle : null}
           <div ref={popupChild} className="flex shrink-0 items-center gap-2">
             <BaseDrawer.Title className="min-w-0 flex-1 text-heading-h4 leading-[normal]">
-              {title}
+              <Crossfade resize={!sheet} swapKey={textKey(title)}>
+                {title}
+              </Crossfade>
             </BaseDrawer.Title>
             <BaseDrawer.Close
+              ref={closeRef}
               render={
                 <IconButton variant="ghost" aria-label={closeLabel}>
                   <X />
@@ -227,23 +259,43 @@ export function DrawerContent({
           {/* The negative margin keeps focus rings from being clipped. */}
           <BaseDrawer.Content
             ref={scrollTabStop}
+            data-drawer-body
             className={cn(
               '-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-sm p-1',
+              'data-resizing:overflow-hidden',
               // No outline-hidden at rest: forced colours would draw a box around it.
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               'forced-colors:focus-visible:outline-4 forced-colors:focus-visible:outline-solid',
               'forced-colors:focus-visible:outline-[Highlight]',
             )}
           >
-            {description ? (
-              // With the gap, 12px above the content.
-              <BaseDrawer.Description className="shrink-0 text-body-md leading-[normal] text-text-muted not-last:mb-2">
-                {description}
-              </BaseDrawer.Description>
-            ) : null}
+            {/* No gap for the wrapper itself: the 12px above the content is inside
+                it, so it opens and closes with the description. */}
+            <div className={cn('shrink-0', hasChildren && '-mb-1')}>
+              <Ease>
+                <Presence present={hasDescription}>
+                  <div ref={descriptionRef} className={cn('motion-fade', hasChildren && 'pb-3')}>
+                    <BaseDrawer.Description className="text-body-md leading-[normal] text-text-muted">
+                      <Crossfade resize={!sheet} swapKey={textKey(description)}>
+                        {description}
+                      </Crossfade>
+                    </BaseDrawer.Description>
+                  </div>
+                </Presence>
+              </Ease>
+            </div>
             {children}
           </BaseDrawer.Content>
-          {footer ? <div className="flex shrink-0 flex-wrap justify-end gap-2">{footer}</div> : null}
+          {/* As above, the popup's own gap is inside, so it comes and goes too. */}
+          <div className="-mt-3 shrink-0">
+            <Ease>
+              <Presence present={hasFooter}>
+                <div ref={footerRef} className="flex flex-wrap justify-end gap-2 pt-3 motion-fade">
+                  {footer}
+                </div>
+              </Presence>
+            </Ease>
+          </div>
           {side === 'top' ? handle : null}
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>

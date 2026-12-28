@@ -198,6 +198,54 @@ test.describe('motion', () => {
     );
   });
 
+  for (const side of ['right', 'bottom'] as const) {
+    test(`eases the parts that come and go: ${side}`, async ({ page }) => {
+      await openStory(page, 'overlays-drawer--changing-parts', { args: { side } });
+      await button(page, 'Open').click();
+      await arrived(page);
+      const parts = {
+        popup: targets.popup,
+        footer: '[role=dialog] > .-mt-3 .motion-fade',
+      };
+      // The title and the description cross-fade, the footer fades in and out.
+      for (const name of ['Edit', 'Discard', 'Edit', 'Save']) {
+        await expectSmooth(
+          await recordMotion(page, { targets: parts, action: () => button(page, name).click() }),
+        );
+      }
+      await expect(dialog(page).getByRole('button', { name: 'Save' })).toHaveCount(0);
+    });
+  }
+
+  test('eases a sheet to content shown by an attribute, and to an image', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openStory(page, 'overlays-drawer--changing-parts');
+    await button(page, 'Open').click();
+    await arrived(page);
+    for (const name of ['Toggle note', 'Toggle note', 'Toggle receipt', 'Toggle receipt']) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: targets.popup },
+          action: () => button(page, name).click(),
+        }),
+      );
+    }
+  });
+
+  test('flashes no scrollbar on content that is growing to fit', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openStory(page, 'overlays-drawer--changing-parts');
+    await button(page, 'Open').click();
+    await arrived(page);
+    const content = dialog(page).locator('[data-drawer-body]');
+    await button(page, 'Toggle note').click();
+    // Mid-way the box is still too short for what is in it.
+    await expect(content).toHaveCSS('overflow-y', 'hidden');
+    await settle(page);
+    await expect(content).toHaveCSS('overflow-y', 'auto');
+    await expect(content).not.toHaveAttribute('tabindex');
+  });
+
   test('only fades under reduced motion', async ({ page }) => {
     for (const side of ['right', 'bottom']) {
       await openStory(page, 'overlays-drawer--playground', { args: { side }, reducedMotion: true });
@@ -399,6 +447,25 @@ test.describe('content', () => {
     await expectFocusVisible(content);
     await page.keyboard.press('End');
     await expect.poll(() => content.evaluate((box) => box.scrollTop)).toBeGreaterThan(100);
+  });
+
+  test('adds the Tab stop when content shown later does not fit', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 400 });
+    await openStory(page, 'overlays-drawer--changing-parts', { args: { side: 'right' } });
+    await button(page, 'Open').click();
+    await arrived(page);
+    const content = dialog(page).locator('[data-drawer-body]');
+    await expect(content).not.toHaveAttribute('tabindex');
+    await button(page, 'Toggle note').click();
+    await expect(content).toHaveAttribute('tabindex', '0');
+
+    // Ceasing to scroll must not drop the focus it holds.
+    await content.focus();
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await page.waitForTimeout(200);
+    await expect(content).toBeFocused();
+    await pressTab(page);
+    await expect(content).not.toHaveAttribute('tabindex');
   });
 
   test('adds no Tab stop to content that fits', async ({ page }) => {

@@ -281,6 +281,47 @@ export const ChangingContent: Story = {
   ),
 };
 
+const receipt = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"><rect width="240" height="120" rx="12" fill="#888"/></svg>',
+)}`;
+
+function Invoice({ side, variant }: { side: DrawerSide; variant: DrawerVariant }) {
+  const [editing, setEditing] = useState(false);
+  const [note, setNote] = useState(false);
+  const [image, setImage] = useState(false);
+  return (
+    <Drawer side={side} variant={variant}>
+      <DrawerTrigger render={<Button variant="secondary" />}>Open</DrawerTrigger>
+      <DrawerContent
+        title={editing ? 'Edit invoice' : 'Invoice'}
+        description={editing ? 'Nothing is sent until you save.' : undefined}
+        footer={editing ? <Button onClick={() => setEditing(false)}>Save</Button> : undefined}
+      >
+        <Button variant="secondary" className="shrink-0" onClick={() => setEditing(!editing)}>
+          {editing ? 'Discard' : 'Edit'}
+        </Button>
+        <Button variant="ghost" className="shrink-0" onClick={() => setNote(!note)}>
+          Toggle note
+        </Button>
+        {/* Shown by an attribute: no element is added. */}
+        <p hidden={!note} className="h-100 shrink-0 text-body-md">
+          {paragraph}
+        </p>
+        <Button variant="ghost" className="shrink-0" onClick={() => setImage(!image)}>
+          Toggle receipt
+        </Button>
+        {image ? <img alt="Receipt" src={receipt} className="w-60 shrink-0 self-center" /> : null}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/** The title, description and footer fade as they change, and a sheet follows. */
+export const ChangingParts: Story = {
+  args: { side: 'bottom' },
+  render: ({ side = 'bottom', variant = 'edge' }) => <Invoice side={side} variant={variant} />,
+};
+
 /** Escape closes the drawer on top only, and focus goes back where it was. */
 export const Nested: Story = {
   render: () => (

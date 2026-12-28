@@ -126,7 +126,7 @@ export function analyzeMotion(recording: Recording, options: AnalyzeOptions = {}
         continue;
       }
       for (const run of runs(points)) checkJumps(target, property, run, isFade ? 0.2 : 4);
-      checkDirection(target, property, seen, end ?? seen.at(-1)!.value, tolerance);
+      checkDirection(target, property, seen, end, tolerance);
       if (end !== undefined) checkSettled(target, property, points, end, tolerance);
     }
   }
@@ -206,10 +206,11 @@ export function analyzeMotion(recording: Recording, options: AnalyzeOptions = {}
     target: string,
     property: MotionProperty,
     seen: Point[],
-    end: number,
+    settled: number | undefined,
     tolerance: number,
   ) {
     const start = seen[0]!.value;
+    const end = settled ?? seen.at(-1)!.value;
     const report = (kind: ProblemKind, point: Point, message: string) =>
       problems.push({ kind, target, property, frame: point.frame, message });
 
@@ -241,8 +242,10 @@ export function analyzeMotion(recording: Recording, options: AnalyzeOptions = {}
         break;
       }
     }
+    // Gone once settled, it has no destination to pass: the last value seen is
+    // only where it was last caught, and turning back is reported above.
     const past = seen.find((point) => direction * (point.value - end) > tolerance);
-    if (past) {
+    if (settled !== undefined && past) {
       report('overshoot', past, `${property} passed ${round(end)}, reaching ${round(past.value)}`);
     }
   }

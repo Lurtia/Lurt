@@ -33,6 +33,8 @@ export interface LayersProps {
   appear?: boolean;
   /** Write each layer's id on it, as `data-layer`. */
   marked?: boolean;
+  /** For each layer. */
+  dir?: 'auto' | undefined;
   /** Called with the id of content that has faded out. */
   onGone?: (id: string) => void;
   className: string;
@@ -43,6 +45,7 @@ export function Layers({
   id,
   appear = true,
   marked = false,
+  dir,
   onGone,
   className,
   children,
@@ -71,6 +74,7 @@ export function Layers({
         id={layer}
         onGone={forget}
         data-layer={marked ? layer : undefined}
+        dir={dir}
         className={className}
       >
         {children}

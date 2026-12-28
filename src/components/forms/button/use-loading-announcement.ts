@@ -4,13 +4,15 @@ import { useEffect, useRef } from 'react';
 
 // A status region of its own: a button hides what is inside it from the
 // accessibility tree, and a sibling would change the layout around the button.
-// It goes in the closest dialog, because a modal hides the rest of the page.
+// It goes in the closest dialog, because a modal hides the rest of the page. It
+// goes first: after the last child, it would give that one the margin or line of
+// Tailwind's space-* and divide-*, and the dialog would jump.
 function announce(message: string, from: Element) {
   const region = from.ownerDocument.createElement('div');
   region.setAttribute('role', 'status');
   region.className = 'sr-only';
   const dialog = from.closest('dialog, [role="dialog"], [role="alertdialog"]');
-  (dialog ?? from.ownerDocument.body).append(region);
+  (dialog ?? from.ownerDocument.body).prepend(region);
   // A region that arrives with its text already in it is not announced.
   setTimeout(() => (region.textContent = message), 100);
   setTimeout(() => region.remove(), 5000);

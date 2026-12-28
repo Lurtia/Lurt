@@ -262,4 +262,31 @@ describe('Drawer', () => {
       expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true),
     );
   });
+  it('keeps a footer and description that leave until they have faded', async () => {
+    function Editing() {
+      const [editing, setEditing] = useState(true);
+      return (
+        <Drawer defaultOpen>
+          <DrawerContent
+            title="Invoice"
+            description={editing ? 'Unsaved changes' : undefined}
+            footer={
+              editing ? <button onClick={() => setEditing(false)}>Save</button> : undefined
+            }
+          >
+            31 December
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+    render(<Editing />);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveAccessibleDescription('Unsaved changes');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    // The button that had focus is gone.
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+  });
+
 });

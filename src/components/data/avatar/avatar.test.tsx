@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Bot, Users } from 'lucide-react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -98,6 +99,51 @@ describe('Avatar', () => {
     expect(screen.getByText('AK').closest('[aria-hidden]')).toBeNull();
     expect(screen.getByText('MN').closest('[aria-hidden]')).not.toBeNull();
     expect(screen.getByRole('img', { name: '5 more' })).toBeInTheDocument();
+  });
+
+  it('keeps naming a member of a group under a loaded picture', async () => {
+    const { container } = render(
+      <AvatarGroup>
+        <Avatar initials="AK" src="/anna.png" />
+      </AvatarGroup>,
+    );
+    await waitFor(() => expect(container.querySelector('img')).toBeInTheDocument());
+    expect(screen.getByText('AK').closest('[aria-hidden]')).toBeNull();
+  });
+
+  it('reads initials and a count left to right in a right-to-left page', () => {
+    render(<Avatar initials="+5" />);
+    expect(screen.getByText('+5')).toHaveAttribute('dir', 'auto');
+  });
+
+  it('gives an icon no direction of its own', () => {
+    const { container } = render(<Avatar />);
+    expect(container.querySelector('[data-layer]')).not.toHaveAttribute('dir');
+  });
+
+  it('takes a new icon as new content', async () => {
+    const { container, rerender } = render(<Avatar icon={<Bot />} />);
+    rerender(<Avatar icon={<Users />} />);
+    await waitFor(() => expect(container.querySelectorAll('[data-layer]')).toHaveLength(1));
+    expect(container.querySelector('[data-layer=":icon:Users"] .lucide-users')).toBeInTheDocument();
+  });
+
+  it('keeps one layer for an icon whose component is new on every render', () => {
+    const icon = () => {
+      const Inline = () => <svg />;
+      return <Inline />;
+    };
+    const { container, rerender } = render(<Avatar icon={icon()} />);
+    rerender(<Avatar icon={icon()} />);
+    expect(container.querySelectorAll('[data-layer]')).toHaveLength(1);
+  });
+
+  it('does not show a kept picture before it has loaded', () => {
+    const { container } = render(<Avatar src="/anna.png" imageProps={{ keepMounted: true }} />);
+    expect(container.querySelector('img')).toHaveClass(
+      'data-loading:opacity-0',
+      'data-error:opacity-0',
+    );
   });
 
   it('shows the icon for empty initials', () => {
@@ -325,6 +371,26 @@ describe('AvatarGroup motion', () => {
     const { rerender, unmount } = render(group(['AK', 'MN']));
     rerender(group(['AK']));
     expect(unmount).not.toThrow();
+  });
+
+  it('animates a wrapped member by its wrapper', () => {
+    const linked = (names: string[]) => (
+      <AvatarGroup aria-label="Members">
+        {names.map((initials) => (
+          <a key={initials} href={`#${initials}`} data-testid={initials}>
+            <Avatar initials={initials} />
+          </a>
+        ))}
+      </AvatarGroup>
+    );
+    const { rerender } = render(linked(['AK', 'MN']));
+    rerender(linked(['AK']));
+    const leaving = screen.getByTestId('MN');
+    expect(leaving).toHaveAttribute('data-exiting');
+    expect(calls.some((call) => call.element === leaving)).toBe(true);
+    rerender(linked(['AK', 'MN', 'JS']));
+    expect(leaving).not.toHaveAttribute('data-exiting');
+    expect(calls.some((call) => call.element === screen.getByTestId('JS'))).toBe(true);
   });
 
   it('takes a leaving member out of the row, and puts it back if it returns', () => {

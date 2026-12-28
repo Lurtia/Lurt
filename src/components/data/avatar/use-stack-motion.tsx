@@ -44,8 +44,21 @@ function place(element: Element) {
   return x + width / 2;
 }
 
-const itemsOf = (container: HTMLElement) =>
-  container.querySelectorAll<HTMLElement>(':scope > [data-list-key]');
+/**
+ * The row's items by key. One may be wrapped, in a link say: the key is then on
+ * an element inside, and the wrapper is what moves.
+ */
+function itemsOf(container: HTMLElement) {
+  const items = new Map<string, HTMLElement>();
+  for (const child of container.children as HTMLCollectionOf<HTMLElement>) {
+    const marked = child.matches('[data-list-key]')
+      ? child
+      : child.querySelector<HTMLElement>('[data-list-key]');
+    const key = marked?.dataset.listKey;
+    if (key !== undefined) items.set(key, child);
+  }
+  return items;
+}
 
 /** Out of the row's layout; a translation draws it where it was. */
 function takeOut(element: HTMLElement) {
@@ -84,12 +97,7 @@ export function useStackMotion<T extends HTMLElement>(children: ReactNode) {
     const container = ref.current;
     if (!container) return;
     snapshot.current = {
-      places: new Map(
-        Array.from(itemsOf(container), (element) => [
-          element.dataset.listKey as string,
-          place(element),
-        ]),
-      ),
+      places: new Map(Array.from(itemsOf(container), ([key, element]) => [key, place(element)])),
       width: container.offsetWidth,
       height: container.offsetHeight,
     };
@@ -100,10 +108,7 @@ export function useStackMotion<T extends HTMLElement>(children: ReactNode) {
     if (!container) return;
     const previous = row.current;
     const before = snapshot.current;
-    const elements = new Map<string, HTMLElement>();
-    for (const element of itemsOf(container)) {
-      elements.set(element.dataset.listKey as string, element);
-    }
+    const elements = itemsOf(container);
 
     const alive = entries.filter((entry) => !entry.exiting).map((entry) => entry.key);
     const order = alive.join('\n');

@@ -176,8 +176,7 @@ test.describe('motion', () => {
   test('is smooth at the real speed', async ({ page }) => {
     await openStory(page, 'forms-switch--motion');
     const recording = await record(page, () => outside(page).click(), 1);
-    // At full speed a dropped frame looks like a jump; the slow runs cover those.
-    await expectSmooth(recording, { ignore: ['jump'] });
+    await expectSmooth(recording);
   });
 
   test('does not move when it loads on', async ({ page }) => {

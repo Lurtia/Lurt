@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, Check, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { pseudoStates, StateMatrix, type MatrixState } from '../../../stories/state-matrix';
@@ -117,6 +117,7 @@ export const Motion: Story = {
   render: function Render() {
     const [loading, setLoading] = useState(false);
     const [icons, setIcons] = useState(false);
+    const [done, setDone] = useState(false);
     return (
       <div className="flex flex-col items-start gap-6 rounded-xl bg-surface p-6">
         <div className="flex gap-2">
@@ -125,6 +126,9 @@ export const Motion: Story = {
           </Button>
           <Button variant="outline" onClick={() => setIcons((value) => !value)}>
             Toggle icons
+          </Button>
+          <Button variant="outline" onClick={() => setDone((value) => !value)}>
+            Swap icon
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +139,7 @@ export const Motion: Story = {
             data-testid="with-icon"
             size="md"
             variant="secondary"
-            leftIcon={<Plus />}
+            leftIcon={done ? <Check /> : <Plus />}
             loading={loading}
           >
             New project
@@ -156,7 +160,7 @@ export const Motion: Story = {
             variant="soft"
             loading={loading}
           >
-            <Plus />
+            {done ? <Check /> : <Plus />}
           </IconButton>
         </div>
       </div>

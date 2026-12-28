@@ -130,8 +130,7 @@ test.describe('motion', () => {
       slowDown: 1,
       action: () => radio(page, 'Free').click(),
     });
-    // At full speed a dropped frame looks like a jump; the slow runs cover those.
-    await expectSmooth(recording, { ignore: ['jump', 'missing'] });
+    await expectSmooth(recording, { ignore: ['missing'] });
   });
 
   test('reverses halfway and takes rapid toggling', async ({ page }) => {

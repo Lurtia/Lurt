@@ -4,11 +4,13 @@ import {
   checkStoriesA11y,
   emulate,
   expect,
+  expectFocusVisible,
   expectNoHorizontalScroll,
   expectSmooth,
   openStory,
   recordMotion,
   settle,
+  tabTo,
   test,
   type AnalyzeOptions,
   type StoryOptions,
@@ -56,12 +58,12 @@ const row = (page: Page) =>
     })),
   );
 
-/** Attribute and opacity of the pictures, on every frame while the action runs. */
+/** Attribute and opacity of the pictures, on every frame until the action has played out. */
 async function pictureFrames(picture: Locator, action: () => Promise<unknown>) {
   const handle = await picture.evaluateHandle((avatar) => {
-    const frames: { src: string | null; opacity: number }[][] = [];
+    const watch = { done: false, frames: [] as { src: string | null; opacity: number }[][] };
     const tick = () => {
-      frames.push(
+      watch.frames.push(
         [...avatar.querySelectorAll('img')].map((image) => {
           let opacity = 1;
           for (let node: Element | null = image; node && node !== avatar; node = node.parentElement) {
@@ -70,14 +72,19 @@ async function pictureFrames(picture: Locator, action: () => Promise<unknown>) {
           return { src: image.getAttribute('src'), opacity };
         }),
       );
-      if (frames.length < 60) requestAnimationFrame(tick);
+      if (!watch.done) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    return frames;
+    return watch;
   });
+  // Long fades: a busy machine can miss all of a short one between two frames.
+  await picture.page().addStyleTag({ content: '* { transition-duration: 1s !important; }' });
   await action();
-  await expect.poll(() => handle.evaluate((frames) => frames.length)).toBe(60);
-  return handle.jsonValue();
+  await settle(picture.page());
+  return handle.evaluate((watch) => {
+    watch.done = true;
+    return watch.frames;
+  });
 }
 
 test('has accessible stories in both themes', async ({ page }) => {
@@ -274,6 +281,68 @@ test('new content fades over the old', async ({ page }) => {
   );
 });
 
+test('one icon fades over to another', async ({ page }) => {
+  await openMotion(page);
+  const kind = '[data-testid=kind]';
+  await record(
+    page,
+    { old: `${kind} [data-layer=":icon:Users"]`, next: `${kind} [data-layer=":icon:Bot"]` },
+    () => press(page, 'Change icon'),
+  );
+});
+
+test('wrapped members join and leave as the others do', async ({ page }) => {
+  await openStory(page, 'data-avatar--linked');
+  await settle(page);
+  const link = (name: string) => `[data-testid=group] > a[href="#${name}"]`;
+  const targets = { AK: link('AK'), MN: link('MN'), JS: link('JS') };
+  await record(page, targets, () => press(page, 'Remove first'));
+  await record(page, { MN: link('MN'), JS: link('JS'), PW: link('PW') }, () => press(page, 'Add'));
+});
+
+test('a wrapped member takes keyboard focus, and shows it', async ({ page }) => {
+  await openStory(page, 'data-avatar--linked');
+  const link = page.getByRole('link', { name: 'Marek Nowak' });
+  await tabTo(page, link);
+  await expectFocusVisible(link);
+});
+
+test('a kept picture is not seen before it has loaded', async ({ page }) => {
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/lazy-picture.svg', async (route) => {
+    await asked;
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#7a9e7e"/></svg>',
+    });
+  });
+  await openStory(page, 'data-avatar--lazy');
+  await press(page, 'Toggle picture');
+  const picture = page.getByTestId('lazy').locator('img');
+  await expect(picture).toHaveAttribute('data-loading');
+  await expect(picture).toHaveCSS('opacity', '0');
+  await record(page, { picture: '[data-testid=lazy] img' }, async () => {
+    answer();
+    await expect(picture).not.toHaveAttribute('data-loading');
+  });
+  await expect(picture).toHaveCSS('opacity', '1');
+});
+
+test('a count reads left to right in a right-to-left row', async ({ page }) => {
+  await openStory(page, 'data-avatar--examples', { dir: 'rtl' });
+  // Where the plus is drawn, against the digit.
+  const [plus, digit] = await page.getByText('+5', { exact: true }).evaluate((element) =>
+    [0, 1].map((index) => {
+      const range = document.createRange();
+      range.setStart(element.firstChild!, index);
+      range.setEnd(element.firstChild!, index + 1);
+      return range.getBoundingClientRect().x;
+    }),
+  );
+  expect(plus).toBeLessThan(digit!);
+});
+
 test('a count that changes again before it has faded in', async ({ page }) => {
   await openMotion(page);
   await press(page, 'Count up');
@@ -361,7 +430,7 @@ for (const [name, settings] of [
     test.use(settings);
 
     test('nothing scrolls sideways', async ({ page }) => {
-      for (const story of ['content', 'examples', 'motion', 'next-to-a-name']) {
+      for (const story of ['content', 'examples', 'linked', 'motion', 'next-to-a-name']) {
         await openStory(page, `data-avatar--${story}`);
         await test.step(story, () => expectNoHorizontalScroll(page));
       }

@@ -11,9 +11,12 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Presence } from '../../../lib/presence';
+import { DockedEntries, DockedEntryContext } from './docked-entries';
 
 /** The Figma "Mode" property. "Rail hover" is what hovering a rail item does. */
 export type DockedDrawerMode = 'expanded' | 'rail';
@@ -113,22 +116,25 @@ export function DockedDrawer({
             </Reveal>
           </div>
         ) : null}
-        <ul className="flex flex-col gap-1">{children}</ul>
+        <ul className="flex flex-col gap-1">
+          <DockedEntries>{children}</DockedEntries>
+        </ul>
         <div className="min-h-0 flex-1" />
-        {account ? (
-          <div className="flex h-10 shrink-0 items-center">
+        {/* The person often arrives after the page. */}
+        <Presence present={Boolean(account)}>
+          <div className="flex h-10 shrink-0 items-center motion-fade">
             <span
               className={cn(
                 'flex shrink-0 motion-state',
                 rail && 'translate-x-0.5 rtl:-translate-x-0.5',
               )}
             >
-              {account.avatar}
+              {account?.avatar}
             </span>
             <Reveal className={hidden}>
               <span className="flex flex-col gap-0.5 ps-2.5">
-                <span className="text-body-sm-semibold leading-[normal]">{account.name}</span>
-                {account.description ? (
+                <span className="text-body-sm-semibold leading-[normal]">{account?.name}</span>
+                {account?.description ? (
                   <span className="text-body-xs leading-[normal] text-text-muted">
                     {account.description}
                   </span>
@@ -136,7 +142,7 @@ export function DockedDrawer({
               </span>
             </Reveal>
           </div>
-        ) : null}
+        </Presence>
       </nav>
     </DockedDrawerContext>
   );
@@ -166,6 +172,7 @@ export function DockedDrawerItem({
   ...props
 }: DockedDrawerItemProps) {
   const rail = useContext(DockedDrawerContext) === 'rail';
+  const entry = useContext(DockedEntryContext);
   // Expanded, the padding is 16px, 4 more than in the rail; moving the content
   // keeps the pill's own box still.
   const nudge = !rail && 'translate-x-1 rtl:-translate-x-1';
@@ -189,7 +196,13 @@ export function DockedDrawerItem({
           rail
             ? [
                 // Grows past the rail to the width of its label, on its own.
-                'w-max min-w-full max-w-60 focus-visible:z-10',
+                'z-0 w-max min-w-full max-w-60 focus-visible:z-10',
+                // It stays on top until it has closed, or the neighbours would
+                // cut into its shadow.
+                '[transition-property:color,background-color,box-shadow,z-index]',
+                // Leaving, the pill fades as slowly as its label closes, or the
+                // text would lie bare on the page beside the rail.
+                'not-hover:not-focus-visible:duration-(--lurt-duration-base)',
                 !disabled && [
                   'hover:z-10 hover:not-focus-visible:shadow-float-label',
                   'data-dismissed:not-focus-visible:shadow-none!',
@@ -205,6 +218,9 @@ export function DockedDrawerItem({
                 'text-text-muted',
                 !disabled && 'hover:bg-surface-hover hover:text-text',
                 rail && 'focus-visible:bg-surface-hover focus-visible:text-text',
+                // The nav's own colour, so the pill still hides the page while
+                // it closes. Without motion it closes at once, and must not.
+                rail && 'motion-safe:not-hover:not-focus-visible:bg-surface-raised',
                 disabled && 'text-disabled-text forced-colors:text-[GrayText]',
               ],
           className,
@@ -252,5 +268,24 @@ export function DockedDrawerItem({
     ),
   });
 
-  return <li className="relative h-11 shrink-0">{element}</li>;
+  return (
+    <li
+      ref={entry?.ref as Ref<HTMLLIElement> | undefined}
+      data-starting-style={entry?.status === 'starting' ? '' : undefined}
+      data-ending-style={entry?.status === 'ending' ? '' : undefined}
+      className={cn(
+        'relative h-11 shrink-0 transition-[height,margin,opacity] ease-(--lurt-ease-standard)',
+        'duration-(--lurt-duration-base) motion-reduce:transition-[opacity]',
+        // Joining or leaving, it takes its gap along.
+        'data-starting-style:-mb-1 data-starting-style:h-0 data-starting-style:overflow-y-clip',
+        'data-ending-style:-mb-1 data-ending-style:h-0 data-ending-style:overflow-y-clip',
+        'data-starting-style:opacity-0 data-ending-style:opacity-0',
+        // Without motion it only fades.
+        'motion-reduce:data-starting-style:mb-0 motion-reduce:data-starting-style:h-11',
+        'motion-reduce:data-ending-style:mb-0 motion-reduce:data-ending-style:h-11',
+      )}
+    >
+      {element}
+    </li>
+  );
 }

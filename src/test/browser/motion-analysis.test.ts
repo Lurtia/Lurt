@@ -59,6 +59,16 @@ describe('analyzeMotion', () => {
     expect(kinds(recording([0, 40, 80, 110, 105, 100].map((x) => ({ x }))))).toContain('overshoot');
   });
 
+  it('calls nothing an overshoot without a settled value to pass', () => {
+    // An icon that fades in and out again, caught further along the second time.
+    const glimpses = [100, 96, 100, 96, 90, 93, 100].map((x, index) => ({
+      x,
+      opacity: [0, 0.15, 0, 0.15, 0.25, 0.18, 0][index]!,
+    }));
+    expect(kinds(recording(glimpses))).not.toContain('overshoot');
+    expect(kinds(recording(glimpses))).toContain('backward');
+  });
+
   it('flags something that moves and comes back, unless allowed', () => {
     const shake = recording([100, 106, 94, 106, 100].map((y) => ({ y })));
     expect(kinds(shake)).toContain('jitter');

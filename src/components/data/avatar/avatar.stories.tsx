@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Bot, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
@@ -96,6 +97,7 @@ export const Motion: Story = {
     const [shown, setShown] = useState(false);
     const [second, setSecond] = useState(false);
     const [missing, setMissing] = useState(false);
+    const [bot, setBot] = useState(false);
     const [members, setMembers] = useState(['AK', 'MN', 'JS']);
     const [joined, setJoined] = useState(0);
     const [rest, setRest] = useState(0);
@@ -125,11 +127,13 @@ export const Motion: Story = {
             size="2xl"
             src={missing ? 'data:image/png;base64,AA' : undefined}
           />
+          <Avatar data-testid="kind" size="2xl" icon={bot ? <Bot /> : <Users />} />
         </div>
         <div className="flex flex-wrap gap-2">
           {button('Toggle picture and status', () => setShown(!shown))}
           {button('Change picture', () => setSecond(!second))}
           {button('Toggle missing picture', () => setMissing(!missing))}
+          {button('Change icon', () => setBot(!bot))}
         </div>
         <div className="flex items-center gap-3">
           <AvatarGroup data-testid="group" size="lg" aria-label="Members">
@@ -152,6 +156,69 @@ export const Motion: Story = {
           {button('Toggle rest', () => setRest(rest ? 0 : 5))}
           {button('Count up', () => setRest(rest + 1))}
         </div>
+      </div>
+    );
+  },
+};
+
+const names: Record<string, string> = {
+  AK: 'Anna Kowalska',
+  MN: 'Marek Nowak',
+  JS: 'Julia Sikora',
+  PW: 'Piotr Wrona',
+};
+
+/** A member may be wrapped, in a link to their page say: it moves as the others do. */
+export const Linked: Story = {
+  render: function Render() {
+    const [members, setMembers] = useState(['AK', 'MN', 'JS']);
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <AvatarGroup data-testid="group" size="lg" aria-label="Members">
+          {members.map((initials) => (
+            <a
+              key={initials}
+              href={`#${initials}`}
+              // Positioned, so that the avatar before it is not drawn over the ring.
+              className="relative flex rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
+            >
+              <Avatar initials={initials} alt={names[initials]} color={colors[hash(initials)]} />
+            </a>
+          ))}
+        </AvatarGroup>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setMembers((list) => [...list, 'PW'])}>
+            Add
+          </Button>
+          <Button variant="secondary" onClick={() => setMembers((list) => list.slice(1))}>
+            Remove first
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
+/**
+ * `keepMounted` puts the picture in the page before it has loaded, which lazy
+ * loading needs. It is not seen until it has.
+ */
+export const Lazy: Story = {
+  render: function Render() {
+    const [shown, setShown] = useState(false);
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Avatar
+          data-testid="lazy"
+          size="2xl"
+          initials="AK"
+          // The tests answer this address, slowly. Nothing else does.
+          src={shown ? 'lazy-picture.svg' : undefined}
+          imageProps={{ keepMounted: true, loading: 'lazy' }}
+        />
+        <Button variant="secondary" onClick={() => setShown(!shown)}>
+          Toggle picture
+        </Button>
       </div>
     );
   },

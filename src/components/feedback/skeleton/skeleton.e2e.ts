@@ -74,7 +74,8 @@ test('turns back halfway without a jump', async ({ page }) => {
   }
 });
 
-// The recorder pauses the animations it drives. This turns back while they run.
+// The recorder all but stops the animations it drives. This turns back while they
+// run at their own pace.
 test('carries on from where it is when turned back on the real clock', async ({ page }) => {
   await open(page, 'resizing');
   for (const delay of [0, 40, 90, 170]) {

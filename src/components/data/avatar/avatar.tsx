@@ -2,7 +2,7 @@
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { Image as ImageIcon, User } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { isValidElement, useState, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
@@ -31,6 +31,14 @@ const dotSize: Record<AvatarSize, string> = {
   xl: 'size-4 border-2',
   '2xl': 'size-5 border-[3px]',
 };
+
+/** Tells one icon from another, so that a new one fades over the old. */
+function iconId(icon: ReactNode) {
+  if (!isValidElement(icon)) return `:icon:${String(icon)}`;
+  // By name, not by the component itself: one declared during render is new every time.
+  const { displayName, name } = icon.type as { displayName?: string; name?: string };
+  return `:icon:${icon.key ?? displayName ?? name ?? String(icon.type)}`;
+}
 
 // On a selected table row the circle would sink into the row.
 const onSelectedRow = 'in-[[data-slot=table-row][data-selected]]:bg-surface-raised';
@@ -86,9 +94,10 @@ export function Avatar({
   const picture = src || imageProps?.srcSet;
   const isLoaded = picture !== undefined && loaded.includes(picture);
   const unload = (gone: string) => setLoaded((list) => list.filter((entry) => entry !== gone));
-  // Read once: a name already says who this is, here or written next to it.
-  const unread = alt !== undefined || !group || !initials || isLoaded;
-  const content = initials || (icon ? ':icon' : picture ? ':picture' : ':user');
+  // Read once: a name already says who this is, here or written next to it. In a
+  // group without one they stay read, also under a picture, which has no name.
+  const unread = alt !== undefined || !group || !initials;
+  const content = initials || (icon ? iconId(icon) : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
   // too faint to read.
@@ -117,7 +126,13 @@ export function Avatar({
         )}
         aria-hidden={unread || undefined}
       >
-        <Layers id={content} marked className="motion-fade [grid-area:1/1]">
+        <Layers
+          id={content}
+          marked
+          // Or "+5" reads "5+" in a right-to-left page.
+          dir={initials ? 'auto' : undefined}
+          className="motion-fade [grid-area:1/1]"
+        >
           {initials || icon || (picture ? <ImageIcon /> : <User />)}
         </Layers>
       </span>
@@ -132,7 +147,9 @@ export function Avatar({
           {...imageProps}
           src={src}
           alt=""
-          className="motion-fade size-full rounded-full object-cover"
+          // With `keepMounted` it is there before it has loaded: unseen until then,
+          // or what has arrived of it would show and then fade in from nothing.
+          className="motion-fade size-full rounded-full object-cover data-error:opacity-0 data-loading:opacity-0"
           onLoadingStatusChange={(next) => {
             if (!picture) return;
             if (next === 'loaded') setLoaded((list) => [...list, picture]);

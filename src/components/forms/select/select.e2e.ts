@@ -417,8 +417,7 @@ test.describe('motion', () => {
         await listbox(page).waitFor();
       },
     });
-    // At full speed a dropped frame looks like a jump; the slow runs cover those.
-    await expectSmooth(recording, { ignore: ['jump'] });
+    await expectSmooth(recording);
   });
 
   test.describe('reduced motion', () => {
