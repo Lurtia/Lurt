@@ -2,6 +2,7 @@
   "name": "lurt",
   "version": "0.0.0",
   "description": "Lurt, a React UI library built on Base UI and Tailwind CSS.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lurtia/Lurt.git"
