@@ -187,6 +187,34 @@ test('survives being toggled quickly', async ({ page }) => {
   await expect(page.getByRole('tooltip')).toHaveCSS('opacity', '1');
 });
 
+test('fades away with a trigger scrolled out of view, and back', async ({ page }) => {
+  await openStory(page, 'overlays-tooltip--in-scroll-area');
+  await tabTo(page, copy(page));
+  await page.getByRole('tooltip').waitFor();
+  await settle(page);
+  // The bubble follows the scroll at once, as it should: only the fade is judged.
+  const scrollTo = async (top: number, opacity: string) => {
+    const recording = await recordMotion(page, {
+      targets: { popup: '[role=tooltip]' },
+      action: async () => {
+        await page.getByTestId('area').evaluate((area, value) => (area.scrollTop = value), top);
+        await expect(page.getByRole('tooltip')).toHaveCSS('opacity', opacity);
+      },
+    });
+    await expectSmooth(recording, { properties: ['opacity'] });
+  };
+  await scrollTo(200, '0');
+  // Nothing is left in the way of what is under it.
+  const box = (await page.getByRole('tooltip').boundingBox())!;
+  expect(
+    await page.evaluate(
+      ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.z-modal'),
+      [box.x + box.width / 2, box.y + box.height / 2],
+    ),
+  ).toBe(false);
+  await scrollTo(0, '1');
+});
+
 test('hands over to a neighbour of its group smoothly', async ({ page }) => {
   await openStory(page, motion);
   await hoverOpen(page);

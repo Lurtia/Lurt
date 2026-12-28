@@ -193,7 +193,8 @@ export function Tooltip({
       />
       <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner
-          className="z-modal"
+          // Its trigger scrolled out of sight: what is left of it stays out of the way.
+          className="z-modal data-anchor-hidden:pointer-events-none"
           side={placement}
           sideOffset={sideOffset}
           arrowPadding={12}
@@ -205,7 +206,7 @@ export function Tooltip({
             id={popupId}
             className={cn(
               'flex min-h-8.5 max-w-64 items-center rounded-[17px] px-3.5 py-2 text-label-sm',
-              'shadow-float-label motion-pop',
+              'shadow-float-label motion-pop in-data-anchor-hidden:opacity-0',
               // Forced colours drop the fill and the shadow.
               'forced-colors:border',
               variants[variant].popup,

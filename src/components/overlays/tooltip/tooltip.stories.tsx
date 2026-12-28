@@ -190,6 +190,26 @@ export const Motion: Story = {
   },
 };
 
+/**
+ * Focus the button and scroll it out of the box: the bubble fades away instead of
+ * floating over what is around it, and comes back with its trigger.
+ */
+export const InScrollArea: Story = {
+  render: () => (
+    <div className="p-6">
+      <div data-testid="area" className="h-48 w-72 overflow-auto rounded-xl bg-surface">
+        <div className="flex h-[480px] items-start justify-center pt-24">
+          <Tooltip label="Copy link">
+            <IconButton variant="secondary" aria-label="Copy link">
+              <Copy />
+            </IconButton>
+          </Tooltip>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 /** Escape closes the tooltip first and the dialog second. */
 export const InDialog: Story = {
   render: () => (
