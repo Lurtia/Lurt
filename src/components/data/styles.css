@@ -101,6 +101,20 @@
   transition-timing-function: var(--lurt-ease-standard);
 }
 
+/* A table row: motion-tile, plus the height it gives up or takes back when the
+   density of its table changes. */
+@utility motion-row {
+  transition-property:
+    color, background-color, border-radius, box-shadow, opacity, --table-row-contrast, min-height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property:
+      color, background-color, border-radius, box-shadow, opacity, --table-row-contrast;
+  }
+}
+
 /* The title of a plain accordion item: motion-tile, plus the margin and height
    it gives up or takes back as its item becomes the first or last one, or stops
    being it. */

@@ -194,6 +194,40 @@ export const Motion: Story = {
   },
 };
 
+// Colours of the user's own, as the labels of an issue tracker have them.
+const labels = [
+  { name: 'Design', color: '#d946ef' },
+  { name: 'Backend', color: '#0ea5e9' },
+  { name: 'Customer request', color: '#f97316' },
+];
+
+/** A dot in a colour the user picked, which is not one of the tones. */
+export const CustomDot: Story = {
+  render: function Render() {
+    const [shown, setShown] = useState(true);
+    return (
+      <div className="flex w-max max-w-full flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <Button variant="secondary" aria-pressed={shown} onClick={() => setShown(!shown)}>
+          Show colours
+        </Button>
+        <div className="flex gap-1.5">
+          {labels.map(({ name, color }) => (
+            <Tag key={name} data-testid={name} {...(shown ? { dotColor: color } : {})}>
+              {name}
+            </Tag>
+          ))}
+          <Tag data-testid="disabled" disabled {...(shown ? { dotColor: '#d946ef' } : {})}>
+            Archived
+          </Tag>
+          <Tag removable={false} tone="success" dot>
+            Shipped
+          </Tag>
+        </div>
+      </div>
+    );
+  },
+};
+
 const long = 'A very long label that does not fit into the narrow column it was put in';
 
 export const Content: Story = {

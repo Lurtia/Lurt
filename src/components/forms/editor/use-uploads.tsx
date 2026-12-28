@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
-import { accepts } from '../../data/chat-composer/files';
+import { matchesAccept } from '../../../lib/accept';
 import { FileRow, FileRowList, type FileRowStatus } from '../file-upload';
 import type { EditorLabels } from './labels';
 import type { EditorUpload, EditorUploadResult } from './types';
@@ -90,7 +90,7 @@ export function useUploads({
     (files: readonly File[]) => {
       if (!latest.current.onUpload) return;
       const taken = files
-        .filter((file) => accepts(file, accept))
+        .filter((file) => matchesAccept(file, accept))
         .map((file) => ({
           id: `${prefix}${count.current++}`,
           file,

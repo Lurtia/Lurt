@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { ChatComposer, type ChatComposerAttachment } from './chat-composer';
 import * as stories from './chat-composer.stories';
-import { accepts } from './files';
 
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const send = () => screen.getByRole('button', { name: 'Send message' });
@@ -486,14 +485,6 @@ describe('ChatComposer', () => {
       const dataTransfer = { types: ['Files'], files: [file('a.txt')] };
       expect(fireEvent.drop(box(), { dataTransfer })).toBe(true);
       expect(pills()).toEqual([]);
-    });
-
-    it('reads accept as a file input does', () => {
-      const pdf = file('A.PDF', 'application/pdf');
-      expect(accepts(pdf, undefined)).toBe(true);
-      expect(accepts(pdf, '.pdf')).toBe(true);
-      expect(accepts(pdf, 'image/*, application/pdf')).toBe(true);
-      expect(accepts(pdf, 'image/*,.txt')).toBe(false);
     });
 
     it('holds hundreds', () => {

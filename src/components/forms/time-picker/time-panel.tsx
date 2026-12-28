@@ -37,7 +37,11 @@ export interface TimeOptions extends TimeLimits {
   minuteStep?: number;
   /** A 24-hour or a 12-hour clock. @default 'h23' */
   hourCycle?: HourCycle;
-  /** The locale times are written and read in. @default the visitor's */
+  /**
+   * The locale times are written and read in. A server does not know the
+   * visitor's, so without one it writes `en-US` until the page has hydrated.
+   * @default the visitor's
+   */
   locale?: string;
   /**
    * The times of type `slots`, as "HH:mm".
