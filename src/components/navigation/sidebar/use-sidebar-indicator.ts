@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from 'react';
 
+import { closedPanelSelector } from './sidebar-branch';
 import { leavingSelector } from './sidebar-entries';
 
 /** Set on the nav once the pill is under the active item. */
@@ -99,7 +100,9 @@ export function useSidebarIndicator() {
     // A group that is growing in or folding away clips its items. The pill is
     // outside it, so it is cut off at the same edge.
     const clip = (element: HTMLElement) => {
-      const section = element.closest<HTMLElement>('[data-sidebar-section][data-moving]');
+      const section = element.closest<HTMLElement>(
+        '[data-sidebar-section][data-moving], [data-sidebar-branch][data-moving]',
+      );
       let cut = 0;
       if (section && !sliding()) {
         const item = measure(element);
@@ -113,7 +116,11 @@ export function useSidebarIndicator() {
 
     const update = () => {
       fit();
-      const active = container.querySelector<HTMLElement>('li[data-active]');
+      // Not one in a closed branch: the row above it is marked for it.
+      const active =
+        Array.from(container.querySelectorAll<HTMLElement>('[data-sidebar-row][data-active]')).find(
+          (row) => !row.closest(closedPanelSelector),
+        ) ?? null;
       // A leaving item or group takes the pill with it: both fade at the pace of
       // the exit.
       const leaving = Boolean(active?.closest(leavingSelector));
@@ -148,7 +155,6 @@ export function useSidebarIndicator() {
         hide(true);
       }
       last = active;
-      first = false;
       if (!container.hasAttribute(placed)) container.setAttribute(placed, '');
     };
 
@@ -176,13 +182,19 @@ export function useSidebarIndicator() {
     container.addEventListener('focusin', reveal);
 
     update();
+    // A branch that holds the current page marks its row a render later: until
+    // then the pill still takes its place without moving or fading.
+    const settled = requestAnimationFrame(() => {
+      first = false;
+    });
     observe();
     mutation.observe(container, {
       subtree: true,
       childList: true,
-      attributeFilter: ['data-active', 'data-ending-style', 'data-moving'],
+      attributeFilter: ['data-active', 'data-closed', 'data-ending-style', 'data-moving'],
     });
     return () => {
+      cancelAnimationFrame(settled);
       resize.disconnect();
       mutation.disconnect();
       container.removeEventListener('focusin', reveal);

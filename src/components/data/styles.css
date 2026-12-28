@@ -536,3 +536,57 @@
     transition-property: opacity;
   }
 }
+
+/* A slide of a carousel: all of them share a cell, each pushed --slide-offset
+   places from the one shown, and by --carousel-drag in a drag, which it follows
+   at once. Under reduced motion nothing travels: stacked slides cross-fade. */
+@utility motion-carousel-slide {
+  grid-area: 1 / 1;
+  translate: calc(
+      var(--slide-offset, 0) * var(--carousel-direction, 1) * (100% + --spacing(3)) +
+        var(--carousel-drag, 0px)
+    )
+    0;
+  transition-property: translate, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    pointer-events: none;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  [data-dragging] > & {
+    transition-property: opacity, visibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    [data-carousel-stacked] > & {
+      translate: var(--carousel-drag, 0px) 0;
+    }
+
+    [data-carousel-stacked] > &:not([data-current]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* A dot or a bar of a carousel, which widens and colours when its slide is shown. */
+@utility motion-carousel-mark {
+  transition-property: width, background-color, filter;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, filter;
+  }
+}
