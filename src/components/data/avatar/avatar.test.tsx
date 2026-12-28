@@ -373,6 +373,26 @@ describe('AvatarGroup motion', () => {
     expect(unmount).not.toThrow();
   });
 
+  it('animates a wrapped member by its wrapper', () => {
+    const linked = (names: string[]) => (
+      <AvatarGroup aria-label="Members">
+        {names.map((initials) => (
+          <a key={initials} href={`#${initials}`} data-testid={initials}>
+            <Avatar initials={initials} />
+          </a>
+        ))}
+      </AvatarGroup>
+    );
+    const { rerender } = render(linked(['AK', 'MN']));
+    rerender(linked(['AK']));
+    const leaving = screen.getByTestId('MN');
+    expect(leaving).toHaveAttribute('data-exiting');
+    expect(calls.some((call) => call.element === leaving)).toBe(true);
+    rerender(linked(['AK', 'MN', 'JS']));
+    expect(leaving).not.toHaveAttribute('data-exiting');
+    expect(calls.some((call) => call.element === screen.getByTestId('JS'))).toBe(true);
+  });
+
   it('takes a leaving member out of the row, and puts it back if it returns', () => {
     const { rerender } = render(group(['AK', 'MN']));
     rerender(group(['AK']));

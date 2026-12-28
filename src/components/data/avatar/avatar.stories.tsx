@@ -161,6 +161,44 @@ export const Motion: Story = {
   },
 };
 
+const names: Record<string, string> = {
+  AK: 'Anna Kowalska',
+  MN: 'Marek Nowak',
+  JS: 'Julia Sikora',
+  PW: 'Piotr Wrona',
+};
+
+/** A member may be wrapped, in a link to their page say: it moves as the others do. */
+export const Linked: Story = {
+  render: function Render() {
+    const [members, setMembers] = useState(['AK', 'MN', 'JS']);
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-xl bg-surface p-6">
+        <AvatarGroup data-testid="group" size="lg" aria-label="Members">
+          {members.map((initials) => (
+            <a
+              key={initials}
+              href={`#${initials}`}
+              // Positioned, so that the avatar before it is not drawn over the ring.
+              className="relative flex rounded-full outline-hidden motion-state focus-visible:shadow-focus-accent"
+            >
+              <Avatar initials={initials} alt={names[initials]} color={colors[hash(initials)]} />
+            </a>
+          ))}
+        </AvatarGroup>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setMembers((list) => [...list, 'PW'])}>
+            Add
+          </Button>
+          <Button variant="secondary" onClick={() => setMembers((list) => list.slice(1))}>
+            Remove first
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
 /**
  * `keepMounted` puts the picture in the page before it has loaded, which lazy
  * loading needs. It is not seen until it has.

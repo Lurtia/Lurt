@@ -4,11 +4,13 @@ import {
   checkStoriesA11y,
   emulate,
   expect,
+  expectFocusVisible,
   expectNoHorizontalScroll,
   expectSmooth,
   openStory,
   recordMotion,
   settle,
+  tabTo,
   test,
   type AnalyzeOptions,
   type StoryOptions,
@@ -274,6 +276,22 @@ test('new content fades over the old', async ({ page }) => {
   );
 });
 
+test('wrapped members join and leave as the others do', async ({ page }) => {
+  await openStory(page, 'data-avatar--linked');
+  await settle(page);
+  const link = (name: string) => `[data-testid=group] > a[href="#${name}"]`;
+  const targets = { AK: link('AK'), MN: link('MN'), JS: link('JS') };
+  await record(page, targets, () => press(page, 'Remove first'));
+  await record(page, { MN: link('MN'), JS: link('JS'), PW: link('PW') }, () => press(page, 'Add'));
+});
+
+test('a wrapped member takes keyboard focus, and shows it', async ({ page }) => {
+  await openStory(page, 'data-avatar--linked');
+  const link = page.getByRole('link', { name: 'Marek Nowak' });
+  await tabTo(page, link);
+  await expectFocusVisible(link);
+});
+
 test('a kept picture is not seen before it has loaded', async ({ page }) => {
   let answer = () => {};
   const asked = new Promise<void>((resolve) => (answer = resolve));
@@ -407,7 +425,7 @@ for (const [name, settings] of [
     test.use(settings);
 
     test('nothing scrolls sideways', async ({ page }) => {
-      for (const story of ['content', 'examples', 'motion', 'next-to-a-name']) {
+      for (const story of ['content', 'examples', 'linked', 'motion', 'next-to-a-name']) {
         await openStory(page, `data-avatar--${story}`);
         await test.step(story, () => expectNoHorizontalScroll(page));
       }

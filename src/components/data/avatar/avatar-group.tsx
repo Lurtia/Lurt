@@ -14,7 +14,7 @@ export interface AvatarGroupProps extends ComponentProps<'div'> {
 
 /**
  * Overlapping avatars in one row, which does not wrap. Give each a `key`: they
- * are animated in and out. End a long list with how many more there are:
+ * are animated in and out, wrapped ones too, such as in a link. End a long list with how many more there are:
  * `<Avatar initials="+5" alt="5 more" />`. Name the group with `aria-label`.
  */
 export function AvatarGroup({
