@@ -229,6 +229,45 @@ test.describe('motion', () => {
     }
   });
 
+  test('the placeholder fades between its colours', async ({ page }) => {
+    await openStory(page, 'forms-textfield--motion');
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('--lurt-duration-quick', '2000ms'),
+    );
+    const box = (await page.locator(targets.input).boundingBox())!;
+    // The darkest red channel painted where the placeholder is. Read from the
+    // screen: computed values do not show what Firefox does with ::placeholder.
+    const shade = async () => {
+      const png = await page.screenshot({
+        clip: { x: box.x, y: box.y + 8, width: 80, height: box.height - 16 },
+      });
+      return page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.width, image.height];
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        return Math.min(...pixels.filter((_, index) => index % 4 === 0));
+      }, png.toString('base64'));
+    };
+    for (let index = 0; index < 2; index++) {
+      const shades = [await shade()];
+      await toggle(page, 'disabled').click();
+      // Long enough to see the end of the fade.
+      const end = Date.now() + 3000;
+      while (Date.now() < end) shades.push(await shade());
+      const [from, to] = [shades[0]!, shades.at(-1)!];
+      expect(Math.abs(to - from)).toBeGreaterThan(40);
+      const between = shades.filter(
+        (value) => Math.abs(value - from) > 15 && Math.abs(value - to) > 15,
+      );
+      expect(between.length, `shades ${shades.join(' ')}`).toBeGreaterThan(1);
+    }
+  });
+
   test('hover, focus and error change the border gradually', async ({ page }) => {
     await openStory(page, 'forms-textfield--motion');
     await slow(page);
