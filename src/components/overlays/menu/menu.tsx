@@ -153,7 +153,11 @@ export function MenuContent({
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
-        className={cn('z-modal outline-none', kind === 'context' && 'motion-glide')}
+        className={cn(
+          // Its anchor scrolled out of sight: what is left of it stays out of the way.
+          'z-modal outline-none data-anchor-hidden:pointer-events-none',
+          kind === 'context' && 'motion-glide',
+        )}
         side={placement}
         align={align}
         sideOffset={sideOffset ?? offsets[kind].sideOffset}
@@ -179,6 +183,7 @@ export function MenuContent({
           className={cn(
             'flex max-h-(--available-height) flex-col gap-1 overflow-y-auto p-2',
             'rounded-[28px] bg-surface-raised text-text shadow-soft-5 outline-hidden motion-pop',
+            'in-data-anchor-hidden:pointer-events-none in-data-anchor-hidden:opacity-0',
             kind === 'submenu' ? 'w-58' : 'w-62',
             className,
           )}

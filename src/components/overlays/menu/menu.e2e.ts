@@ -251,6 +251,34 @@ test.describe('motion', () => {
     }
   });
 
+  test('fades away with a button scrolled out of view, and back', async ({ page }) => {
+    await openStory(page, 'overlays-menu--in-scroll-area');
+    await page.getByRole('button', { name: 'Options' }).press('Enter');
+    await expect(item(page, /New file/)).toBeFocused();
+    await settle(page);
+    // The menu follows the scroll at once, as it should: only the fade is judged.
+    const scrollTo = async (top: number, opacity: string) => {
+      const recording = await recordMotion(page, {
+        targets: { menu: '[role=menu]' },
+        action: async () => {
+          await page.getByTestId('area').evaluate((area, value) => (area.scrollTop = value), top);
+          await expect(menus(page)).toHaveCSS('opacity', opacity);
+        },
+      });
+      await expectSmooth(recording, { properties: ['opacity'] });
+    };
+    await scrollTo(200, '0');
+    // Nothing is left in the way of what is under it.
+    const box = (await menus(page).boundingBox())!;
+    expect(
+      await page.evaluate(
+        ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.z-modal'),
+        [box.x + box.width / 2, Math.max(box.y + box.height / 2, 1)],
+      ),
+    ).toBe(false);
+    await scrollTo(0, '1');
+  });
+
   test('only fades under reduced motion', async ({ page }) => {
     const still: AnalyzeOptions = { reducedMotion: true };
     await openStory(page, 'overlays-menu--playground', { reducedMotion: true });

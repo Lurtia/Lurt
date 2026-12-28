@@ -234,6 +234,27 @@ export const LongContent: Story = {
   ),
 };
 
+/**
+ * Open the menu and scroll its button out of the box: the menu fades away instead
+ * of floating over what is around it, and comes back with its button.
+ */
+export const InScrollArea: Story = {
+  render: () => (
+    <div className="h-[30rem] p-6">
+      <div data-testid="area" className="h-48 w-72 overflow-auto rounded-xl bg-surface">
+        <div className="flex h-[480px] items-start justify-center pt-24">
+          <Menu modal={false}>
+            <MenuTrigger render={<Button variant="secondary" size="md" />}>Options</MenuTrigger>
+            <MenuContent>
+              <FileItems />
+            </MenuContent>
+          </Menu>
+        </div>
+      </div>
+    </div>
+  ),
+};
+
 /** A menu in a dialog: Escape closes the menu first, then the dialog. */
 export const InDialog: Story = {
   render: () => (
