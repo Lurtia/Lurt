@@ -1,6 +1,6 @@
 # Lurt design export
 
-Snapshot of the Figma file "Lurt", taken 2026-12-27. Build components from these files; you do not need Figma.
+Snapshot of the Figma file "Lurt", taken 2026-12-27; pages 67 to 82 were added on 2026-12-28. Build components from these files; you do not need Figma.
 
 - [rules.md](rules.md): design rules that every component follows. Read it first.
 - [tokens/](tokens): variables by collection (`theme.json` has Light and Dark), plus text, effect and grid styles.
@@ -84,3 +84,19 @@ Snapshot of the Figma file "Lurt", taken 2026-12-27. Build components from these
 | 66 | Example login | [spec](components/66-example-login.md) | [light](screenshots/66-example-login-light.png) · [dark](screenshots/66-example-login-dark.png) |  |
 | 64 | Example dashboard | [spec](components/64-example-dashboard.md) | [light](screenshots/64-example-dashboard-light.png) · [dark](screenshots/64-example-dashboard-dark.png) |  |
 | 65 | Example settings | [spec](components/65-example-settings.md) | [light](screenshots/65-example-settings-light.png) · [dark](screenshots/65-example-settings-dark.png) |  |
+| 67 | Form and Field | [spec](components/67-form-and-field.md) | [light](screenshots/67-form-and-field-light.png) · [dark](screenshots/67-form-and-field-dark.png) | Field |
+| 68 | Checkbox group | [spec](components/68-checkbox-group.md) | [light](screenshots/68-checkbox-group-light.png) · [dark](screenshots/68-checkbox-group-dark.png) | Checkbox tile, Checkbox group |
+| 69 | Alert dialog | [spec](components/69-alert-dialog.md) | [light](screenshots/69-alert-dialog-light.png) · [dark](screenshots/69-alert-dialog-dark.png) | Alert dialog |
+| 70 | Tag and Chip | [spec](components/70-tag-and-chip.md) | [light](screenshots/70-tag-and-chip-light.png) · [dark](screenshots/70-tag-and-chip-dark.png) | Tag, Choice chip, Person tag |
+| 71 | Password input | [spec](components/71-password-input.md) | [light](screenshots/71-password-input-light.png) · [dark](screenshots/71-password-input-dark.png) | Password input, Password strength, Password requirement |
+| 72 | Search input | [spec](components/72-search-input.md) | [light](screenshots/72-search-input-light.png) · [dark](screenshots/72-search-input-dark.png) | Search input |
+| 73 | Scroll area | [spec](components/73-scroll-area.md) | [light](screenshots/73-scroll-area-light.png) · [dark](screenshots/73-scroll-area-dark.png) | Scrollbar, Scroll area |
+| 74 | Tags input | [spec](components/74-tags-input.md) | [light](screenshots/74-tags-input-light.png) · [dark](screenshots/74-tags-input-dark.png) | Tags input, Tags input wrapped |
+| 75 | Toggle and Toggle group | [spec](components/75-toggle-and-toggle-group.md) | [light](screenshots/75-toggle-and-toggle-group-light.png) · [dark](screenshots/75-toggle-and-toggle-group-dark.png) | Toggle, Toggle group |
+| 76 | Input group | [spec](components/76-input-group.md) | [light](screenshots/76-input-group-light.png) · [dark](screenshots/76-input-group-dark.png) | Input addon, Input group |
+| 77 | Button group | [spec](components/77-button-group.md) | [light](screenshots/77-button-group-light.png) · [dark](screenshots/77-button-group-dark.png) | Button group |
+| 78 | Navigation menu | [spec](components/78-navigation-menu.md) | [light](screenshots/78-navigation-menu-light.png) · [dark](screenshots/78-navigation-menu-dark.png) | Navigation trigger, Navigation menu link, Navigation menu panel |
+| 79 | Hover card | [spec](components/79-hover-card.md) | [light](screenshots/79-hover-card-light.png) · [dark](screenshots/79-hover-card-dark.png) | Hover card |
+| 80 | Collapsible | [spec](components/80-collapsible.md) | [light](screenshots/80-collapsible-light.png) · [dark](screenshots/80-collapsible-dark.png) | Collapsible trigger, Collapsible |
+| 81 | Text and Heading | [spec](components/81-text-and-heading.md) | [light](screenshots/81-text-and-heading-light.png) · [dark](screenshots/81-text-and-heading-dark.png) | Heading, Text, Text tone |
+| 82 | Layout primitives | [spec](components/82-layout-primitives.md) | [light](screenshots/82-layout-primitives-light.png) · [dark](screenshots/82-layout-primitives-dark.png) | Stack, Grid, Container |
