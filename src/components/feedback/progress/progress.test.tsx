@@ -198,11 +198,26 @@ describe('ProgressCircle caption', () => {
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-describedby');
   });
 
+  it('follows a caption that changes, goes and comes back', async () => {
+    const ring = (caption?: string) => <ProgressCircle caption={caption} aria-label="Storage" />;
+    const { rerender } = render(ring('used'));
+    rerender(ring('full'));
+    await waitFor(() => expect(root()).toHaveTextContent('0%full'));
+    expect(root()).toHaveAccessibleDescription('full');
+    rerender(ring());
+    await waitFor(() => expect(root()).not.toHaveTextContent('full'));
+    expect(root()).not.toHaveAttribute('aria-describedby');
+    rerender(ring('used'));
+    await waitFor(() => expect(root()).toHaveAccessibleDescription('used'));
+  });
+
   it('takes no children, which would squeeze the ring', () => {
     // @ts-expect-error `caption` is the one thing that goes in the ring.
     const props: ProgressCircleProps = { children: 'Upload' };
     expect(props).toBeDefined();
   });
+
+  const root = () => screen.getByRole('progressbar');
 
   it('shows a 0', () => {
     render(<ProgressCircle caption={0} aria-label="Storage" />);

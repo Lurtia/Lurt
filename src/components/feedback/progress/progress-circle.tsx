@@ -1,9 +1,10 @@
 'use client';
 
 import { Progress } from '@base-ui/react/progress';
-import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { Children, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../../data/internal/cross-fade';
 import { progressStroke, type ProgressTone } from './tones';
 import { useArcShare } from './use-arc-share';
 import { figureText, filledShare, finiteValue } from './value';
@@ -40,7 +41,7 @@ export interface ProgressCircleProps extends Omit<
   size?: ProgressCircleSize;
   /**
    * A word under the figure, such as "used". It describes the progressbar, and
-   * wraps inside the ring: keep it short.
+   * wraps inside the ring: keep it short. One that comes, goes or changes eases.
    */
   caption?: ReactNode;
 }
@@ -73,6 +74,10 @@ export function ProgressCircle({
   // The value the figure counts to: aria-valuenow, as Base UI computes it.
   const end = Math.min(Math.max(current, min), max);
   const shown = useArcShare(arc, fraction, end, length);
+  // Text put together from several parts is one caption.
+  const parts = Children.toArray(caption);
+  const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  const captionKey = !captioned ? '' : isText ? `text:${parts.join('')}` : 'node';
   // As Base UI: the server does not know the visitor's locale, so both sides of
   // hydration write en-US.
   const hydrated = useSyncExternalStore(
@@ -132,24 +137,27 @@ export function ProgressCircle({
           transform={`rotate(-90 ${box / 2} ${box / 2})`}
         />
       </svg>
-      {/* No wider than the hole of the ring, however long the caption. */}
-      <span
+      {/* No wider than the hole of the ring, however long the caption, which
+          wraps even where the page does not. */}
+      <div
         aria-hidden
-        className="col-start-1 row-start-1 flex max-w-3/4 min-w-0 flex-col items-center gap-0.5 text-center"
+        className="col-start-1 row-start-1 flex w-3/4 min-w-0 flex-col items-center text-center whitespace-normal"
       >
         {/* Its own direction, or a right-to-left page shows "41 GB" as "GB 41". */}
         <span dir="auto" className={cn('text-text tabular-nums', figure)}>
           {text}
         </span>
-        {captioned ? (
-          <span
-            id={captionId}
-            className="max-w-full text-body-xs leading-[15px] wrap-anywhere text-text-muted"
-          >
-            {caption}
-          </span>
-        ) : null}
-      </span>
+        <div id={captionId} className="self-stretch">
+          {/* Unclipped: a leaving caption fades whole, not cut through its letters. */}
+          <CrossFade id={captionKey} clip={false}>
+            {captioned ? (
+              <div className="pt-0.5 text-body-xs leading-[15px] wrap-anywhere text-text-muted">
+                {caption}
+              </div>
+            ) : null}
+          </CrossFade>
+        </div>
+      </div>
     </Progress.Root>
   );
 }
