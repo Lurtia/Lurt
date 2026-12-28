@@ -90,6 +90,8 @@ The browser tests are the slow part, so two rules:
 
 CI opens browsers only for the harness and the consumer check, never the component tests, so the second run is on whoever merges.
 
+CI installs the browsers with `scripts/ci-install-browsers.sh`. It caches them, and the system packages they need, under the Playwright version and the runner's Ubuntu. If the Ubuntu mirror is too slow, the script stops the download and tries another mirror. The run then shows a warning, not a failure.
+
 `pnpm e2e:changed` compares the checkout, uncommitted and new files included, with where it left `origin/dev` (`--base <ref>` or `E2E_BASE` for another ref). A change inside a component folder runs that component's `*.e2e.ts`, the tests and axe checks of the components and stories that import the changed file, however deep, and any test that opens one of those stories. Anything else that can reach the browser runs every test, still in Chromium: shared code (`src/lib`, `src/styles`, `src/test`, group files and folders without stories), design tokens, configuration, scripts, dependencies and deleted files. So changing a component that most stories use, such as Button, runs nearly everything. `--dry-run` says what would run; other arguments go to Playwright.
 
 The browser tests serve a build of this checkout's Storybook on a free port, so parallel checkouts never meet. The build is kept in `node_modules/.cache/lurt-storybook/` under a fingerprint of everything that goes into it (every file git does not ignore, the installed dependencies, Node), and is reused until one of those changes. Variables:

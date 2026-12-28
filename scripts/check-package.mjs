@@ -153,12 +153,12 @@ follow(join(dist, 'theme.css'));
 async function bundled(name) {
   const folder = mkdtempSync(join(tmpdir(), 'lurt-shake-'));
   const entry = join(folder, 'entry.js');
-  writeFileSync(entry, `export { ${name} } from 'lurt';`);
+  writeFileSync(entry, `export { ${name} } from '@lurtia/lurt';`);
   const result = await build({
     configFile: false,
     logLevel: 'silent',
     root: folder,
-    resolve: { alias: { lurt: join(dist, 'index.js') } },
+    resolve: { alias: { '@lurtia/lurt': join(dist, 'index.js') } },
     build: {
       write: false,
       minify: false,

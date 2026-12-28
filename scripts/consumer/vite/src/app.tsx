@@ -13,7 +13,7 @@ import {
   useToastManager,
   type ButtonProps,
   type SelectOptions,
-} from 'lurt';
+} from '@lurtia/lurt';
 import { createRef } from 'react';
 
 const options: SelectOptions = [{ value: 'pl', label: 'Poland' }];
