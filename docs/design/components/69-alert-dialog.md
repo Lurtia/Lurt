@@ -1,0 +1,170 @@
+# 69 Alert dialog
+
+## Component API
+
+### Alert dialog
+```json
+{"name":"Alert dialog","type":"COMPONENT_SET","properties":{"Title#18:460":{"type":"TEXT","defaultValue":"Are you sure?"},"Description#18:473":{"type":"TEXT","defaultValue":"This takes effect right away and cannot be undone from here."},"Show icon#18:486":{"type":"BOOLEAN","defaultValue":true},"Tone":{"type":"VARIANT","defaultValue":"Neutral","variantOptions":["Neutral","Warning","Danger"]},"Layout":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Centered"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Pending"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Alert dialog / Light" | 1616x2300 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Alert dialog" | 172x40 | w=hug h=hug | color=text | "Alert dialog" | text=display/xs
+  - TEXT "Asks before an action that is hard to undo. No close button:" | 645x20 | w=hug h=hug | color=text-muted | "Asks before an action that is hard to undo. No close button: the answer is one of the two buttons." | text=body/md/regular
+  - FRAME "Alert dialog" | 1520x1260 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Alert dialog" | 90x24 | w=hug h=hug | color=text | "Alert dialog" | text=heading/h5
+    - FRAME "stage" | 1472x1168 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1472x1168 | w=fixed h=fixed
+        - COMPONENT_SET "Alert dialog" | 1344x1136 | at 128,32 | radius=4
+          - COMPONENT "Tone=Neutral, Layout=Default, State=Default" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 24,20 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - icon/circle-help 20px color=accent
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Continue", "Variant": "Primary", "Size": "MD", "State": "Default"}> 93x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+          - COMPONENT "Tone=Warning, Layout=Default, State=Default" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 472,20 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=warning-soft
+                - icon/triangle-alert 20px color=warning
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Stay", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 62x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Leave page", "Variant": "Primary", "Size": "MD", "State": "Default"}> 109x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+          - COMPONENT "Tone=Danger, Layout=Default, State=Default" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 920,20 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+                - icon/trash-2 20px color=danger
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Delete", "Variant": "Danger", "Size": "MD", "State": "Default"}> 76x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+          - COMPONENT "Tone=Neutral, Layout=Default, State=Pending" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 24,260 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - icon/circle-help 20px color=accent
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Continue", "Variant": "Primary", "Size": "MD", "State": "Loading"}> 117x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+          - COMPONENT "Tone=Warning, Layout=Default, State=Pending" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 472,260 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=warning-soft
+                - icon/triangle-alert 20px color=warning
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Stay", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 62x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Leave page", "Variant": "Primary", "Size": "MD", "State": "Loading"}> 133x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+          - COMPONENT "Tone=Danger, Layout=Default, State=Pending" | 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 920,260 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+              - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+                - icon/trash-2 20px color=danger
+              - TEXT "title" | 300x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+            - TEXT "description" | 352x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Delete", "Variant": "Danger", "Size": "MD", "State": "Loading"}> 100x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=danger
+          - COMPONENT "Tone=Neutral, Layout=Centered, State=Default" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 64,500 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - icon/circle-help 24px color=accent
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Continue", "Variant": "Primary", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Tone=Warning, Layout=Centered, State=Default" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 512,500 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=warning-soft
+              - icon/triangle-alert 24px color=warning
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Leave page", "Variant": "Primary", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Stay", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Tone=Danger, Layout=Centered, State=Default" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 960,500 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+              - icon/trash-2 24px color=danger
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Delete", "Variant": "Danger", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=danger
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Tone=Neutral, Layout=Centered, State=Pending" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 64,828 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+              - icon/circle-help 24px color=accent
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Continue", "Variant": "Primary", "Size": "MD", "State": "Loading"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Tone=Warning, Layout=Centered, State=Pending" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 512,828 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=warning-soft
+              - icon/triangle-alert 24px color=warning
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Leave page", "Variant": "Primary", "Size": "MD", "State": "Loading"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Stay", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Tone=Danger, Layout=Centered, State=Pending" | 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | at 960,828 | radius=24 | fill=surface-raised | shadow=elevation/6
+            - FRAME "mark" | 48x48 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+              - icon/trash-2 24px color=danger
+            - FRAME "copy" | 272x72 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+              - TEXT "title" | 272x26 | w=fill h=hug | color=text | "Are you sure?" | text=heading/h4
+              - TEXT "description" | 272x40 | w=fill h=hug | color=text-muted | "This takes effect right away and cannot be undone from here." | text=body/md/regular
+            - FRAME "actions" | 272x88 | column gap=8 justify=MIN align=MIN | w=fill h=hug
+              - <Button {"Left icon": false, "Right icon": false, "Label": "Delete", "Variant": "Danger", "Size": "MD", "State": "Loading"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=danger
+              - <Button {"Right icon": false, "Left icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Disabled"}> 272x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+  - FRAME "Examples" | 1520x812 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1472x720 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "app mock" | 760x400 | w=fixed h=fixed | radius=24 | fill=bg | clip
+        - FRAME "top bar" | 728x56 | row gap=0 pad=0 12 0 24 justify=SPACE_BETWEEN align=CENTER | at 16,16 | radius=999 | fill=surface-raised | shadow=soft/4
+          - TEXT "Projects" | 64x24 | w=hug h=hug | color=text | "Projects" | text=heading/h5
+          - <Button {"Left icon": true, "Right icon": false, "Label": "New project", "Variant": "Primary", "Size": "SM", "State": "Default"}> 122x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "list" | 728x268 | column gap=4 justify=MIN align=MIN | at 16,92
+          - FRAME "row" | 728x64 | row gap=0 pad=0 12 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+            - FRAME "copy" | 123x38 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Website redesign" | 117x20 | w=hug h=hug | color=text | "Website redesign" | text=body/md/medium
+              - TEXT "24 files · edited today" | 123x16 | w=hug h=hug | color=text-muted | "24 files · edited today" | text=body/xs/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "row" | 728x64 | row gap=0 pad=0 12 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+            - FRAME "copy" | 146x38 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Mobile app" | 74x20 | w=hug h=hug | color=text | "Mobile app" | text=body/md/medium
+              - TEXT "61 files · edited yesterday" | 146x16 | w=hug h=hug | color=text-muted | "61 files · edited yesterday" | text=body/xs/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "row" | 728x64 | row gap=0 pad=0 12 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+            - FRAME "copy" | 153x38 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Brand guide" | 81x20 | w=hug h=hug | color=text | "Brand guide" | text=body/md/medium
+              - TEXT "12 files · edited on Monday" | 153x16 | w=hug h=hug | color=text-muted | "12 files · edited on Monday" | text=body/xs/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "row" | 728x64 | row gap=0 pad=0 12 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+            - FRAME "copy" | 133x38 | column gap=2 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Annual report" | 92x20 | w=hug h=hug | color=text | "Annual report" | text=body/md/medium
+              - TEXT "8 files · edited in March" | 133x16 | w=hug h=hug | color=text-muted | "8 files · edited in March" | text=body/xs/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - RECTANGLE "overlay" | 760x400 | at 0,0 | fill=overlay
+        - <Alert dialog {"Show icon": true, "Description": "This removes 24 files and their history. It cannot be undone.", "Title": "Delete this project?", "Tone": "Danger", "Layout": "Default", "State": "Default"}> 400x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | at 180,103 | radius=24 | fill=surface-raised | shadow=elevation/6
+      - FRAME "dialogs" | 1184x288 | row gap=32 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "type to confirm" | 400x278 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/6
+          - FRAME "header" | 352x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+            - FRAME "mark" | 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=danger-soft
+              - icon/trash-2 20px color=danger
+            - TEXT "Delete workspace" | 300x26 | w=fill h=hug | color=text | "Delete workspace" | text=heading/h4
+          - TEXT "All projects, members and billing histor" | 352x40 | w=fill h=hug | color=text-muted | "All projects, members and billing history of Acme Studio will be removed." | text=body/md/regular
+          - <Text field {"Show helper": false, "Trailing icon": false, "Show label": true, "Leading icon": false, "Label": "Type acme-studio to confirm", "Size": "MD", "State": "Default"}> 352x62 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+          - FRAME "actions" | 352x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Cancel", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 79x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Delete workspace", "Variant": "Danger", "Size": "MD", "State": "Disabled"}> 153x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=disabled-bg
+        - <Alert dialog {"Show icon": true, "Description": "You will need to sign in again on every device.", "Title": "Sign out everywhere?", "Tone": "Warning", "Layout": "Centered", "State": "Default"}> 320x288 | column gap=16 pad=24 24 24 24 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/6
+        - <Alert dialog {"Show icon": true, "Description": "Marek Nowak will control billing and members.", "Title": "Transfer ownership?", "Tone": "Neutral", "Layout": "Default", "State": "Pending"}> 400x180 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/6

@@ -1,0 +1,517 @@
+# 70 Tag and Chip
+
+## Component API
+
+### Tag
+```json
+{"name":"Tag","type":"COMPONENT_SET","properties":{"Label#18:1469":{"type":"TEXT","defaultValue":"Design"},"Removable#18:1542":{"type":"BOOLEAN","defaultValue":true},"Leading icon#18:1615":{"type":"BOOLEAN","defaultValue":false},"Tone":{"type":"VARIANT","defaultValue":"Neutral","variantOptions":["Neutral","Accent","Success","Warning","Danger","Info"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Disabled"]}}}
+```
+
+### Choice chip
+```json
+{"name":"Choice chip","type":"COMPONENT_SET","properties":{"Label#18:1688":{"type":"TEXT","defaultValue":"Design"},"Selected":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Pressed","Focus","Disabled"]}}}
+```
+
+### Person tag
+```json
+{"name":"Person tag","type":"COMPONENT_SET","properties":{"Name#18:1709":{"type":"TEXT","defaultValue":"Anna Kowalska"},"Removable#18:1714":{"type":"BOOLEAN","defaultValue":true},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Tag and Chip / Light" | 1202x2052 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Tag and Chip" | 196x40 | w=hug h=hug | color=text | "Tag and Chip" | text=display/xs
+  - TEXT "A tag labels something and can be removed. A choice chip is " | 650x20 | w=hug h=hug | color=text-muted | "A tag labels something and can be removed. A choice chip is a small on/off filter. Both are full pills." | text=body/md/regular
+  - FRAME "Tag" | 1106x652 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Tag" | 29x24 | w=hug h=hug | color=text | "Tag" | text=heading/h5
+    - FRAME "stage" | 1058x560 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1058x560 | w=fixed h=fixed
+        - COMPONENT_SET "Tag" | 930x528 | at 128,32 | radius=4
+          - COMPONENT "Tone=Neutral, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 34,8 | radius=999 | fill=row
+            - icon/tag 12px color=text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=text | "Design" | text=label/xs
+            - icon/x 12px color=text
+          - COMPONENT "Tone=Accent, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 188,8 | radius=999 | fill=accent-soft
+            - icon/tag 12px color=accent hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=accent | "Design" | text=label/xs
+            - icon/x 12px color=accent
+          - COMPONENT "Tone=Success, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 344,8 | radius=999 | fill=success-soft
+            - icon/tag 12px color=success hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=success | "Design" | text=label/xs
+            - icon/x 12px color=success
+          - COMPONENT "Tone=Warning, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 498,8 | radius=999 | fill=warning-soft
+            - icon/tag 12px color=warning hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=warning | "Design" | text=label/xs
+            - icon/x 12px color=warning
+          - COMPONENT "Tone=Danger, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 654,8 | radius=999 | fill=danger-soft
+            - icon/tag 12px color=danger hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=danger | "Design" | text=label/xs
+            - icon/x 12px color=danger
+          - COMPONENT "Tone=Info, Size=SM, State=Default" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 808,8 | radius=999 | fill=info-soft
+            - icon/tag 12px color=info hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=info | "Design" | text=label/xs
+            - icon/x 12px color=info
+          - COMPONENT "Tone=Neutral, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 34,48 | radius=999 | fill=neutral-soft
+            - icon/tag 12px color=text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=text | "Design" | text=label/xs
+            - icon/x 12px color=text
+          - COMPONENT "Tone=Accent, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 188,48 | radius=999 | fill=accent
+            - icon/tag 12px color=on-accent hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=on-accent | "Design" | text=label/xs
+            - icon/x 12px color=on-accent
+          - COMPONENT "Tone=Success, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 344,48 | radius=999 | fill=success
+            - icon/tag 12px color=on-success hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=on-success | "Design" | text=label/xs
+            - icon/x 12px color=on-success
+          - COMPONENT "Tone=Warning, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 498,48 | radius=999 | fill=warning
+            - icon/tag 12px color=surface hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=surface | "Design" | text=label/xs
+            - icon/x 12px color=surface
+          - COMPONENT "Tone=Danger, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 654,48 | radius=999 | fill=danger
+            - icon/tag 12px color=on-danger hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=on-danger | "Design" | text=label/xs
+            - icon/x 12px color=on-danger
+          - COMPONENT "Tone=Info, Size=SM, State=Hover" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 808,48 | radius=999 | fill=info
+            - icon/tag 12px color=surface hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=surface | "Design" | text=label/xs
+            - icon/x 12px color=surface
+          - COMPONENT "Tone=Neutral, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 32,88 | radius=999 | fill=row | stroke=accent 2 inside
+            - icon/tag 12px color=text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=text | "Design" | text=label/xs
+            - icon/x 12px color=text
+          - COMPONENT "Tone=Accent, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 186,88 | radius=999 | fill=accent-soft | stroke=accent 2 inside
+            - icon/tag 12px color=accent hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=accent | "Design" | text=label/xs
+            - icon/x 12px color=accent
+          - COMPONENT "Tone=Success, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 342,88 | radius=999 | fill=success-soft | stroke=accent 2 inside
+            - icon/tag 12px color=success hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=success | "Design" | text=label/xs
+            - icon/x 12px color=success
+          - COMPONENT "Tone=Warning, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 496,88 | radius=999 | fill=warning-soft | stroke=accent 2 inside
+            - icon/tag 12px color=warning hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=warning | "Design" | text=label/xs
+            - icon/x 12px color=warning
+          - COMPONENT "Tone=Danger, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 652,88 | radius=999 | fill=danger-soft | stroke=accent 2 inside
+            - icon/tag 12px color=danger hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=danger | "Design" | text=label/xs
+            - icon/x 12px color=danger
+          - COMPONENT "Tone=Info, Size=SM, State=Focus" | 78x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 806,88 | radius=999 | fill=info-soft | stroke=accent 2 inside
+            - icon/tag 12px color=info hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=info | "Design" | text=label/xs
+            - icon/x 12px color=info
+          - COMPONENT "Tone=Neutral, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 34,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Accent, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 188,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Success, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 344,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Warning, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 498,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Danger, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 654,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Info, Size=SM, State=Disabled" | 74x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | at 808,128 | radius=999 | fill=disabled-bg
+            - icon/tag 12px color=disabled-text hidden
+            - FRAME "label wrap" | 48x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 40x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/xs
+            - icon/x 12px color=disabled-text
+          - COMPONENT "Tone=Neutral, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 28,168 | radius=999 | fill=row
+            - icon/tag 14px color=text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+            - icon/x 14px color=text
+          - COMPONENT "Tone=Accent, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 182,168 | radius=999 | fill=accent-soft
+            - icon/tag 14px color=accent hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=accent | "Design" | text=label/sm
+            - icon/x 14px color=accent
+          - COMPONENT "Tone=Success, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 338,168 | radius=999 | fill=success-soft
+            - icon/tag 14px color=success hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=success | "Design" | text=label/sm
+            - icon/x 14px color=success
+          - COMPONENT "Tone=Warning, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 492,168 | radius=999 | fill=warning-soft
+            - icon/tag 14px color=warning hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=warning | "Design" | text=label/sm
+            - icon/x 14px color=warning
+          - COMPONENT "Tone=Danger, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 648,168 | radius=999 | fill=danger-soft
+            - icon/tag 14px color=danger hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=danger | "Design" | text=label/sm
+            - icon/x 14px color=danger
+          - COMPONENT "Tone=Info, Size=MD, State=Default" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 802,168 | radius=999 | fill=info-soft
+            - icon/tag 14px color=info hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=info | "Design" | text=label/sm
+            - icon/x 14px color=info
+          - COMPONENT "Tone=Neutral, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 28,212 | radius=999 | fill=neutral-soft
+            - icon/tag 14px color=text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+            - icon/x 14px color=text
+          - COMPONENT "Tone=Accent, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 182,212 | radius=999 | fill=accent
+            - icon/tag 14px color=on-accent hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=on-accent | "Design" | text=label/sm
+            - icon/x 14px color=on-accent
+          - COMPONENT "Tone=Success, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 338,212 | radius=999 | fill=success
+            - icon/tag 14px color=on-success hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=on-success | "Design" | text=label/sm
+            - icon/x 14px color=on-success
+          - COMPONENT "Tone=Warning, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 492,212 | radius=999 | fill=warning
+            - icon/tag 14px color=surface hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=surface | "Design" | text=label/sm
+            - icon/x 14px color=surface
+          - COMPONENT "Tone=Danger, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 648,212 | radius=999 | fill=danger
+            - icon/tag 14px color=on-danger hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=on-danger | "Design" | text=label/sm
+            - icon/x 14px color=on-danger
+          - COMPONENT "Tone=Info, Size=MD, State=Hover" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 802,212 | radius=999 | fill=info
+            - icon/tag 14px color=surface hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=surface | "Design" | text=label/sm
+            - icon/x 14px color=surface
+          - COMPONENT "Tone=Neutral, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 26,256 | radius=999 | fill=row | stroke=accent 2 inside
+            - icon/tag 14px color=text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+            - icon/x 14px color=text
+          - COMPONENT "Tone=Accent, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 180,256 | radius=999 | fill=accent-soft | stroke=accent 2 inside
+            - icon/tag 14px color=accent hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=accent | "Design" | text=label/sm
+            - icon/x 14px color=accent
+          - COMPONENT "Tone=Success, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 336,256 | radius=999 | fill=success-soft | stroke=accent 2 inside
+            - icon/tag 14px color=success hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=success | "Design" | text=label/sm
+            - icon/x 14px color=success
+          - COMPONENT "Tone=Warning, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 490,256 | radius=999 | fill=warning-soft | stroke=accent 2 inside
+            - icon/tag 14px color=warning hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=warning | "Design" | text=label/sm
+            - icon/x 14px color=warning
+          - COMPONENT "Tone=Danger, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 646,256 | radius=999 | fill=danger-soft | stroke=accent 2 inside
+            - icon/tag 14px color=danger hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=danger | "Design" | text=label/sm
+            - icon/x 14px color=danger
+          - COMPONENT "Tone=Info, Size=MD, State=Focus" | 88x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 800,256 | radius=999 | fill=info-soft | stroke=accent 2 inside
+            - icon/tag 14px color=info hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=info | "Design" | text=label/sm
+            - icon/x 14px color=info
+          - COMPONENT "Tone=Neutral, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 28,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Accent, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 182,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Success, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 338,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Warning, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 492,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Danger, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 648,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Info, Size=MD, State=Disabled" | 84x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | at 802,300 | radius=999 | fill=disabled-bg
+            - icon/tag 14px color=disabled-text hidden
+            - FRAME "label wrap" | 52x16 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+            - icon/x 14px color=disabled-text
+          - COMPONENT "Tone=Neutral, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 22,344 | radius=999 | fill=row
+            - icon/tag 16px color=text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "Tone=Accent, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 177,344 | radius=999 | fill=accent-soft
+            - icon/tag 16px color=accent hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=accent | "Design" | text=label/md
+            - icon/x 16px color=accent
+          - COMPONENT "Tone=Success, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 332,344 | radius=999 | fill=success-soft
+            - icon/tag 16px color=success hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=success | "Design" | text=label/md
+            - icon/x 16px color=success
+          - COMPONENT "Tone=Warning, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 487,344 | radius=999 | fill=warning-soft
+            - icon/tag 16px color=warning hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=warning | "Design" | text=label/md
+            - icon/x 16px color=warning
+          - COMPONENT "Tone=Danger, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 642,344 | radius=999 | fill=danger-soft
+            - icon/tag 16px color=danger hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=danger | "Design" | text=label/md
+            - icon/x 16px color=danger
+          - COMPONENT "Tone=Info, Size=LG, State=Default" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 797,344 | radius=999 | fill=info-soft
+            - icon/tag 16px color=info hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=info | "Design" | text=label/md
+            - icon/x 16px color=info
+          - COMPONENT "Tone=Neutral, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 22,392 | radius=999 | fill=neutral-soft
+            - icon/tag 16px color=text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "Tone=Accent, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 177,392 | radius=999 | fill=accent
+            - icon/tag 16px color=on-accent hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=on-accent | "Design" | text=label/md
+            - icon/x 16px color=on-accent
+          - COMPONENT "Tone=Success, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 332,392 | radius=999 | fill=success
+            - icon/tag 16px color=on-success hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=on-success | "Design" | text=label/md
+            - icon/x 16px color=on-success
+          - COMPONENT "Tone=Warning, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 487,392 | radius=999 | fill=warning
+            - icon/tag 16px color=surface hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=surface | "Design" | text=label/md
+            - icon/x 16px color=surface
+          - COMPONENT "Tone=Danger, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 642,392 | radius=999 | fill=danger
+            - icon/tag 16px color=on-danger hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=on-danger | "Design" | text=label/md
+            - icon/x 16px color=on-danger
+          - COMPONENT "Tone=Info, Size=LG, State=Hover" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 797,392 | radius=999 | fill=info
+            - icon/tag 16px color=surface hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=surface | "Design" | text=label/md
+            - icon/x 16px color=surface
+          - COMPONENT "Tone=Neutral, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 20,440 | radius=999 | fill=row | stroke=accent 2 inside
+            - icon/tag 16px color=text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "Tone=Accent, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 175,440 | radius=999 | fill=accent-soft | stroke=accent 2 inside
+            - icon/tag 16px color=accent hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=accent | "Design" | text=label/md
+            - icon/x 16px color=accent
+          - COMPONENT "Tone=Success, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 330,440 | radius=999 | fill=success-soft | stroke=accent 2 inside
+            - icon/tag 16px color=success hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=success | "Design" | text=label/md
+            - icon/x 16px color=success
+          - COMPONENT "Tone=Warning, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 485,440 | radius=999 | fill=warning-soft | stroke=accent 2 inside
+            - icon/tag 16px color=warning hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=warning | "Design" | text=label/md
+            - icon/x 16px color=warning
+          - COMPONENT "Tone=Danger, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 640,440 | radius=999 | fill=danger-soft | stroke=accent 2 inside
+            - icon/tag 16px color=danger hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=danger | "Design" | text=label/md
+            - icon/x 16px color=danger
+          - COMPONENT "Tone=Info, Size=LG, State=Focus" | 97x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 795,440 | radius=999 | fill=info-soft | stroke=accent 2 inside
+            - icon/tag 16px color=info hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=info | "Design" | text=label/md
+            - icon/x 16px color=info
+          - COMPONENT "Tone=Neutral, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 22,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+          - COMPONENT "Tone=Accent, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 177,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+          - COMPONENT "Tone=Success, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 332,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+          - COMPONENT "Tone=Warning, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 487,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+          - COMPONENT "Tone=Danger, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 642,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+          - COMPONENT "Tone=Info, Size=LG, State=Disabled" | 93x32 | row gap=2 pad=0 10 0 10 justify=MIN align=CENTER | at 797,488 | radius=999 | fill=disabled-bg
+            - icon/tag 16px color=disabled-text hidden
+            - FRAME "label wrap" | 55x18 | row gap=0 pad=0 4 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+            - icon/x 16px color=disabled-text
+  - FRAME "Choice chip" | 1106x324 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Choice chip" | 92x24 | w=hug h=hug | color=text | "Choice chip" | text=heading/h5
+    - FRAME "stage" | 1058x232 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 783x232 | w=fixed h=fixed
+        - COMPONENT_SET "Choice chip" | 655x200 | at 128,32 | radius=4
+          - COMPONENT "Selected=No, Size=SM, State=Default" | 72x28 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 30,10 | radius=999 | fill=row
+            - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+          - COMPONENT "Selected=No, Size=SM, State=Hover" | 72x28 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 160,10 | radius=999 | fill=row-hover
+            - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+          - COMPONENT "Selected=No, Size=SM, State=Pressed" | 72x28 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 292,10 | radius=999 | fill=neutral-soft
+            - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+          - COMPONENT "Selected=No, Size=SM, State=Focus" | 72x28 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 422,10 | radius=999 | fill=row | shadow=focus/accent | clip
+            - TEXT "label" | 44x16 | w=hug h=hug | color=text | "Design" | text=label/sm
+          - COMPONENT "Selected=No, Size=SM, State=Disabled" | 72x28 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 554,10 | radius=999 | fill=disabled-bg
+            - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+          - COMPONENT "Selected=Yes, Size=SM, State=Default" | 86x28 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 22,58 | radius=999 | fill=accent
+            - icon/check 14px color=on-accent
+            - TEXT "label" | 44x16 | w=hug h=hug | color=on-accent | "Design" | text=label/sm
+          - COMPONENT "Selected=Yes, Size=SM, State=Hover" | 86x28 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 154,58 | radius=999 | fill=accent-hover
+            - icon/check 14px color=on-accent
+            - TEXT "label" | 44x16 | w=hug h=hug | color=on-accent | "Design" | text=label/sm
+          - COMPONENT "Selected=Yes, Size=SM, State=Pressed" | 86x28 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 284,58 | radius=999 | fill=accent-pressed
+            - icon/check 14px color=on-accent
+            - TEXT "label" | 44x16 | w=hug h=hug | color=on-accent | "Design" | text=label/sm
+          - COMPONENT "Selected=Yes, Size=SM, State=Focus" | 86x28 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 416,58 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/check 14px color=on-accent
+            - TEXT "label" | 44x16 | w=hug h=hug | color=on-accent | "Design" | text=label/sm
+          - COMPONENT "Selected=Yes, Size=SM, State=Disabled" | 86x28 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 546,58 | radius=999 | fill=disabled-bg
+            - icon/check 14px color=disabled-text
+            - TEXT "label" | 44x16 | w=hug h=hug | color=disabled-text | "Design" | text=label/sm
+          - COMPONENT "Selected=No, Size=MD, State=Default" | 75x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 28,106 | radius=999 | fill=row
+            - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+          - COMPONENT "Selected=No, Size=MD, State=Hover" | 75x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 159,106 | radius=999 | fill=row-hover
+            - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+          - COMPONENT "Selected=No, Size=MD, State=Pressed" | 75x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 290,106 | radius=999 | fill=neutral-soft
+            - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+          - COMPONENT "Selected=No, Size=MD, State=Focus" | 75x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 421,106 | radius=999 | fill=row | shadow=focus/accent | clip
+            - TEXT "label" | 47x18 | w=hug h=hug | color=text | "Design" | text=label/md
+          - COMPONENT "Selected=No, Size=MD, State=Disabled" | 75x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | at 552,106 | radius=999 | fill=disabled-bg
+            - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+          - COMPONENT "Selected=Yes, Size=MD, State=Default" | 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 20,158 | radius=999 | fill=accent
+            - icon/check 16px color=on-accent
+            - TEXT "label" | 47x18 | w=hug h=hug | color=on-accent | "Design" | text=label/md
+          - COMPONENT "Selected=Yes, Size=MD, State=Hover" | 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 151,158 | radius=999 | fill=accent-hover
+            - icon/check 16px color=on-accent
+            - TEXT "label" | 47x18 | w=hug h=hug | color=on-accent | "Design" | text=label/md
+          - COMPONENT "Selected=Yes, Size=MD, State=Pressed" | 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 282,158 | radius=999 | fill=accent-pressed
+            - icon/check 16px color=on-accent
+            - TEXT "label" | 47x18 | w=hug h=hug | color=on-accent | "Design" | text=label/md
+          - COMPONENT "Selected=Yes, Size=MD, State=Focus" | 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 413,158 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/check 16px color=on-accent
+            - TEXT "label" | 47x18 | w=hug h=hug | color=on-accent | "Design" | text=label/md
+          - COMPONENT "Selected=Yes, Size=MD, State=Disabled" | 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | at 544,158 | radius=999 | fill=disabled-bg
+            - icon/check 16px color=disabled-text
+            - TEXT "label" | 47x18 | w=hug h=hug | color=disabled-text | "Design" | text=label/md
+  - FRAME "Person tag" | 1106x180 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Person tag" | 84x24 | w=hug h=hug | color=text | "Person tag" | text=heading/h5
+    - FRAME "stage" | 1058x88 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 940x88 | w=fixed h=fixed
+        - COMPONENT_SET "Person tag" | 844x56 | at 96,32 | radius=4
+          - COMPONENT "State=Default" | 170x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | at 20,12 | radius=999 | fill=row
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "label wrap" | 112x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 102x18 | w=hug h=hug | color=text | "Anna Kowalska" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "State=Hover" | 170x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | at 230,12 | radius=999 | fill=neutral-soft
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "label wrap" | 112x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 102x18 | w=hug h=hug | color=text | "Anna Kowalska" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "State=Focus" | 174x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | at 440,12 | radius=999 | fill=row | stroke=accent 2 inside
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "label wrap" | 112x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 102x18 | w=hug h=hug | color=text | "Anna Kowalska" | text=label/md
+            - icon/x 16px color=text
+          - COMPONENT "State=Disabled" | 170x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | at 654,12 | radius=999 | fill=disabled-bg
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "label wrap" | 112x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 102x18 | w=hug h=hug | color=disabled-text | "Anna Kowalska" | text=label/md
+            - icon/x 16px color=disabled-text
+  - FRAME "Examples" | 1106x620 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1058x528 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "row one" | 992x208 | row gap=32 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "filters" | 640x168 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Team members" | 120x24 | w=hug h=hug | color=text | "Team members" | text=heading/h5
+          - FRAME "choices" | 592x32 | row gap=8 justify=MIN align=MIN wrap | w=fill h=hug
+            - <Choice chip {"Label": "All", "Selected": "No", "Size": "MD", "State": "Default"}> 45x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+            - <Choice chip {"Label": "Design", "Selected": "Yes", "Size": "MD", "State": "Default"}> 91x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Choice chip {"Label": "Engineering", "Selected": "Yes", "Size": "MD", "State": "Default"}> 124x32 | row gap=4 pad=0 14 0 10 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Choice chip {"Label": "Marketing", "Selected": "No", "Size": "MD", "State": "Default"}> 96x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+            - <Choice chip {"Label": "Sales", "Selected": "No", "Size": "MD", "State": "Hover"}> 65x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row-hover
+            - <Choice chip {"Label": "Support", "Selected": "No", "Size": "MD", "State": "Default"}> 83x32 | row gap=4 pad=0 14 0 14 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=row
+          - FRAME "active filters" | 592x32 | row gap=8 justify=MIN align=CENTER wrap | w=fill h=hug
+            - TEXT "Filtered by" | 65x18 | w=hug h=hug | color=text-muted | "Filtered by" | text=body/sm/regular
+            - <Tag {"Leading icon": false, "Removable": true, "Label": "Status: Active", "Tone": "Accent", "Size": "MD", "State": "Default"}> 127x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - <Tag {"Leading icon": false, "Removable": true, "Label": "Joined in 2026", "Tone": "Accent", "Size": "MD", "State": "Default"}> 133x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - <Tag {"Leading icon": false, "Removable": true, "Label": "Full time", "Tone": "Accent", "Size": "MD", "State": "Default"}> 93x28 | row gap=2 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - <Button {"Right icon": false, "Left icon": false, "Label": "Clear all", "Variant": "Ghost", "Size": "SM", "State": "Default"}> 75x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+        - FRAME "issue" | 320x208 | column gap=12 pad=20 20 20 20 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "top" | 280x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "LUR-128" | 55x18 | w=hug h=hug | color=text-muted | "LUR-128" | text=code/sm
+            - <Tag {"Leading icon": false, "Removable": false, "Label": "Bug", "Tone": "Danger", "Size": "SM", "State": "Default"}> 43x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=danger-soft
+          - FRAME "copy" | 280x60 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Menu closes on scroll" | 147x20 | w=hug h=hug | color=text | "Menu closes on scroll" | text=heading/h6
+            - TEXT "Long menus lose focus when the list move" | 280x36 | w=fill h=hug | color=text-muted | "Long menus lose focus when the list moves under the pointer." | text=body/sm/regular
+          - FRAME "labels" | 280x24 | row gap=6 justify=MIN align=MIN wrap | w=fill h=hug
+            - <Tag {"Leading icon": false, "Removable": false, "Label": "Frontend", "Tone": "Info", "Size": "SM", "State": "Default"}> 72x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=info-soft
+            - <Tag {"Leading icon": false, "Removable": false, "Label": "Menu", "Tone": "Neutral", "Size": "SM", "State": "Default"}> 53x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+            - <Tag {"Leading icon": false, "Removable": false, "Label": "Ready", "Tone": "Success", "Size": "SM", "State": "Default"}> 56x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=success-soft
+            - <Tag {"Leading icon": false, "Removable": false, "Label": "v2.4", "Tone": "Neutral", "Size": "SM", "State": "Default"}> 46x24 | row gap=2 pad=0 6 0 6 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+          - FRAME "footer" | 280x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "Due Friday" | 61x16 | w=hug h=hug | color=text-muted | "Due Friday" | text=body/xs/regular
+            - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+      - FRAME "composer" | 520x288 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+        - TEXT "New message" | 109x24 | w=hug h=hug | color=text | "New message" | text=heading/h5
+        - FRAME "recipients" | 472x88 | row gap=6 pad=8 8 8 8 justify=MIN align=MIN wrap | w=fill h=hug | radius=24 | stroke=line-input 1 inside
+          - FRAME "to wrap" | 28x32 | row gap=0 pad=0 4 0 8 justify=MIN align=CENTER | w=hug h=fixed
+            - TEXT "to" | 16x16 | w=hug h=hug | color=text-muted | "To" | text=label/sm
+          - <Person tag {"Removable": true, "Name": "Anna Kowalska", "State": "Default"}> 170x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+          - <Person tag {"Removable": true, "Name": "Marek Nowak", "State": "Default"}> 160x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+          - <Person tag {"Removable": true, "Name": "Julia Sikora", "State": "Default"}> 145x32 | row gap=2 pad=0 10 0 4 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=row
+          - FRAME "caret" | 84x32 | row gap=0 pad=0 4 0 4 justify=MIN align=CENTER | w=hug h=fixed
+            - TEXT "Add people" | 76x20 | w=hug h=hug | color=text-subtle | "Add people" | text=body/md/regular
+        - <Text field {"Show helper": false, "Trailing icon": false, "Show label": false, "Leading icon": false, "Label": "Label", "Size": "MD", "State": "Default"}> 472x40 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+        - FRAME "actions" | 472x40 | row gap=8 justify=MAX align=MIN | w=fill h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Discard", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 83x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - <Button {"Left icon": true, "Right icon": false, "Label": "Send", "Variant": "Primary", "Size": "MD", "State": "Default"}> 91x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent

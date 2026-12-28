@@ -1,0 +1,194 @@
+# 80 Collapsible
+
+## Component API
+
+### Collapsible trigger
+```json
+{"name":"Collapsible trigger","type":"COMPONENT_SET","properties":{"Label#25:41":{"type":"TEXT","defaultValue":"Show details"},"Style":{"type":"VARIANT","defaultValue":"Button","variantOptions":["Button","Row"]},"Open":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Pressed","Focus","Disabled"]}}}
+```
+
+### Collapsible
+```json
+{"name":"Collapsible","type":"COMPONENT_SET","properties":{"Title#25:62":{"type":"TEXT","defaultValue":"Billing details"},"Style":{"type":"VARIANT","defaultValue":"Inline","variantOptions":["Inline","Tile","Card"]},"Open":{"type":"VARIANT","defaultValue":"No","variantOptions":["No","Yes"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Collapsible / Light" | 2032x1544 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Collapsible" | 166x40 | w=hug h=hug | color=text | "Collapsible" | text=display/xs
+  - TEXT "One region that opens and closes under its own trigger. For " | 626x20 | w=hug h=hug | color=text-muted | "One region that opens and closes under its own trigger. For several in a set, use the accordion." | text=body/md/regular
+  - FRAME "Collapsible trigger" | 1936x364 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Collapsible trigger" | 143x24 | w=hug h=hug | color=text | "Collapsible trigger" | text=heading/h5
+    - FRAME "stage" | 1888x272 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1888x272 | w=fixed h=fixed
+        - COMPONENT_SET "Collapsible trigger" | 1760x240 | at 128,32 | radius=4
+          - COMPONENT "Style=Button, Open=No, State=Default" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 109,10 | radius=999
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Button, Open=No, State=Hover" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 461,10 | radius=999 | fill=surface-hover
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Button, Open=No, State=Pressed" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 813,10 | radius=999 | fill=surface-pressed
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Button, Open=No, State=Focus" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 1165,10 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Button, Open=No, State=Disabled" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 1517,10 | radius=999
+            - TEXT "label" | 86x18 | w=hug h=hug | color=disabled-text | "Show details" | text=label/md
+            - icon/chevron-down 16px color=disabled-text
+          - COMPONENT "Style=Button, Open=Yes, State=Default" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 109,62 | radius=999
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Button, Open=Yes, State=Hover" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 461,62 | radius=999 | fill=surface-hover
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Button, Open=Yes, State=Pressed" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 813,62 | radius=999 | fill=surface-pressed
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Button, Open=Yes, State=Focus" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 1165,62 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - TEXT "label" | 86x18 | w=hug h=hug | color=text | "Show details" | text=label/md
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Button, Open=Yes, State=Disabled" | 134x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | at 1517,62 | radius=999
+            - TEXT "label" | 86x18 | w=hug h=hug | color=disabled-text | "Show details" | text=label/md
+            - icon/chevron-up 16px color=disabled-text
+          - COMPONENT "Style=Row, Open=No, State=Default" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 16,114 | radius=999 | fill=row
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Row, Open=No, State=Hover" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 368,114 | radius=999 | fill=row-hover
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Row, Open=No, State=Pressed" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 720,114 | radius=999 | fill=neutral-soft
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Row, Open=No, State=Focus" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 1072,114 | radius=999 | fill=row | shadow=focus/accent | clip
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Row, Open=No, State=Disabled" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 1424,114 | radius=999 | fill=row
+            - TEXT "label" | 86x20 | w=hug h=hug | color=disabled-text | "Show details" | text=body/md/medium
+            - icon/chevron-down 16px color=disabled-text
+          - COMPONENT "Style=Row, Open=Yes, State=Default" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 16,182 | radius=999 | fill=row
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Row, Open=Yes, State=Hover" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 368,182 | radius=999 | fill=row-hover
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Row, Open=Yes, State=Pressed" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 720,182 | radius=999 | fill=neutral-soft
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Row, Open=Yes, State=Focus" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 1072,182 | radius=999 | fill=row | shadow=focus/accent | clip
+            - TEXT "label" | 86x20 | w=hug h=hug | color=text | "Show details" | text=body/md/medium
+            - icon/chevron-up 16px color=accent
+          - COMPONENT "Style=Row, Open=Yes, State=Disabled" | 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | at 1424,182 | radius=999 | fill=row
+            - TEXT "label" | 86x20 | w=hug h=hug | color=disabled-text | "Show details" | text=body/md/medium
+            - icon/chevron-up 16px color=disabled-text
+  - FRAME "Collapsible" | 1936x468 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Collapsible" | 86x24 | w=hug h=hug | color=text | "Collapsible" | text=heading/h5
+    - FRAME "stage" | 1888x376 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1160x376 | w=fixed h=fixed
+        - COMPONENT_SET "Collapsible" | 1080x344 | at 80,32 | radius=4
+          - COMPONENT "Style=Inline, Open=No" | 320x32 | column gap=8 justify=MIN align=MIN | at 20,32
+            - FRAME "header" | 320x32 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - FRAME "toggle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+                - icon/chevron-down 16px color=text-muted
+          - COMPONENT "Style=Tile, Open=No" | 320x56 | column gap=0 justify=MIN align=MIN | at 380,20 | radius=24 | fill=row
+            - FRAME "header" | 320x56 | row gap=0 pad=0 16 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - icon/chevron-down 18px color=text-muted
+          - COMPONENT "Style=Card, Open=No" | 320x64 | column gap=16 pad=20 20 20 20 justify=MIN align=MIN | at 740,16 | radius=24 | fill=surface-raised | shadow=elevation/1
+            - FRAME "header" | 280x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - icon/chevron-down 18px color=text-muted
+          - COMPONENT "Style=Inline, Open=Yes" | 320x176 | column gap=8 justify=MIN align=MIN | at 20,132
+            - FRAME "header" | 320x32 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - FRAME "toggle" | 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-hover
+                - icon/chevron-up 16px color=accent
+            - FRAME "items" | 320x136 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "item" | 320x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=row
+                - TEXT "Region" | 43x18 | w=hug h=hug | color=text | "Region" | text=body/sm/medium
+                - TEXT "Europe" | 40x16 | w=hug h=hug | color=text-muted | "Europe" | text=body/xs/regular
+              - FRAME "item" | 320x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Plan" | 27x18 | w=hug h=hug | color=text | "Plan" | text=body/sm/medium
+                - TEXT "Team" | 31x16 | w=hug h=hug | color=text-muted | "Team" | text=body/xs/regular
+              - FRAME "item" | 320x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=row
+                - TEXT "Renews" | 50x18 | w=hug h=hug | color=text | "Renews" | text=body/sm/medium
+                - TEXT "1 June" | 37x16 | w=hug h=hug | color=text-muted | "1 June" | text=body/xs/regular
+          - COMPONENT "Style=Tile, Open=Yes" | 320x200 | column gap=0 justify=MIN align=MIN | at 380,120 | radius=24 | fill=row
+            - FRAME "header" | 320x56 | row gap=0 pad=0 16 0 20 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - icon/chevron-up 18px color=accent
+            - FRAME "body" | 320x144 | row gap=0 pad=0 8 8 8 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "items" | 304x136 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "item" | 304x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=surface
+                  - TEXT "Region" | 43x18 | w=hug h=hug | color=text | "Region" | text=body/sm/medium
+                  - TEXT "Europe" | 40x16 | w=hug h=hug | color=text-muted | "Europe" | text=body/xs/regular
+                - FRAME "item" | 304x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=surface
+                  - TEXT "Plan" | 27x18 | w=hug h=hug | color=text | "Plan" | text=body/sm/medium
+                  - TEXT "Team" | 31x16 | w=hug h=hug | color=text-muted | "Team" | text=body/xs/regular
+                - FRAME "item" | 304x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=surface
+                  - TEXT "Renews" | 50x18 | w=hug h=hug | color=text | "Renews" | text=body/sm/medium
+                  - TEXT "1 June" | 37x16 | w=hug h=hug | color=text-muted | "1 June" | text=body/xs/regular
+          - COMPONENT "Style=Card, Open=Yes" | 320x216 | column gap=16 pad=20 20 20 20 justify=MIN align=MIN | at 740,112 | radius=24 | fill=surface-raised | shadow=elevation/1
+            - FRAME "header" | 280x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed
+              - TEXT "title" | 91x20 | w=hug h=hug | color=text | "Billing details" | text=body/md/semibold
+              - icon/chevron-up 18px color=accent
+            - FRAME "items" | 280x136 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+              - FRAME "item" | 280x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=20 20 6 6 | fill=row
+                - TEXT "Region" | 43x18 | w=hug h=hug | color=text | "Region" | text=body/sm/medium
+                - TEXT "Europe" | 40x16 | w=hug h=hug | color=text-muted | "Europe" | text=body/xs/regular
+              - FRAME "item" | 280x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+                - TEXT "Plan" | 27x18 | w=hug h=hug | color=text | "Plan" | text=body/sm/medium
+                - TEXT "Team" | 31x16 | w=hug h=hug | color=text-muted | "Team" | text=body/xs/regular
+              - FRAME "item" | 280x44 | row gap=0 pad=0 14 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 20 20 | fill=row
+                - TEXT "Renews" | 50x18 | w=hug h=hug | color=text | "Renews" | text=body/sm/medium
+                - TEXT "1 June" | 37x16 | w=hug h=hug | color=text-muted | "1 June" | text=body/xs/regular
+  - FRAME "Examples" | 1936x460 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1888x368 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1152x368 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "stars" | 360x236 | column gap=8 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "header" | 344x40 | row gap=0 pad=8 8 0 12 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "Anna starred 3 repositories" | 185x20 | w=hug h=hug | color=text | "Anna starred 3 repositories" | text=body/md/semibold
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - FRAME "repos" | 344x172 | column gap=2 justify=MIN align=MIN | w=fill h=hug
+            - FRAME "repo" | 344x56 | row gap=0 pad=0 16 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=16 16 6 6 | fill=row
+              - FRAME "copy" | 106x34 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "lurt/react" | 58x18 | w=hug h=hug | color=text | "lurt/react" | text=body/sm/medium
+                - TEXT "Component library" | 106x16 | w=hug h=hug | color=text-muted | "Component library" | text=body/xs/regular
+              - FRAME "stars" | 41x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - icon/star 14px color=text-muted
+                - TEXT "1.2k" | 23x16 | w=hug h=hug | color=text-muted | "1.2k" | text=body/xs/regular
+            - FRAME "repo" | 344x56 | row gap=0 pad=0 16 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=6 | fill=row
+              - FRAME "copy" | 60x34 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "lurt/icons" | 60x18 | w=hug h=hug | color=text | "lurt/icons" | text=body/sm/medium
+                - TEXT "Icon set" | 46x16 | w=hug h=hug | color=text-muted | "Icon set" | text=body/xs/regular
+              - FRAME "stars" | 41x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - icon/star 14px color=text-muted
+                - TEXT "340" | 23x16 | w=hug h=hug | color=text-muted | "340" | text=body/xs/regular
+            - FRAME "repo" | 344x56 | row gap=0 pad=0 16 0 16 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius(tl tr br bl)=6 6 16 16 | fill=row
+              - FRAME "copy" | 81x34 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+                - TEXT "lurt/tokens" | 68x18 | w=hug h=hug | color=text | "lurt/tokens" | text=body/sm/medium
+                - TEXT "Design tokens" | 81x16 | w=hug h=hug | color=text-muted | "Design tokens" | text=body/xs/regular
+              - FRAME "stars" | 33x16 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+                - icon/star 14px color=text-muted
+                - TEXT "98" | 15x16 | w=hug h=hug | color=text-muted | "98" | text=body/xs/regular
+        - FRAME "advanced settings" | 360x368 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 184x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Notifications" | 112x26 | w=hug h=hug | color=text | "Notifications" | text=heading/h4
+            - TEXT "We email you about mentions." | 184x18 | w=hug h=hug | color=text-muted | "We email you about mentions." | text=body/sm/regular
+          - <Switch {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Email me about mentions", "Size": "MD", "Checked": "On", "State": "Default"}> 215x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Collapsible trigger {"Label": "Advanced settings", "Style": "Button", "Open": "Yes", "State": "Default"}> 174x32 | row gap=6 pad=0 12 0 14 justify=MIN align=CENTER | w=hug h=fixed | radius=999
+          - FRAME "advanced" | 312x116 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fill h=hug | radius=16 | fill=row
+            - <Switch {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Weekly digest", "Size": "MD", "Checked": "On", "State": "Default"}> 141x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - <Switch {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Product news", "Size": "MD", "Checked": "Off", "State": "Default"}> 139x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+            - <Switch {"Show description": false, "Show label": true, "Description": "Short description of what this changes.", "Label": "Only during work hours", "Size": "MD", "Checked": "Off", "State": "Default"}> 202x20 | row gap=10 justify=MIN align=CENTER | w=hug h=hug
+          - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "MD", "State": "Default"}> 312x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+        - FRAME "questions" | 368x294 | column gap=8 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - TEXT "Before you upgrade" | 171x26 | w=hug h=hug | color=text | "Before you upgrade" | text=heading/h4
+          - <Collapsible trigger {"Label": "Can I cancel any time?", "Style": "Row", "Open": "Yes", "State": "Default"}> 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+          - FRAME "answer" | 320x44 | row gap=0 pad=0 18 8 18 justify=MIN align=MIN | w=fill h=hug
+            - TEXT "Yes. Your plan stays active until the en" | 284x36 | w=fill h=hug | color=text-muted | "Yes. Your plan stays active until the end of the month you paid for, and nothing is deleted." | text=body/sm/regular
+          - <Collapsible trigger {"Label": "What happens to my files?", "Style": "Row", "Open": "No", "State": "Default"}> 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+          - <Collapsible trigger {"Label": "Do you offer discounts?", "Style": "Row", "Open": "No", "State": "Hover"}> 320x48 | row gap=0 pad=0 14 0 18 justify=SPACE_BETWEEN align=CENTER | w=fill h=fixed | radius=999 | fill=row-hover

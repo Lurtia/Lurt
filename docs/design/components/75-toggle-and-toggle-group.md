@@ -1,0 +1,437 @@
+# 75 Toggle and Toggle group
+
+## Component API
+
+### Toggle
+```json
+{"name":"Toggle","type":"COMPONENT_SET","properties":{"Label#20:2647":{"type":"TEXT","defaultValue":"Favorite"},"Show label#20:2728":{"type":"BOOLEAN","defaultValue":true},"Show icon#20:2809":{"type":"BOOLEAN","defaultValue":true},"Variant":{"type":"VARIANT","defaultValue":"Ghost","variantOptions":["Ghost","Outline"]},"Size":{"type":"VARIANT","defaultValue":"XS","variantOptions":["XS","SM","MD","LG"]},"Pressed":{"type":"VARIANT","defaultValue":"Off","variantOptions":["Off","On"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Pressed","Focus","Disabled"]}}}
+```
+
+### Toggle group
+```json
+{"name":"Toggle group","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Joined","variantOptions":["Joined","Separate"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"Orientation":{"type":"VARIANT","defaultValue":"Horizontal","variantOptions":["Horizontal","Vertical"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Toggle and Toggle group / Light" | 1982x2168 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Toggle and Toggle group" | 370x40 | w=hug h=hug | color=text | "Toggle and Toggle group" | text=display/xs
+  - TEXT "A button that stays pressed. Pressed uses the full accent; a" | 730x20 | w=hug h=hug | color=text-muted | "A button that stays pressed. Pressed uses the full accent; a group joins several in one pill or keeps them apart." | text=body/md/regular
+  - FRAME "Toggle" | 1886x1164 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Toggle" | 53x24 | w=hug h=hug | color=text | "Toggle" | text=heading/h5
+    - FRAME "stage" | 1838x1072 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 806x1072 | w=fixed h=fixed
+        - COMPONENT_SET "Toggle" | 678x1040 | at 128,32 | radius=4
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=Off, State=Default" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 46,8 | radius=999
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=On, State=Default" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 214,8 | radius=999 | fill=accent
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=Off, State=Default" | 80x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 384,8 | radius=999 | stroke=line-input 1 inside
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=On, State=Default" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 554,8 | radius=999 | fill=accent
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=Off, State=Hover" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 46,48 | radius=999 | fill=surface-hover
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=On, State=Hover" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 214,48 | radius=999 | fill=accent-hover
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=Off, State=Hover" | 80x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 384,48 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=On, State=Hover" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 554,48 | radius=999 | fill=accent-hover
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=Off, State=Pressed" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 46,88 | radius=999 | fill=surface-pressed
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=On, State=Pressed" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 214,88 | radius=999 | fill=accent-pressed
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=Off, State=Pressed" | 80x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 384,88 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=On, State=Pressed" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 554,88 | radius=999 | fill=accent-pressed
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=Off, State=Focus" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 46,128 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=On, State=Focus" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 214,128 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=Off, State=Focus" | 80x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 384,128 | radius=999 | fill=bg | stroke=line-input 1 inside | shadow=focus/accent | clip
+            - icon/star 14px color=text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=On, State=Focus" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 554,128 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 14px color=on-accent
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=Off, State=Disabled" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 46,168 | radius=999
+            - icon/star 14px color=disabled-text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=XS, Pressed=On, State=Disabled" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 214,168 | radius=999 | fill=disabled-bg
+            - icon/star 14px color=disabled-text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=Off, State=Disabled" | 80x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 384,168 | radius=999 | stroke=line 1 inside
+            - icon/star 14px color=disabled-text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Outline, Size=XS, Pressed=On, State=Disabled" | 78x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | at 554,168 | radius=999 | fill=disabled-bg
+            - icon/star 14px color=disabled-text
+            - FRAME "label wrap" | 54x16 | row gap=0 pad=0 3 0 4 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 47x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/xs
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=Off, State=Default" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 38,208 | radius=999
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=On, State=Default" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 207,208 | radius=999 | fill=accent
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=Off, State=Default" | 95x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 376,208 | radius=999 | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=On, State=Default" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 547,208 | radius=999 | fill=accent
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=Off, State=Hover" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 38,256 | radius=999 | fill=surface-hover
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=On, State=Hover" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 207,256 | radius=999 | fill=accent-hover
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=Off, State=Hover" | 95x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 376,256 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=On, State=Hover" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 547,256 | radius=999 | fill=accent-hover
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=Off, State=Pressed" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 38,304 | radius=999 | fill=surface-pressed
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=On, State=Pressed" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 207,304 | radius=999 | fill=accent-pressed
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=Off, State=Pressed" | 95x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 376,304 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=On, State=Pressed" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 547,304 | radius=999 | fill=accent-pressed
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=Off, State=Focus" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 38,352 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=On, State=Focus" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 207,352 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=Off, State=Focus" | 95x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 376,352 | radius=999 | fill=bg | stroke=line-input 1 inside | shadow=focus/accent | clip
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=On, State=Focus" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 547,352 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=on-accent | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=Off, State=Disabled" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 38,400 | radius=999
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=SM, Pressed=On, State=Disabled" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 207,400 | radius=999 | fill=disabled-bg
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=Off, State=Disabled" | 95x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 376,400 | radius=999 | stroke=line 1 inside
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Outline, Size=SM, Pressed=On, State=Disabled" | 93x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | at 547,400 | radius=999 | fill=disabled-bg
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 61x16 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 51x16 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/sm
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=Off, State=Default" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 32,448 | radius=999
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=On, State=Default" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 201,448 | radius=999 | fill=accent
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=Off, State=Default" | 107x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 370,448 | radius=999 | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=On, State=Default" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 541,448 | radius=999 | fill=accent
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=Off, State=Hover" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 32,504 | radius=999 | fill=surface-hover
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=On, State=Hover" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 201,504 | radius=999 | fill=accent-hover
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=Off, State=Hover" | 107x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 370,504 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=On, State=Hover" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 541,504 | radius=999 | fill=accent-hover
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=Off, State=Pressed" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 32,560 | radius=999 | fill=surface-pressed
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=On, State=Pressed" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 201,560 | radius=999 | fill=accent-pressed
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=Off, State=Pressed" | 107x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 370,560 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=On, State=Pressed" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 541,560 | radius=999 | fill=accent-pressed
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=Off, State=Focus" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 32,616 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=On, State=Focus" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 201,616 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=Off, State=Focus" | 107x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 370,616 | radius=999 | fill=bg | stroke=line-input 1 inside | shadow=focus/accent | clip
+            - icon/star 16px color=text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=On, State=Focus" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 541,616 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 16px color=on-accent
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=on-accent | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=Off, State=Disabled" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 32,672 | radius=999
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=MD, Pressed=On, State=Disabled" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 201,672 | radius=999 | fill=disabled-bg
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=Off, State=Disabled" | 107x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 370,672 | radius=999 | stroke=line 1 inside
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Outline, Size=MD, Pressed=On, State=Disabled" | 105x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | at 541,672 | radius=999 | fill=disabled-bg
+            - icon/star 16px color=disabled-text
+            - FRAME "label wrap" | 65x18 | row gap=0 pad=0 4 0 6 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 55x18 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/md
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=Off, State=Default" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 24,728 | radius=999
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=On, State=Default" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 193,728 | radius=999 | fill=accent
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=Off, State=Default" | 123x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 362,728 | radius=999 | stroke=line-input 1 inside
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=On, State=Default" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 533,728 | radius=999 | fill=accent
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=Off, State=Hover" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 24,792 | radius=999 | fill=surface-hover
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=On, State=Hover" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 193,792 | radius=999 | fill=accent-hover
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=Off, State=Hover" | 123x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 362,792 | radius=999 | fill=surface-hover | stroke=line-input 1 inside
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=On, State=Hover" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 533,792 | radius=999 | fill=accent-hover
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=Off, State=Pressed" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 24,856 | radius=999 | fill=surface-pressed
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=On, State=Pressed" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 193,856 | radius=999 | fill=accent-pressed
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=Off, State=Pressed" | 123x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 362,856 | radius=999 | fill=surface-pressed | stroke=line-input 1 inside
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=On, State=Pressed" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 533,856 | radius=999 | fill=accent-pressed
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=Off, State=Focus" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 24,920 | radius=999 | fill=bg | shadow=focus/accent | clip
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=On, State=Focus" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 193,920 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=Off, State=Focus" | 123x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 362,920 | radius=999 | fill=bg | stroke=line-input 1 inside | shadow=focus/accent | clip
+            - icon/star 20px color=text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=On, State=Focus" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 533,920 | radius=999 | fill=accent | shadow=focus/accent | clip
+            - icon/star 20px color=on-accent
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=on-accent | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=Off, State=Disabled" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 24,984 | radius=999
+            - icon/star 20px color=disabled-text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Ghost, Size=LG, Pressed=On, State=Disabled" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 193,984 | radius=999 | fill=disabled-bg
+            - icon/star 20px color=disabled-text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=Off, State=Disabled" | 123x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 362,984 | radius=999 | stroke=line 1 inside
+            - icon/star 20px color=disabled-text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/lg
+          - COMPONENT "Variant=Outline, Size=LG, Pressed=On, State=Disabled" | 121x48 | row gap=0 pad=0 14 0 14 justify=CENTER align=CENTER | at 533,984 | radius=999 | fill=disabled-bg
+            - icon/star 20px color=disabled-text
+            - FRAME "label wrap" | 73x20 | row gap=0 pad=0 6 0 8 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "label" | 59x20 | w=hug h=hug | color=disabled-text | "Favorite" | text=label/lg
+  - FRAME "Toggle group" | 1886x372 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Toggle group" | 103x24 | w=hug h=hug | color=text | "Toggle group" | text=heading/h5
+    - FRAME "stage" | 1838x280 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1838x280 | w=fixed h=fixed
+        - COMPONENT_SET "Toggle group" | 1726x248 | at 112,32 | radius=4
+          - COMPONENT "Type=Joined, Size=SM, Orientation=Horizontal" | 212x32 | row gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 16,24 | radius=999 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "XS", "Pressed": "Off", "State": "Default"}> 52x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "XS", "Pressed": "On", "State": "Default"}> 65x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "XS", "Pressed": "Off", "State": "Default"}> 83x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - COMPONENT "Type=Joined, Size=MD, Orientation=Horizontal" | 255x40 | row gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 260,20 | radius=999 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 65x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "SM", "Pressed": "On", "State": "Default"}> 79x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 99x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - COMPONENT "Type=Joined, Size=LG, Orientation=Horizontal" | 288x48 | row gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 547,16 | radius=999 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "MD", "Pressed": "Off", "State": "Default"}> 75x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "MD", "Pressed": "On", "State": "Default"}> 90x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "MD", "Pressed": "Off", "State": "Default"}> 111x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+          - COMPONENT "Type=Separate, Size=SM, Orientation=Horizontal" | 220x24 | row gap=8 justify=MIN align=MIN | at 867,28
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "XS", "Pressed": "Off", "State": "Default"}> 54x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Outline", "Size": "XS", "Pressed": "On", "State": "Default"}> 65x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "XS", "Pressed": "Off", "State": "Default"}> 85x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+          - COMPONENT "Type=Separate, Size=MD, Orientation=Horizontal" | 263x32 | row gap=8 justify=MIN align=MIN | at 1119,24
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "SM", "Pressed": "Off", "State": "Default"}> 67x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show label": true, "Show icon": true, "Label": "Board", "Variant": "Outline", "Size": "SM", "Pressed": "On", "State": "Default"}> 79x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "SM", "Pressed": "Off", "State": "Default"}> 101x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+          - COMPONENT "Type=Separate, Size=LG, Orientation=Horizontal" | 296x40 | row gap=8 justify=MIN align=MIN | at 1414,20
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 77x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 90x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 113x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+          - COMPONENT "Type=Joined, Size=SM, Orientation=Vertical" | 140x84 | column gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 52,122 | radius=16 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "XS", "Pressed": "Off", "State": "Default"}> 132x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "XS", "Pressed": "On", "State": "Default"}> 132x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "XS", "Pressed": "Off", "State": "Default"}> 132x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Type=Joined, Size=MD, Orientation=Vertical" | 140x108 | column gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 318,110 | radius=20 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 132x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "SM", "Pressed": "On", "State": "Default"}> 132x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 132x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Type=Joined, Size=LG, Orientation=Vertical" | 140x132 | column gap=2 pad=4 4 4 4 justify=MIN align=MIN | at 621,98 | radius=24 | fill=row
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Ghost", "Size": "MD", "Pressed": "Off", "State": "Default"}> 132x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Ghost", "Size": "MD", "Pressed": "On", "State": "Default"}> 132x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Ghost", "Size": "MD", "Pressed": "Off", "State": "Default"}> 132x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999
+          - COMPONENT "Type=Separate, Size=SM, Orientation=Vertical" | 140x88 | column gap=8 justify=MIN align=MIN | at 907,120
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "XS", "Pressed": "Off", "State": "Default"}> 140x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Outline", "Size": "XS", "Pressed": "On", "State": "Default"}> 140x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "XS", "Pressed": "Off", "State": "Default"}> 140x24 | row gap=0 pad=0 5 0 5 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+          - COMPONENT "Type=Separate, Size=MD, Orientation=Vertical" | 140x112 | column gap=8 justify=MIN align=MIN | at 1180,108
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "SM", "Pressed": "Off", "State": "Default"}> 140x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show label": true, "Show icon": true, "Label": "Board", "Variant": "Outline", "Size": "SM", "Pressed": "On", "State": "Default"}> 140x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "SM", "Pressed": "Off", "State": "Default"}> 140x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+          - COMPONENT "Type=Separate, Size=LG, Orientation=Vertical" | 140x136 | column gap=8 justify=MIN align=MIN | at 1492,96
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "List", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 140x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Board", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 140x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Calendar", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 140x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fill h=fixed | radius=999 | stroke=line-input 1 inside
+  - FRAME "Examples" | 1886x380 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1838x288 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "toolbar" | 720x56 | row gap=8 pad=0 8 0 24 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=soft/4
+        - TEXT "Projects" | 64x24 | w=hug h=hug | color=text | "Projects" | text=heading/h5
+        - FRAME "spacer" | 160x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+        - FRAME "view switch" | 108x40 | row gap=2 pad=4 4 4 4 justify=MIN align=MIN | w=hug h=hug | radius=999 | fill=row
+          - <Toggle {"Show icon": true, "Show label": false, "Label": "Favorite", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 32x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - <Toggle {"Show icon": true, "Show label": false, "Label": "Favorite", "Variant": "Ghost", "Size": "SM", "Pressed": "On", "State": "Default"}> 32x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+          - <Toggle {"Show icon": true, "Show label": false, "Label": "Favorite", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 32x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+        - <Toggle {"Show icon": true, "Show label": true, "Label": "Only mine", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 117x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - <Toggle {"Show icon": true, "Show label": true, "Label": "Archived", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 112x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | stroke=line-input 1 inside
+        - <Button {"Left icon": true, "Right icon": false, "Label": "New", "Variant": "Primary", "Size": "MD", "State": "Default"}> 87x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - FRAME "cards" | 784x200 | row gap=32 justify=MIN align=CENTER | w=hug h=hug
+        - FRAME "repeat" | 376x200 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "head" | 199x48 | column gap=4 justify=MIN align=MIN | w=hug h=hug
+            - TEXT "Repeat every week" | 166x26 | w=hug h=hug | color=text | "Repeat every week" | text=heading/h4
+            - TEXT "Pick the days the reminder runs." | 199x18 | w=hug h=hug | color=text-muted | "Pick the days the reminder runs." | text=body/sm/regular
+          - FRAME "days" | 328x40 | row gap=8 justify=MIN align=MIN | w=hug h=hug
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "M", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "T", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "W", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "T", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "F", "Variant": "Outline", "Size": "MD", "Pressed": "On", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "S", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+            - <Toggle {"Show icon": false, "Show label": true, "Label": "S", "Variant": "Outline", "Size": "MD", "Pressed": "Off", "State": "Default"}> 40x40 | row gap=0 pad=0 12 0 12 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | stroke=line-input 1 inside
+          - FRAME "footer" | 328x32 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+            - TEXT "Monday, Wednesday and Friday" | 197x18 | w=hug h=hug | color=text-muted | "Monday, Wednesday and Friday" | text=body/sm/regular
+            - <Button {"Left icon": false, "Right icon": false, "Label": "Save", "Variant": "Primary", "Size": "SM", "State": "Default"}> 55x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+        - FRAME "post" | 376x188 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - FRAME "author" | 136x36 | row gap=12 justify=MIN align=CENTER | w=hug h=hug
+            - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "MD"}> 32x32 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+            - FRAME "copy" | 92x36 | column gap=0 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Marek Nowak" | 92x20 | w=hug h=hug | color=text | "Marek Nowak" | text=body/md/medium
+              - TEXT "2 hours ago" | 68x16 | w=hug h=hug | color=text-muted | "2 hours ago" | text=body/xs/regular
+          - TEXT "The new onboarding is live for ten perce" | 328x40 | w=fill h=hug | color=text | "The new onboarding is live for ten percent of new teams. Numbers on Friday." | text=body/md/regular
+          - FRAME "actions" | 220x32 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Follow", "Variant": "Ghost", "Size": "SM", "Pressed": "On", "State": "Default"}> 82x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Pin", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Default"}> 62x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+            - <Toggle {"Show icon": true, "Show label": true, "Label": "Like", "Variant": "Ghost", "Size": "SM", "Pressed": "Off", "State": "Hover"}> 68x32 | row gap=0 pad=0 8 0 8 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=surface-hover

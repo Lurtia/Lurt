@@ -1,0 +1,155 @@
+# 79 Hover card
+
+## Component API
+
+### Hover card
+```json
+{"name":"Hover card","type":"COMPONENT_SET","properties":{"Type":{"type":"VARIANT","defaultValue":"Profile","variantOptions":["Profile","Project","Link preview","Loading"]},"Placement":{"type":"VARIANT","defaultValue":"Top","variantOptions":["Top","Bottom"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Hover card / Light" | 1584x1411.7 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Hover card" | 164x40 | w=hug h=hug | color=text | "Hover card" | text=display/xs
+  - TEXT "A preview that opens when the pointer rests on a link or a n" | 775x20 | w=hug h=hug | color=text-muted | "A preview that opens when the pointer rests on a link or a name. It never holds anything you cannot reach elsewhere." | text=body/md/regular
+  - FRAME "Hover card" | 1488x739.8 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Hover card" | 85x24 | w=hug h=hug | color=text | "Hover card" | text=heading/h5
+    - FRAME "stage" | 1440x647.8 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1440x647.8 | w=fixed h=fixed
+        - COMPONENT_SET "Hover card" | 1360x615.8 | at 80,32 | radius=4
+          - COMPONENT "Type=Profile, Placement=Top" | 300x157.9 | column gap=0 justify=MIN align=CENTER | at 20,75 | shadow=soft/5
+            - FRAME "card" | 300x150 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "head" | 268x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 140x36 | column gap=0 justify=MIN align=MIN | w=fill h=hug
+                  - TEXT "Anna Kowalska" | 104x20 | w=hug h=hug | color=text | "Anna Kowalska" | text=body/md/semibold
+                  - TEXT "@anna" | 39x16 | w=hug h=hug | color=text-muted | "@anna" | text=body/xs/regular
+                - <Button {"Right icon": false, "Left icon": false, "Label": "Follow", "Variant": "Soft", "Size": "SM", "State": "Default"}> 64x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - TEXT "Designs calm interfaces. Keeps the icon " | 268x36 | w=fill h=hug | color=text | "Designs calm interfaces. Keeps the icon set and the colour tokens in order." | text=body/sm/regular
+              - FRAME "stats" | 187x18 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+                - FRAME "stat" | 83x18 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "128" | 23x18 | w=hug h=hug | color=text | "128" | text=body/sm/semibold
+                  - TEXT "following" | 56x18 | w=hug h=hug | color=text-muted | "following" | text=body/sm/regular
+                - FRAME "stat" | 88x18 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "2.4k" | 28x18 | w=hug h=hug | color=text | "2.4k" | text=body/sm/semibold
+                  - TEXT "followers" | 56x18 | w=hug h=hug | color=text-muted | "followers" | text=body/sm/regular
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+          - COMPONENT "Type=Project, Placement=Top" | 300x177.9 | column gap=0 justify=MIN align=CENTER | at 360,65 | shadow=soft/5
+            - FRAME "card" | 300x170 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "copy" | 268x60 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Website redesign" | 119x20 | w=hug h=hug | color=text | "Website redesign" | text=body/md/semibold
+                - TEXT "New landing page and docs for the spring" | 268x36 | w=fill h=hug | color=text-muted | "New landing page and docs for the spring release." | text=body/sm/regular
+              - FRAME "progress" | 268x30 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "row" | 268x16 | row gap=0 justify=SPACE_BETWEEN align=MIN | w=fill h=hug
+                  - TEXT "Progress" | 51x16 | w=hug h=hug | color=text-muted | "Progress" | text=body/xs/regular
+                  - TEXT "75%" | 25x16 | w=hug h=hug | color=text | "75%" | text=body/xs/semibold
+                - <Progress bar {"Tone": "Accent", "Value": "75"}> 268x8 | w=fill h=fixed | radius=999 | fill=neutral-soft | clip
+              - FRAME "footer" | 268x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+                - FRAME "people" | 80x24 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "Due 14 May" | 67x16 | w=hug h=hug | color=text-muted | "Due 14 May" | text=body/xs/regular
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+          - COMPONENT "Type=Link preview, Placement=Top" | 300x267.9 | column gap=0 justify=MIN align=CENTER | at 700,20 | shadow=soft/5
+            - FRAME "card" | 300x260 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "cover" | 268x128 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=8 | fill=accent-soft
+                - icon/image 24px color=accent
+              - FRAME "copy" | 268x60 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Colour tokens, explained" | 168x20 | w=hug h=hug | color=text | "Colour tokens, explained" | text=body/md/semibold
+                - TEXT "Why every theme colour has a soft, a hov" | 268x36 | w=fill h=hug | color=text-muted | "Why every theme colour has a soft, a hover and a pressed step." | text=body/sm/regular
+              - FRAME "domain" | 137x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - icon/link 14px color=text-muted
+                - TEXT "lurt.dev/docs/tokens" | 117x16 | w=hug h=hug | color=text-muted | "lurt.dev/docs/tokens" | text=body/xs/regular
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+          - COMPONENT "Type=Loading, Placement=Top" | 300x159.9 | column gap=0 justify=MIN align=CENTER | at 1040,74 | shadow=soft/5
+            - FRAME "card" | 300x152 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "head" | 200x48 | row gap=12 justify=MIN align=CENTER | w=hug h=hug
+                - <Skeleton {"Shape": "Circle"}> 48x48 | w=fixed h=fixed | radius=999 | fill=row-hover
+                - FRAME "copy" | 140x40 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+                  - <Skeleton {"Shape": "Title"}> 140x20 | w=fixed h=fixed | radius=999 | fill=row-hover
+                  - <Skeleton {"Shape": "Text"}> 80x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 268x12 | w=fill h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 268x12 | w=fill h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 180x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+          - COMPONENT "Type=Profile, Placement=Bottom" | 300x157.9 | column gap=0 justify=MIN align=CENTER | at 20,383 | shadow=soft/5
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+            - FRAME "card" | 300x150 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "head" | 268x40 | row gap=12 justify=MIN align=CENTER | w=fill h=hug
+                - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "LG"}> 40x40 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - FRAME "copy" | 140x36 | column gap=0 justify=MIN align=MIN | w=fill h=hug
+                  - TEXT "Anna Kowalska" | 104x20 | w=hug h=hug | color=text | "Anna Kowalska" | text=body/md/semibold
+                  - TEXT "@anna" | 39x16 | w=hug h=hug | color=text-muted | "@anna" | text=body/xs/regular
+                - <Button {"Right icon": false, "Left icon": false, "Label": "Follow", "Variant": "Soft", "Size": "SM", "State": "Default"}> 64x32 | row gap=6 pad=0 12 0 12 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+              - TEXT "Designs calm interfaces. Keeps the icon " | 268x36 | w=fill h=hug | color=text | "Designs calm interfaces. Keeps the icon set and the colour tokens in order." | text=body/sm/regular
+              - FRAME "stats" | 187x18 | row gap=16 justify=MIN align=MIN | w=hug h=hug
+                - FRAME "stat" | 83x18 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "128" | 23x18 | w=hug h=hug | color=text | "128" | text=body/sm/semibold
+                  - TEXT "following" | 56x18 | w=hug h=hug | color=text-muted | "following" | text=body/sm/regular
+                - FRAME "stat" | 88x18 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - TEXT "2.4k" | 28x18 | w=hug h=hug | color=text | "2.4k" | text=body/sm/semibold
+                  - TEXT "followers" | 56x18 | w=hug h=hug | color=text-muted | "followers" | text=body/sm/regular
+          - COMPONENT "Type=Project, Placement=Bottom" | 300x177.9 | column gap=0 justify=MIN align=CENTER | at 360,373 | shadow=soft/5
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+            - FRAME "card" | 300x170 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "copy" | 268x60 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Website redesign" | 119x20 | w=hug h=hug | color=text | "Website redesign" | text=body/md/semibold
+                - TEXT "New landing page and docs for the spring" | 268x36 | w=fill h=hug | color=text-muted | "New landing page and docs for the spring release." | text=body/sm/regular
+              - FRAME "progress" | 268x30 | column gap=6 justify=MIN align=MIN | w=fill h=hug
+                - FRAME "row" | 268x16 | row gap=0 justify=SPACE_BETWEEN align=MIN | w=fill h=hug
+                  - TEXT "Progress" | 51x16 | w=hug h=hug | color=text-muted | "Progress" | text=body/xs/regular
+                  - TEXT "75%" | 25x16 | w=hug h=hug | color=text | "75%" | text=body/xs/semibold
+                - <Progress bar {"Tone": "Accent", "Value": "75"}> 268x8 | w=fill h=fixed | radius=999 | fill=neutral-soft | clip
+              - FRAME "footer" | 268x24 | row gap=0 justify=SPACE_BETWEEN align=CENTER | w=fill h=hug
+                - FRAME "people" | 80x24 | row gap=4 justify=MIN align=MIN | w=hug h=hug
+                  - <Avatar {"Status": false, "Initials": "AK", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - <Avatar {"Status": false, "Initials": "MN", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                  - <Avatar {"Status": false, "Initials": "JS", "Type": "Initials", "Size": "SM"}> 24x24 | row gap=0 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999 | fill=accent-soft
+                - TEXT "Due 14 May" | 67x16 | w=hug h=hug | color=text-muted | "Due 14 May" | text=body/xs/regular
+          - COMPONENT "Type=Link preview, Placement=Bottom" | 300x267.9 | column gap=0 justify=MIN align=CENTER | at 700,328 | shadow=soft/5
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+            - FRAME "card" | 300x260 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "cover" | 268x128 | row gap=0 justify=CENTER align=CENTER | w=fill h=fixed | radius=8 | fill=accent-soft
+                - icon/image 24px color=accent
+              - FRAME "copy" | 268x60 | column gap=4 justify=MIN align=MIN | w=fill h=hug
+                - TEXT "Colour tokens, explained" | 168x20 | w=hug h=hug | color=text | "Colour tokens, explained" | text=body/md/semibold
+                - TEXT "Why every theme colour has a soft, a hov" | 268x36 | w=fill h=hug | color=text-muted | "Why every theme colour has a soft, a hover and a pressed step." | text=body/sm/regular
+              - FRAME "domain" | 137x16 | row gap=6 justify=MIN align=CENTER | w=hug h=hug
+                - icon/link 14px color=text-muted
+                - TEXT "lurt.dev/docs/tokens" | 117x16 | w=hug h=hug | color=text-muted | "lurt.dev/docs/tokens" | text=body/xs/regular
+          - COMPONENT "Type=Loading, Placement=Bottom" | 300x159.9 | column gap=0 justify=MIN align=CENTER | at 1040,382 | shadow=soft/5
+            - VECTOR "arrow" | 20x7.9 | w=fixed h=fixed | fill=surface-raised
+            - FRAME "card" | 300x152 | column gap=12 pad=16 16 16 16 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised
+              - FRAME "head" | 200x48 | row gap=12 justify=MIN align=CENTER | w=hug h=hug
+                - <Skeleton {"Shape": "Circle"}> 48x48 | w=fixed h=fixed | radius=999 | fill=row-hover
+                - FRAME "copy" | 140x40 | column gap=8 justify=MIN align=MIN | w=hug h=hug
+                  - <Skeleton {"Shape": "Title"}> 140x20 | w=fixed h=fixed | radius=999 | fill=row-hover
+                  - <Skeleton {"Shape": "Text"}> 80x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 268x12 | w=fill h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 268x12 | w=fill h=fixed | radius=999 | fill=row-hover
+              - <Skeleton {"Shape": "Text"}> 180x12 | w=fixed h=fixed | radius=999 | fill=row-hover
+  - FRAME "Examples" | 1488x443.9 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1440x351.9 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "cards" | 1324x351.9 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "mention" | 420x241.9 | column gap=8 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=bg
+          - FRAME "sentence" | 280x28 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+            - TEXT "Reviewed by" | 85x20 | w=hug h=hug | color=text | "Reviewed by" | text=body/md/regular
+            - <Link {"Label": "Anna Kowalska", "Type": "Inline", "State": "Hover"}> 118x28 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "yesterday." | 69x20 | w=hug h=hug | color=text | "yesterday." | text=body/md/regular
+          - FRAME "anchor" | 324x157.9 | row gap=0 pad=0 0 0 24 justify=MIN align=MIN | w=hug h=hug
+            - <Hover card {"Type": "Profile", "Placement": "Bottom"}> 300x157.9 | column gap=0 justify=MIN align=CENTER | w=hug h=hug | shadow=soft/5
+        - FRAME "project" | 420x261.9 | column gap=8 pad=24 24 24 24 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=bg
+          - FRAME "anchor" | 300x177.9 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - <Hover card {"Type": "Project", "Placement": "Top"}> 300x177.9 | column gap=0 justify=MIN align=CENTER | w=hug h=hug | shadow=soft/5
+          - FRAME "sentence" | 244x28 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+            - TEXT "Now working on" | 107x20 | w=hug h=hug | color=text | "Now working on" | text=body/md/regular
+            - <Link {"Label": "Website redesign", "Type": "Inline", "State": "Hover"}> 133x28 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+        - FRAME "article" | 420x351.9 | column gap=8 pad=24 24 24 24 justify=MIN align=CENTER | w=fixed h=hug | radius=24 | fill=bg
+          - FRAME "sentence" | 303x28 | row gap=4 justify=MIN align=CENTER | w=hug h=hug
+            - TEXT "Start with" | 65x20 | w=hug h=hug | color=text | "Start with" | text=body/md/regular
+            - <Link {"Label": "the colour guide", "Type": "Inline", "State": "Hover"}> 125x28 | row gap=4 pad=0 8 0 8 justify=MIN align=CENTER | w=hug h=fixed | radius=999 | fill=accent-soft
+            - TEXT "before theming." | 105x20 | w=hug h=hug | color=text | "before theming." | text=body/md/regular
+          - FRAME "anchor" | 300x267.9 | row gap=0 justify=MIN align=MIN | w=hug h=hug
+            - <Hover card {"Type": "Link preview", "Placement": "Bottom"}> 300x267.9 | column gap=0 justify=MIN align=CENTER | w=hug h=hug | shadow=soft/5

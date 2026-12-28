@@ -1,0 +1,217 @@
+# 72 Search input
+
+## Component API
+
+### Search input
+```json
+{"name":"Search input","type":"COMPONENT_SET","properties":{"Placeholder#18:2041":{"type":"TEXT","defaultValue":"Search"},"Query#18:2078":{"type":"TEXT","defaultValue":"brand"},"Shortcut#18:2115":{"type":"BOOLEAN","defaultValue":false},"Style":{"type":"VARIANT","defaultValue":"Outline","variantOptions":["Outline","Filled"]},"Size":{"type":"VARIANT","defaultValue":"SM","variantOptions":["SM","MD","LG"]},"State":{"type":"VARIANT","defaultValue":"Default","variantOptions":["Default","Hover","Focus","Filled","Loading","Disabled"]}}}
+```
+
+## Layout tree (light; dark swaps tokens only)
+
+- FRAME "Search input / Light" | 1824x1256 | column gap=24 pad=48 48 48 48 justify=MIN align=MIN | at 0,0 | fill=bg
+  - TEXT "Search input" | 189x40 | w=hug h=hug | color=text | "Search input" | text=display/xs
+  - TEXT "A pill with a search icon. It offers to clear what was typed" | 641x20 | w=hug h=hug | color=text-muted | "A pill with a search icon. It offers to clear what was typed and shows a spinner while results load." | text=body/md/regular
+  - FRAME "Search input" | 1728x556 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Search input" | 98x24 | w=hug h=hug | color=text | "Search input" | text=heading/h5
+    - FRAME "stage" | 1680x464 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "matrix" | 1680x464 | w=fixed h=fixed
+        - COMPONENT_SET "Search input" | 1584x432 | at 96,32 | radius=4
+          - COMPONENT "Style=Outline, Size=SM, State=Default" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,20 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 200x18 | w=fill h=hug | color=text-muted | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=MD, State=Default" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,16 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 194x20 | w=fill h=hug | color=text-muted | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=LG, State=Default" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,12 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted
+            - TEXT "placeholder" | 186x24 | w=fill h=hug | color=text-muted | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=SM, State=Default" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,20 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 202x18 | w=fill h=hug | color=text-muted | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=MD, State=Default" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,16 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 196x20 | w=fill h=hug | color=text-muted | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=LG, State=Default" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,12 | radius=999 | fill=row
+            - icon/search 20px color=text-muted
+            - TEXT "placeholder" | 188x24 | w=fill h=hug | color=text-muted | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=SM, State=Hover" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,92 | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 200x18 | w=fill h=hug | color=text-muted | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=MD, State=Hover" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,88 | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 194x20 | w=fill h=hug | color=text-muted | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=LG, State=Hover" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,84 | radius=999 | fill=surface | stroke=text-muted 1 inside
+            - icon/search 20px color=text-muted
+            - TEXT "placeholder" | 186x24 | w=fill h=hug | color=text-muted | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=SM, State=Hover" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,92 | radius=999 | fill=row-hover
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 202x18 | w=fill h=hug | color=text-muted | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=MD, State=Hover" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,88 | radius=999 | fill=row-hover
+            - icon/search 16px color=text-muted
+            - TEXT "placeholder" | 196x20 | w=fill h=hug | color=text-muted | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=LG, State=Hover" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,84 | radius=999 | fill=row-hover
+            - icon/search 20px color=text-muted
+            - TEXT "placeholder" | 188x24 | w=fill h=hug | color=text-muted | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=SM, State=Focus" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,164 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 168x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=MD, State=Focus" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,160 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 152x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=LG, State=Focus" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,156 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 136x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=SM, State=Focus" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,164 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 168x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=MD, State=Focus" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,160 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 152x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=LG, State=Focus" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,156 | radius=999 | fill=surface | stroke=accent 2 inside
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 136x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=SM, State=Filled" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,236 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 170x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=MD, State=Filled" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,232 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 154x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=LG, State=Filled" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,228 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 138x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=SM, State=Filled" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,236 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 172x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=MD, State=Filled" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,232 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 156x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=LG, State=Filled" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,228 | radius=999 | fill=row
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 140x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=SM, State=Loading" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,308 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 144x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=MD, State=Loading" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,304 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 126x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=LG, State=Loading" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,300 | radius=999 | fill=surface | stroke=line-input 1 inside
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 110x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=SM, State=Loading" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,308 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 146x18 | w=fill h=hug | color=text | "brand" | text=body/sm/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 24x24 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=MD, State=Loading" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,304 | radius=999 | fill=row
+            - icon/search 16px color=text-muted
+            - TEXT "query" | 128x20 | w=fill h=hug | color=text | "brand" | text=body/md/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "SM", "State": "Default"}> 32x32 | row gap=6 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Filled, Size=LG, State=Loading" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,300 | radius=999 | fill=row
+            - icon/search 20px color=text-muted
+            - TEXT "query" | 112x24 | w=fill h=hug | color=text | "brand" | text=body/lg/regular
+            - FRAME "spinner wrap" | 20x16 | row gap=0 pad=0 4 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Spinner {"Tone": "Accent", "Size": "SM"}> 16x16 | w=fixed h=fixed
+            - <Icon button {"Variant": "Ghost", "Size": "MD", "State": "Default"}> 40x40 | row gap=8 justify=CENTER align=CENTER | w=fixed h=fixed | radius=999
+          - COMPONENT "Style=Outline, Size=SM, State=Disabled" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 12,380 | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 16px color=disabled-text
+            - TEXT "placeholder" | 200x18 | w=fill h=hug | color=disabled-text | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=MD, State=Disabled" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 276,376 | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 16px color=disabled-text
+            - TEXT "placeholder" | 194x20 | w=fill h=hug | color=disabled-text | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Outline, Size=LG, State=Disabled" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 540,372 | radius=999 | fill=disabled-bg | stroke=line 1 inside
+            - icon/search 20px color=disabled-text
+            - TEXT "placeholder" | 186x24 | w=fill h=hug | color=disabled-text | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=SM, State=Disabled" | 240x32 | row gap=6 pad=0 4 0 12 justify=MIN align=CENTER | at 804,380 | radius=999 | fill=disabled-bg
+            - icon/search 16px color=disabled-text
+            - TEXT "placeholder" | 202x18 | w=fill h=hug | color=disabled-text | "Search" | text=body/sm/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=MD, State=Disabled" | 240x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | at 1068,376 | radius=999 | fill=disabled-bg
+            - icon/search 16px color=disabled-text
+            - TEXT "placeholder" | 196x20 | w=fill h=hug | color=disabled-text | "Search" | text=body/md/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+          - COMPONENT "Style=Filled, Size=LG, State=Disabled" | 240x48 | row gap=8 pad=0 4 0 20 justify=MIN align=CENTER | at 1332,372 | radius=999 | fill=disabled-bg
+            - icon/search 20px color=disabled-text
+            - TEXT "placeholder" | 188x24 | w=fill h=hug | color=disabled-text | "Search" | text=body/lg/regular
+            - FRAME "shortcut" | 39x20 | hidden | row gap=0 pad=0 6 0 0 justify=MIN align=MIN | w=hug h=hug
+              - <Key {"Label": "⌘K", "Size": "SM", "State": "Default"}> 33x20 | row gap=0 pad=0 6 0 6 justify=CENTER align=CENTER | w=hug h=fixed | radius=6 | fill=key | stroke=divider 1 inside | shadow=elevation/1 | clip
+  - FRAME "Examples" | 1728x472 | column gap=20 pad=24 24 24 24 justify=MIN align=MIN | w=fill h=hug | radius=24 | fill=surface
+    - TEXT "Examples" | 75x24 | w=hug h=hug | color=text | "Examples" | text=heading/h5
+    - FRAME "stage" | 1680x380 | column gap=32 justify=MIN align=CENTER | w=fill h=hug
+      - FRAME "toolbar" | 800x56 | row gap=8 pad=0 8 0 24 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=surface-raised | shadow=soft/4
+        - TEXT "Customers" | 86x24 | w=hug h=hug | color=text | "Customers" | text=heading/h5
+        - FRAME "spacer" | 129x1 | row gap=0 justify=MIN align=MIN | w=fill h=fixed
+        - <Search input {"Query": "brand", "Shortcut": true, "Placeholder": "Search", "Style": "Filled", "Size": "MD", "State": "Default"}> 280x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fixed h=fixed | radius=999 | fill=row
+        - <Button {"Left icon": true, "Right icon": false, "Label": "Filter", "Variant": "Ghost", "Size": "MD", "State": "Default"}> 90x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999
+        - <Button {"Left icon": true, "Right icon": false, "Label": "Add customer", "Variant": "Primary", "Size": "MD", "State": "Default"}> 151x40 | row gap=8 pad=0 16 0 16 justify=CENTER align=CENTER | w=hug h=fixed | radius=999 | fill=accent
+      - FRAME "cards" | 752x292 | row gap=32 justify=MIN align=MIN | w=hug h=hug
+        - FRAME "search with results" | 360x292 | column gap=8 justify=MIN align=MIN | w=fixed h=hug
+          - <Search input {"Placeholder": "Search", "Shortcut": false, "Query": "brand", "Style": "Outline", "Size": "MD", "State": "Focus"}> 360x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=surface | stroke=accent 2 inside
+          - FRAME "results" | 360x244 | column gap=4 pad=8 8 8 8 justify=MIN align=MIN | w=fixed h=hug | radius=28 | fill=surface-raised | shadow=soft/5
+            - FRAME "section title" | 51x24 | row gap=0 pad=6 12 2 12 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "Files" | 27x16 | w=hug h=hug | color=text-muted | "Files" | text=label/xs
+            - <Menu item {"Shortcut": true, "Icon visible": true, "Label": "Brand guide", "Type": "Action", "State": "Hover"}> 344x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20 | fill=surface-hover
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Brand colours", "Type": "Action", "State": "Default"}> 344x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Brand voice notes", "Type": "Action", "State": "Default"}> 344x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+            - FRAME "section title" | 64x24 | row gap=0 pad=6 12 2 12 justify=MIN align=MIN | w=hug h=hug
+              - TEXT "People" | 40x16 | w=hug h=hug | color=text-muted | "People" | text=label/xs
+            - <Menu item {"Icon visible": true, "Shortcut": false, "Label": "Brandon Lee", "Type": "Action", "State": "Default"}> 344x40 | row gap=10 pad=0 14 0 14 justify=MIN align=CENTER | w=fill h=fixed | radius=20
+        - FRAME "no results" | 360x284 | column gap=16 pad=24 24 24 24 justify=MIN align=MIN | w=fixed h=hug | radius=24 | fill=surface-raised | shadow=elevation/1
+          - <Search input {"Placeholder": "Search", "Shortcut": false, "Query": "quartz", "Style": "Filled", "Size": "MD", "State": "Filled"}> 312x40 | row gap=8 pad=0 4 0 16 justify=MIN align=CENTER | w=fill h=fixed | radius=999 | fill=row
+          - <Empty state {"Size": "Compact", "Type": "No results"}> 312x180 | column gap=8 pad=20 20 20 20 justify=MIN align=CENTER | w=fill h=hug
