@@ -289,6 +289,20 @@ test.describe('keyboard and focus', () => {
     expect(top).toBeLessThanOrEqual(end);
   });
 
+  test('Home and End pass over hidden radios, as the arrows do', async ({ page }) => {
+    await openStory(page, 'forms-radiogroup--playground');
+    await tabTo(page, radio(page, 'Pro'));
+    // As a responsive class would.
+    for (const name of ['Free', 'Team']) {
+      await radio(page, name).evaluate((node) => (node.closest('label')!.style.display = 'none'));
+    }
+    for (const key of ['End', 'Home', 'ArrowDown']) {
+      await page.keyboard.press(key);
+      await expect(radio(page, 'Pro'), key).toBeFocused();
+      await expect(radio(page, 'Pro'), key).toBeChecked();
+    }
+  });
+
   test('Space picks the first radio of a group with none', async ({ page }) => {
     await openStory(page, 'forms-radiogroup--form');
     await tabTo(page, radio(page, 'Free'));

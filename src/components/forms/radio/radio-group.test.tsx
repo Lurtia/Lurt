@@ -209,6 +209,28 @@ describe('RadioGroup', () => {
     expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['three', 'two']);
   });
 
+  it('passes over a radio that cannot take focus, as a hidden one cannot', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <RadioGroup aria-label="Plan" defaultValue="two" onValueChange={onValueChange}>
+        <Radio value="one" label="One" />
+        <Radio value="two" label="Two" />
+        <Radio value="three" label="Three" />
+        <Radio value="four" label="Four" />
+      </RadioGroup>,
+    );
+    // jsdom has no layout, so a hidden radio still takes focus there.
+    for (const name of ['One', 'Four']) {
+      vi.spyOn(radio(name), 'focus').mockImplementation(() => {});
+    }
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+    expect(radio('Three')).toBeChecked();
+    await userEvent.keyboard('{Home}');
+    expect(radio('Two')).toBeChecked();
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['three', 'two']);
+  });
+
   it('picks once when Home follows an arrow', async () => {
     const onValueChange = vi.fn();
     render(<Plans defaultValue="free" onValueChange={onValueChange} />);

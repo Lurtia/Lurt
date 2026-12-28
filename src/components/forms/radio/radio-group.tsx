@@ -27,11 +27,16 @@ function pickEnd(event: KeyboardEvent<HTMLDivElement>) {
   const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')].filter(
     (radio) => own(radio) && radio.getAttribute('aria-disabled') !== 'true',
   );
-  const radio = radios.at(key === 'Home' ? 0 : -1);
-  if (!radio) return;
-  event.preventDefault();
-  radio.focus();
-  radio.click();
+  if (key === 'End') radios.reverse();
+  const scope = group.getRootNode() as Document | ShadowRoot;
+  for (const radio of radios) {
+    // A hidden one does not take focus: go on to the next, as the arrows do.
+    radio.focus();
+    if (scope.activeElement !== radio) continue;
+    event.preventDefault();
+    radio.click();
+    return;
+  }
 }
 
 /**
