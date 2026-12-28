@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type MouseEvent,
   type ReactNode,
   type Ref,
   type RefCallback,
@@ -436,7 +437,18 @@ export function SidebarItem({
       {
         ...(tag === 'a' ? { href } : { type: 'button', disabled }),
         'aria-current': active ? 'page' : undefined,
-        onClick: () => select(key),
+        onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+          // A link opened in another tab leaves this page current.
+          const link = event.currentTarget;
+          const elsewhere =
+            link.tagName === 'A' &&
+            (link.target === '_blank' ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey);
+          if (!elsewhere) select(key);
+        },
         className: cn(
           'absolute start-0 top-0 flex h-11 cursor-pointer items-center gap-3 rounded-full text-start',
           'text-label-md whitespace-nowrap outline-hidden select-none',
