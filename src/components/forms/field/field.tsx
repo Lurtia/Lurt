@@ -30,8 +30,9 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
   message?: ReactNode;
   /**
    * `invalid` also marks the control. `validating` shows the loading line in a
-   * Lurt text field, select, tags input or input group and marks it busy, unless
-   * its own `loading` says otherwise. A disabled field is `disabled`, not a state.
+   * Lurt text field, select, tags input or input group, and the loading wave of
+   * an OTP input, and marks it busy, unless its own `loading` says otherwise. A
+   * disabled field is `disabled`, not a state.
    * @default 'default'
    */
   state?: FieldState;
