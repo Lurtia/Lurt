@@ -42,6 +42,50 @@ describe('Divider', () => {
     expect(screen.queryByRole('separator')).not.toBeInTheDocument();
   });
 
+  it('stays the same element while a label arrives, changes and leaves', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const tree = (label: string) => (
+      <StrictMode>
+        <Divider ref={ref}>{label}</Divider>
+      </StrictMode>
+    );
+    const { rerender } = render(tree(''));
+    const element = screen.getByRole('separator');
+
+    for (const label of ['or', 'and', '', 'or']) {
+      rerender(tree(label));
+      expect(ref.current).toBe(element);
+      if (label) {
+        expect(screen.getByText(label)).toBeInTheDocument();
+        expect(element).not.toHaveAttribute('role');
+        expect(element).not.toHaveAttribute('aria-orientation');
+      } else {
+        expect(element).toHaveAttribute('role', 'separator');
+        expect(element).toHaveAttribute('aria-orientation', 'horizontal');
+      }
+      await expectNoA11yViolations();
+    }
+    // The words that were replaced are gone.
+    expect(screen.queryByText('and')).not.toBeInTheDocument();
+  });
+
+  it('keeps a role it is given, with and without a label', () => {
+    const { rerender } = render(<Divider role="presentation" data-testid="rule" />);
+    expect(screen.getByTestId('rule')).toHaveAttribute('role', 'presentation');
+    rerender(
+      <Divider role="presentation" data-testid="rule">
+        or
+      </Divider>,
+    );
+    expect(screen.getByTestId('rule')).toHaveAttribute('role', 'presentation');
+  });
+
+  it('keeps words put together from several parts in one piece', () => {
+    const count = 3;
+    render(<Divider>{count} new</Divider>);
+    expect(screen.getByText('3 new')).toBeInTheDocument();
+  });
+
   it('takes 0 as a label', () => {
     render(<Divider>{0}</Divider>);
     expect(screen.getByText('0')).toBeInTheDocument();
