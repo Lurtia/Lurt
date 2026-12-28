@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import {
   emulate,
   expect,
+  expectOutlineOnFocusAlone,
   expectFocusVisible,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
@@ -294,8 +295,9 @@ test.describe('visual', () => {
           .getByRole('button', { name })
           .evaluate((element) => getComputedStyle(element).backgroundColor);
       expect(await fill('Home')).not.toBe(await fill('Projects'));
-      await tabTo(page, page.getByRole('button', { name: 'Home' }));
-      await expectFocusVisible(page.getByRole('button', { name: 'Home' }));
+      const home = page.getByRole('button', { name: 'Home' });
+      await expectOutlineOnFocusAlone(home, () => tabTo(page, home));
+      await expectFocusVisible(home);
     });
   });
 });

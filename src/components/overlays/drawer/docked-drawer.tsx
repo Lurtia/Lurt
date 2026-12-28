@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { rowFocusRing } from '../../../lib/focus-ring';
 import { Presence } from '../../../lib/presence';
 import { DockedEntries, DockedEntryContext } from './docked-entries';
 
@@ -190,8 +191,8 @@ export function DockedDrawerItem({
         'aria-current': active ? 'page' : undefined,
         className: cn(
           'group/rail-item absolute top-0 start-0 flex h-11 select-none items-center',
-          'rounded-full px-3 text-body-md-medium outline-hidden motion-state',
-          'focus-visible:shadow-focus-accent',
+          'rounded-full px-3 text-body-md-medium motion-state',
+          rowFocusRing,
           disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           rail
             ? [
