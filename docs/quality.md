@@ -86,7 +86,7 @@ The browser tests serve a build of this checkout's Storybook on a free port, so 
 |---|---|
 | `STORYBOOK_PORT=6123` | build and serve on this port; fails if it is taken |
 | `STORYBOOK_URL=http://127.0.0.1:6006/` | use a Storybook that is already running (yours: check it is this checkout) |
-| `E2E_WORKERS=2` | parallel browsers, 2 by default |
+| `E2E_WORKERS=4` | parallel browsers; by default 2 to 6, fewer the busier the machine |
 
 ## Unit tests
 
