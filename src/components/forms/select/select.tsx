@@ -4,6 +4,7 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -18,6 +19,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
+import { InField } from '../field/in-field';
 import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
 import { FoldRow } from './fold-row';
 import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
@@ -352,11 +354,12 @@ export function Select<Multiple extends boolean | undefined = false>({
     return <ValueText id={text}>{text || placeholder}</ValueText>;
   };
 
-  // The list is named like the trigger.
+  // The list is named like the trigger: in a Field, by the field's label.
+  const fieldLabelId = useContext(InField)?.labelId;
   const listName = label
     ? { 'aria-labelledby': ariaLabelledBy ?? labelId }
     : {
-        ...(ariaLabel && { 'aria-label': ariaLabel }),
+        ...(ariaLabel ? { 'aria-label': ariaLabel } : { 'aria-labelledby': fieldLabelId }),
         ...(ariaLabelledBy && { 'aria-labelledby': ariaLabelledBy }),
       };
 
