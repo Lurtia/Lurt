@@ -383,6 +383,24 @@ test.describe('keyboard and focus', () => {
   });
 });
 
+test('a disabled fieldset greys the label with the rest of the field', async ({ page }) => {
+  await openStory(page, 'forms-textarea--playground');
+  const label = page.getByText('Label', { exact: true });
+  const colour = (element: Element) => getComputedStyle(element).color;
+  const enabled = await label.evaluate(colour);
+  await page.getByRole('textbox').evaluate((textarea) => {
+    const box = textarea.closest('[data-field]')!.parentElement!;
+    const fieldset = document.createElement('fieldset');
+    box.parentElement!.insertBefore(fieldset, box);
+    fieldset.append(box);
+    fieldset.disabled = true;
+  });
+  await settle(page);
+  const disabled = await page.getByText('Helper text').evaluate(colour);
+  expect(disabled).not.toBe(enabled);
+  expect(await label.evaluate(colour)).toBe(disabled);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`the error state passes axe in the ${theme} theme`, async ({ page }) => {
     await openStory(page, 'forms-textarea--in-form', { theme });
@@ -421,6 +439,17 @@ test.describe('forced colours', () => {
     for (const state of ['default', 'filled', 'error', 'disabled']) {
       await expectBoundary(page.locator(`[data-state-cell=${state}] textarea`));
     }
+  });
+
+  test('a disabled label is greyed like the text under it', async ({ page }) => {
+    await openStory(page, 'forms-textarea--all-states');
+    const cell = page.locator('[data-state-cell=disabled]');
+    const colour = (element: Element) => getComputedStyle(element).color;
+    const helper = await cell.getByText('Helper text').evaluate(colour);
+    expect(await cell.getByText('Label', { exact: true }).evaluate(colour)).toBe(helper);
+    expect(
+      await page.locator('[data-state-cell=default]').getByText('Label').evaluate(colour),
+    ).not.toBe(helper);
   });
 
   test('keyboard focus shows', async ({ page }) => {

@@ -38,7 +38,19 @@ export function Textarea({
 }: TextareaProps) {
   return (
     <FieldFrame className={className} helper={helper} error={error} disabled={disabled}>
-      {label ? <Field.Label className={fieldLabel}>{label}</Field.Label> : null}
+      {label ? (
+        <Field.Label
+          aria-disabled={disabled || undefined}
+          className={cn(
+            fieldLabel,
+            // Disabled by its own prop or by a <fieldset> around the field.
+            'group-has-[textarea:disabled]/field:text-disabled-text',
+            'forced-colors:group-has-[textarea:disabled]/field:text-[GrayText]',
+          )}
+        >
+          {label}
+        </Field.Label>
+      ) : null}
       <Field.Control
         id={id}
         name={name}
