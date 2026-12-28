@@ -6,6 +6,7 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -27,7 +28,7 @@ import {
   type TableStatus,
   type TableVariant,
 } from './table-context';
-import { leaving, rescueFocus } from './table-focus';
+import { focusRescue, leaving, whenPopupDrops } from './table-focus';
 import { useTableSelection, type TableSelectionProps } from './table-selection';
 import { useControlledState } from './use-controlled-state';
 
@@ -250,6 +251,10 @@ export function TableBody({
   const body = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => body.current as HTMLDivElement, []);
   const focused = useRef<HTMLElement | null>(null);
+  // The last one in the body itself, not in a popup opened from it.
+  const opener = useRef<HTMLElement | null>(null);
+  const stopWaiting = useRef<() => void>(undefined);
+  useEffect(() => () => stopWaiting.current?.(), []);
 
   // Runs after the rows and states have been marked as leaving.
   useLayoutEffect(() => {
@@ -265,15 +270,24 @@ export function TableBody({
       !activeElement || activeElement === element.ownerDocument.body
         ? focused.current
         : (activeElement as HTMLElement);
-    if (!held) return;
     const table = element.closest('[data-slot="table"]');
-    const left = element.contains(held) && held.closest(leaving);
+    const left = held && element.contains(held) && held.closest(leaving);
     // The header folds away under an error.
     const folding =
-      status === 'error' && table?.contains(held) && held.closest('[role="rowgroup"]') !== element;
+      status === 'error' &&
+      held &&
+      table?.contains(held) &&
+      held.closest('[role="rowgroup"]') !== element;
+    const from = opener.current;
     if (left || folding) {
       focused.current = null;
-      rescueFocus(element, held);
+      opener.current = null;
+      focusRescue(element, held)();
+    } else if (from && element.contains(from) && from.closest(leaving)) {
+      // The focus is in a menu or dialog of a row that is now leaving.
+      opener.current = null;
+      stopWaiting.current?.();
+      stopWaiting.current = whenPopupDrops(element, focusRescue(element, from));
     }
   });
 
@@ -285,6 +299,7 @@ export function TableBody({
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
         focused.current = event.target as HTMLElement;
+        if (event.currentTarget.contains(focused.current)) opener.current = focused.current;
       }}
       onBlur={(event: FocusEvent<HTMLDivElement>) => {
         onBlur?.(event);

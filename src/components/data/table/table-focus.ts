@@ -5,6 +5,11 @@ const focusable =
 
 const row = '[data-slot="table-row"]';
 
+const dialogs = 'dialog, [role="dialog"], [role="alertdialog"]';
+
+/** What opens over the page and holds the focus while it is up. */
+const popups = `${dialogs}, [role="menu"], [role="listbox"]`;
+
 /** Inside what is on its way out: a leaving row, or a layer fading away. */
 export const leaving = '[inert], [data-exiting]';
 
@@ -16,39 +21,80 @@ const controls = (root: ParentNode) =>
       !element.matches(':disabled, [aria-disabled="true"]:not([data-slot="table-row"])'),
   );
 
-const reachable = (root: ParentNode) =>
-  controls(root).filter((element) => !element.closest(leaving));
+/** Focuses the first that stays and takes it: a hidden one does not. */
+function focusFirst(candidates: (HTMLElement | undefined)[]) {
+  return candidates.some((element) => {
+    if (!element?.isConnected || element.closest(leaving)) return false;
+    element.focus();
+    return element.ownerDocument.activeElement === element;
+  });
+}
 
 /**
  * The same control of the next row, or of the one before; without rows left,
- * the first control of what took their place, or else the table itself.
+ * the first control of what took their place, or else the table itself. Looks
+ * around at once, and moves the focus when the returned function is called: by
+ * then the row may be gone.
  */
-export function rescueFocus(body: HTMLElement, lost: HTMLElement) {
-  let target: HTMLElement | undefined;
+export function focusRescue(body: HTMLElement, lost: HTMLElement) {
+  const candidates: (HTMLElement | undefined)[] = [];
   const from = lost.closest<HTMLElement>(row);
   if (from?.parentElement && body.contains(from)) {
     const rows = Array.from(from.parentElement.children) as HTMLElement[];
     const at = rows.indexOf(from);
-    const stays = (element: HTMLElement) => element.matches(row) && !element.closest(leaving);
-    const next = rows.slice(at + 1).find(stays) ?? rows.slice(0, at).reverse().find(stays);
-    if (next) {
-      const inNext = reachable(next);
-      const same = lost === from ? undefined : inNext[controls(from).indexOf(lost)];
-      target = same ?? (lost === from && next.tabIndex >= 0 ? next : inNext[0]);
+    const nearest = [...rows.slice(at + 1), ...rows.slice(0, at).reverse()];
+    for (const next of nearest.filter((element) => element.matches(row))) {
+      const inNext = controls(next);
+      if (lost !== from) candidates.push(inNext[controls(from).indexOf(lost)]);
+      else if (next.tabIndex >= 0) candidates.push(next);
+      candidates.push(...inNext);
     }
   }
-  target ??= reachable(body)[0];
-  if (!target) {
-    target = body.closest<HTMLElement>('[data-slot="table"]') ?? undefined;
-    if (target && !target.hasAttribute('tabindex')) target.tabIndex = -1;
-  }
-  target?.focus();
+  const table = body.closest<HTMLElement>('[data-slot="table"]');
+
+  return () => {
+    if (focusFirst([...candidates, ...controls(body)]) || !table) return;
+    if (!table.hasAttribute('tabindex')) table.tabIndex = -1;
+    table.focus();
+  };
 }
 
-/** The closest control after `element` in the page, or else the one before it. */
+/**
+ * A menu or dialog opened from a row cannot give the focus back once that row is
+ * leaving, and drops it on the page. Waits for that, then calls `rescue`. Does
+ * nothing while the focus is not in such a popup. Returns how to stop waiting.
+ */
+export function whenPopupDrops(body: HTMLElement, rescue: () => void) {
+  const page = body.ownerDocument;
+  let frame = 0;
+  let waiting = false;
+  // Looked at on every frame: not every browser says that focus was lost.
+  const look = () => {
+    const active = page.activeElement;
+    if (!active || active === page.body) {
+      if (waiting) rescue();
+      return;
+    }
+    const popup = active.closest(popups);
+    if (!popup || popup.contains(body)) return;
+    waiting = true;
+    frame = requestAnimationFrame(look);
+  };
+  look();
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
+ * The closest control after `element`, or else the one before it, without
+ * leaving the dialog they are in.
+ */
 export function focusAround(element: HTMLElement) {
-  const around = reachable(element.ownerDocument).filter((other) => !element.contains(other));
+  const scope = element.closest(dialogs) ?? element.ownerDocument;
+  const around = controls(scope).filter((other) => !element.contains(other));
   const follows = (other: HTMLElement) =>
     element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING;
-  (around.find(follows) ?? around.at(-1))?.focus();
+  focusFirst([
+    ...around.filter(follows),
+    ...around.filter((other) => !follows(other)).reverse(),
+  ]);
 }
