@@ -204,6 +204,90 @@ test.describe('motion', () => {
       click(page, 'Show loading'),
     );
   });
+
+  test('cross-fades the count in the bar and the summary under the table', async ({ page }) => {
+    // The layer on show is marked, so that what is recorded is the one that replaces it.
+    const next = async (box: string) => {
+      await page.locator(`${box} > div > *`).evaluate((layer) => layer.setAttribute('data-old', ''));
+      return `${box} > div > :not([data-old])`;
+    };
+    const count = await next('[aria-hidden=true]:has(> div > div)');
+    await smooth(page, { count }, () => checkbox(page, 'Select all rows').click());
+    const summary = await next('[role=status]:has(> div)');
+    await smooth(page, { summary }, () => search(page, 'a k'));
+    await expect(page.locator(summary)).toHaveText('Showing 1 of 24 members');
+  });
+
+  test('paints every column of a table scrolled sideways while its body resizes', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 800 });
+    await table(page).evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+      // Slowed down, to look halfway.
+      document.documentElement.style.setProperty('--lurt-duration-base', '4000ms');
+    });
+    // A click from a script scrolls nothing back.
+    await button(page, 'Show loading').evaluate((element: HTMLElement) => element.click());
+    await page.waitForTimeout(500);
+    // The box that clips while it resizes is as wide as the rows.
+    const widths = await table(page).evaluate((element) => {
+      const box = element.lastElementChild!.firstElementChild!;
+      const row = box.querySelector(':scope > :not([inert]) [role=row]')!;
+      return [box.getBoundingClientRect().width, row.getBoundingClientRect().width];
+    });
+    expect(widths[0]).toBeGreaterThanOrEqual(widths[1]! - 1);
+  });
+});
+
+test.describe('rows removed from a popup', () => {
+  test.beforeEach(({ page }) => openStory(page, 'data-table--row-actions'));
+
+  async function choose(page: Page, name: string, item: string) {
+    await button(page, `Actions for ${name}`).focus();
+    await page.keyboard.press('Enter');
+    const entry = page.getByRole('menuitem', { name: item, exact: true });
+    await expect(entry).toBeVisible();
+    await entry.focus();
+    await page.keyboard.press('Enter');
+  }
+
+  test('a menu hands the focus to the next row', async ({ page }) => {
+    await choose(page, 'Marek Nowak', 'Remove');
+    await expect(member(page, 'marek')).toHaveCount(0);
+    await expect(button(page, 'Actions for Julia Sikora')).toBeFocused();
+  });
+
+  test('a dialog opened from the menu does too', async ({ page }) => {
+    await choose(page, 'Piotr Wilk', 'Remove, but ask');
+    await button(page, 'Remove').click();
+    await expect(member(page, 'piotr')).toHaveCount(0);
+    await expect(button(page, 'Actions for Julia Sikora')).toBeFocused();
+  });
+
+  test('a cancelled dialog leaves it where it came from', async ({ page }) => {
+    await choose(page, 'Marek Nowak', 'Remove, but ask');
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'Actions for Marek Nowak')).toBeFocused();
+  });
+});
+
+test.describe('motion of stacked rows', () => {
+  test('removes them, brings them back and gives way to the empty state', async ({ page }) => {
+    await openStory(page, 'data-table--narrow');
+    const row = (name: string) => `[data-slot=table-row]:has([aria-label="Select ${name}"])`;
+    const stacked = {
+      anna: row('Anna Kowalska'),
+      marek: row('Marek Nowak'),
+      julia: row('Julia Sikora'),
+      card: body.card,
+    };
+    await smooth(page, stacked, () => search(page, 'marek'));
+    await smooth(page, stacked, () => search(page, ''));
+    await smooth(page, { card: body.card }, () => search(page, 'zzz'));
+    await smooth(page, { card: body.card }, () => search(page, ''));
+  });
 });
 
 test.describe('motion in the simple table', () => {
@@ -479,6 +563,22 @@ test.describe('right to left', () => {
     const summary = page.getByRole('status').filter({ hasText: 'Showing 4 of 24 members' });
     await expect(summary).toHaveCSS('padding-right', '16px');
     await expect(summary).toHaveCSS('padding-left', '0px');
+  });
+});
+
+test.describe('a sorted number column', () => {
+  test('keeps its header at the end, over the numbers', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, 'data-table--end-aligned', { dir });
+      const header = (await button(page, 'Seats').boundingBox())!;
+      const label = (await button(page, 'Seats').getByText('Seats').boundingBox())!;
+      const space =
+        dir === 'ltr'
+          ? header.x + header.width - (label.x + label.width)
+          : label.x - header.x;
+      // The padding, the icon and the gap before it.
+      expect(space).toBeLessThan(40);
+    }
   });
 });
 

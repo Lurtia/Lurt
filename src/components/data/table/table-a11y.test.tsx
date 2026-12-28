@@ -131,6 +131,24 @@ describe('Table accessibility', () => {
     render(<TableFooter summary="Showing 2 of 24" />);
     expect(said()).toHaveTextContent('Showing 2 of 24');
   });
+
+  it('has the summary region before there is a summary, or it is not announced', () => {
+    const { rerender } = render(<TableFooter />);
+    const region = said();
+    expect(region).not.toHaveTextContent(/\S/);
+    rerender(<TableFooter summary="Showing 2 of 24" />);
+    expect(said()).toBe(region);
+    expect(region).toHaveTextContent('Showing 2 of 24');
+  });
+
+  it('keeps the place of a summary, and takes none without one', () => {
+    const { rerender } = render(<TableFooter />);
+    expect(said()).not.toHaveClass('flex-1');
+    rerender(<TableFooter summary="" />);
+    expect(said()).toHaveClass('flex-1');
+    rerender(<TableFooter />);
+    expect(said()).toHaveClass('flex-1');
+  });
 });
 
 describe('Table focus', () => {
@@ -186,6 +204,50 @@ describe('Table focus', () => {
     screen.getByRole('textbox').focus();
     rerender(page([]));
     expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('passes over a control that does not take it', () => {
+    const rows = (names: string[]) => (
+      <Table aria-label="x">
+        <TableBody>
+          {names.map((name) => (
+            <TableRow key={name}>
+              <TableCell>
+                <button type="button">Edit {name}</button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+    const { rerender } = render(rows(all));
+    button('Edit Anna').focus();
+    // Hidden, as with a button only shown on wider screens: focusing it does nothing.
+    button('Edit Marek').focus = () => {};
+    rerender(rows(['Marek', 'Julia']));
+    expect(button('Edit Julia')).toHaveFocus();
+  });
+
+  it('moves it on once a dialog of a removed row drops it', async () => {
+    const page = (names: string[], open: boolean) => (
+      <>
+        <Members names={names} />
+        {open ? (
+          <div role="dialog" aria-label="Sure?">
+            <button type="button">Yes</button>
+          </div>
+        ) : null}
+      </>
+    );
+    const { rerender } = render(page(all, false));
+    button('Edit Marek').focus();
+    rerender(page(all, true));
+    button('Yes').focus();
+    rerender(page(['Anna', 'Julia'], true));
+    // Not while the dialog still has it.
+    expect(button('Yes')).toHaveFocus();
+    rerender(page(['Anna', 'Julia'], false));
+    await waitFor(() => expect(button('Edit Julia')).toHaveFocus());
   });
 
   it('moves on from a selection bar that closes', async () => {
@@ -279,6 +341,23 @@ describe('Table forwarding', () => {
 });
 
 describe('Table edge cases', () => {
+  it('puts the label of a sorted column where the column is aligned', () => {
+    render(
+      <Table aria-label="x">
+        <TableHeader>
+          <TableRow>
+            <TableHead column="name">Name</TableHead>
+            <TableHead column="seats" align="end">
+              Seats
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    );
+    expect(button('Seats')).toHaveClass('justify-end');
+    expect(button('Name')).not.toHaveClass('justify-end');
+  });
+
   it('does not press a row through any control in it', async () => {
     const onClick = vi.fn();
     render(
