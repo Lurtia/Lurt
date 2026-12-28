@@ -72,6 +72,16 @@ const AlertDialogContext = createContext<State>({
 const refusing = (form: HTMLFormElement) =>
   form.querySelector('[data-invalid]:not([data-disabled])') !== null;
 
+/**
+ * Whether a field fails validation, as against being only marked invalid by its
+ * owner, who may take that mark back in `onConfirm`.
+ */
+const failing = (form: HTMLFormElement) =>
+  Array.from(form.elements).some((element) => {
+    const input = element as HTMLInputElement;
+    return input.willValidate && !input.validity.valid && input.closest('[data-invalid]') !== null;
+  });
+
 export type AlertDialogProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 
 /**
@@ -240,7 +250,8 @@ export interface AlertDialogContentProps extends Omit<
    * stays for another try and the error is reported as uncaught. Call
    * `event.preventDefault()` to keep it open and close it yourself with `open`.
    * A confirm button that submits a form does not run it, nor close the dialog,
-   * while the form is invalid.
+   * while a value in the form fails validation. An `error` of your own does not
+   * hold it back: take it back here, or the `Form` will not send.
    */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => unknown;
   /**
@@ -351,7 +362,7 @@ export function AlertDialogContent({
     if (judge) flushSync(judge);
     // The form will not be sent: the dialog stays, for it to say why.
     const refused = judge
-      ? refusing(form)
+      ? failing(form)
       : form && !form.noValidate && !button.formNoValidate && !form.checkValidity();
     if (refused) {
       // With nothing to run first, one sent from code once it is right closes it.

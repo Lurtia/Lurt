@@ -477,6 +477,33 @@ describe('AlertDialog', () => {
     expect(onFormSubmit).toHaveBeenCalledOnce();
   });
 
+  it('leaves an error of your own for onConfirm to take back', async () => {
+    const onConfirm = vi.fn();
+    function Taken() {
+      const [error, setError] = useState('Name taken.');
+      return (
+        <Example
+          content={{
+            onConfirm: () => {
+              onConfirm();
+              setError('');
+            },
+            confirmProps: { type: 'submit', form: 'name' },
+            children: (
+              <Form id="name" onFormSubmit={() => {}}>
+                <TextField label="Name" name="name" required defaultValue="Atlas" error={error} />
+              </Form>
+            ),
+          }}
+        />
+      );
+    }
+    render(<Taken />);
+    await open();
+    await userEvent.click(button('Continue'));
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ['its form does not validate', { noValidate: true }, {}],
     ['the invalid input is disabled', {}, { disabled: true }],
