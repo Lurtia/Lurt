@@ -4,6 +4,7 @@ import { Send } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../button';
+import { Field, Form as FieldForm } from '../field';
 import { TextField } from '../text-field';
 import { TagsInput } from './tags-input';
 
@@ -275,3 +276,36 @@ function FormDemo() {
 }
 
 export const InForm: Story = { render: () => <FormDemo /> };
+
+function FieldDemo() {
+  const [off, setOff] = useState(false);
+  const [sent, setSent] = useState('');
+  return (
+    <FieldForm
+      className="w-80 max-w-full"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(new FormData(event.currentTarget).getAll('topics').join(', '));
+      }}
+    >
+      <Field
+        label="Topics"
+        name="topics"
+        description="What the article is about."
+        message="Press Enter to add a tag."
+        disabled={off}
+      >
+        <TagsInput defaultValue={['Design', 'Research']} />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit">Save</Button>
+        <Button variant="ghost" onClick={() => setOff((was) => !was)}>
+          Disable
+        </Button>
+      </div>
+      <output className="text-body-sm text-text-muted">{sent}</output>
+    </FieldForm>
+  );
+}
+
+export const InAField: Story = { render: () => <FieldDemo /> };
