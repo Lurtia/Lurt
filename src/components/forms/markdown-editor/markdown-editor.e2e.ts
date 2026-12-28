@@ -1,0 +1,273 @@
+import type { Page } from '@playwright/test';
+
+import {
+  emulate,
+  expect,
+  expectFocusVisible,
+  expectNoAxeViolations,
+  expectNoHorizontalScroll,
+  expectSmooth,
+  expectTargetSize,
+  openStory,
+  pressTab,
+  recordMotion,
+  settle,
+  systemColor,
+  tabTo,
+  test,
+} from '../../../test/browser';
+
+const playground = 'forms-markdowneditor--playground';
+const card = '[data-testid=field] [data-markdown-editor]';
+const menu = '[data-editor-menu]';
+const below = '[data-testid=below]';
+
+const text = (page: Page) => page.getByRole('textbox', { name: 'Description' });
+const option = (page: Page, name: string) => page.getByRole('option', { name });
+const file = (name: string, mimeType = 'text/plain') => ({
+  name,
+  mimeType,
+  buffer: Buffer.alloc(2000),
+});
+
+async function open(page: Page, options?: Parameters<typeof openStory>[2]) {
+  await openStory(page, playground, options);
+  await text(page).click();
+}
+
+test('the list of @ comes, narrows, grows back and goes', async ({ page }) => {
+  await open(page);
+  const record = (action: () => Promise<unknown>) =>
+    recordMotion(page, {
+      targets: { menu, alan: '[data-row="item:alan"]' },
+      action,
+    });
+
+  const opening = await record(async () => {
+    await page.keyboard.type('@');
+    await expect(option(page, 'Alan Turing')).toBeVisible();
+  });
+  await expectSmooth(opening, { properties: ['opacity'] });
+  const narrowing = await record(() => page.keyboard.type('al'));
+  await expectSmooth(narrowing, { properties: ['height', 'opacity'] });
+  const widening = await record(() => page.keyboard.press('Backspace'));
+  await expectSmooth(widening, { properties: ['height', 'opacity'] });
+  const closing = await record(() => page.keyboard.press('Escape'));
+  await expectSmooth(closing, { properties: ['opacity'] });
+  await expect(page.locator(menu)).toHaveCount(0);
+});
+
+test('the list stands under its character and keeps to the window', async ({ page }) => {
+  await open(page);
+  await page.keyboard.type('Some words and /');
+  await expect(page.locator(menu)).toBeVisible();
+  // The box around the popup, which does not scale as the popup comes in.
+  const positioner = page.locator(menu).locator('..');
+  const list = (await positioner.boundingBox())!;
+  const field = (await text(page).boundingBox())!;
+  expect(list.y).toBeGreaterThan(field.y + 20);
+  expect(list.x).toBeGreaterThan(field.x + 60);
+  // It does not move as the query is typed.
+  await page.keyboard.type('head');
+  await expect(option(page, 'Heading 3')).toBeVisible();
+  await expect.poll(async () => (await positioner.boundingBox())!.x).toBeCloseTo(list.x, 0);
+  await expectNoAxeViolations(page);
+});
+
+test('the arrows move the highlight and the list scrolls to it', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 520 });
+  await open(page);
+  await page.keyboard.type('/');
+  await page.keyboard.press('ArrowUp');
+  const last = option(page, 'Signature');
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(text(page)).toHaveValue('Best regards,\nThe team');
+});
+
+test('a row is picked with the pointer, and the caret stays in the text', async ({ page }) => {
+  await open(page);
+  await page.keyboard.type('@');
+  await option(page, 'Grace Hopper').click();
+  await expect(text(page)).toHaveValue('[@Grace Hopper](mention:grace) ');
+  await expect(text(page)).toBeFocused();
+});
+
+test('the text grows line by line, and what is below follows', async ({ page }) => {
+  await open(page);
+  await page.keyboard.type('one\ntwo\nthree\nfour');
+  await settle(page);
+  const recording = await recordMotion(page, {
+    targets: { card, below },
+    action: () => page.keyboard.press('Shift+Enter'),
+  });
+  await expectSmooth(recording, { properties: ['y', 'height'] });
+  await page.keyboard.type('\n\n\n');
+  await settle(page);
+  const shrinking = await recordMotion(page, {
+    targets: { card, below },
+    action: async () => {
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.press('Backspace');
+    },
+  });
+  await expectSmooth(shrinking, { properties: ['y', 'height'] });
+});
+
+test('long text scrolls inside the editor', async ({ page }) => {
+  await openStory(page, 'forms-markdowneditor--long-text');
+  const field = page.getByRole('textbox', { name: 'Description' });
+  expect((await field.boundingBox())!.height).toBeLessThan(200);
+  expect(await field.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(100);
+});
+
+test('the preview eases in and back', async ({ page }) => {
+  await open(page);
+  const filling = await recordMotion(page, {
+    targets: { card, below },
+    action: () => text(page).fill('# Title\n\n- one\n- two\n\n\n\n\nend'),
+  });
+  await expectSmooth(filling, { properties: ['y', 'height'] });
+  const record = (name: string) =>
+    recordMotion(page, {
+      targets: { card, below },
+      action: () => page.getByRole('tab', { name }).click(),
+    });
+  await expectSmooth(await record('Preview'), { properties: ['y', 'height'] });
+  await expect(page.getByRole('heading', { name: 'Title' })).toBeVisible();
+  await expectSmooth(await record('Write'), { properties: ['y', 'height'] });
+  await expect(text(page)).toHaveValue('# Title\n\n- one\n- two\n\n\n\n\nend');
+});
+
+test('the rows of uploads unfold and fold away', async ({ page }) => {
+  await open(page);
+  const input = page.locator('input[type=file]');
+  const rows = page.getByRole('list', { name: 'Uploads' });
+  const unfolding = await recordMotion(page, {
+    targets: { card, below },
+    slowDown: 1,
+    action: async () => {
+      await input.setInputFiles([file('notes.txt')]);
+      await rows.waitFor();
+    },
+  });
+  // The row settles 5px lower once it is done, so the heights do not only grow.
+  await expectSmooth(unfolding, { properties: ['y', 'height'], ignore: ['backward', 'overshoot'] });
+  const folding = await recordMotion(page, {
+    targets: { card, below },
+    slowDown: 1,
+    action: () => rows.waitFor({ state: 'detached' }),
+  });
+  await expectSmooth(folding, { properties: ['y', 'height'] });
+  await expect(text(page)).toHaveValue('[notes.txt](https://files.example.com/notes.txt)\n');
+});
+
+test('dropped files are uploaded, and the card says it takes them', async ({ page }) => {
+  await open(page);
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['x'], 'drop.png', { type: 'image/png' }));
+    return transfer;
+  });
+  await page.locator(card).dispatchEvent('dragover', { dataTransfer: data });
+  await expect(page.locator(card)).toHaveAttribute('data-dragging', '');
+  await page.locator(card).dispatchEvent('drop', { dataTransfer: data });
+  await expect(page.locator(card)).not.toHaveAttribute('data-dragging');
+  await expect(text(page)).toHaveValue('![drop.png](https://files.example.com/drop.png)\n');
+});
+
+test('Cmd+Z takes a format back', async ({ page }) => {
+  // With text nobody typed: WebKit takes typing back together with the format.
+  await openStory(page, 'forms-markdowneditor--filled');
+  const field = page.getByRole('textbox').first();
+  const before = await field.inputValue();
+  await field.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.getByRole('button', { name: 'Bold' }).first().click();
+  await expect(field).not.toHaveValue(before);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(field).toHaveValue(before);
+});
+
+test('the toolbar is one stop, and the arrows move within it', async ({ page }) => {
+  await openStory(page, playground);
+  const heading = page.getByRole('button', { name: 'Heading', exact: true });
+  await tabTo(page, heading);
+  await expectFocusVisible(heading);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: 'Bold' })).toBeFocused();
+  await pressTab(page);
+  await expect(text(page)).toBeFocused();
+  await expectTargetSize(page.locator(`${card} button`));
+});
+
+test('Tab leaves the text', async ({ page }) => {
+  await open(page);
+  await pressTab(page);
+  await expect(text(page)).not.toBeFocused();
+});
+
+test('the editor fits a phone, and its list too', async ({ page }) => {
+  await page.setViewportSize(emulate.reflow.viewport);
+  await open(page);
+  await expectNoHorizontalScroll(page);
+  await page.keyboard.type('a line that is long enough to wrap on a narrow screen @');
+  await expect(page.locator(menu)).toBeVisible();
+  await expect(page.locator(menu)).toBeInViewport({ ratio: 1 });
+  await expectNoHorizontalScroll(page);
+});
+
+test('from the right, the list opens to the left of its character', async ({ page }) => {
+  await open(page, { dir: 'rtl' });
+  await page.keyboard.type('@');
+  await expect(page.locator(menu)).toBeVisible();
+  const list = (await page.locator(menu).boundingBox())!;
+  const field = (await text(page).boundingBox())!;
+  await expect
+    .poll(async () => {
+      const box = (await page.locator(menu).boundingBox())!;
+      return box.x + box.width;
+    })
+    .toBeGreaterThan(field.x + field.width - 60);
+  expect(list.width).toBeGreaterThan(200);
+});
+
+test.describe('reduced motion', () => {
+  test.use(emulate.reducedMotion);
+
+  test('nothing moves as the list opens, the text grows and the tabs switch', async ({ page }) => {
+    await open(page);
+    // One change to a recording: each is over in a frame.
+    const still = async (action: () => Promise<unknown>, targets: Record<string, string>) => {
+      const recording = await recordMotion(page, { targets, action });
+      await expectSmooth(recording, { reducedMotion: true, ignore: ['jitter'] });
+    };
+    await still(() => page.keyboard.type('@'), { menu });
+    await expect(page.locator(menu)).toBeVisible();
+    await still(() => page.keyboard.press('Escape'), { card, below });
+    await still(() => text(page).fill('one\ntwo\nthree\nfour\nfive\nsix\nseven'), { card, below });
+    await still(() => page.getByRole('tab', { name: 'Preview' }).click(), { card, below });
+  });
+});
+
+test('focus and the highlighted row show in forced colours', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+  await open(page, { forcedColors: true });
+  await expect(page.locator(card)).toHaveCSS('outline-color', await systemColor(page, 'Highlight'));
+  await page.keyboard.type('@');
+  await expect(page.getByRole('option').first()).toHaveCSS('outline-style', 'solid');
+});
+
+test.describe('touch', () => {
+  test.use(emulate.touch);
+
+  test('a tap formats and picks from the list', async ({ page }) => {
+    await openStory(page, playground);
+    await text(page).tap();
+    await page.getByRole('button', { name: 'Mention a person' }).tap();
+    await option(page, 'Ada Lovelace').tap();
+    await expect(text(page)).toHaveValue('[@Ada Lovelace](mention:ada) ');
+    await expect(text(page)).toBeFocused();
+  });
+});

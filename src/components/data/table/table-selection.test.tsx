@@ -94,6 +94,26 @@ describe('Table selection', () => {
     await waitFor(() => expect(all()).toBeChecked());
   });
 
+  it('works through the keys it is given, drawn or not', async () => {
+    const onSelectedKeysChange = vi.fn();
+    render(
+      <Members
+        rows={['Anna']}
+        allKeys={['anna', 'marek', 'zofia']}
+        defaultSelectedKeys={['piotr', 'anna']}
+        onSelectedKeysChange={onSelectedKeysChange}
+      />,
+    );
+    // Every row that is drawn is selected, but not every row there is.
+    expect(all()).not.toBeChecked();
+    expect(all()).toHaveAttribute('data-indeterminate');
+    await userEvent.click(all());
+    expect(onSelectedKeysChange).toHaveBeenLastCalledWith(['piotr', 'anna', 'marek', 'zofia']);
+    expect(all()).toBeChecked();
+    await userEvent.click(all());
+    expect(onSelectedKeysChange).toHaveBeenLastCalledWith(['piotr']);
+  });
+
   it('can be controlled', async () => {
     render(<Members selectedKeys={['marek']} />);
     await userEvent.click(box('Select Anna'));
