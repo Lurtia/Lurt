@@ -177,9 +177,13 @@ test.describe('motion', () => {
     }
   });
 
-  // About 50ms and 150ms into the animation: the recorder runs at a quarter speed.
-  for (const pause of [200, 600]) {
-    test(`turns back after ${pause}ms without a jump`, async ({ page }) => {
+  // Counted in the recorder's frames, at a quarter speed, and pressed from inside
+  // the page: a pause by the clock lands elsewhere on a busy machine.
+  for (const [frames, ms] of [
+    [12, 50],
+    [36, 150],
+  ] as const) {
+    test(`turns back ${ms}ms into a change without a jump`, async ({ page }) => {
       await openStory(page, 'forms-checkbox--motion', { args: { size: 'md' } });
       for (const [from, to] of [
         ['off', 'on'],
@@ -189,11 +193,23 @@ test.describe('motion', () => {
       ] as const) {
         await set(page, from).click();
         await settle(page);
-        const run = await film(page, async () => {
-          await set(page, to).click();
-          await page.waitForTimeout(pause);
-          await set(page, from).click();
-        });
+        const back = await set(page, from).elementHandle();
+        const run = await film(page, () =>
+          set(page, to).evaluate(
+            (first, [second, count]) =>
+              new Promise<void>((done) => {
+                let left = count;
+                const tick = () => {
+                  if (--left > 0) return void requestAnimationFrame(tick);
+                  (second as HTMLElement).click();
+                  done();
+                };
+                (first as HTMLElement).click();
+                requestAnimationFrame(tick);
+              }),
+            [back!, frames] as const,
+          ),
+        );
         await test.step(`${from}, ${to}, ${from}`, async () => expectGradual(run));
       }
     });
