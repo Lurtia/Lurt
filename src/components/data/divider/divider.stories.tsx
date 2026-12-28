@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Share2, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
 import { IconButton } from '../../forms/button/icon-button';
@@ -101,4 +102,26 @@ export const EmptyLabel: Story = {
       <Divider>{0}</Divider>
     </div>
   ),
+};
+
+const labels = ['', 'or', 'or continue with', 'or continue with an account your organisation has'];
+
+/** A label that arrives, changes and leaves while the divider stays. */
+export const ChangingLabel: Story = {
+  render: function ChangingLabel() {
+    const [index, setIndex] = useState(0);
+    return (
+      <div className="flex w-60 max-w-full flex-col gap-5 rounded-xl bg-surface p-6">
+        <div className="flex flex-wrap gap-2">
+          {labels.map((label, to) => (
+            <Button key={label} size="sm" variant="outline" onClick={() => setIndex(to)}>
+              {['None', 'Short', 'Long', 'Wrapped'][to]}
+            </Button>
+          ))}
+        </div>
+        <Divider>{labels[index]}</Divider>
+        <p className="text-body-md text-text">Below the divider</p>
+      </div>
+    );
+  },
 };
