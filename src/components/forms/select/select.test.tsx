@@ -463,9 +463,11 @@ describe('Select content', () => {
     );
     await userEvent.click(trigger());
     const search = await screen.findByRole('searchbox');
-    expect(screen.getByRole('status')).toHaveTextContent('');
+    // Within the menu: an earlier test may have left an error announcement behind.
+    const status = () => within(screen.getByRole('dialog')).getByRole('status');
+    expect(status()).toHaveTextContent('');
     await userEvent.type(search, 'a');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Znaleziono: \d$/));
+    await waitFor(() => expect(status()).toHaveTextContent(/^Znaleziono: \d$/));
   });
 
   it('takes a translated search field', async () => {
@@ -546,7 +548,9 @@ describe('Select error', () => {
   it('announces an error that arrives, after the name of the field', async () => {
     const view = render(<Select label="City" options={cities} />);
     view.rerender(<Select label="City" options={cities} error="Pick a city." />);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('City: Pick a city.'));
+    await waitFor(() =>
+      expect(screen.getByText('City: Pick a city.')).toHaveAttribute('role', 'status'),
+    );
   });
 });
 
