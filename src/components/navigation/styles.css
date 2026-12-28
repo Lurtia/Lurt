@@ -125,6 +125,13 @@
     transition-delay: 0s;
   }
 
+  /* A ResizeHandle of its own is being dragged: the width follows at once. */
+  &:has(> [data-resizing]) {
+    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-duration: var(--lurt-duration-quick);
+    transition-delay: 0s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition-property: color, background-color, box-shadow, opacity, visibility;
     transition-duration: var(--lurt-duration-quick);
