@@ -1,17 +1,20 @@
 'use client';
 
-// The items of a group as they join and leave it. SidebarItem renders its own
-// li, so each entry hands the transition state down to it.
+// The items of a group, and the groups of a nav, as they join and leave. What is
+// animated renders its own element, so each entry hands the transition state
+// down to it.
 import {
   Children,
   createContext,
   isValidElement,
+  useContext,
   useEffect,
   useLayoutEffect,
   useReducer,
   useRef,
   useState,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from 'react';
 
@@ -19,7 +22,7 @@ import { usePresence, type TransitionStatus } from '../../../lib/presence';
 import { mergeEntries, type Entry } from '../transition-list';
 
 export interface SidebarEntryState {
-  /** For the li of the item. */
+  /** For the li of an item, or the box of a group. */
   ref: RefObject<HTMLElement | null>;
   status: TransitionStatus;
   /** Its height is changing, so what reaches out of it is clipped. */
@@ -30,13 +33,16 @@ export const SidebarEntryContext = createContext<SidebarEntryState | null>(null)
 
 const controls = 'li > a[href], li > button:not(:disabled)';
 
-/** Moves focus to the item after a leaving one, else to the one before it. */
+/** An item or a group on its way out. */
+export const leavingSelector = 'li[data-ending-style], [data-sidebar-section][data-ending-style]';
+
+/** Moves focus to the item after what is leaving, else to the one before it. */
 function passFocusOn(leaving: HTMLElement) {
   if (!leaving.contains(document.activeElement)) return;
   const sidebar = leaving.closest('[data-sidebar]');
   if (!sidebar) return;
   const staying = [...sidebar.querySelectorAll<HTMLElement>(controls)].filter(
-    (control) => !control.closest('li[data-ending-style]'),
+    (control) => !control.closest(leavingSelector),
   );
   const after = staying.find(
     (control) => leaving.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -90,7 +96,31 @@ function SidebarEntry({
   return <SidebarEntryContext value={{ ref, status, moving }}>{children}</SidebarEntryContext>;
 }
 
-/** The keyed children of a group, each growing in when added and folding away when removed. */
+/**
+ * The box of one child of a SidebarNav, usually a group, which grows in and
+ * folds away with it. A child that renders nothing takes no room.
+ */
+export function SidebarSection({ children }: { children: ReactNode }) {
+  const entry = useContext(SidebarEntryContext);
+
+  return (
+    <div
+      ref={entry?.ref as Ref<HTMLDivElement> | undefined}
+      data-sidebar-section=""
+      data-moving={entry?.moving ? '' : undefined}
+      data-starting-style={entry?.status === 'starting' ? '' : undefined}
+      data-ending-style={entry?.status === 'ending' ? '' : undefined}
+      className="motion-sidebar-section has-[>div:empty]:hidden"
+    >
+      <div>
+        {/* What is inside is not this entry: items have their own. */}
+        <SidebarEntryContext value={null}>{children}</SidebarEntryContext>
+      </div>
+    </div>
+  );
+}
+
+/** Keyed children, each growing in when added and folding away when removed. */
 export function SidebarEntries({ children }: { children: ReactNode }) {
   const previous = useRef<Entry[]>([]);
   const started = useRef(false);

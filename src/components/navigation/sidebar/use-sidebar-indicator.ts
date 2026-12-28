@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from 'react';
 
+import { leavingSelector } from './sidebar-entries';
+
 /** Set on the nav once the pill is under the active item. */
 const placed = 'data-sidebar-pill';
 
@@ -59,22 +61,41 @@ export function useSidebarIndicator() {
         node = node.offsetParent as HTMLElement | null;
       }
       return {
-        '--indicator-left': `${left}px`,
-        '--indicator-top': `${top}px`,
-        '--indicator-width': `${element.offsetWidth}px`,
-        '--indicator-height': `${element.offsetHeight}px`,
+        left,
+        top,
+        width: element.offsetWidth,
+        height: element.offsetHeight,
       };
+    };
+    // A group that is growing in or folding away clips its items. The pill is
+    // outside it, so it is cut off at the same edge.
+    const clip = (element: HTMLElement) => {
+      const section = element.closest<HTMLElement>('[data-sidebar-section][data-moving]');
+      let cut = 0;
+      if (section && !sliding()) {
+        const item = measure(element);
+        // The inner box: while the track of the group is a fraction of itself,
+        // the outer one is taller than what it shows.
+        const box = measure(section.firstElementChild as HTMLElement);
+        cut = Math.min(item.height, item.top + item.height - box.top - box.height);
+      }
+      set('clip-path', cut > 0 ? `inset(0 0 ${cut}px 0)` : '');
     };
 
     const update = () => {
       const active = container.querySelector<HTMLElement>('li[data-active]');
-      // A leaving item takes the pill with it: both fade at the pace of the exit.
-      const leaving = active?.hasAttribute('data-ending-style') ?? false;
+      // A leaving item or group takes the pill with it: both fade at the pace of
+      // the exit.
+      const leaving = Boolean(active?.closest(leavingSelector));
       set('transition-duration', leaving ? 'var(--lurt-duration-quick)' : '');
 
       if (active) {
-        const rect = Object.entries(measure(active));
-        const changed = rect.some(([name, value]) => indicator.style.getPropertyValue(name) !== value);
+        const rect = Object.entries(measure(active)).map(
+          ([name, value]) => [`--indicator-${name}`, `${value}px`] as const,
+        );
+        const changed = rect.some(
+          ([name, value]) => indicator.style.getPropertyValue(name) !== value,
+        );
         const shown = !indicator.hasAttribute('data-hidden');
 
         if (first) set('transition', 'none');
@@ -83,6 +104,7 @@ export function useSidebarIndicator() {
         else if (changed && !sliding()) follow();
 
         for (const [name, value] of rect) set(name, value);
+        clip(active);
         if (!first && !shown && !leaving) {
           // The new place has to be computed before the fade begins.
           void indicator.offsetWidth;
@@ -104,7 +126,9 @@ export function useSidebarIndicator() {
     const observe = () => {
       resize.disconnect();
       resize.observe(container);
-      for (const item of container.querySelectorAll('li')) resize.observe(item);
+      for (const element of container.querySelectorAll('li, [data-sidebar-section]')) {
+        resize.observe(element);
+      }
     };
     const mutation = new MutationObserver((records) => {
       if (records.some((record) => record.type === 'childList')) observe();
@@ -116,7 +140,7 @@ export function useSidebarIndicator() {
     mutation.observe(container, {
       subtree: true,
       childList: true,
-      attributeFilter: ['data-active', 'data-ending-style'],
+      attributeFilter: ['data-active', 'data-ending-style', 'data-moving'],
     });
     return () => {
       resize.disconnect();

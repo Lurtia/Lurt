@@ -4,7 +4,9 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { ChevronLeft, Search } from 'lucide-react';
 import {
+  Children,
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useId,
@@ -19,7 +21,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import { SidebarEntries, SidebarEntryContext } from './sidebar-entries';
+import { SidebarEntries, SidebarEntryContext, SidebarSection } from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
 
 interface SidebarContextValue {
@@ -324,7 +326,11 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         data-hidden=""
         className="motion-indicator rounded-full bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
       />
-      {children}
+      <SidebarEntries>
+        {Children.map(children, (child) =>
+          isValidElement(child) ? <SidebarSection>{child}</SidebarSection> : child,
+        )}
+      </SidebarEntries>
     </nav>
   );
 }
@@ -342,7 +348,7 @@ export function SidebarGroup({ label, className, children, ...props }: SidebarGr
 
   return (
     <div {...props} className={cn('flex flex-col', className)}>
-      {label ? (
+      <Presence present={Boolean(label)}>
         <div className="motion-fold" data-collapsed={collapsed ? '' : undefined}>
           <div>
             <div
@@ -353,7 +359,7 @@ export function SidebarGroup({ label, className, children, ...props }: SidebarGr
             </div>
           </div>
         </div>
-      ) : null}
+      </Presence>
       <ul aria-labelledby={label ? id : undefined} className="flex flex-col gap-1">
         <SidebarEntries>{children}</SidebarEntries>
       </ul>
