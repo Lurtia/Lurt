@@ -2,7 +2,7 @@
 
 // The element of an open answer. Base UI animates it open and closed; this adds
 // what it leaves out: a closing answer cannot be used any more, and an open one
-// eases to the new height of its content.
+// eases to the new height of its content and clips nothing while it is at rest.
 
 import {
   useCallback,
@@ -25,6 +25,19 @@ const animatesItsHeight = (content: Element) =>
       (effect as KeyframeEffect | null)?.getKeyframes().some((frame) => 'height' in frame),
   ) ?? false;
 
+/**
+ * An answer that is open and at rest lets the focus rings at its edge show. While
+ * it opens, closes or resizes it clips what does not fit yet.
+ */
+function settle(panel: HTMLElement) {
+  panel.toggleAttribute(
+    'data-settled',
+    panel.hasAttribute('data-open') &&
+      !panel.hasAttribute('data-starting-style') &&
+      panel.style.getPropertyValue(HEIGHT) === 'auto',
+  );
+}
+
 /** Lets the panel's own transition run from one content height to the next. */
 function ease(panel: HTMLElement, from: number, to: number) {
   const { style } = panel;
@@ -36,10 +49,12 @@ function ease(panel: HTMLElement, from: number, to: number) {
   }
   const target = `${to}px`;
   style.setProperty(HEIGHT, target);
+  settle(panel);
   Promise.all((panel.getAnimations?.() ?? []).map((animation) => animation.finished)).then(
     () => {
       if (panel.hasAttribute('data-open') && style.getPropertyValue(HEIGHT) === target) {
         style.setProperty(HEIGHT, 'auto');
+        settle(panel);
       }
     },
     // Turned around by a newer change, which takes over.
@@ -64,6 +79,7 @@ export function AccordionPanelElement({
     const list = item?.parentElement;
     if (closing && item && list && panel.contains(document.activeElement)) focusNear(list, item);
     panel.toggleAttribute('inert', closing);
+    settle(panel);
   });
 
   // The content's size as last seen.

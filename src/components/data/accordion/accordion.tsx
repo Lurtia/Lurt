@@ -213,7 +213,11 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
       </BaseAccordion.Header>
       <BaseAccordion.Panel
         data-slot="accordion-panel"
-        className="text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]"
+        className={cn(
+          'text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
+          // At rest, focus rings reach out at the top; the sides have padding.
+          'data-settled:overflow-x-clip data-settled:overflow-y-visible',
+        )}
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (
           <AccordionPanelElement
@@ -225,7 +229,8 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
       >
         <div
           className={cn(
-            'text-body-md wrap-anywhere motion-state empty:hidden',
+            // A flow root, so that no child's margin is left out of the height.
+            'flow-root text-body-md wrap-anywhere motion-state empty:hidden',
             variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-3.5',
           )}
         >
