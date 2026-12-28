@@ -12,6 +12,7 @@ Read [design/rules.md](design/rules.md), then the component's page in [design/co
 | `data` | 14 Avatar, 15 Badge, 16 Card, 25 Table, 26 Divider, 27 Keyboard key, 39 Accordion, 48 Stats and charts, 50 List, 51 Filters and bulk actions, 52 Timeline, 54 Chat, 55 Tree view, 56 Kanban, 59 Carousel, 61 Code block, 63 Pricing |
 | `feedback` | 22 Alert, 23 Toast, 33 Progress, 34 Spinner, 35 Skeleton, 36 Empty state, 53 Notification center, 62 Banner |
 | `typography` | 81 Text and Heading |
+| `layout` | 82 Layout primitives |
 
 Stay inside your folder. `src/index.ts`, `package.json`, the theme, the test setup and the [browser harness](quality.md#browser-tests) are already wired up. Add a dependency only together with the component that uses it. If you need a component from another folder that does not exist yet, take it as a `ReactNode` prop instead of writing a private copy.
 
