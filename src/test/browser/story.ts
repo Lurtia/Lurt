@@ -77,15 +77,29 @@ export async function storiesOf(page: Page, title: string): Promise<StoryEntry[]
   return stories;
 }
 
-/** Waits until no finite animation or transition is running. */
+/**
+ * Waits until no finite animation or transition is running, or about to: a part
+ * that has just opened holds its starting style for a frame before its
+ * transition begins.
+ */
 export async function settle(page: Page) {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== 'running' ||
-          animation.effect?.getComputedTiming().endTime === Infinity,
-      ),
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve(
+              !document.querySelector('[data-starting-style]') &&
+                document
+                  .getAnimations()
+                  .every(
+                    (animation) =>
+                      animation.playState !== 'running' ||
+                      animation.effect?.getComputedTiming().endTime === Infinity,
+                  ),
+            );
+          });
+        });
+      }),
   );
 }
