@@ -3,6 +3,7 @@ export * from './avatar';
 export * from './badge';
 export * from './card';
 export * from './chat-composer';
+export * from './code-block';
 export * from './collapsible';
 export * from './divider';
 export * from './keyboard-key';
