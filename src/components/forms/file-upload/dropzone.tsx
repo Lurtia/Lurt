@@ -224,10 +224,6 @@ export function Dropzone({
   const attributes = useInputAttributes(input);
   const disabled = disabledProp || attributes.disabled || Boolean(inField?.disabled);
   const held = useFileInput(input, files);
-  // The input holds a path: the files are what a Form and a Field are given.
-  useFieldValue(files, () =>
-    input.current?.matches(':disabled') ? undefined : input.current?.name,
-  );
   // A Lurt Form does not fire `invalid`: it shows the input's own message.
   const unmet = required && !files.length && typeof requiredMessage === 'string';
   useLayoutEffect(() => {
@@ -236,6 +232,13 @@ export function Dropzone({
     element.setCustomValidity(requiredMessage as string);
     return () => element.setCustomValidity('');
   }, [unmet, requiredMessage]);
+  // The input holds a path: the files are what a Form and a Field are given.
+  // After the validity, which a Field that judges again reads.
+  useFieldValue(
+    files,
+    () => (input.current?.matches(':disabled') ? undefined : input.current?.name),
+    { control: input },
+  );
 
   const resetRef = useFormReset(inputRef, () => {
     const initial = defaultValue ?? none;

@@ -12,6 +12,7 @@ import { createRef, StrictMode, useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { AlertDialog, AlertDialogContent } from '../../overlays/alert-dialog';
 import { Field, Form } from '../field';
 import { Dropzone } from './dropzone';
 import { FileRow } from './file-row';
@@ -829,5 +830,57 @@ describe('what a Field and a Form are given', () => {
     );
     await send();
     expect(values()).toEqual({});
+  });
+});
+
+describe('files that change', () => {
+  const drop = () =>
+    fireEvent.drop(zone(), { dataTransfer: carrying([file('a.txt')]) });
+
+  it('are judged again by a Field that validates on blur', async () => {
+    render(
+      <Field
+        label="Contract"
+        validationMode="onBlur"
+        validate={(value) => ((value as File[]).length ? 'Not that one.' : null)}
+      >
+        <Dropzone />
+      </Field>,
+    );
+    drop();
+    expect(await screen.findByText('Not that one.')).toBeInTheDocument();
+  });
+
+  it('drop what a Form said of them', async () => {
+    render(
+      <Form errors={{ files: 'Missing.' }}>
+        <Dropzone name="files" />
+      </Form>,
+    );
+    expect(screen.getByText('Missing.')).toBeInTheDocument();
+    drop();
+    await waitFor(() => expect(screen.queryByText('Missing.')).not.toBeInTheDocument());
+  });
+
+  it('hold an AlertDialog while a required one is missing', async () => {
+    const onConfirm = vi.fn();
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent
+          title="Send?"
+          confirmProps={{ type: 'submit', form: 'send' }}
+          onConfirm={onConfirm}
+        >
+          <Form id="send">
+            <Dropzone name="files" required requiredMessage="Add a file" />
+          </Form>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    const shown = await screen.findByText('Add a file', { selector: '[data-field-error] *' });
+    expect(shown).toBeInTheDocument();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 });
