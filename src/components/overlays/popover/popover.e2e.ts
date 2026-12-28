@@ -205,6 +205,18 @@ test('turns back halfway to its other trigger', async ({ page }) => {
   expect((await boxOf(popup(page))).x).toBeCloseTo(start.x, 0);
 });
 
+test('keeps its content as wide as the panel, however that aligns it', async ({ page }) => {
+  await openStory(page, playground);
+  await open(page);
+  await settle(page);
+  const content = () => body(page).evaluate((element) => element.firstElementChild!.clientWidth);
+  const stretched = await content();
+  for (const name of ['items-center', 'items-end']) {
+    await popup(page).evaluate((panel, name) => panel.classList.add(name), name);
+    expect(await content()).toBe(stretched);
+  }
+});
+
 test('follows a scrolling page without trailing behind', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 400 });
   await openStory(page, motion, { args: { placement: 'bottom' } });

@@ -24,7 +24,11 @@ export interface PopoverContentProps extends Omit<
   BasePopover.Popup.Props,
   'className' | 'title'
 > {
-  /** Merged last onto the panel. */
+  /**
+   * Merged last onto the panel. What is in it stacks in a column, with the
+   * panel's `gap` and `align-items`: for another layout, such as a row or a grid,
+   * put an element of your own inside.
+   */
   className?: string;
   /**
    * The heading of the panel, which also names it. Without one, pass
@@ -106,13 +110,16 @@ export function PopoverContent({
           {/* The arrow hangs outside the panel, so this scrolls, not the panel. */}
           <div
             className={cn(
-              '-m-1 flex min-h-0 flex-col rounded-lg motion-popover-resize',
+              '-m-1 flex min-h-0 flex-col self-stretch rounded-lg motion-popover-resize',
               'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               '[align-items:inherit] [gap:inherit]',
             )}
           >
-            <div ref={fitPopup} className="flex flex-col p-1 [align-items:inherit] [gap:inherit]">
+            <div
+              ref={fitPopup}
+              className="flex flex-col self-stretch p-1 [align-items:inherit] [gap:inherit]"
+            >
               {has(title) ? (
                 <BasePopover.Title
                   // The text style first: it would drop a leading set before it.
