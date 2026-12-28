@@ -79,6 +79,7 @@ test.describe('keyboard focus in forced colours', () => {
     await openStory(page, 'forms-textarea--playground', { forcedColors: true });
     const textarea = page.getByRole('textbox');
     await tabTo(page, textarea);
-    expect((await outline(textarea)).line).toBe('solid 2px -2px');
+    // A textarea draws its border with an outline, which grows on focus.
+    await expect.poll(async () => (await outline(textarea)).line).toBe('solid 2px -2px');
   });
 });

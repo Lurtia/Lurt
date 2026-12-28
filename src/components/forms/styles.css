@@ -42,6 +42,42 @@
     background-color: var(--lurt-disabled-bg);
   }
 
+  /* A textarea scrolls down to its bottom border, so a wider one, 9px, keeps
+     text out of the strip of the loading line. The outline draws its edge
+     instead: at the very bottom, where a border that wide cannot. */
+  &:is(textarea) {
+    border-bottom-width: 9px;
+    outline: 1px solid var(--lurt-line-input);
+    outline-offset: -1px;
+
+    &,
+    &:hover,
+    &[data-invalid],
+    &:focus,
+    &:disabled {
+      border-color: transparent;
+    }
+
+    &:hover {
+      outline-color: var(--lurt-text-muted);
+    }
+
+    &[data-invalid] {
+      outline: 2px solid var(--lurt-danger);
+      outline-offset: -2px;
+    }
+
+    &:focus {
+      outline: 2px solid var(--lurt-accent);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      outline: 1px solid var(--lurt-line);
+      outline-offset: -1px;
+    }
+  }
+
   /* Forced colours paint every outline, even a transparent one, over the border
      that is the edge at rest: draw it only when it says something. An error is
      a heavier edge, and focus takes the highlight colour. */
@@ -162,7 +198,9 @@
 }
 
 @utility field-text-motion {
-  transition-property: color, background-color, border-color, outline-color;
+  /* The width and offset for a textarea, whose outline is its edge. */
+  transition-property:
+    color, background-color, border-color, outline-color, outline-width, outline-offset;
   transition-duration: var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 
@@ -178,8 +216,11 @@
   /* Firefox only, by its old name for the pseudo-element. */
   @supports selector(::-moz-placeholder) {
     --lurt-placeholder-color: var(--lurt-text-muted);
+    /* The colour of the placeholder stays fifth: tags-input-placeholder delays it
+       by its place in the list. */
     transition-property:
-      color, background-color, border-color, outline-color, --lurt-placeholder-color;
+      color, background-color, border-color, outline-color, --lurt-placeholder-color, outline-width,
+      outline-offset;
 
     &:disabled {
       --lurt-placeholder-color: var(--lurt-disabled-text);
