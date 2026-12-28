@@ -41,8 +41,11 @@ const arrowPadding = 19;
 
 const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
+/** A side, or the one where a line of text ends. */
+type Placement = OverlayPlacement | 'inline-end';
+
 /** Where the bubble goes: on the side asked for, unless only another has room. */
-function place(anchor: Element, bubble: HTMLElement, placement: OverlayPlacement) {
+function place(anchor: Element, bubble: HTMLElement, placement: Placement) {
   const at = anchor.getBoundingClientRect();
   const { clientWidth, clientHeight } = anchor.ownerDocument.documentElement;
   // Unlike the bounding box, not changed by the bubble scaling in.
@@ -56,7 +59,8 @@ function place(anchor: Element, bubble: HTMLElement, placement: OverlayPlacement
   const fits = (side: OverlayPlacement) =>
     room[side] >= (side === 'top' || side === 'bottom' ? height : width) + gap + edge;
 
-  let side = placement;
+  const rtl = placement === 'inline-end' && getComputedStyle(anchor).direction === 'rtl';
+  let side: OverlayPlacement = placement === 'inline-end' ? (rtl ? 'left' : 'right') : placement;
   if (!fits(side)) {
     if (fits(opposite[side])) side = opposite[side];
     else if (side === 'left' || side === 'right') side = fits('top') ? 'top' : 'bottom';
@@ -94,7 +98,7 @@ function Bubble({
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   anchor: Element;
-  placement: OverlayPlacement;
+  placement: Placement;
   text: string;
   ref?: Ref<HTMLDivElement>;
 }) {
@@ -122,13 +126,17 @@ function Bubble({
     const view = anchor.ownerDocument.defaultView;
     view?.addEventListener('scroll', update, true);
     view?.addEventListener('resize', update);
+    // A control that grows under the pointer, such as a row of a rail.
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    resize?.observe(anchor);
     return () => {
+      resize?.disconnect();
       view?.removeEventListener('scroll', update, true);
       view?.removeEventListener('resize', update);
     };
   }, [node, anchor, placement, text]);
 
-  const side = position?.side ?? placement;
+  const side = position?.side ?? (placement === 'inline-end' ? 'right' : placement);
   const vertical = side === 'top' || side === 'bottom';
   const arrow = position ? position.arrow : 0;
 
@@ -183,7 +191,7 @@ export function useUnavailable(
     describedBy,
   }: {
     /** The side of the control the bubble opens on. */
-    placement?: OverlayPlacement;
+    placement?: Placement;
     /** What describes the control already. */
     describedBy?: string | undefined;
   } = {},
@@ -268,6 +276,8 @@ export function useUnavailable(
           event.preventDefault();
           show(event.currentTarget);
         },
+        // Nor a new tab by the middle button.
+        onAuxClickCapture: (event: MouseEvent<HTMLElement>) => event.preventDefault(),
       }
     : undefined;
 
