@@ -290,16 +290,25 @@ test('eases to a picture that arrives and one that goes', async ({ page }) => {
   await button(page, 'Details').click();
   await opened(page);
   for (const grows of [true, false]) {
-    // recordMotion looks before a ResizeObserver has had its say, and a picture
-    // may only be measured there: this looks after each frame has been drawn.
+    // What each frame is about to draw, after the ResizeObservers have had their
+    // say: a picture may only be measured there, where recordMotion does not look,
+    // and a timer between frames would measure what was never drawn.
     await dialog(page).evaluate((element) => {
+      const marker = document.body.appendChild(document.createElement('div'));
       const heights = [(element as HTMLElement).offsetHeight];
-      const sample = () => {
-        heights.push((element as HTMLElement).offsetHeight);
-        if (heights.length < 40) requestAnimationFrame(() => setTimeout(sample));
-        else element.setAttribute('data-heights', heights.join());
-      };
-      requestAnimationFrame(() => setTimeout(sample));
+      const sample = () =>
+        requestAnimationFrame(() => {
+          // A new observer reports in this frame, after the dialog's own.
+          const observer = new ResizeObserver(() => {
+            observer.disconnect();
+            heights.push((element as HTMLElement).offsetHeight);
+            if (heights.length < 40) return sample();
+            marker.remove();
+            element.setAttribute('data-heights', heights.join());
+          });
+          observer.observe(marker);
+        });
+      sample();
     });
     await button(page, 'Toggle picture').click();
     await expect(dialog(page)).toHaveAttribute('data-heights', /,/);
