@@ -7,9 +7,9 @@ A React UI library built on [Base UI](https://base-ui.com) and Tailwind CSS v4: 
 Lurt needs React 19. It is ESM only.
 
 ```sh
-npm install lurt react react-dom
-# or: pnpm add lurt react react-dom
-# or: yarn add lurt react react-dom
+npm install @lurtia/lurt react react-dom
+# or: pnpm add @lurtia/lurt react react-dom
+# or: yarn add @lurtia/lurt react react-dom
 ```
 
 Tailwind CSS is optional. If your app uses it, it needs to be version 4.3 or later.
@@ -20,18 +20,18 @@ Load the styles once, in one of two ways. With Tailwind CSS v4, so that your uti
 
 ```css
 @import 'tailwindcss';
-@import 'lurt/theme.css';
-@import 'lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
+@import '@lurtia/lurt/theme.css';
+@import '@lurtia/lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
 ```
 
 Without Tailwind, one compiled stylesheet with the fonts:
 
 ```ts
-import 'lurt/styles.css';
+import '@lurtia/lurt/styles.css';
 ```
 
 ```tsx
-import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from 'lurt';
+import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from '@lurtia/lurt';
 
 export function Rename() {
   return (
@@ -62,7 +62,7 @@ State works controlled or uncontrolled, as in [Base UI](https://base-ui.com): `v
 Toasts need a provider around the app:
 
 ```tsx
-import { Button, ToastProvider, useToastManager } from 'lurt';
+import { Button, ToastProvider, useToastManager } from '@lurtia/lurt';
 
 function Save() {
   const toasts = useToastManager();
