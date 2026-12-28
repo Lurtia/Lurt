@@ -16,12 +16,16 @@ Lurt is its own library. It must not look like Material Design.
 - Segmented tiles (tables, tile tab bar, grouped lists): 2px between items, small inner corners (6px), large outer corners (20px).
 - Items with a background are always separated by a gap, never by a 1px line. Exception: the "table simple" variant uses lines, has no surrounding card, and its rows have 6px radius with 2px from the line.
 - File tiles are 6px apart.
+- Button groups: full pill outside, 6px inner corners, 2px between buttons. This holds for vertical and split groups.
+- A tags input stays on one line as a pill; one that wraps to more lines uses the fixed 24px radius.
+- A form is a column of fields with 16px between them.
 - Menus are roomy: padding 8, gap 4, items 40px high.
 - A dropdown under a field is as wide as the field and centred on it (at least 160px), and grows from its centre.
 - In the full-pill tile tab bar the outer corners are half the height (30px). Do not combine 999px with a small radius on the same box.
 
 ## States
 - Active tabs and navigation items use the solid accent, not a pale tint.
+- A pressed toggle uses the solid accent too.
 - Field focus is a single 2px accent border, without an extra ring. OTP boxes are circles.
 - Hover and selected must be clearly visible in both themes.
 - Hover and pressed stay in the control's colour family: a blue control does not turn grey under the pointer.
@@ -39,6 +43,10 @@ Lurt is its own library. It must not look like Material Design.
 - Avatars in lists use different colours (`avatar-*` tokens). An avatar without a colour is grey.
 - A card is a plain surface unless it is interactive.
 - Pagination has a fixed number of slots, 2 × `siblingCount` + 5, so its width does not change between pages.
+- An alert dialog has no close button: the answer is one of its two buttons.
+- A hover card never holds anything that cannot be reached elsewhere.
+- A scroll area has its own thin scrollbar; under the pointer the thumb grows and a track appears.
+- A collapsible is one region under its own trigger; several in a set are an accordion.
 
 ## Motion
 Nothing appears, disappears or changes state abruptly.
