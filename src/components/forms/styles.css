@@ -827,3 +827,62 @@
     transition-property: opacity;
   }
 }
+
+/* The dropzone (45). Its fill changes like any state; the 1px its padding takes
+   from the wider drag border goes with the change of height. */
+@utility motion-dropzone {
+  transition:
+    background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+    padding var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+}
+
+/* Its dashed border. */
+@utility motion-dropzone-border {
+  transition:
+    stroke var(--lurt-duration-quick) var(--lurt-ease-standard),
+    stroke-width var(--lurt-duration-quick) var(--lurt-ease-standard);
+}
+
+/* The button of the dropzone, which leaves while files are over it: its row
+   closes under it and takes the 8px gap along. It stays in the page, to keep the
+   focus it may have, and is not clipped, to keep its ring; so it goes before the
+   edge reaches it, and comes back after. */
+@utility motion-dropzone-action {
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--lurt-duration-base) var(--lurt-ease-standard),
+    margin-top var(--lurt-duration-base) var(--lurt-ease-standard),
+    opacity var(--lurt-duration-quick) var(--lurt-ease-enter) var(--lurt-duration-fast);
+
+  &[data-collapsed] {
+    grid-template-rows: 0fr;
+    margin-top: -0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows var(--lurt-duration-base) var(--lurt-ease-standard),
+      margin-top var(--lurt-duration-base) var(--lurt-ease-standard),
+      opacity var(--lurt-duration-fast) var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-collapsed] {
+      transition: opacity var(--lurt-duration-fast) var(--lurt-ease-standard);
+    }
+  }
+}
+
+/* The space above the files of a FileUpload, which opens with the first one and
+   closes with the last. */
+@utility motion-file-list {
+  transition: padding-top var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
