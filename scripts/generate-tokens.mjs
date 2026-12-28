@@ -22,8 +22,11 @@ const theme = {
   'shadow-focus/accent': accentRing,
   'shadow-focus/danger': dangerRing,
   // The fills of a soft accent control under the pointer.
-  'accent-soft-hover': { Light: '#DBE3FB', Dark: '#212D56' },
-  'accent-soft-pressed': { Light: '#C8D3F7', Dark: '#293769' },
+  'accent-soft-hover': { Light: '#DBE3FB', Dark: '#1A244A' },
+  'accent-soft-pressed': { Light: '#C8D3F7', Dark: '#212D5A' },
+  // The accent as text and icons. Lighter in the dark than the fill, which is
+  // too dark to read on a tinted surface.
+  'accent-text': { Light: '#2F52D6', Dark: '#7292F5' },
 };
 const shape = read('shape.json');
 const effects = read('effects.json');
@@ -126,6 +129,8 @@ const radii = group(shape, 'radius').filter(([n]) => !['none', 'full'].includes(
 
 const inlineLines = [
   ...colorNames.map((n) => `--color-${n}: var(--lurt-${n});`),
+  '',
+  '--text-color-accent: var(--lurt-accent-text);',
   '',
   ...shadows.map(([n, v]) => `--shadow-${n}: ${v};`),
   '',
