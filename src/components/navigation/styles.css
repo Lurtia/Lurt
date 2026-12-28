@@ -282,6 +282,89 @@
   transition-duration: var(--lurt-duration-slow);
 }
 
+/* A destination of the bottom navigation joining or leaving (data-collapsed).
+   While its width changes (data-moving) it is clipped, and what is in it keeps
+   the width it settles on (--item-width), so no label rewraps on the way. The
+   list's gap (--item-gap) closes with it. Neither opacity nor clip-path on the
+   item itself: either would paint its tile over the sliding pill, so the tile
+   and what is in it (data-content) fade instead. data-spread is for the line,
+   with the number of destinations that stay in --items. */
+@utility motion-destination {
+  transition-property: width, margin;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  & [data-content] {
+    transition: opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  &[data-moving] {
+    flex-shrink: 0;
+    overflow: clip;
+
+    & > * {
+      min-width: var(--item-width);
+    }
+  }
+
+  &[data-collapsed] [data-content],
+  &[data-collapsed] > *::before {
+    opacity: 0;
+  }
+
+  &[data-leaving] {
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+
+    & [data-content] {
+      transition-duration: var(--lurt-duration-quick);
+      transition-timing-function: var(--lurt-ease-exit);
+    }
+  }
+
+  /* In the line its neighbours' margins take up the room, so it has to keep
+     their time, or for a moment there is more in the line than it holds. */
+  &[data-spread][data-leaving] {
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  &[data-still],
+  &[data-still] *,
+  &[data-still] *::before {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-collapsed] {
+      width: 0 !important;
+      margin-inline-end: calc(-1 * var(--item-gap, 0px));
+    }
+
+    /* The free space of the line, before every destination but the first:
+       what justify-content would do, but this can be transitioned. */
+    &[data-spread]:not([data-first], [data-collapsed], [data-leaving]) {
+      margin-inline-start: max(0px, (100% - var(--items) * 5rem) / (var(--items) - 1));
+    }
+  }
+
+  /* The room is made and given up at once. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* A tile of the bottom navigation: motion-indicated, and its corners turn as it
+   becomes or stops being an outer one. */
+@utility motion-bottom-tile {
+  @apply motion-indicated;
+  transition-property: color, background-color, box-shadow, border-radius;
+  transition-duration:
+    var(--indicator-duration, var(--lurt-duration-base)),
+    var(--indicator-duration, var(--lurt-duration-base)), var(--lurt-duration-quick),
+    var(--lurt-duration-base);
+}
+
 /* An item over a sliding indicator: like motion-state, but selecting it changes
    the label's colour at the indicator's pace (--indicator-duration), so the old
    label stays readable until the indicator has left it. Hover stays quick. */
