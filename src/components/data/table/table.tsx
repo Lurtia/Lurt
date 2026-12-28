@@ -292,9 +292,10 @@ function messageOf(body: HTMLElement) {
   // The last layer is the one that is here; those before it are on their way out.
   const layer = body.firstElementChild?.lastElementChild;
   if (!layer) return '';
-  const parts = Array.from(layer.querySelectorAll('[data-table-message]'), (part) =>
-    (part.textContent ?? '').trim().replace(/[.!?]?$/, (end) => end || '.'),
-  );
+  const parts = Array.from(layer.querySelectorAll('[data-table-message]'))
+    // Nor is a text that another is fading in over.
+    .filter((part) => !layer.contains(part.closest('[inert]')))
+    .map((part) => (part.textContent ?? '').trim().replace(/[.!?]?$/, (end) => end || '.'));
   return parts.length ? parts.join(' ') : (layer.textContent ?? '');
 }
 

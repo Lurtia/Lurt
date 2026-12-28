@@ -4,6 +4,8 @@ import { Search, TriangleAlert } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CrossFade } from '../internal/cross-fade';
+import { contentKey } from './content-key';
 
 export interface TableEmptyProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** `'danger'` for a load that failed. @default 'neutral' */
@@ -43,15 +45,26 @@ export function TableEmpty({
         >
           {icon ?? (tone === 'danger' ? <TriangleAlert /> : <Search />)}
         </span>
-        <span data-table-message className="text-heading-h5 text-text">
-          {title}
-        </span>
-        {description ? (
-          <span data-table-message className="text-body-sm text-text-muted">
-            {description}
-          </span>
-        ) : null}
-        {action ? <div className="pt-3">{action}</div> : null}
+        {/* What changes while the tile is up fades, and the tile eases to its
+            new height. The space between is inside, so what is missing takes none. */}
+        <div className="w-full">
+          <CrossFade id={contentKey(title)}>
+            <span data-table-message className="block text-heading-h5 text-text">
+              {title}
+            </span>
+          </CrossFade>
+          <CrossFade id={contentKey(description)}>
+            {description ? (
+              <span data-table-message className="block pt-2 text-body-sm text-text-muted">
+                {description}
+              </span>
+            ) : null}
+          </CrossFade>
+          {/* The action itself is never remounted for a change in it: it keeps focus. */}
+          <CrossFade id={action ? 'action' : ''}>
+            {action ? <div className="flex justify-center pt-5">{action}</div> : null}
+          </CrossFade>
+        </div>
       </div>
     </div>
   );
