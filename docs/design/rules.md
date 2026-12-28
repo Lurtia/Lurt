@@ -49,7 +49,7 @@ Lurt is its own library. It must not look like Material Design.
 - A collapsible is one region under its own trigger; several in a set are an accordion.
 
 ## Loading fields
-- A field that is loading shows an indeterminate line inside it, never a spinner: 2px at every size, round ends, `accent`, no track. The segment is about 35% of the line and travels left to right. The time of one pass is not decided yet.
+- A field that is loading shows an indeterminate line inside it, never a spinner: 2px at every size, round ends, `accent`, no track. The segment is about 35% of the line and travels left to right, the other way in a right-to-left layout. One pass takes 1.4s, at a steady pace.
 - The line ends 5px above the field's bottom edge, 3px inside the 2px focus border, and stays there when the field is resting, focused or in error. It is 24px in from both sides.
 - Text, icons, clear and reveal buttons stay as they are. Nothing moves or resizes when loading starts.
 - Where addons, tags, chips or filled buttons sit in the bottom strip (input group, tags input, combobox, number input, chat composer), the line spans only the text area between them and follows it as it changes. A wrapped tags input has its tags above the strip and keeps the 24px inset.
