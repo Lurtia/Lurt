@@ -113,9 +113,9 @@ const assumedHeight = 600;
  *       renderItem={(issue, row) => <div {...row}>{issue.title}</div>}
  *     />
  *
- * Rows of a table go in a `Table`, under its `TableHeader`. The table's own
- * "select all" only knows the rows that are drawn: give the header row a
- * checkbox of your own with `check`.
+ * Rows of a table go in a `Table`, under its `TableHeader`. If they can be
+ * selected, give the table the keys of all rows as `allKeys`: "select all" only
+ * knows the rows that are drawn without it.
  *
  *     <VirtualList
  *       role="rowgroup"

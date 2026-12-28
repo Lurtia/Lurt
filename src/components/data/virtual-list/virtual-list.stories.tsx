@@ -85,7 +85,7 @@ export const TableRows: Story = {
   render: function TableRows() {
     const [items] = useState(() => issuesOf(2000));
     const [selected, setSelected] = useState<string[]>([]);
-    const all = selected.length === items.length;
+    const [keys] = useState(() => items.map((item) => item.id));
     return (
       <TableContainer className="w-160 max-w-full">
         <VirtualList
@@ -99,6 +99,8 @@ export const TableRows: Story = {
               aria-label="Issues"
               aria-rowcount={items.length + 1}
               columns={columns}
+              allKeys={keys}
+              selectAllLabel="Select all issues"
               selectedKeys={selected}
               onSelectedKeysChange={setSelected}
               renderCheckbox={(props) => <Checkbox size="md" {...props} />}
@@ -106,21 +108,7 @@ export const TableRows: Story = {
           }
           header={
             <TableHeader>
-              <TableRow
-                aria-rowindex={1}
-                // The table's own checkbox only knows the rows that are drawn.
-                check={
-                  <Checkbox
-                    size="md"
-                    aria-label="Select all issues"
-                    checked={all}
-                    indeterminate={!all && selected.length > 0}
-                    onCheckedChange={(checked) =>
-                      setSelected(checked ? items.map((item) => item.id) : [])
-                    }
-                  />
-                }
-              >
+              <TableRow aria-rowindex={1}>
                 <TableHead>Key</TableHead>
                 <TableHead>Title</TableHead>
                 <TableHead>Status</TableHead>

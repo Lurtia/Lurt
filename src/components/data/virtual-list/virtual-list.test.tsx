@@ -4,8 +4,8 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
-import { Table } from '../table/table';
-import { TableCell } from '../table/table-cell';
+import { Table, TableHeader } from '../table/table';
+import { TableCell, TableHead } from '../table/table-cell';
 import { TableRow } from '../table/table-row';
 import { VirtualList, type VirtualListActions, type VirtualListProps } from './virtual-list';
 import * as stories from './virtual-list.stories';
@@ -213,6 +213,53 @@ describe('VirtualList', () => {
     expect(onClick).toHaveBeenLastCalledWith('Item 2');
     expect(onClick).toHaveBeenCalledTimes(1);
     await expectNoA11yViolations();
+  });
+
+  it('selects every row of a table, not only those that are drawn', async () => {
+    const user = userEvent.setup();
+    const onSelectedKeysChange = vi.fn();
+    render(
+      <VirtualList
+        role="rowgroup"
+        items={items}
+        getKey={(item) => item}
+        render={
+          <Table
+            aria-label="Items"
+            aria-rowcount={items.length + 1}
+            allKeys={items}
+            onSelectedKeysChange={onSelectedKeysChange}
+            renderCheckbox={({ indeterminate, onCheckedChange, ...props }) => (
+              <input
+                {...props}
+                type="checkbox"
+                data-indeterminate={indeterminate || undefined}
+                onChange={(event) => onCheckedChange(event.target.checked)}
+              />
+            )}
+          />
+        }
+        header={
+          <TableHeader>
+            <TableRow aria-rowindex={1}>
+              <TableHead>Name</TableHead>
+            </TableRow>
+          </TableHeader>
+        }
+        renderItem={(item, props) => (
+          <TableRow {...props} value={item}>
+            <TableCell>{item}</TableCell>
+          </TableRow>
+        )}
+      />,
+    );
+    const all = screen.getByRole('checkbox', { name: 'Select all rows' });
+    await user.click(all);
+    expect(onSelectedKeysChange).toHaveBeenLastCalledWith(items);
+    expect(all).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Select Item 2' }));
+    expect(onSelectedKeysChange.mock.lastCall![0]).toHaveLength(999);
+    expect(all).toHaveAttribute('data-indeterminate');
   });
 
   it('passes ref, className and attributes on to the box', () => {

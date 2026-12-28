@@ -157,9 +157,14 @@ test('the header of a table stays while its rows scroll', async ({ page }) => {
   await page.keyboard.press('PageUp');
   const focused = (await page.locator(':focus').boundingBox())!;
   expect(focused.y).toBeGreaterThanOrEqual(before.y + before.height - 1);
-  await page.getByRole('checkbox', { name: 'Select all issues' }).click();
+  const all = page.getByRole('checkbox', { name: 'Select all issues' });
+  await all.click();
   await expect(page.locator(':focus')).toHaveCount(1);
   await expect(page.getByRole('checkbox', { name: 'Select WEB-1999' })).toBeChecked();
+  // Rows that were not drawn when it was pressed are selected too.
+  await page.locator(viewport).evaluate((element) => (element.scrollTop = 60_000));
+  await page.getByRole('checkbox', { name: 'Select WEB-860' }).click();
+  await expect(all).toHaveAttribute('aria-checked', 'mixed');
 });
 
 test('a group can be scrolled to, and its heading takes no focus', async ({ page }) => {
