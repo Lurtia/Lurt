@@ -4,6 +4,7 @@ import { createRef, StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Modal, ModalContent, ModalTrigger } from '../../overlays/modal';
 import { Card, CardActions, CardDescription, CardTitle } from './card';
 import * as stories from './card.stories';
 import { cardVariants } from './card-variants';
@@ -256,6 +257,23 @@ describe('Card', () => {
     const card = screen.getByRole('button');
     expect(card.querySelector('h3, p')).not.toBeInTheDocument();
     expect(card).toHaveClass('w-full');
+  });
+
+  it('opens a dialog as its trigger, still a button card', async () => {
+    render(
+      <Modal>
+        <ModalTrigger render={<Card interactive />}>
+          <CardTitle>Storage</CardTitle>
+        </ModalTrigger>
+        <ModalContent title="Details">6.2 GB used.</ModalContent>
+      </Modal>,
+    );
+    const card = screen.getByRole('button', { name: 'Storage' });
+    expect(card).toHaveAttribute('type', 'button');
+    expect(card).toHaveClass('w-full');
+    expect(card.querySelector('h3')).not.toBeInTheDocument();
+    await userEvent.click(card);
+    expect(await screen.findByRole('dialog', { name: 'Details' })).toBeInTheDocument();
   });
 
   it('gives a plain card inside a plain card its own heading', () => {
