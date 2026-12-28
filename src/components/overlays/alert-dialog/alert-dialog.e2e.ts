@@ -262,11 +262,58 @@ for (const name of ['icon', 'words', 'description', 'note', 'tone', 'pending']) 
         action: toggle,
       }),
       {
-        ignore: [
-          'missing',
-          ...(name === 'words' ? (['backward', 'overshoot'] as const) : []),
-        ],
+        ignore: ['missing', ...(name === 'words' ? (['backward', 'overshoot'] as const) : [])],
       },
+    );
+  });
+}
+
+for (const press of ['Enter', 'click']) {
+  test(`submits a form and closes by what it answers, by ${press}`, async ({ page }) => {
+    await ask(page, 'password-to-confirm', 'Close account');
+    const password = dialog(page).getByLabel('Password');
+    const confirm = dialog(page).getByRole('button', { name: 'Close account' });
+    const submit = () => (press === 'Enter' ? password.press('Enter') : confirm.click());
+    const error = dialog(page).getByText('Wrong password.', { exact: true });
+    const all = { ...inside, field: `${popup} input` };
+
+    // Empty: the form refuses, and nothing pends.
+    await submit();
+    await expect(password).toBeFocused();
+    await expect(dialog(page).locator('[data-field-error]')).not.toBeEmpty();
+    await expect(confirm).not.toHaveAttribute('aria-busy', 'true');
+    await password.fill('guess');
+    await settle(page);
+
+    // Refused by the server, which also empties the field.
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: all,
+        action: async () => {
+          await submit();
+          await expect(confirm).toHaveAttribute('aria-busy', 'true');
+          await error.waitFor();
+        },
+        slowDown: 1,
+      }),
+      // The spinner comes and goes within one recording.
+      { allowReturn: true },
+    );
+    await expect(password).toHaveValue('');
+    await expect(password).toBeFocused();
+    await expect(dialog(page)).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await password.fill('atlas');
+    await settle(page);
+    await submit();
+    await expect(confirm).toHaveAttribute('aria-busy', 'true');
+    await expectSmooth(
+      await recordMotion(page, {
+        targets,
+        action: () => dialog(page).waitFor({ state: 'hidden' }),
+        slowDown: 1,
+      }),
     );
   });
 }
