@@ -31,6 +31,12 @@ export interface CrossFadeProps {
    * @default true
    */
   clip?: boolean;
+  /**
+   * Eases the box from one size to the other. Turn it off where something around
+   * it eases its own size.
+   * @default true
+   */
+  resize?: boolean;
   className?: string;
 }
 
@@ -52,6 +58,7 @@ export function CrossFade({
   children,
   inline = false,
   clip = true,
+  resize: eases = true,
   className,
 }: CrossFadeProps) {
   // Every content that has not finished fading out, the newest last. None
@@ -94,7 +101,7 @@ export function CrossFade({
         if (layer) layer.style.width = '';
       }
       // Nothing to ease from where it was not rendered, as in a hidden panel.
-      if (rendered && typeof element.animate === 'function' && !prefersReducedMotion()) {
+      if (eases && rendered && typeof element.animate === 'function' && !prefersReducedMotion()) {
         // Measure the new size, not one still on its way from the last change.
         for (const animation of running.current) animation.cancel();
         const next = sizeOf(element);
