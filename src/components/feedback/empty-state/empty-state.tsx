@@ -135,7 +135,11 @@ const contentKey = (node: ReactNode) =>
 /**
  * What to show when there is nothing yet. It fades in by itself, cross-fades
  * when `type` (or `swapKey`) changes, and opens or closes the room for a part
- * that is added or removed. To fade all of it out, wrap it in `Presence`.
+ * that is added or removed.
+ *
+ * To fade all of it out, wrap it in `Presence`: it then opens and closes its own
+ * room as it comes and goes. In a gapped column, set `--collapse-gap` to the gap
+ * (`[--collapse-gap:12px]`) on its parent, so the gap closes with it.
  *
  * When focus is on something that is replaced, the empty state takes it, so the
  * next Tab reaches the new action.
@@ -184,75 +188,78 @@ export function EmptyState({
         className,
       )}
     >
-      <Crossfade as="div" resize swapKey={swapKey}>
-        <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
-          <Presence present={has(glyph)}>
-            <div className={part}>
-              <div className={cn('flex justify-center', inside)}>
-                <span
-                  aria-hidden
-                  className={cn(
-                    'grid shrink-0 place-items-center rounded-full motion-state',
-                    tones[tone],
-                    style.circle,
-                  )}
-                  style={
-                    iconColor
-                      ? {
-                          color: iconColor,
-                          backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
-                        }
-                      : undefined
-                  }
-                >
-                  <Crossfade swapKey={elementKey(glyph)} className="*:grid *:place-items-center">
-                    {glyph}
+      {/* The room that opens and closes under `Presence`. */}
+      <div className="motion-empty-state-room">
+        <Crossfade as="div" resize swapKey={swapKey}>
+          <div className={cn('flex flex-col items-center wrap-anywhere', style.stack)}>
+            <Presence present={has(glyph)}>
+              <div className={part}>
+                <div className={cn('flex justify-center', inside)}>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'grid shrink-0 place-items-center rounded-full motion-state',
+                      tones[tone],
+                      style.circle,
+                    )}
+                    style={
+                      iconColor
+                        ? {
+                            color: iconColor,
+                            backgroundColor: `color-mix(in oklab, ${iconColor} 14%, transparent)`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <Crossfade swapKey={elementKey(glyph)} className="*:grid *:place-items-center">
+                      {glyph}
+                    </Crossfade>
+                  </span>
+                </div>
+              </div>
+            </Presence>
+            <Presence present={has(title)}>
+              <div className={part}>
+                <div className={inside}>
+                  <Heading className={cn('text-text', style.title)}>
+                    <Crossfade resize swapKey={textKey(title)}>
+                      {title}
+                    </Crossfade>
+                  </Heading>
+                </div>
+              </div>
+            </Presence>
+            <Presence present={has(description)}>
+              <div className={part}>
+                <div className={cn('text-text-muted', inside, style.description)}>
+                  <Crossfade as="div" resize swapKey={textKey(description)}>
+                    {description}
                   </Crossfade>
-                </span>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(title)}>
-            <div className={part}>
-              <div className={inside}>
-                <Heading className={cn('text-text', style.title)}>
-                  <Crossfade resize swapKey={textKey(title)}>
-                    {title}
+            </Presence>
+            <Presence present={has(children)}>
+              <div className={part}>
+                <div className={inside}>
+                  <Crossfade as="div" resize swapKey={contentKey(children)}>
+                    {children}
                   </Crossfade>
-                </Heading>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(description)}>
-            <div className={part}>
-              <div className={cn('text-text-muted', inside, style.description)}>
-                <Crossfade as="div" resize swapKey={textKey(description)}>
-                  {description}
-                </Crossfade>
+            </Presence>
+            <Presence present={has(action)}>
+              <div className={part}>
+                {/* The padding sits one level in, or the room could not close over it. */}
+                <div className={inside}>
+                  <Crossfade as="div" resize swapKey={elementKey(action)}>
+                    <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
+                  </Crossfade>
+                </div>
               </div>
-            </div>
-          </Presence>
-          <Presence present={has(children)}>
-            <div className={part}>
-              <div className={inside}>
-                <Crossfade as="div" resize swapKey={contentKey(children)}>
-                  {children}
-                </Crossfade>
-              </div>
-            </div>
-          </Presence>
-          <Presence present={has(action)}>
-            <div className={part}>
-              {/* The padding sits one level in, or the room could not close over it. */}
-              <div className={inside}>
-                <Crossfade as="div" resize swapKey={elementKey(action)}>
-                  <div className="flex flex-wrap justify-center gap-2 pt-1">{action}</div>
-                </Crossfade>
-              </div>
-            </div>
-          </Presence>
-        </div>
-      </Crossfade>
+            </Presence>
+          </div>
+        </Crossfade>
+      </div>
     </div>
   );
 }

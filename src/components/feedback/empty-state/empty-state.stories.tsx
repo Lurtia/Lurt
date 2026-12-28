@@ -302,12 +302,12 @@ export const PartsChanging: Story = {
   },
 };
 
-/** Fades in by itself, and out when wrapped in `Presence`. */
+/** Fades in by itself. Wrapped in `Presence`, its room opens and closes with it. */
 export const Appearing: Story = {
   render: function Render() {
     const [shown, setShown] = useState(true);
     return (
-      <div className="flex w-full max-w-90 flex-col items-center gap-3">
+      <div className="flex w-full max-w-90 flex-col items-center gap-3 [--collapse-gap:12px]">
         <Button variant="secondary" onClick={() => setShown((value) => !value)}>
           {shown ? 'Add a project' : 'Remove the project'}
         </Button>
@@ -321,6 +321,7 @@ export const Appearing: Story = {
             }
           />
         </Presence>
+        <p className="text-body-md text-text-muted">What follows.</p>
       </div>
     );
   },
