@@ -585,7 +585,7 @@ export function SortableItem({
         onKeyDown={(event) => list.onHandleKeyDown(value, event)}
         onBlur={() => list.onHandleBlur(value)}
         className={cn(
-          'grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-full text-text-muted outline-hidden select-none motion-state',
+          'relative grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-full text-text-muted outline-hidden select-none motion-state touch-target',
           'hover:bg-row-hover hover:text-text focus-visible:shadow-focus-accent active:cursor-grabbing',
           'disabled:cursor-default disabled:bg-transparent disabled:text-disabled-text forced-colors:disabled:text-[GrayText]',
         )}

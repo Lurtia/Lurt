@@ -224,11 +224,12 @@ export function ResizeHandle({
         // outline-hidden, which would draw it at rest too.
         'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]',
         // 24px to aim at, half of it over each side of the edge.
-        horizontal ? 'inset-y-0 w-6' : 'inset-x-0 h-6',
-        side === 'start' && '-start-3',
-        side === 'end' && '-end-3',
-        side === 'top' && '-top-3',
-        side === 'bottom' && '-bottom-3',
+        // 44px for a finger.
+        horizontal ? 'inset-y-0 w-6 pointer-coarse:w-11' : 'inset-x-0 h-6 pointer-coarse:h-11',
+        side === 'start' && '-start-3 pointer-coarse:-start-5.5',
+        side === 'end' && '-end-3 pointer-coarse:-end-5.5',
+        side === 'top' && '-top-3 pointer-coarse:-top-5.5',
+        side === 'bottom' && '-bottom-3 pointer-coarse:-bottom-5.5',
         !disabled && (horizontal ? 'cursor-col-resize' : 'cursor-row-resize'),
         className,
       )}
