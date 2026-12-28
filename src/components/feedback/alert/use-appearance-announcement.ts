@@ -1,10 +1,16 @@
+'use client';
+
 import { useEffect, useRef, type RefObject } from 'react';
 
 // A status that arrives with its text already in it is not announced, so it is
 // said again from an empty region outside the alert, which gets the text a
 // moment later. It goes in the closest dialog, because a modal hides the rest of
 // the page. Not a `role="status"`: the alert itself is the status.
-function announce(parts: Element[], from: Element) {
+function announce(parts: Element[], from: HTMLElement) {
+  // A status that is hidden says nothing, so nor does its stand-in: an alert in
+  // a closed panel, a copy that the layout does not show, or behind a modal.
+  if (from.closest('[inert], [aria-hidden="true"]')) return;
+  if (from.checkVisibility?.({ visibilityProperty: true }) === false) return;
   const text = parts
     .map((part) => {
       const copy = part.cloneNode(true) as Element;
@@ -21,7 +27,8 @@ function announce(parts: Element[], from: Element) {
   region.setAttribute('data-alert-announcement', '');
   region.className = 'sr-only';
   const dialog = from.parentElement?.closest('dialog, [role="dialog"], [role="alertdialog"]');
-  (dialog ?? from.ownerDocument.body).append(region);
+  // First, so that a last child of the dialog stays the last.
+  (dialog ?? from.ownerDocument.body).prepend(region);
   setTimeout(() => (region.textContent = text), 100);
   setTimeout(() => region.remove(), 5000);
 }

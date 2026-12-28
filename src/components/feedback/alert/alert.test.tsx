@@ -99,6 +99,22 @@ describe('Alert', () => {
       expect(said()).toEqual(['Saved']);
     });
 
+    it('not one that is out of sight of a screen reader', () => {
+      vi.useFakeTimers();
+      render(
+        <>
+          <div inert>
+            <Alert title="Inert" />
+          </div>
+          <div aria-hidden>
+            <Alert title="Hidden" />
+          </div>
+        </>,
+      );
+      act(() => vi.advanceTimersByTime(200));
+      expect(said()).toEqual([]);
+    });
+
     it('not one that is there from the start, nor an urgent one', () => {
       vi.useFakeTimers();
       render(
