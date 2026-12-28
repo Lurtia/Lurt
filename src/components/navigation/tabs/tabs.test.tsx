@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, createRef, useState } from 'react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import * as stories from './tabs.stories';
@@ -252,6 +252,120 @@ describe('Tabs, definition of done', () => {
     } finally {
       delete (Element.prototype as Partial<Element>).animate;
     }
+  });
+
+  describe('motion after mounting', () => {
+    const animate = vi.fn(() => ({
+      playState: 'finished',
+      finished: new Promise<void>(() => {}),
+      cancel() {},
+    }));
+    const painted = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+    beforeEach(() => {
+      Element.prototype.animate = animate as unknown as Element['animate'];
+      // jsdom has no layout: every paragraph is 20px of height.
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return 20 * this.querySelectorAll('[role="tabpanel"]:not([inert]) p, :scope > p').length;
+      });
+    });
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).animate;
+      animate.mockClear();
+      vi.restoreAllMocks();
+    });
+
+    const Report = ({ rows, card = false }: { rows: number; card?: boolean }) => {
+      const panels = ['a', 'b'].map((name) => (
+        <TabsPanel key={name} value={name}>
+          {Array.from({ length: name === 'a' ? rows : 1 }, (_, index) => (
+            <p key={index}>Row</p>
+          ))}
+        </TabsPanel>
+      ));
+      return (
+        <Tabs defaultValue="a">
+          <TabsList aria-label="Report">
+            <Tab value="a">A</Tab>
+            <Tab value="b">B</Tab>
+          </TabsList>
+          {card ? <div>{panels}</div> : panels}
+        </Tabs>
+      );
+    };
+    const heights = (from: string, to: string) => [
+      { height: from, overflow: 'clip' },
+      { height: to, overflow: 'clip' },
+    ];
+
+    it('eases the height when what a panel holds changes', async () => {
+      const { rerender } = render(<Report rows={1} />);
+      await painted();
+      rerender(<Report rows={3} />);
+      await waitFor(() =>
+        expect(animate).toHaveBeenCalledWith(heights('20px', '60px'), expect.anything()),
+      );
+    });
+
+    it('eases a panel in a wrapper itself, and lays the closing one over it', async () => {
+      render(<Report rows={3} card />);
+      const closing = screen.getByRole('tabpanel');
+      await painted();
+      await userEvent.click(tab('B'));
+      await waitFor(() =>
+        expect(animate).toHaveBeenCalledWith(heights('60px', '20px'), expect.anything()),
+      );
+      expect(animate.mock.instances[0]).toBe(screen.getByRole('tabpanel'));
+      expect(closing.style.gridArea).toBe('auto');
+      expect(closing.style.top).toBe('0px');
+    });
+
+    const Files = ({ names, value }: { names: string[]; value: string }) => (
+      <Tabs value={value}>
+        <TabsList aria-label="Files">
+          {names.map((name) => (
+            <Tab key={name} value={name}>
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
+      </Tabs>
+    );
+
+    it('slides reordered tabs', async () => {
+      // One is before two, wherever they are in the list.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const index = Array.from(this.parentElement?.querySelectorAll('[role="tab"]') ?? []);
+        return new DOMRect(100 * index.indexOf(this), 0, 100, 36);
+      });
+      const { rerender } = render(<Files names={['One', 'Two']} value="One" />);
+      await painted();
+      rerender(<Files names={['Two', 'One']} value="One" />);
+      await waitFor(() =>
+        expect(animate).toHaveBeenCalledWith(
+          [{ translate: '-100px' }, { translate: '0px' }],
+          expect.anything(),
+        ),
+      );
+    });
+
+    it('fades the indicator out when nothing is selected, and in again', async () => {
+      // Base UI shows the indicator only for a tab that has a size.
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(36);
+      const { container, rerender } = render(<Files names={['One']} value="One" />);
+      await painted();
+      const fade = (from: number, to: number) => [{ opacity: from }, { opacity: to }];
+      rerender(<Files names={['One']} value="" />);
+      await waitFor(() => expect(animate).toHaveBeenCalledWith(fade(1, 0), expect.anything()));
+      expect(container.querySelector('[data-leaving]')).toHaveAttribute('aria-hidden', 'true');
+      rerender(<Files names={['One']} value="One" />);
+      await waitFor(() => expect(animate).toHaveBeenCalledWith(fade(0, 1), expect.anything()));
+    });
   });
 
   it('keeps focus that was in a panel when the value changes', async () => {

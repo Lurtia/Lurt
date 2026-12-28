@@ -131,6 +131,143 @@ test.describe('motion', () => {
     }
   }
 
+  for (const id of ['plain', 'in-card']) {
+    test(`eases the height when the content changes: ${id}`, async ({ page }) => {
+      await openStory(page, story('changing-content'));
+      const scope = page.getByTestId(id);
+      const root = `[data-testid=${id}] [data-tabs]`;
+      for (const name of ['More rows', 'Fewer rows']) {
+        const recording = await recordMotion(page, {
+          targets: { root, below: `[data-testid=${id}] > p` },
+          action: () => scope.getByRole('button', { name }).click(),
+        });
+        await expectSmooth(recording);
+        expect(recording.frames.filter((frame) => frame.animating).length).toBeGreaterThan(10);
+      }
+    });
+  }
+
+  test('keeps a panel in a card where it was while it closes', async ({ page }) => {
+    await openStory(page, story('changing-content'));
+    const scope = page.getByTestId('in-card');
+    await scope.getByRole('button', { name: 'More rows' }).click();
+    await settle(page);
+    const id = await scope.getByRole('tab', { name: 'Rows' }).getAttribute('id');
+    const targets = {
+      root: '[data-testid=in-card] [data-tabs]',
+      card: '[data-testid=in-card] [role=tablist] + div',
+      rows: `[role=tabpanel][aria-labelledby="${id}"]`,
+    };
+    const before = (await scope.getByRole('tabpanel').boundingBox())!;
+    const recording = await recordMotion(page, {
+      targets,
+      action: () => scope.getByRole('tab', { name: 'About' }).click(),
+    });
+    await expectSmooth(recording, { ignore: ['missing'] });
+    for (const frame of recording.frames) {
+      const rows = frame.targets.rows;
+      if (!rows) continue;
+      expect(rows.x).toBeCloseTo(before.x, 0);
+      expect(rows.y).toBeCloseTo(before.y, 0);
+      expect(rows.width).toBeCloseTo(before.width, 0);
+    }
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { root: targets.root, card: targets.card },
+        action: () => scope.getByRole('tab', { name: 'Rows' }).click(),
+      }),
+    );
+  });
+
+  test('turns back halfway with a panel in a card', async ({ page }) => {
+    await openStory(page, story('changing-content'));
+    const scope = page.getByTestId('in-card');
+    await scope.getByRole('button', { name: 'More rows' }).click();
+    await settle(page);
+    const [rows, about] = ['Rows', 'About'].map((name) => scope.getByRole('tab', { name }));
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: {
+          card: '[data-testid=in-card] [role=tablist] + div',
+          below: '[data-testid=in-card] > p',
+        },
+        action: async () => {
+          await about!.click();
+          await page.waitForTimeout(350);
+          await rows!.click();
+        },
+      }),
+      // Turning back is the point.
+      { allowReturn: true, ignore: ['backward', 'jitter'] },
+    );
+    await expect(scope.getByRole('tabpanel')).toHaveCount(1);
+  });
+
+  test('lets nested tabs ease their own height once', async ({ page }) => {
+    await openStory(page, story('nested'));
+    for (const name of ['Second', 'First']) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { outer: '[data-tabs]', inner: '[data-tabs] [data-tabs]' },
+          action: () => tab(page, name).click(),
+        }),
+      );
+    }
+  });
+
+  test('changes the height at once under reduced motion', async ({ page }) => {
+    await openStory(page, story('changing-content'), { reducedMotion: true });
+    for (const id of ['plain', 'in-card']) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { root: `[data-testid=${id}] [data-tabs]` },
+          action: () => page.getByTestId(id).getByRole('button', { name: 'More rows' }).click(),
+        }),
+        { reducedMotion: true },
+      );
+    }
+  });
+
+  for (const variant of ['underline', 'pill'] as const) {
+    test(`slides reordered tabs with their indicator: ${variant}`, async ({ page }) => {
+      await openStory(page, story('arranged'), { args: { variant } });
+      const targets = {
+        indicator: '[data-indicator]',
+        first: '[role=tab]:nth-of-type(1)',
+      };
+      const one = tab(page, 'One');
+      const from = (await one.boundingBox())!.x;
+      const recording = await recordMotion(page, {
+        targets: { indicator: targets.indicator },
+        action: () => page.getByRole('button', { name: 'Reverse the order' }).click(),
+      });
+      await expectSmooth(recording);
+      expect((await one.boundingBox())!.x).toBeGreaterThan(from);
+      const line = (await page.locator(targets.indicator).boundingBox())!;
+      const to = (await one.boundingBox())!;
+      expect(line.x + line.width / 2).toBeCloseTo(to.x + to.width / 2, 0);
+    });
+  }
+
+  test('fades the indicator when the selection is cleared, and back', async ({ page }) => {
+    await openStory(page, story('arranged'));
+    // The indicator, or the picture of it that stays behind.
+    const shown = { shown: '[role=tablist] > span:not([hidden])' };
+    for (const name of ['Clear the selection', 'Select two']) {
+      const recording = await recordMotion(page, {
+        targets: shown,
+        action: () => page.getByRole('button', { name }).click(),
+      });
+      await expectSmooth(recording, { ignore: ['missing'] });
+      const between = recording.frames.filter((frame) => {
+        const opacity = frame.targets.shown?.opacity;
+        return opacity !== undefined && opacity > 0.1 && opacity < 0.9;
+      });
+      expect(between.length).toBeGreaterThan(2);
+    }
+    await expect(page.locator('[data-leaving]')).toHaveCount(0);
+  });
+
   test('keeps the list and the panels in place while the height eases', async ({ page }) => {
     await openStory(page, story('panel-heights'));
     const top = () => page.getByRole('tablist').evaluate((list: HTMLElement) => list.offsetHeight);
@@ -284,6 +421,17 @@ test.describe('layout', () => {
     await expect(tab(page, 'Overview')).toBeInViewport({ ratio: 1 });
     await activate(tab(page, 'Security'));
     await expect(tab(page, 'Security')).toBeInViewport({ ratio: 1 });
+  });
+
+  test('shows the start of a label wider than the list', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, story('long-content'), { dir });
+      const list = (await page.getByRole('tablist', { name: 'Long content' }).boundingBox())!;
+      const long = (await page.getByRole('tab', { name: /far too long/ }).boundingBox())!;
+      expect(long.width).toBeGreaterThan(list.width);
+      if (dir === 'ltr') expect(long.x).toBeCloseTo(list.x + 4, 0);
+      else expect(long.x + long.width).toBeCloseTo(list.x + list.width - 4, 0);
+    }
   });
 
   test('marks the selected tab before the indicator is measured', async ({ page }) => {
