@@ -153,7 +153,7 @@ export function Tab({ className, children, ...props }: TabProps) {
     <BaseTabs.Tab
       {...props}
       className={cn(
-        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none',
+        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none touch-target',
         'text-label-md text-text-muted motion-indicated',
         focus,
         'not-data-disabled:not-data-active:hover:text-text',

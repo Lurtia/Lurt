@@ -141,7 +141,7 @@ export const NavigationMenuItem = BaseNavigationMenu.Item;
 
 // What a trigger and a top level link share (78-navigation-menu).
 const pill = [
-  'group/pill inline-flex min-h-9 max-w-full cursor-pointer select-none items-center gap-1 rounded-[18px]',
+  'group/pill relative inline-flex min-h-9 max-w-full cursor-pointer select-none items-center gap-1 rounded-[18px] touch-target',
   'py-1.5 ps-3.5 pe-2.5 text-start text-label-md text-text-muted wrap-anywhere outline-hidden',
   'motion-state hover:bg-surface-hover hover:text-text',
   'focus-visible:text-text focus-visible:shadow-focus-accent',

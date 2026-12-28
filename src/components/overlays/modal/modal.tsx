@@ -185,7 +185,7 @@ export function ModalContent({
           aria-label={closeLabel}
           className={cn(
             // 18px to the eye, 32px to the pointer.
-            'relative grid size-4.5 shrink-0 cursor-pointer place-items-center rounded-full',
+            'relative grid size-4.5 shrink-0 cursor-pointer place-items-center rounded-full touch-target',
             'text-text-muted outline-hidden motion-state after:absolute after:-inset-[7px]',
             'hover:text-text focus-visible:shadow-focus-accent',
           )}

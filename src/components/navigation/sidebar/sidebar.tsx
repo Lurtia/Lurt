@@ -232,7 +232,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
         className: render
           ? className
           : cn(
-              'grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden',
+              'relative grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden touch-target',
               'motion-state hover:bg-surface-hover hover:text-text focus-visible:shadow-focus-accent',
               className,
             ),

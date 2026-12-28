@@ -16,7 +16,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 
 ### Visual
 - [ ] **Contrast**, both themes: text 4.5:1, large text 3:1, and 3:1 for focus rings, borders and icons that carry meaning. Disabled controls are exempt; if axe flags their text, mark it disabled or exclude it with a comment.
-- [ ] **Target size** at least 24×24 CSS px (`expectTargetSize`), or spaced so a 24px circle on it touches no other target.
+- [ ] **Target size** at least 24×24 CSS px (`expectTargetSize`), or spaced so a 24px circle on it touches no other target. On a touch screen it is 44×44 (`src/styles/touch.e2e.ts`).
 - [ ] **Forced colours.** Boundaries, the focus ring, selected and checked states and icons stay visible. Shadows and background colours are dropped there, so a state shown only by them needs a `forced-colors:` style.
 - [ ] **RTL.** Logical properties (`ms-`, `pe-`, `start-`, `text-start`), mirrored directional icons, arrows and slide directions, and reversed arrow keys.
 - [ ] **200% zoom and 320px width.** Nothing is cut off or overlaps, and the page does not scroll sideways (tables may scroll inside their own box).

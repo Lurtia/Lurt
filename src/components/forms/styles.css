@@ -558,6 +558,20 @@
     border-end-start-radius: var(--button-group-outer);
   }
 
+  /* On a touch screen, buttons side by side would take taps off each other: a
+     group widens their hit areas only across itself. */
+  @media (pointer: coarse) {
+    &[data-layout='horizontal'] > *::after {
+      left: 0 !important;
+      right: 0 !important;
+    }
+
+    &[data-layout='vertical'] > *::after {
+      top: 0 !important;
+      bottom: 0 !important;
+    }
+  }
+
   /* The focus ring is drawn over the neighbours, not under the later one. */
   > :focus-visible {
     z-index: 1;

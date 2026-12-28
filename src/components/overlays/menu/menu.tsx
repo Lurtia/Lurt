@@ -23,7 +23,7 @@ import { sheetBackdrop, useSheetOnPhones } from '../sheet/sheet-on-phones';
 export type MenuItemVariant = 'default' | 'danger';
 
 const itemBase = [
-  'group/item flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-[20px]',
+  'group/item relative flex h-10 shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-[20px] touch-target',
   'px-3.5 text-body-md outline-none motion-state',
   'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
   // Forced colours drop the background that marks the highlighted item.

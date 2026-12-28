@@ -142,6 +142,8 @@ export function Choice({
         // Relative, or the control's hidden input, which is absolute, escapes a
         // scrolling box around the row and makes the whole page scroll.
         'group/choice relative inline-flex cursor-pointer select-none items-center gap-2.5',
+        // The whole row is the target, so a finger gets a row of its own.
+        Root === 'span' && !hasText ? undefined : 'pointer-coarse:min-h-11',
         'has-data-disabled:cursor-not-allowed',
         className,
       )}

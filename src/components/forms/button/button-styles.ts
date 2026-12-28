@@ -3,7 +3,7 @@
 // A loading button is also data-disabled, so hover and press are off for it, and
 // the disabled colours need `not-data-loading`.
 export const buttonBase = [
-  'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center',
+  'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center touch-target',
   'outline-hidden motion-state',
   'data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed',
   // Forced colours drop backgrounds and shadows. The outline that outline-hidden

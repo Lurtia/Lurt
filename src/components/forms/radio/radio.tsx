@@ -13,7 +13,8 @@ import { InField } from '../field/in-field';
 export type RadioSize = 'sm' | 'md';
 
 const circle = [
-  'grid shrink-0 place-items-center rounded-full border-[1.5px] outline-hidden motion-state',
+  'relative grid shrink-0 place-items-center rounded-full border-[1.5px] outline-hidden motion-state',
+  'touch-target',
   'focus-visible:shadow-focus-accent',
   'data-unchecked:not-data-disabled:border-line-input data-unchecked:not-data-disabled:bg-surface',
   'data-unchecked:not-data-disabled:group-hover/choice:bg-surface-hover',

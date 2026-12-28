@@ -141,8 +141,8 @@ function requiredMessage() {
 // One line: the padding of Figma less the border, and 4px between. Once the tags
 // wrap: 10px all round, 6px between and the radius stops being half the height.
 const controlSizes: Record<FieldSize, string> = {
-  sm: 'min-h-8 rounded-[16px] px-[3px] py-[3px] text-body-sm',
-  md: 'min-h-10 rounded-[20px] px-[5px] py-[5px] text-body-md',
+  sm: 'min-h-8 rounded-[16px] px-[3px] py-[3px] text-body-sm pointer-coarse:min-h-11',
+  md: 'min-h-10 rounded-[20px] px-[5px] py-[5px] text-body-md pointer-coarse:min-h-11',
   lg: 'min-h-12 rounded-[24px] px-[7px] py-[7px] text-body-lg',
 };
 

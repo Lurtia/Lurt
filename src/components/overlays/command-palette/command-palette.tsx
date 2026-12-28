@@ -564,7 +564,7 @@ export function CommandPalette({
               <BaseDialog.Close
                 aria-label={`${closeLabel}, ${escapeKey}`}
                 className={cn(
-                  'inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-key px-2.5',
+                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-key px-2.5 touch-target',
                   'text-label-xs text-text-muted outline-hidden motion-state',
                   'hover:text-text focus-visible:shadow-focus-accent',
                   'forced-colors:border forced-colors:border-[CanvasText]',
