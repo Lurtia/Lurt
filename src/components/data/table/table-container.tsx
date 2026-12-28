@@ -1,9 +1,19 @@
 'use client';
 
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
+import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
+import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { CrossFade } from '../internal/cross-fade';
+import { contentKey } from './content-key';
 
 /** The card around a tiled table and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: ComponentProps<'div'>) {
@@ -61,29 +71,72 @@ export interface TableFooterProps extends ComponentProps<'div'> {
 }
 
 /** Holds a summary and, as children, the pagination. */
-export function TableFooter({ summary, className, children, ...props }: TableFooterProps) {
+/** Slides what follows the summary from where it was before the summary took its place. */
+function useMakingRoom(made: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const before = useRef<Map<HTMLElement, { x: number; y: number }>>(null);
+  const was = useRef(made);
+  const others = () =>
+    Array.from(ref.current?.children ?? [], (child) => child as HTMLElement).filter(
+      (child) => child.getAttribute('role') !== 'status',
+    );
+  // Read at the last moment, while the footer is still laid out without it.
+  const measure = () => {
+    if (was.current) return;
+    before.current = new Map(
+      others().map((child) => [child, { x: child.offsetLeft, y: child.offsetTop }]),
+    );
+  };
+
+  useLayoutEffect(() => {
+    if (!made || was.current) return;
+    was.current = true;
+    if (prefersReducedMotion()) return;
+    for (const child of others()) {
+      const from = before.current?.get(child);
+      if (!from || typeof child.animate !== 'function') continue;
+      const x = from.x - child.offsetLeft;
+      const y = from.y - child.offsetTop;
+      if (!x && !y) continue;
+      child.animate(
+        [{ translate: `${x}px ${y}px` }, { translate: '0 0' }],
+        motionTiming(child, 'base', 'standard'),
+      );
+    }
+  });
+
+  return { ref, measure };
+}
+
+export function TableFooter({ summary, className, children, ref, ...props }: TableFooterProps) {
   // Once there has been a summary its place stays, or the rest would jump.
   const given = summary !== undefined && summary !== null && summary !== false;
   const [kept, setKept] = useState(given);
   if (given && !kept) setKept(true);
-  const text = typeof summary === 'string' || typeof summary === 'number' ? String(summary) : null;
+  const room = useMakingRoom(kept);
+  useImperativeHandle(ref, () => room.ref.current as HTMLDivElement, [room.ref]);
 
   return (
     <div
       {...props}
+      ref={room.ref}
       className={cn('relative flex flex-wrap items-center justify-center gap-1 pt-3', className)}
     >
+      <BeforeUpdate take={room.measure} />
       {/* There before it has anything to say, or it is not announced. */}
       <div
         role="status"
         className={cn(
           'ps-4 text-body-sm wrap-anywhere text-text-muted',
           // Out of the way until then, at full width: its text never grows from nothing.
-          kept ? 'flex-1' : 'absolute inset-x-0',
+          // Clipped while it narrows to its place, so it never covers the rest.
+          kept
+            ? 'min-w-0 flex-1 [overflow-clip-margin:4px] [overflow:clip]'
+            : 'absolute inset-x-0',
         )}
       >
         {/* A new text fades in over the old one. */}
-        <CrossFade id={text ?? (given ? 'summary' : '')}>{summary}</CrossFade>
+        <CrossFade id={contentKey(summary)}>{summary}</CrossFade>
       </div>
       {children}
     </div>
