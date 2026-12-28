@@ -81,3 +81,46 @@
     }
   }
 }
+
+/* The cancel button of an alert dialog, with room before it for the spinner the
+   confirm button grows into: the row then wraps the same way while pending. */
+@utility alert-dialog-spinner-room {
+  padding-inline-start: --spacing(6);
+  transition-property: padding-inline-start;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-pending] {
+    padding-inline-start: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The mark beside the title of an alert dialog joining or leaving: its width,
+   and its height too, or the row would drop to the title's only once it is gone.
+   It closes to one line of the title, not to nothing, or the row would make all
+   of its way in the first moments of the easing. */
+@utility alert-dialog-mark {
+  overflow: hidden;
+  transition-property: opacity, width, height, margin;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      width: 0;
+      height: --spacing(6.5);
+      margin-inline-end: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
