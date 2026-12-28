@@ -59,7 +59,7 @@ export interface SliderProps<Picked extends Value = number>
 const fewSteps = 20;
 
 const thumb =
-  'group/thumb grid size-7 place-items-center rounded-full outline-none slider-position';
+  'group/thumb grid size-7 place-items-center rounded-full outline-none slider-position touch-target';
 
 // Over the focused thumb also while it is dragged, where the focus is not visible.
 const halo = [

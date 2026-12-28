@@ -55,6 +55,14 @@ const controls: [
     ['above', 'below', 'left'],
   ],
   ['switch', 'forms-switch--playground', {}, (page) => page.getByRole('switch'), vertical],
+  [
+    'slider thumb',
+    'forms-slider--playground',
+    {},
+    // The focus is on the input inside the thumb.
+    (page) => page.getByRole('slider').locator('..'),
+    all,
+  ],
   ['tab', 'navigation-tabs--playground', {}, (page) => page.getByRole('tab').first(), vertical],
   [
     'segment',
