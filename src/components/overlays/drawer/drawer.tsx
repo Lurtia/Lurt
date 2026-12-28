@@ -227,8 +227,10 @@ export function DrawerContent({
           {/* The negative margin keeps focus rings from being clipped. */}
           <BaseDrawer.Content
             ref={scrollTabStop}
+            data-drawer-body
             className={cn(
               '-m-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-sm p-1',
+              'data-resizing:overflow-hidden',
               // No outline-hidden at rest: forced colours would draw a box around it.
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               'forced-colors:focus-visible:outline-4 forced-colors:focus-visible:outline-solid',
