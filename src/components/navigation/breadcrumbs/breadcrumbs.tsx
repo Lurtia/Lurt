@@ -23,11 +23,11 @@ import { useTrailMotion } from './use-trail-motion';
 /** Whether a crumb starts the trail, and so has no separator before it. */
 const FirstCrumb = createContext(false);
 
-/** The label where it is text, which can be told apart from the next one. */
+/** The label where it is text or not there yet, else null. */
 function textOf(children: ReactNode) {
   const parts = Children.toArray(children);
   const isText = parts.every((part) => typeof part === 'string' || typeof part === 'number');
-  return isText ? parts.join('') : '';
+  return isText ? parts.join('') : null;
 }
 
 /**
@@ -117,6 +117,10 @@ export function Breadcrumb({
   const interactive = href !== undefined || tag === 'button' || Boolean(render);
   const first = useContext(FirstCrumb);
   const text = textOf(children);
+  // An empty label is kept for text to fade into, or out of. A crumb that is
+  // only ever an icon has none, which would add a gap after it.
+  const [labelled, setLabelled] = useState(Boolean(text));
+  if (!labelled && text) setLabelled(true);
 
   // Becoming the current page, or no longer being it, can swap the element (a
   // button for text, a router link for an `a`). The new one has no colours to
@@ -157,26 +161,28 @@ export function Breadcrumb({
         ),
         children: (
           <>
-            {icon ? (
-              <span
-                aria-hidden
-                className={cn(
-                  'grid size-4 shrink-0 place-items-center motion-state [&_svg]:size-4',
-                  current ? 'text-accent forced-colors:text-[HighlightText]' : 'text-text-muted',
-                  changed && (current ? 'starting:text-text-muted' : 'starting:text-accent'),
-                )}
-              >
-                {icon}
+            {/* Opens its own room, so that the label does not jump aside. */}
+            <Presence present={Boolean(icon)}>
+              <span aria-hidden className="shrink-0 motion-collapse-x [--collapse-gap:8px]">
+                <span
+                  className={cn(
+                    'grid size-4 place-items-center motion-state [&_svg]:size-4',
+                    current ? 'text-accent forced-colors:text-[HighlightText]' : 'text-text-muted',
+                    changed && (current ? 'starting:text-text-muted' : 'starting:text-accent'),
+                  )}
+                >
+                  {icon}
+                </span>
               </span>
-            ) : null}
-            {text ? (
+            </Presence>
+            {text === null ? (
+              children
+            ) : text || labelled || !icon ? (
               // At the start, where the pill holds it while it changes width.
-              <span data-crumb-label className="min-w-0 text-start">
+              <span data-crumb-label className={cn('min-w-0 text-start', !text && icon && '-ms-2')}>
                 <Crossfade swapKey={text}>{text}</Crossfade>
               </span>
-            ) : (
-              children
-            )}
+            ) : null}
           </>
         ),
       },
