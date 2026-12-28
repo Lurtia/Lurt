@@ -14,8 +14,8 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { CollapsePanel } from '../internal/collapse-panel';
 import { useListKey, useListMotion } from '../internal/list-motion';
-import { AccordionPanelElement } from './accordion-panel';
 import { focusNear } from './focus-near';
 
 /** Separate tiles, or rows with dividers on one card. */
@@ -95,6 +95,13 @@ export function Accordion<Value = unknown>({
       </BaseAccordion.Root>
     </AccordionContext.Provider>
   );
+}
+
+/** Focus goes from a closing answer to its title, or to the nearest one. */
+function focusTitle(panel: HTMLElement) {
+  const item = panel.parentElement;
+  const list = item?.parentElement;
+  if (item && list) focusNear(list, item);
 }
 
 const itemStyles: Record<AccordionVariant, string> = {
@@ -205,10 +212,12 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         className="text-text-muted motion-collapse data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]"
         // A disabled item's answer says so: its grey text is exempt from contrast.
         render={(panelProps, state) => (
-          <AccordionPanelElement
+          <CollapsePanel
             {...panelProps}
             aria-disabled={state.disabled || undefined}
             open={state.open}
+            heightVariable="--accordion-panel-height"
+            onClosingWithFocus={focusTitle}
           />
         )}
       >

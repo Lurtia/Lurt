@@ -1,8 +1,8 @@
 'use client';
 
-// The element of an open answer. Base UI animates it open and closed; this adds
-// what it leaves out: a closing answer cannot be used any more, and an open one
-// eases to the new height of its content.
+// The element of an open accordion answer or collapsible panel. Base UI animates
+// it open and closed; this adds what it leaves out: a closing panel cannot be
+// used any more, and an open one eases to the new height of its content.
 
 import {
   useCallback,
@@ -11,10 +11,6 @@ import {
   useRef,
   type ComponentProps,
 } from 'react';
-
-import { focusNear } from './focus-near';
-
-const HEIGHT = '--accordion-panel-height';
 
 /** Something inside is changing its own height, and the panel only has to follow. */
 const animatesItsHeight = (content: Element) =>
@@ -25,21 +21,24 @@ const animatesItsHeight = (content: Element) =>
       (effect as KeyframeEffect | null)?.getKeyframes().some((frame) => 'height' in frame),
   ) ?? false;
 
+/** The variable Base UI sets the panel's height with. */
+type HeightVariable = '--accordion-panel-height' | '--collapsible-panel-height';
+
 /** Lets the panel's own transition run from one content height to the next. */
-function ease(panel: HTMLElement, from: number, to: number) {
+function ease(panel: HTMLElement, property: HeightVariable, from: number, to: number) {
   const { style } = panel;
   // `auto` cannot be transitioned from. Halfway through opening, the running
   // transition turns towards the new height by itself.
-  if (style.getPropertyValue(HEIGHT) === 'auto') {
-    style.setProperty(HEIGHT, `${from}px`);
+  if (style.getPropertyValue(property) === 'auto') {
+    style.setProperty(property, `${from}px`);
     void panel.offsetHeight;
   }
   const target = `${to}px`;
-  style.setProperty(HEIGHT, target);
+  style.setProperty(property, target);
   Promise.all((panel.getAnimations?.() ?? []).map((animation) => animation.finished)).then(
     () => {
-      if (panel.hasAttribute('data-open') && style.getPropertyValue(HEIGHT) === target) {
-        style.setProperty(HEIGHT, 'auto');
+      if (panel.hasAttribute('data-open') && style.getPropertyValue(property) === target) {
+        style.setProperty(property, 'auto');
       }
     },
     // Turned around by a newer change, which takes over.
@@ -47,11 +46,18 @@ function ease(panel: HTMLElement, from: number, to: number) {
   );
 }
 
-export function AccordionPanelElement({
+export function CollapsePanel({
   open,
+  heightVariable,
+  onClosingWithFocus,
   ref,
   ...props
-}: ComponentProps<'div'> & { open: boolean }) {
+}: ComponentProps<'div'> & {
+  open: boolean;
+  heightVariable: HeightVariable;
+  /** The panel is closing around the focused element: move focus elsewhere. */
+  onClosingWithFocus: (panel: HTMLElement) => void;
+}) {
   const element = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => element.current as HTMLDivElement, []);
 
@@ -60,9 +66,7 @@ export function AccordionPanelElement({
     if (!panel) return;
     // Still there but on its way out: not to be tabbed into or clicked.
     const closing = !open && !panel.hidden;
-    const item = panel.parentElement;
-    const list = item?.parentElement;
-    if (closing && item && list && panel.contains(document.activeElement)) focusNear(list, item);
+    if (closing && panel.contains(document.activeElement)) onClosingWithFocus(panel);
     panel.toggleAttribute('inert', closing);
   });
 
@@ -79,8 +83,8 @@ export function AccordionPanelElement({
     // A new width reflows the text, as when the window is resized: follow it.
     if (!before || height === before.height || width !== before.width) return;
     if (!panel.hasAttribute('data-open') || animatesItsHeight(content)) return;
-    ease(panel, before.height, height);
-  }, []);
+    ease(panel, heightVariable, before.height, height);
+  }, [heightVariable]);
 
   // A change React renders is caught before anything has seen the new layout;
   // the observer catches the rest, such as an image loading.
