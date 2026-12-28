@@ -3,7 +3,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import {
-  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -212,9 +211,10 @@ function Rows({
   );
 
   const shown = (entry: Row) => !entry.gone && entry.option !== undefined && matches(entry.option);
-  const seen = new Map<string, number>();
 
-  return toRuns(rows).map((run) => {
+  // The options without a group are not wrapped: they are told apart by their
+  // own keys, so none mounts again when a group beside them comes or goes.
+  return toRuns(rows).flatMap((run) => {
     const { section, group } = run[0]!;
     const present = run.some(shown);
     const content = run.map((entry) => {
@@ -256,14 +256,11 @@ function Rows({
       );
     });
 
-    const repeat = seen.get(section) ?? 0;
-    seen.set(section, repeat + 1);
-    const key = `${section} ${repeat}`;
-    if (group === undefined) return <Fragment key={key}>{content}</Fragment>;
+    if (group === undefined) return content;
     // Not Select.Group: that hides itself as soon as its last option is filtered out.
     return (
       <div
-        key={key}
+        key={section}
         role={present ? 'group' : undefined}
         aria-label={present ? group : undefined}
         className="flex shrink-0 flex-col"

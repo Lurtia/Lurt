@@ -3,7 +3,7 @@ import type { Section, SelectOption } from './options';
 /** A heading or an option of the list. */
 export interface Row {
   key: string;
-  /** Rows with the same section are one group. */
+  /** Rows with the same section are one group; those without one are 'loose'. */
   section: string;
   /** The heading of the group, when it has one. */
   group: string | undefined;
@@ -15,13 +15,17 @@ export interface Row {
 
 export function toRows(sections: readonly Section[]): Row[] {
   const rows: Row[] = [];
-  let loose = 0;
+  const labels = new Map<string, number>();
   for (const { label, options } of sections) {
     // A group without options has nothing to head.
     if (options.length === 0) continue;
-    const section = label === undefined ? `loose:${loose++}` : `group:${label}`;
+    // Groups with the same label stay apart.
+    const repeat = label === undefined ? 0 : (labels.get(label) ?? 0);
+    if (label !== undefined) labels.set(label, repeat + 1);
+    const name = repeat ? `${label} ${repeat}` : label;
+    const section = label === undefined ? 'loose' : `group:${name}`;
     const shared = { section, group: label, gone: false };
-    if (label !== undefined) rows.push({ ...shared, key: `heading:${label}`, option: undefined });
+    if (label !== undefined) rows.push({ ...shared, key: `heading:${name}`, option: undefined });
     for (const option of options) rows.push({ ...shared, key: `option:${option.value}`, option });
   }
   return rows;
@@ -29,7 +33,8 @@ export function toRows(sections: readonly Section[]): Row[] {
 
 /**
  * The new rows, with those that are gone still where they were: after the row
- * they followed.
+ * they followed, but never in the middle of a group they are not of, which would
+ * split it and mount its rows again.
  */
 export function keepLeaving(previous: readonly Row[], next: readonly Row[]): Row[] {
   const staying = new Set(next.map((row) => row.key));
@@ -37,7 +42,14 @@ export function keepLeaving(previous: readonly Row[], next: readonly Row[]): Row
   let at = 0;
   for (const row of previous) {
     if (staying.has(row.key)) at = rows.findIndex((entry) => entry.key === row.key) + 1;
-    else rows.splice(at++, 0, { ...row, gone: true });
+    else {
+      const before = rows[at - 1]?.section;
+      // Loose rows are not wrapped, so anything may sit between them.
+      if (before && before !== 'loose' && before !== row.section) {
+        while (rows[at]?.section === before) at++;
+      }
+      rows.splice(at++, 0, { ...row, gone: true });
+    }
   }
   return rows;
 }

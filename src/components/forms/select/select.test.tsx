@@ -5,8 +5,9 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { toSections } from './options';
 import { keepLeaving, toRows } from './rows';
-import { Select, type SelectOptions } from './select';
+import { Select, type SelectOption, type SelectOptions } from './select';
 import * as stories from './select.stories';
 
 const cities: SelectOptions = [
@@ -441,6 +442,60 @@ describe('Select content', () => {
     expect(screen.getByText('No results')).toBeInTheDocument();
   });
 
+  it('does not mount a row again when a group beside it comes, goes or splits', async () => {
+    const [ber, lis, waw] = cities as SelectOption[];
+    const group = (...options: SelectOption[]) => ({ label: 'Fruit', options });
+    const view = render(<Select label="City" options={[ber!, group(lis!), waw!]} open />);
+    const list = await screen.findByRole('listbox');
+    const row = (value: string) => list.querySelector(`[data-row="option:${value}"]`);
+    const before = [row('ber'), row('waw')];
+
+    // The loose options on both sides become one run, and two again.
+    for (const options of [
+      [ber!, waw!],
+      [ber!, group(lis!), waw!],
+    ]) {
+      view.rerender(<Select label="City" options={options} open />);
+      expect(row('ber')).toBe(before[0]);
+      expect(row('waw')).toBe(before[1]);
+    }
+
+    // An option leaves from after a group just as another joins it.
+    view.rerender(<Select label="City" options={[group(lis!), ber!]} open />);
+    await waitFor(() => expect(row('waw')).toBeNull());
+    const removed = vi.fn();
+    const observer = new MutationObserver((records) => {
+      for (const node of records.flatMap((record) => [...record.removedNodes])) {
+        if (node instanceof HTMLElement && node.querySelector('[data-row="option:waw"]')) removed();
+        if (node instanceof HTMLElement && node.dataset.row === 'option:waw') removed();
+      }
+    });
+    observer.observe(list, { childList: true, subtree: true });
+    view.rerender(<Select label="City" options={[group(lis!, waw!)]} open />);
+    await waitFor(() => expect(row('ber')).toBeNull());
+    observer.disconnect();
+    expect(removed).not.toHaveBeenCalled();
+  });
+
+  it('keeps two groups with one label apart', async () => {
+    const error = vi.spyOn(console, 'error');
+    const [ber, lis] = cities as SelectOption[];
+    render(
+      <Select
+        label="City"
+        options={[
+          { label: 'Fruit', options: [ber!] },
+          { label: 'Fruit', options: [lis!] },
+        ]}
+        open
+      />,
+    );
+    await screen.findByRole('listbox');
+    expect(screen.getAllByRole('group', { name: 'Fruit' })).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it('takes hundreds of options', async () => {
     const many = Array.from({ length: 300 }, (_, index) => ({
       value: String(index),
@@ -577,5 +632,17 @@ describe('rows of the list', () => {
       'd!',
     ]);
     expect(names(keepLeaving(before, []))).toEqual(['a!', 'b!', 'c!', 'd!']);
+  });
+
+  it('keeps a gone group in its place, and never splits one that stays', () => {
+    const [a, b, x, y] = ['a', 'b', 'x', 'y'].map(option);
+    const keys = (before: SelectOptions, after: SelectOptions) =>
+      keepLeaving(toRows(toSections(before)), toRows(toSections(after))).map(
+        (row) => `${row.option?.value ?? 'G'}${row.gone ? '!' : ''}`,
+      );
+    const group = (...options: SelectOption[]) => ({ label: 'G', options });
+    expect(keys([a!, group(x!), b!], [a!, b!])).toEqual(['a', 'G!', 'x!', 'b']);
+    // The loose row that followed `x` waits until the group has ended.
+    expect(keys([group(x!), a!], [group(x!, y!)])).toEqual(['G', 'x', 'y', 'a!']);
   });
 });
