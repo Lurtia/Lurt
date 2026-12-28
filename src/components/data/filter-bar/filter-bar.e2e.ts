@@ -116,6 +116,25 @@ test('a chip that no longer fits its line glides to the next one', async ({ page
   });
 });
 
+test('a value with no room for it ends in an ellipsis, but not while the chip grows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 240, height: 640 });
+  await trigger(page, 'Status').click();
+  await option(page, 'Backlog').click();
+  await option(page, 'In progress').click();
+  const value = chip(page, 'Status').getByText('Backlog, In progress');
+  const overflow = () => value.evaluate((element) => getComputedStyle(element).textOverflow);
+  expect(await value.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await expect.poll(overflow).toBe('ellipsis');
+
+  const growing = await chip(page, 'Status').evaluate((element) => {
+    element.animate({ width: ['100px', '200px'], '--chip-text-overflow': ['clip', 'clip'] }, 9999);
+    return getComputedStyle(element.querySelector('.max-w-60')!).textOverflow;
+  });
+  expect(growing).toBe('clip');
+});
+
 test('works by keyboard, and focus comes back to the chip', async ({ page }) => {
   const status = trigger(page, 'Status');
   await tabTo(page, status);

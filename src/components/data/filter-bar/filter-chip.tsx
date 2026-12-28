@@ -31,6 +31,9 @@ export interface FilterChipProps extends Omit<ComponentProps<'button'>, 'value' 
   className?: string;
 }
 
+/** How it cuts its content on the way: an ellipsis would come and go in the value. */
+const cut = { overflow: 'clip', '--chip-text-overflow': 'clip' };
+
 /** Eases an element from the width it had to the one its new content gives it. */
 function useEaseWidth(ref: RefObject<HTMLElement | null>, content: string) {
   const before = useRef(0);
@@ -49,8 +52,8 @@ function useEaseWidth(ref: RefObject<HTMLElement | null>, content: string) {
     running.current =
       element.animate?.(
         [
-          { width: `${from}px`, overflow: 'clip' },
-          { width: `${to}px`, overflow: 'clip' },
+          { width: `${from}px`, ...cut },
+          { width: `${to}px`, ...cut },
         ],
         motionTiming(element, 'base', 'standard'),
       ) ?? null;
@@ -136,7 +139,9 @@ export function FilterChip({
         {/* As high as its line also with nothing in it, so a value fades where it was. */}
         <CrossFade inline resize={false} id={value ?? ''} className="h-4">
           {active ? (
-            <span className="max-w-60 min-w-0 overflow-clip ps-1.5 font-semibold">{value}</span>
+            <span className="max-w-60 min-w-0 overflow-clip ps-1.5 font-semibold [text-overflow:var(--chip-text-overflow,ellipsis)]">
+              {value}
+            </span>
           ) : null}
         </CrossFade>
       </button>
