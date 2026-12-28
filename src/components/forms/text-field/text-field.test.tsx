@@ -1,8 +1,9 @@
 import { Form } from '@base-ui/react/form';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Search } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { createRef, StrictMode, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -262,7 +263,7 @@ describe('TextField', () => {
     expect(helper()).toHaveClass('text-danger');
     // On its way out it must not change colour.
     rerender(<TextField label="Name" helper="Help" error="Wrong." />);
-    expect(screen.queryByText('Help')?.className ?? '').not.toContain('invalid/field:text-danger');
+    expect(helper()?.className ?? '').not.toContain('invalid/field:text-danger');
   });
 
   it('takes empty strings as missing parts', () => {
@@ -319,6 +320,74 @@ describe('TextField', () => {
     screen.getByRole('button', { name: 'Clear' }).focus();
     await userEvent.keyboard('{Enter}');
     expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('can shrink in a row, unless the caller says otherwise', () => {
+    const { container, rerender } = render(<TextField aria-label="Name" />);
+    expect(container.firstChild).toHaveClass('min-w-0');
+    rerender(<TextField aria-label="Name" className="min-w-40" />);
+    expect(container.firstChild).toHaveClass('min-w-40');
+    expect(container.firstChild).not.toHaveClass('min-w-0');
+  });
+
+  it('replaces an icon with another, and the helper text with another', async () => {
+    const field = (done: boolean) => (
+      <TextField
+        label="Name"
+        helper={done ? 'Saved.' : 'Saving.'}
+        trailingIcon={done ? <Check /> : <Search />}
+      />
+    );
+    const { container, rerender } = render(field(false));
+    rerender(field(true));
+    await waitFor(() => expect(container.querySelector('.lucide-search')).toBeNull());
+    expect(container.querySelector('.lucide-check')).not.toBeNull();
+    await waitFor(() => expect(screen.queryByText('Saving.')).not.toBeInTheDocument());
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Saved.');
+  });
+
+  it('keeps a trailing button, and its focus, when only its content changes', async () => {
+    function Password() {
+      const [shown, setShown] = useState(false);
+      return (
+        <TextField
+          aria-label="Password"
+          trailingIcon={
+            <button type="button" onClick={() => setShown((value) => !value)}>
+              {shown ? 'Hide' : 'Show'}
+            </button>
+          }
+        />
+      );
+    }
+    render(<Password />);
+    const button = screen.getByRole('button');
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Hide' })).toBe(button);
+    expect(button).toHaveFocus();
+  });
+
+  it('leaves a press in a popover of a trailing button alone', async () => {
+    render(
+      <TextField
+        aria-label="Name"
+        trailingIcon={
+          <span>
+            {createPortal(
+              <p>
+                About this field <button type="button">More</button>
+              </p>,
+              document.body,
+            )}
+          </span>
+        }
+      />,
+    );
+    await userEvent.click(screen.getByText('About this field'));
+    expect(screen.getByRole('textbox')).not.toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
   });
 
   describe('announcing an error', () => {

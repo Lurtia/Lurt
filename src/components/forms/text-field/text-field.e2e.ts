@@ -95,6 +95,38 @@ test.describe('motion', () => {
     }
   });
 
+  test('another icon takes over smoothly', async ({ page }) => {
+    await openStory(page, 'forms-textfield--motion');
+    await toggle(page, 'icons').click();
+    await settle(page);
+    await smoothToggle(page, 'other icon');
+    await smoothToggle(page, 'other icon');
+  });
+
+  test('a longer helper text takes over smoothly', async ({ page }) => {
+    await openStory(page, 'forms-textfield--motion');
+    // The text itself changes size at once, clipped by the box that follows it.
+    for (let index = 0; index < 2; index++) {
+      const recording = await recordMotion(page, {
+        targets: { control: targets.control, below: targets.below },
+        action: () => toggle(page, 'other helper').click(),
+      });
+      await expectSmooth(evenly(recording));
+    }
+  });
+
+  test('an icon cross-fades to the one that replaces it', async ({ page }) => {
+    await openStory(page, 'forms-textfield--motion');
+    await toggle(page, 'icons').click();
+    await settle(page);
+    await slow(page);
+    const slot = page.locator(targets.trailing);
+    await toggle(page, 'other icon').click();
+    // Both are there: the old one fading out under the new one fading in.
+    await expect(slot.locator('svg')).toHaveCount(2);
+    await expect(slot.locator('svg')).toHaveCount(1);
+  });
+
   test('reverses halfway and takes rapid toggling', async ({ page }) => {
     await openStory(page, 'forms-textfield--motion');
     for (const name of ['error', 'long error', 'invalid', 'helper', 'icons', 'disabled']) {
@@ -266,6 +298,27 @@ test.describe('keyboard and focus', () => {
     await expect(input).toBeFocused();
   });
 
+  test('a button that gives way to an icon leaves focus in the input', async ({ page }) => {
+    await openStory(page, 'forms-textfield--applied');
+    const input = page.getByRole('textbox');
+    await tabTo(page, input);
+    await pressTab(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Apply' })).toHaveCount(0);
+    await expect(input).toBeFocused();
+  });
+
+  test('a clear button that is clicked leaves focus in the input', async ({ page }) => {
+    await openStory(page, 'forms-textfield--examples');
+    const input = page.getByRole('textbox', { name: 'Search' });
+    await input.click();
+    await input.pressSequentially('abc');
+    await settle(page);
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+  });
+
   test('a press beside the text focuses the input, at the end of the value', async ({ page }) => {
     await openStory(page, 'forms-textfield--all-states');
     const control = page.locator('[data-state-cell=filled] [data-field-control]').first();
@@ -366,7 +419,47 @@ test.describe('forced colours', () => {
   });
 });
 
+test.describe('native parts', () => {
+  const retype = (input: Locator, type: string) =>
+    // A new element: some browsers draw the parts of a type only then.
+    input.evaluate((node, next) => {
+      const copy = node.cloneNode() as HTMLInputElement;
+      copy.type = next;
+      copy.value = '12';
+      node.replaceWith(copy);
+    }, type);
+
+  for (const type of ['search', 'number']) {
+    test(`a ${type} field draws no button of the browser's own`, async ({ page }) => {
+      await openStory(page, 'forms-textfield--playground');
+      const control = page.locator('[data-field-control]');
+      const shot = async (as: string) => {
+        await retype(control.locator('input'), as);
+        // A click, not focus(), which selects the value in WebKit.
+        await control.locator('input').click();
+        await settle(page);
+        return control.screenshot({ caret: 'hide' });
+      };
+      const plain = await shot('text');
+      expect((await shot(type)).equals(plain)).toBe(true);
+    });
+  }
+});
+
 test.describe('layout', () => {
+  test('fields side by side share a narrow row', async ({ page }) => {
+    await openStory(page, 'forms-textfield--long-content');
+    const widths = await page.evaluate(() => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;width:240px';
+      const source = document.querySelector('[data-field]')!;
+      row.append(source.cloneNode(true), source.cloneNode(true));
+      document.body.append(row);
+      return [row.scrollWidth, row.clientWidth];
+    });
+    expect(widths[0]).toBe(widths[1]);
+  });
+
   test('right to left puts the leading icon on the right', async ({ page }) => {
     await openStory(page, 'forms-textfield--motion', { dir: 'rtl' });
     await smoothToggle(page, 'icons');

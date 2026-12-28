@@ -1,6 +1,6 @@
 import { Form } from '@base-ui/react/form';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Eye, EyeOff, Search, X } from 'lucide-react';
+import { Check, CircleCheck, Eye, EyeOff, Search, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../button';
@@ -207,6 +207,38 @@ export const NativeValidation: Story = {
   },
 };
 
+/** A button in the trailing slot gives way to a mark, which hands focus to the input. */
+export const Applied: Story = {
+  render: function Render() {
+    const [applied, setApplied] = useState(false);
+    return (
+      <div className="w-70 max-w-full">
+        <TextField
+          size="md"
+          label="Discount code"
+          helper={applied ? 'The code is applied.' : 'Press the tick to apply it.'}
+          defaultValue="SPRING"
+          onValueChange={() => setApplied(false)}
+          trailingIcon={
+            applied ? (
+              <CircleCheck />
+            ) : (
+              <button
+                type="button"
+                aria-label="Apply"
+                className="grid cursor-pointer rounded-full outline-hidden motion-state hover:text-text focus-visible:shadow-focus-accent"
+                onClick={() => setApplied(true)}
+              >
+                <Check />
+              </button>
+            )
+          }
+        />
+      </div>
+    );
+  },
+};
+
 const long =
   'A label that goes on and on, far past the width of its field, so that it has to wrap onto several lines';
 const unbroken = 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch_0123456789';
@@ -247,6 +279,8 @@ export const Motion: Story = {
       invalid: false,
       helper: true,
       icons: false,
+      otherIcon: false,
+      otherHelper: false,
       disabled: false,
     });
     const error = on.longError
@@ -260,6 +294,8 @@ export const Motion: Story = {
       invalid: 'Toggle invalid',
       helper: 'Toggle helper',
       icons: 'Toggle icons',
+      otherIcon: 'Toggle other icon',
+      otherHelper: 'Toggle other helper',
       disabled: 'Toggle disabled',
     } as const;
     return (
@@ -281,11 +317,17 @@ export const Motion: Story = {
             size="md"
             label="Email"
             placeholder="Placeholder"
-            helper={on.helper ? 'We never share it.' : undefined}
+            helper={
+              !on.helper
+                ? undefined
+                : on.otherHelper
+                  ? 'Use the address you read every day, since receipts go there too.'
+                  : 'We never share it.'
+            }
             error={error}
             disabled={on.disabled}
             leadingIcon={on.icons ? <Search /> : null}
-            trailingIcon={on.icons ? <X /> : null}
+            trailingIcon={!on.icons ? null : on.otherIcon ? <Check /> : <X />}
           />
         </div>
         <p data-testid="below" className="text-body-sm text-text">
