@@ -84,7 +84,11 @@ async function distancesFromCurrent(page: Page, run: () => Promise<unknown>) {
     const tick = () => {
       const current = document.querySelector('nav [aria-current]')!;
       const target = current.querySelector('[data-marker]') ?? current;
-      const a = document.querySelector('nav [data-indicator]')!.getBoundingClientRect();
+      const pill = document.querySelector<HTMLElement>('nav [data-indicator]')!;
+      // The glide runs off the main thread, and WebKit may answer with a style
+      // it worked out frames ago: make it work the pill's out again.
+      pill.style.setProperty('--sample', String(state.distances.length));
+      const a = pill.getBoundingClientRect();
       const b = target.getBoundingClientRect();
       state.distances.push(Math.abs(a.x + a.width / 2 - b.x - b.width / 2));
       if (!state.done) requestAnimationFrame(() => setTimeout(tick));
