@@ -274,8 +274,8 @@ describe('BottomNavigation', () => {
     });
 
     it.each([
-      ['rounded', 'in-[li:first-child]:rounded-s-[20px]'],
-      ['full', 'in-[li:first-child]:rounded-s-[30px]'],
+      ['rounded', 'group-data-first/item:rounded-s-[20px]'],
+      ['full', 'group-data-first/item:rounded-s-[30px]'],
     ] as const)('rounds the outer tiles on their outer side when %s', (shape, expected) => {
       render(<Example shape={shape} />);
       expect(item('Home')).toHaveClass('rounded-[6px]', expected);

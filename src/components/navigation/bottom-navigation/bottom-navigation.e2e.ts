@@ -39,9 +39,9 @@ const press = (page: Page, name: string) => page.getByRole('button', { name }).c
 const parts = {
   indicator,
   home: 'nav li:nth-child(1) > *',
-  homeLabel: 'nav li:nth-child(1) > * > span:last-child',
+  homeLabel: 'nav li:nth-child(1) [data-content] > span:last-child',
   alerts: 'nav li:nth-child(3) > *',
-  alertsLabel: 'nav li:nth-child(3) > * > span:last-child',
+  alertsLabel: 'nav li:nth-child(3) [data-content] > span:last-child',
 };
 
 /** The pill lies exactly on the current destination (on its marker in the line). */

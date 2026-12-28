@@ -30,28 +30,52 @@ export function usePill<T extends HTMLElement>(selector: string) {
   const place = useCallback(() => {
     const bar = barRef.current;
     if (!bar) return;
-    const target = bar.querySelector<HTMLElement>(selector);
-    setShown((before) => (target ? true : before === undefined ? undefined : false));
+    // A destination on its way out takes the pill along: the pill fades and folds
+    // with it.
+    const found = Array.from(bar.querySelectorAll<HTMLElement>(selector));
+    const target = found.find((one) => !one.closest('li[data-leaving]')) ?? found[0];
+    const leaving = target?.closest<HTMLElement>('li[data-leaving]');
+    setShown((before) => (target && !leaving ? true : before === undefined ? undefined : false));
     const element = pill.current;
     // Without a target the pill stays where it was while it fades.
     if (!element || !target) return;
 
     // offset* ignore transforms, so a popup that is still scaling in measures right.
-    let left = 0;
-    let top = 0;
-    for (let node: HTMLElement | null = target; node && node !== bar;) {
-      left += node.offsetLeft;
-      top += node.offsetTop;
-      node = node.offsetParent as HTMLElement | null;
+    const offset = (of: HTMLElement) => {
+      let left = 0;
+      let top = 0;
+      for (let node: HTMLElement | null = of; node && node !== bar;) {
+        left += node.offsetLeft;
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return { left, top };
+    };
+    // A destination that is gone from the page is nothing to glide from.
+    const last =
+      placed.current?.pill === element && placed.current.target.isConnected ? placed.current : null;
+    // A glide arrives at full size, though its destination may still be unfolding.
+    const playing = last?.glide?.playState;
+    const gliding = last && (last.target !== target || playing === 'running' || playing === 'paused');
+    const folding = leaving ?? (gliding ? null : target.closest<HTMLElement>('li[data-moving]'));
+
+    let { left, top } = offset(target);
+    let width = target.offsetWidth;
+    const whole = folding?.firstElementChild as HTMLElement | null | undefined;
+    if (folding && whole?.offsetWidth) {
+      // As much smaller as its destination is, about the same place in it. Cut
+      // off at its edge instead, a marker would start to change size abruptly.
+      const part = Math.min(1, folding.offsetWidth / whole.offsetWidth);
+      left = offset(folding).left + (left - offset(whole).left) * part;
+      width *= part;
     }
     const write = () => {
       element.style.setProperty('--indicator-left', `${left}px`);
       element.style.setProperty('--indicator-top', `${top}px`);
-      element.style.setProperty('--indicator-width', `${target.offsetWidth}px`);
+      element.style.setProperty('--indicator-width', `${width}px`);
       element.style.setProperty('--indicator-height', `${target.offsetHeight}px`);
     };
 
-    const last = placed.current?.pill === element ? placed.current : null;
     if (!last || last.target === target || !element.animate || prefersReducedMotion()) {
       write();
       placed.current = { pill: element, target, glide: last?.glide };
@@ -63,11 +87,17 @@ export function usePill<T extends HTMLElement>(selector: string) {
     last.glide?.cancel();
     write();
     const to = element.getBoundingClientRect();
+    // The size only differs when it left a destination that was folding away.
+    // Animating it otherwise would hold it while the bar changes.
+    const resized = Math.abs(from.width - to.width) > 0.5;
     const { transitionDuration, transitionTimingFunction } = getComputedStyle(element);
     const glide = element.animate(
       [
-        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
-        { transform: 'translate(0px, 0px)' },
+        {
+          transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)`,
+          ...(resized && { width: `${from.width}px` }),
+        },
+        { transform: 'translate(0px, 0px)', ...(resized && { width: `${to.width}px` }) },
       ],
       {
         duration: parseFloat(transitionDuration) * 1000 || 0,
@@ -91,12 +121,19 @@ export function usePill<T extends HTMLElement>(selector: string) {
     if (!bar) return;
     place();
     const resize = new ResizeObserver(place);
-    resize.observe(bar);
-    const mutation = new MutationObserver(place);
+    // The items too: they can move the current one without resizing the bar.
+    const watch = () => {
+      for (const one of [bar, ...bar.querySelectorAll('li')]) resize.observe(one);
+    };
+    watch();
+    const mutation = new MutationObserver(() => {
+      watch();
+      place();
+    });
     mutation.observe(bar, {
       subtree: true,
       childList: true,
-      attributeFilter: ['aria-current'],
+      attributeFilter: ['aria-current', 'data-leaving', 'data-moving'],
     });
     return () => {
       resize.disconnect();
