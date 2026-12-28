@@ -77,6 +77,25 @@ test('works by keyboard, with the focus always in sight', async ({ page }) => {
   await expect(page.getByTestId('picked')).toHaveText('Picked: 🍕');
 });
 
+test('shows the whole focus ring of a row that a key scrolls to', async ({ page }) => {
+  await tabTo(page, field(page));
+  await page.keyboard.press('ArrowDown');
+  const room = () =>
+    page.evaluate(() => {
+      const button = document.activeElement!;
+      const inner = button.getBoundingClientRect();
+      const outer = button.closest('.overflow-y-auto')!.getBoundingClientRect();
+      return Math.min(inner.top - outer.top, outer.bottom - inner.bottom);
+    });
+  // The ring is 4px wide.
+  for (const key of ['ArrowDown', 'ArrowUp']) {
+    for (let row = 0; row < 7; row++) {
+      await page.keyboard.press(key);
+      await expect.poll(room).toBeGreaterThanOrEqual(3.9);
+    }
+  }
+});
+
 test('opens from a button and gives the focus back to it', async ({ page }) => {
   await openStory(page, 'data-emojipicker--in-popover');
   const trigger = page.getByRole('button', { name: 'Pick an emoji' });
