@@ -220,6 +220,13 @@ describe('ProgressCircle figure', () => {
     expect(root()).toHaveAttribute('aria-valuetext', '41 GB');
   });
 
+  it('draws a new arc for a new size, so it does not sweep to it', () => {
+    const { rerender } = render(<ProgressCircle value={25} aria-label="Upload" />);
+    const before = root().querySelector('[data-arc]');
+    rerender(<ProgressCircle value={25} size="lg" aria-label="Upload" />);
+    expect(root().querySelector('[data-arc]')).not.toBe(before);
+  });
+
   it('is in the server markup', () => {
     const html = renderToString(<ProgressCircle value={25} aria-label="Upload" />);
     expect(html).toContain('>25%</span>');

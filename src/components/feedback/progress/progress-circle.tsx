@@ -111,7 +111,10 @@ export function ProgressCircle({
           {...circle}
           className="stroke-neutral-soft forced-colors:stroke-[CanvasText] forced-colors:[stroke-width:1px]"
         />
+        {/* A new circle for a new size, or the arc would sweep from the old
+            offset through shares it never had. */}
         <circle
+          key={size}
           {...circle}
           ref={arc}
           data-arc=""
