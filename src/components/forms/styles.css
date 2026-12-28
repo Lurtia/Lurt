@@ -587,3 +587,34 @@
     }
   }
 }
+
+/* A time slot or a typed time box (49): motion-state, and the weight of the
+   text, which grows as a slot is chosen. */
+@utility time-slot {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, font-weight;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+}
+
+/* The rows of a time wheel are drawn twice: outside the 44px pill in its muted
+   colours, and inside it lit. The pill is 72px from the top of the 188px drum. */
+@utility time-wheel-outside {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 72px,
+    0 72px,
+    0 116px,
+    100% 116px,
+    100% 100%,
+    0 100%
+  );
+}
+
+@utility time-wheel-inside {
+  clip-path: inset(72px 0);
+}
