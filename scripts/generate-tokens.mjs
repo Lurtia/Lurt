@@ -125,7 +125,38 @@ const texts = textStyles.map((s) => {
   };
 });
 
-const radii = group(shape, 'radius').filter(([n]) => !['none', 'full'].includes(n));
+// Corners and spacing a project sets: --lurt-radius (cards, panels, popups),
+// --lurt-gap (between nested surfaces), --lurt-radius-mark (checkboxes, keys),
+// --lurt-radius-control (buttons, fields, chips) and --lurt-spacing (the unit).
+// Each step inward takes the gap off the one around it, so corners stay
+// concentric. None is set by the library, so an override needs no particular
+// selector or order.
+const radius = Object.fromEntries(group(shape, 'radius'));
+const rem = (n) => `${n / 16}rem`;
+const unit = 'var(--lurt-spacing, 0.25rem)';
+const gapUnits = Object.fromEntries(group(shape, 'gap')).surface / 4;
+const gap = `var(--lurt-gap, calc(${unit} * ${gapUnits}))`;
+const panel = `var(--lurt-radius, ${rem(radius.xl)})`;
+const nested = `var(--lurt-radius-nested, max(0px, ${panel} - ${gap}))`;
+const inner = `var(--lurt-radius-inner, max(0px, ${nested} - ${gap}))`;
+const control = 'var(--lurt-radius-control, 9999px)';
+const radiusLines = [
+  `--radius-xs: var(--lurt-radius-mark, ${rem(radius.xs)});`,
+  `--radius-sm: ${rem(radius.sm)};`,
+  `--radius-md: ${inner};`,
+  `--radius-lg: ${nested};`,
+  `--radius-xl: ${panel};`,
+  '--radius-2xl: 2rem;',
+  // One spacing unit inside a panel.
+  `--radius-snug: max(0px, ${panel} - ${unit});`,
+  `--radius-control: ${control};`,
+  // A pill that keeps the same corner when it wraps to more lines.
+  `--radius-control-sm: min(${control}, ${nested});`,
+  `--radius-control-md: min(${control}, max(0px, ${panel} - ${unit}));`,
+  `--radius-control-lg: min(${control}, ${panel});`,
+];
+const radiusKeys = radiusLines.map((l) => l.slice('--radius-'.length, l.indexOf(':')));
+const spacingLines = [`--spacing: ${unit};`, `--spacing-surface: ${gap};`];
 
 const inlineLines = [
   ...colorNames.map((n) => `--color-${n}: var(--lurt-${n});`),
@@ -133,6 +164,10 @@ const inlineLines = [
   '--text-color-accent: var(--lurt-accent-text);',
   '',
   ...shadows.map(([n, v]) => `--shadow-${n}: ${v};`),
+  '',
+  ...radiusLines,
+  '',
+  ...spacingLines,
   '',
   ...group(effects, 'duration').map(([n]) => `--transition-duration-${n}: var(--lurt-duration-${n});`),
   ...group(effects, 'easing').map(([n]) => `--ease-${n}: var(--lurt-ease-${n});`),
@@ -150,9 +185,6 @@ const plainLines = [
   ...['success', 'warning', 'danger'].map(
     (n) => `--color-progress-${n}: ${palette[`${n}/500`]['Mode 1'].toLowerCase()};`,
   ),
-  '',
-  ...radii.map(([n, v]) => `--radius-${n}: ${v / 16}rem;`),
-  '--radius-2xl: 2rem;',
   '',
   ...blurs.map(([n, v]) => `--blur-${n}: ${v}px;`),
   '',
@@ -194,7 +226,9 @@ export const shadowKeys = ${list(shadows.map(([n]) => n))}
 export const blurKeys = ${list(blurs.map(([n]) => n))}
 export const durationKeys = ${list(group(effects, 'duration').map(([n]) => n))}
 export const easeKeys = ${list(group(effects, 'easing').map(([n]) => n))}
-export const zKeys = ${list(group(effects, 'z').map(([n]) => n))}`,
+export const zKeys = ${list(group(effects, 'z').map(([n]) => n))}
+export const radiusKeys = ${list(radiusKeys)}
+export const spacingKeys = ${list(['surface'])}`,
 );
 
 console.log('Wrote src/styles/tokens.css, src/styles/theme-tokens.css and src/lib/theme-keys.ts');

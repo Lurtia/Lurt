@@ -6,7 +6,9 @@ import {
   containerKeys,
   durationKeys,
   easeKeys,
+  radiusKeys,
   shadowKeys,
+  spacingKeys,
   textKeys,
   zKeys,
 } from './theme-keys';
@@ -21,6 +23,8 @@ const twMerge = extendTailwindMerge({
       shadow: [...shadowKeys],
       blur: [...blurKeys],
       ease: [...easeKeys],
+      radius: [...radiusKeys],
+      spacing: [...spacingKeys],
     },
     classGroups: {
       duration: [{ duration: [...durationKeys] }],

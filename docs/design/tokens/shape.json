@@ -2,6 +2,9 @@
  "radius/none": {
   "Mode 1": 0
  },
+ "radius/xs": {
+  "Mode 1": 6
+ },
  "radius/sm": {
   "Mode 1": 4
  },
@@ -9,12 +12,15 @@
   "Mode 1": 8
  },
  "radius/lg": {
-  "Mode 1": 12
+  "Mode 1": 16
  },
  "radius/xl": {
   "Mode 1": 24
  },
  "radius/full": {
   "Mode 1": 999
+ },
+ "gap/surface": {
+  "Mode 1": 8
  }
 }
