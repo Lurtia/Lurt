@@ -183,3 +183,42 @@ export const ManyCategories: Story = {
     </ChartCard>
   ),
 };
+
+/**
+ * A click tells which series was clicked. With the keys, Up and Down pick a
+ * series of a column, and Left and Right one of a horizontal bar.
+ */
+export const Selectable: Story = {
+  render: () => <Picking />,
+};
+
+function Picking() {
+  const [picked, setPicked] = useState('nothing yet');
+  const select = (datum: { label: string }, _: number, series: { name: string } | undefined) =>
+    setPicked(`${series?.name ?? 'all'} in ${datum.label}`);
+  return (
+    <div className="flex w-134 max-w-full flex-col gap-3">
+      <ChartCard title="Stacked" description="Visits by device">
+        <BarChart
+          aria-label="Stacked columns"
+          data={traffic}
+          series={devices}
+          stacked
+          onSelect={select}
+        />
+      </ChartCard>
+      <ChartCard title="Grouped bars" description="Visits by device">
+        <BarChart
+          aria-label="Grouped bars"
+          orientation="horizontal"
+          data={traffic}
+          series={devices}
+          onSelect={select}
+        />
+      </ChartCard>
+      <p data-testid="picked" role="status" className="text-body-sm text-text-muted">
+        Picked: {picked}
+      </p>
+    </div>
+  );
+}

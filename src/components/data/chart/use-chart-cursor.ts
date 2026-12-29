@@ -23,7 +23,18 @@ export interface CursorOptions extends Pick<
   locate: (x: number, y: number, box: DOMRect, rtl: boolean) => number | null;
   /** The points run downwards, so Down is the next one. */
   vertical?: boolean;
-  onSelect?: ((index: number) => void) | undefined;
+  /** `target` is what was clicked; a key has none. */
+  onSelect?: ((index: number, target: Element | null) => void) | undefined;
+  /**
+   * The points have parts, and the arrows across the points step through those
+   * of the point at `index`: Up and Down, or Left and Right for points that run
+   * downwards.
+   */
+  onCross?: ((step: 1 | -1, index: number) => void) | undefined;
+  /** The pointer is over `target`. */
+  onPoint?: ((target: Element) => void) | undefined;
+  /** No point shows any more. */
+  onClear?: (() => void) | undefined;
 }
 
 const isRtl = (element: Element) => getComputedStyle(element).direction === 'rtl';
@@ -41,6 +52,9 @@ export function useChartCursor({
   locate,
   vertical = false,
   onSelect,
+  onCross,
+  onPoint,
+  onClear,
 }: CursorOptions) {
   const [raw, setRaw] = useControlledState<number | null>(
     activeIndex,
@@ -55,6 +69,7 @@ export function useChartCursor({
   const current = active ?? clamp(last ?? start);
 
   const pick = (index: number | null) => {
+    if (index === null) onClear?.();
     if (index !== active) setRaw(index);
   };
   const dismiss = useRef(() => {});
@@ -106,11 +121,18 @@ export function useChartCursor({
     }
     if ((event.key === 'Enter' || event.key === ' ') && onSelect) {
       event.preventDefault();
-      onSelect(current);
+      onSelect(current, null);
       return;
     }
     const forward = isRtl(event.currentTarget) ? 'ArrowLeft' : 'ArrowRight';
     const back = forward === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
+    const [up, down] = vertical ? [forward, back] : ['ArrowUp', 'ArrowDown'];
+    if (onCross && (event.key === up || event.key === down)) {
+      event.preventDefault();
+      pick(current);
+      onCross(event.key === up ? 1 : -1, current);
+      return;
+    }
     const page = Math.max(1, Math.round(count / 10));
     const next = {
       [forward]: current + 1,
@@ -130,7 +152,9 @@ export function useChartCursor({
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const index = under(event);
-    if (index !== null) pick(index);
+    if (index === null) return;
+    pick(index);
+    onPoint?.(event.target as Element);
   };
 
   const props = {
@@ -149,7 +173,7 @@ export function useChartCursor({
     },
     onClick: (event) => {
       const index = under(event);
-      if (index !== null) onSelect?.(index);
+      if (index !== null) onSelect?.(index, event.target as Element);
     },
     onFocus: (event) => {
       if (active === null && count > 0 && event.currentTarget.matches(':focus-visible')) {
