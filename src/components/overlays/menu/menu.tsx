@@ -447,7 +447,7 @@ export function MenuGroup({
   ...props
 }: MenuGroupProps) {
   const footnoteId = useId();
-  const noted = footnote !== undefined && footnote !== null && footnote !== false;
+  const noted = footnote != null && footnote !== false && footnote !== '';
   const described = [describedBy, noted ? footnoteId : undefined].filter(Boolean).join(' ');
   return (
     <BaseMenu.Group

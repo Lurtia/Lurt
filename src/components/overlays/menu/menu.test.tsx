@@ -133,7 +133,10 @@ describe('Menu', () => {
       </Example>,
     );
     await open();
-    expect(screen.getByRole('menuitemradio', { name: 'A' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: 'A' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'B' }));
     expect(onValueChange).toHaveBeenCalledWith('b', expect.anything());
     expect(screen.getByRole('menuitemradio', { name: 'B' })).toHaveAttribute(
@@ -525,6 +528,8 @@ describe('MenuGroup footnote', () => {
     rerender(tree('Two'));
     expect(group()).toHaveTextContent('Two');
     rerender(tree());
+    expect(group()).not.toHaveAttribute('aria-describedby');
+    rerender(tree(''));
     expect(group()).not.toHaveAttribute('aria-describedby');
     expect(group()).not.toHaveTextContent('Two');
   });
