@@ -101,9 +101,10 @@ import { Markdown, MarkdownLink, type MarkdownLinkProps } from '@lurtia/lurt/mar
 
 // Outside of rendering, so that it stays the same component.
 function AppLink(props: MarkdownLinkProps) {
-  if (!props.href?.startsWith('/')) return <MarkdownLink {...props} />;
+  // `//other.site` is not a page of yours.
+  if (!/^\/(?![\\/])/.test(props.href ?? '')) return <MarkdownLink {...props} />;
   return (
-    <RouterLink to={props.href} className="text-accent underline">
+    <RouterLink to={props.href!} className="text-accent underline">
       {props.children}
     </RouterLink>
   );

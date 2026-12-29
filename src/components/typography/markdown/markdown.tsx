@@ -75,13 +75,15 @@ export interface MarkdownProps extends Omit<ComponentProps<'div'>, 'children'> {
   codeLineNumbers?: boolean;
   /**
    * [remark](https://github.com/remarkjs/remark/blob/main/doc/plugins.md)
-   * plugins, which change the parsed Markdown. They run after GFM.
+   * plugins, which change the parsed Markdown. They run after GFM, and cannot be
+   * asynchronous.
    */
   remarkPlugins?: Options['remarkPlugins'];
   /**
    * [rehype](https://github.com/rehypejs/rehype/blob/main/doc/plugins.md)
    * plugins, which change the elements made from it. Raw HTML is text by then,
-   * and the addresses of what they make are checked like any other. An element
+   * and the addresses of what they make are checked like any other; `srcset` and
+   * `srcdoc` are dropped. They cannot be asynchronous. An element
    * that neither the library nor `components` draws leaves only its content.
    * `details` with a `summary` is a collapsible block.
    */
@@ -157,7 +159,8 @@ const isTask = (node: Element) =>
 
 const textOf = (node: Element): string => node.value ?? node.children?.map(textOf).join('') ?? '';
 
-const isExternal = (href: string) => /^(https?:)?\/\//i.test(href);
+// A browser reads `\` as `/`.
+const isExternal = (href: string) => /^(https?:)?[\\/]{2}/i.test(href);
 
 const link = cn(
   'rounded-sm text-accent underline underline-offset-2 outline-hidden motion-state',
@@ -304,9 +307,13 @@ const components: Components = {
     const code = node?.children[0];
     if (code?.type !== 'element') return null;
     const classes = code.properties.className;
+    // A plugin that highlights puts classes of its own before it.
     const language = Array.isArray(classes)
-      ? String(classes[0] ?? '').replace(/^language-/, '')
-      : '';
+      ? classes
+          .map(String)
+          .find((name) => name.startsWith('language-'))
+          ?.slice('language-'.length)
+      : undefined;
     return (
       <CodeBlock
         code={textOf(code as Element).replace(/\n$/, '')}
@@ -411,10 +418,16 @@ export function Markdown({
   codeLineNumbers = false,
   remarkPlugins,
   rehypePlugins,
-  components: own,
+  components: ownProp,
   className,
   ...props
 }: MarkdownProps) {
+  // One that is `undefined` is not yours to draw, nor does it let its element in.
+  const own =
+    ownProp &&
+    (Object.fromEntries(
+      Object.entries(ownProp).filter(([, component]) => component),
+    ) as MarkdownComponents);
   const instance: Instance = {
     markdown: children,
     headingLevel,
@@ -440,7 +453,7 @@ export function Markdown({
         rehypePlugins={[
           rehypeRawAsText,
           ...(rehypePlugins ?? []),
-          rehypeGuard(transformUrl),
+          rehypeGuard(transformUrl, allowImage),
           rehypeTasks,
           rehypeInstance(instance),
         ]}

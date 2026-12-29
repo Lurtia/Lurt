@@ -277,6 +277,65 @@ describe('Markdown with plugins and components', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it.each(['HREF', 'xlink:href', 'formaction', 'SRC'])(
+    'checks an address a plugin passed on as %s',
+    (name) => {
+      const Card = vi.fn((_: object) => <span>card</span>);
+      draw('', {
+        rehypePlugins: [add(element('issue-card', { [name]: 'javascript:alert(1)' }))],
+        components: { 'issue-card': Card },
+      });
+      expect(Card).toHaveBeenCalled();
+      expect(JSON.stringify(Card.mock.calls[0]![0])).not.toContain('javascript');
+    },
+  );
+
+  it.each(['srcset', 'srcSet', 'srcdoc', 'srcDoc'])('drops %s', (name) => {
+    const Frame = vi.fn((_: object) => <span>frame</span>);
+    draw('', {
+      rehypePlugins: [add(element('iframe', { [name]: '<script>alert(1)</script>' }))],
+      components: { iframe: Frame },
+    });
+    expect(JSON.stringify(Frame.mock.calls[0]![0])).not.toContain('alert');
+  });
+
+  it('takes a component that is undefined for none', () => {
+    draw('# One', {
+      rehypePlugins: [add(element('iframe', { src: '/x' }, words('inside')))],
+      components: { h1: undefined, iframe: undefined },
+    });
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('One');
+    expect(text().querySelector('iframe')).not.toBeInTheDocument();
+    expect(text()).toHaveTextContent('inside');
+  });
+
+  it('opens an address that only looks like one of this site apart from the page', () => {
+    draw('', { rehypePlugins: [add(element('a', { href: '/\\a.dev' }, words('out')))] });
+    expect(screen.getByRole('link', { name: 'out' })).toHaveAttribute('target', '_blank');
+  });
+
+  it('finds the language beside the classes of a plugin that highlights', () => {
+    const highlight = () => (tree: unknown) => {
+      const visit = (node: Tree) => {
+        if (node.tagName === 'code') (node.properties!.className as string[]).unshift('hljs');
+        node.children?.forEach(visit);
+      };
+      visit(tree as Tree);
+    };
+    draw('```ts\na\n```', { rehypePlugins: [highlight] });
+    expect(text()).not.toHaveTextContent('hljs');
+  });
+
+  it('puts no link for a refused image in a summary', () => {
+    const image = element('img', { src: 'https://b.dev/2.png', alt: 'Plan' });
+    draw('', {
+      allowImage: () => false,
+      rehypePlugins: [add(element('details', {}, element('summary', {}, image)))],
+    });
+    expect(screen.getByRole('button', { name: 'Plan' })).toBeInTheDocument();
+    expect(text().querySelector('a')).not.toBeInTheDocument();
+  });
+
   it('draws details as a collapsible block', async () => {
     const user = userEvent.setup();
     draw('> [!details] Steps for LRT-7\n> Open the editor.\n\nAfter.', {
@@ -297,7 +356,10 @@ describe('Markdown with plugins and components', () => {
     draw('', {
       rehypePlugins: [add(element('details', { open: true }, element('p', {}, words('Inside'))))],
     });
-    expect(screen.getByRole('button', { name: 'Details' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Details' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     expect(screen.getByText('Inside')).toBeVisible();
   });
 
