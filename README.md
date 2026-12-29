@@ -94,6 +94,28 @@ npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/ma
 
 The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
 
+`Markdown` takes your `remarkPlugins`, `rehypePlugins` and `components`. A plugin changes what is in the text, such as turning a reference into a link, and a component says how it is drawn, such as with the link of your router:
+
+```tsx
+import { Markdown, MarkdownLink, type MarkdownLinkProps } from '@lurtia/lurt/markdown';
+
+// Outside of rendering, so that it stays the same component.
+function AppLink(props: MarkdownLinkProps) {
+  if (!props.href?.startsWith('/')) return <MarkdownLink {...props} />;
+  return (
+    <RouterLink to={props.href} className="text-accent underline">
+      {props.children}
+    </RouterLink>
+  );
+}
+
+<Markdown remarkPlugins={[remarkReferences]} components={{ a: AppLink }}>
+  {text}
+</Markdown>;
+```
+
+Addresses are checked whatever made them, and raw HTML stays text even with a plugin that would parse it. An element that neither the library nor `components` draws leaves only its content. A plugin that makes `details` with a `summary`, by giving a node `data.hName`, gets a collapsible block.
+
 **Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
-import { Markdown } from './markdown';
+import { Markdown, MarkdownLink, type MarkdownLinkProps } from './markdown';
+import { remarkCollapsible, remarkIssueKeys } from './story-plugins';
 
 const sample = `# Release notes
 
@@ -75,3 +76,53 @@ export const Wide: Story = {
 An-address-without-a-single-space-that-has-to-break-somewhere-or-the-page-would-scroll-sideways-on-a-phone.example.com`,
   },
 };
+
+/**
+ * A link of the app's own, as with its router: an issue opens in place, and any
+ * other link is drawn as usual. It is made outside of the story, so it stays the
+ * same component between renders.
+ */
+const IssueRoute = createContext<(href: string) => void>(() => {});
+
+function IssueLink({ node, ...props }: MarkdownLinkProps) {
+  const go = useContext(IssueRoute);
+  if (!props.href?.startsWith('/issues/')) return <MarkdownLink {...props} />;
+  return (
+    <MarkdownLink
+      {...props}
+      onClick={(event) => {
+        event.preventDefault();
+        go(props.href!);
+      }}
+    />
+  );
+}
+
+const report = `This is fixed by LRT-12, see also [the docs](https://example.com) and \`LRT-1\`.
+
+> [!details] Steps to reproduce LRT-7
+> 1. Open the editor.
+> 2. Type a key, such as LRT-7.
+>
+> \`\`\`bash
+> pnpm test
+> \`\`\`
+
+And what follows the block.`;
+
+function Plugins() {
+  const [route, setRoute] = useState('/');
+  return (
+    <IssueRoute value={setRoute}>
+      <Markdown remarkPlugins={[remarkCollapsible, remarkIssueKeys]} components={{ a: IssueLink }}>
+        {report}
+      </Markdown>
+      <p data-testid="route" className="pt-3 text-body-sm text-text-muted">
+        Route: {route}
+      </p>
+    </IssueRoute>
+  );
+}
+
+/** Issue keys become links and a quote becomes a collapsible block, by plugins. */
+export const WithPlugins: Story = { render: () => <Plugins /> };
