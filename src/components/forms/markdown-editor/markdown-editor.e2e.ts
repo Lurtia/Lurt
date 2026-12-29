@@ -271,3 +271,56 @@ test.describe('touch', () => {
     await expect(text(page)).toBeFocused();
   });
 });
+
+test.describe('lists of your own', () => {
+  async function openTriggers(page: Page, options?: Parameters<typeof openStory>[2]) {
+    await openStory(page, 'forms-markdowneditor--triggers', options);
+    await page.getByRole('textbox', { name: 'Comment' }).click();
+  }
+
+  test('the search comes, its rows replace the spinner and the list goes', async ({ page }) => {
+    await openTriggers(page);
+    const record = (action: () => Promise<unknown>) =>
+      recordMotion(page, { targets: { menu }, action, slowDown: 1 });
+    await expectSmooth(
+      await record(async () => {
+        await page.keyboard.type('#');
+        await expect(page.getByText('Searching…').first()).toBeVisible();
+      }),
+      { properties: ['opacity'] },
+    );
+    await expectSmooth(await record(() => expect(option(page, 'Add a dark theme')).toBeVisible()), {
+      properties: ['height'],
+    });
+    await expectNoAxeViolations(page);
+    await page.keyboard.type('dark');
+    await expect(page.getByRole('option')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue('[#27](/issues/27) ');
+    await expect(page.locator(menu)).toHaveCount(0);
+  });
+
+  test('an emoji is picked with a tap or the keys, in a narrow dark page', async ({ page }) => {
+    await page.setViewportSize(emulate.reflow.viewport);
+    await openTriggers(page, { theme: 'dark' });
+    await page.keyboard.type(':');
+    await expect(page.locator(menu)).toHaveCount(0);
+    await page.keyboard.type('roc');
+    await expect(option(page, 'rocket')).toBeVisible();
+    await expect(page.locator(menu)).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+    await option(page, 'rocket').click();
+    await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue('🚀 ');
+  });
+});
+
+test('a button outside opens the file picker', async ({ page }) => {
+  await openStory(page, 'forms-markdowneditor--attach-from-outside');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Attach file' }).click();
+  await (await chooser).setFiles([file('notes.txt')]);
+  await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    /\[notes\.txt\]\(https:\/\/files\.example\.com\/notes\.txt\)/,
+  );
+});
