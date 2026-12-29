@@ -3,7 +3,13 @@
 import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import type { EditorCommand, EditorMention, EditorUpload } from './types';
+import type {
+  EditorCommand,
+  EditorMention,
+  EditorSuggestion,
+  EditorTrigger,
+  EditorUpload,
+} from './types';
 
 export const people: EditorMention[] = [
   { id: 'ada', label: 'Ada Lovelace', description: 'ada@example.com' },
@@ -62,4 +68,55 @@ export function useSearch(delay = 600) {
     }, delay);
   };
   return { mentions, loading, search };
+}
+
+const issues = [
+  [12, 'Fix the login redirect'],
+  [27, 'Add a dark theme'],
+  [31, 'Export the report as CSV'],
+  [48, 'Keep the filters after a reload'],
+] as const;
+
+const references: EditorSuggestion[] = issues.map(([number, title]) => ({
+  id: String(number),
+  label: title,
+  hint: `#${number}`,
+  keywords: String(number),
+  insert: `[#${number}](/issues/${number})`,
+}));
+
+const emoji: EditorSuggestion[] = (
+  [
+    ['smile', '😄'],
+    ['smirk', '😏'],
+    ['rocket', '🚀'],
+    ['tada', '🎉'],
+    ['eyes', '👀'],
+  ] as const
+).map(([name, glyph]) => ({ id: name, label: name, icon: glyph, insert: glyph }));
+
+/** `#` searches issues as a server would, `:` picks an emoji from a list. */
+export function createTriggers(delay = 600): EditorTrigger[] {
+  return [
+    {
+      character: '#',
+      label: 'Issues',
+      allowSpaces: true,
+      items: (query, { signal }) =>
+        new Promise((resolve) => {
+          const needle = query.trim().toLowerCase();
+          const timer = setTimeout(
+            () =>
+              resolve(
+                references.filter((issue) =>
+                  `${issue.hint} ${issue.label}`.toLowerCase().includes(needle),
+                ),
+              ),
+            delay,
+          );
+          signal.addEventListener('abort', () => clearTimeout(timer));
+        }),
+    },
+    { character: ':', label: 'Emoji', minQuery: 1, items: emoji },
+  ];
 }

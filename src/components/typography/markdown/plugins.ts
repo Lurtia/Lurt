@@ -1,5 +1,7 @@
 // What the renderer does to the parsed text beyond GFM.
 
+import type { UrlTransform } from 'react-markdown';
+
 type Node = {
   type: string;
   tagName?: string;
@@ -37,6 +39,82 @@ export function remarkFootnotesAsText() {
       });
     };
     walk(tree as Node);
+  };
+}
+
+/**
+ * Raw HTML is text before any plugin of the caller sees the tree, so none of
+ * them can turn it into elements.
+ */
+export function rehypeRawAsText() {
+  return (tree: unknown) => {
+    const visit = (node: Node) => {
+      if (node.type === 'raw') node.type = 'text';
+      node.children?.forEach(visit);
+    };
+    visit(tree as Node);
+  };
+}
+
+/**
+ * The properties that hold an address, on whatever element, by their name in
+ * small letters: a plugin may pass on attributes as they were typed, and the
+ * renderer takes `HREF` and `xlink:href` for the properties they mean.
+ */
+const addresses = new Map(
+  [
+    'action',
+    'cite',
+    'data',
+    'formAction',
+    'href',
+    'manifest',
+    'ping',
+    'poster',
+    'src',
+    'xLinkHref',
+  ].map((name) => [name.toLowerCase(), name]),
+);
+
+/** A list of addresses with sizes, and a page of raw HTML: no text needs them. */
+const dropped = new Set(['srcset', 'imagesrcset', 'srcdoc']);
+
+/**
+ * Cleans what plugins of the caller made. The renderer checks the addresses of
+ * the elements HTML knows; this checks them on every element, such as one a
+ * plugin invented. A summary is a button, so a link in it keeps its words only,
+ * and so does an image that would be drawn as a link.
+ */
+export function rehypeGuard(clean: UrlTransform, allowImage?: (src: string) => boolean) {
+  return () => (tree: unknown) => {
+    const visit = (node: Node, inSummary: boolean) => {
+      const { properties } = node;
+      if (properties) {
+        for (const key of Object.keys(properties)) {
+          const plain = key.toLowerCase().replace(/[-:]/g, '');
+          const address = addresses.get(plain);
+          if (dropped.has(plain)) delete properties[key];
+          else if (address && properties[key] != null) {
+            const element = node as Parameters<UrlTransform>[2];
+            properties[key] = clean(String(properties[key]), address, element);
+          }
+        }
+      }
+      const summary = inSummary || node.tagName === 'summary';
+      if (summary && node.children) {
+        const unlinked = (child: Node): Node[] => {
+          if (child.tagName === 'a') return (child.children ?? []).flatMap(unlinked);
+          const { src, alt } = child.properties ?? {};
+          if (child.tagName === 'img' && src && allowImage && !allowImage(String(src))) {
+            return [{ type: 'text', value: String(alt || src) }];
+          }
+          return [child];
+        };
+        node.children = node.children.flatMap(unlinked);
+      }
+      node.children?.forEach((child) => visit(child, summary));
+    };
+    visit(tree as Node, false);
   };
 }
 

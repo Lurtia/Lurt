@@ -1,13 +1,25 @@
-import type { ComponentProps, ReactNode } from 'react';
-import ReactMarkdown, { type Components, type UrlTransform } from 'react-markdown';
+import {
+  Children,
+  isValidElement,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
+import ReactMarkdown, {
+  type Components,
+  type ExtraProps,
+  type Options,
+  type UrlTransform,
+} from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { cn } from '../../../lib/cn';
 import { CodeBlock } from '../../data/code-block/code-block';
+import { Collapsible } from '../../data/collapsible/collapsible';
 import { Divider } from '../../data/divider/divider';
 import { MarkdownScroll } from './markdown-scroll';
 import { MarkdownTask } from './markdown-task';
-import { rehypeTasks, remarkFootnotesAsText } from './plugins';
+import { rehypeGuard, rehypeRawAsText, rehypeTasks, remarkFootnotesAsText } from './plugins';
 import { safeUrl } from './safe-url';
 
 /** The level a Markdown `#` becomes; deeper ones follow and stop at `h6`. */
@@ -20,12 +32,24 @@ export interface MarkdownMention {
   label: string;
 }
 
+/**
+ * What draws an element of the text, by its tag name, in place of the library's
+ * own. A component gets the element's attributes, its `children` and, as
+ * `node`, its place in the tree. A name with a dash is an element of your own
+ * plugin.
+ */
+export type MarkdownComponents = Components & {
+  // Each takes the attributes its own plugin gives it.
+  [element: `${string}-${string}`]: ComponentType<any> | undefined;
+};
+
 /** Besides these, takes every prop of a `<div>`. */
 export interface MarkdownProps extends Omit<ComponentProps<'div'>, 'children'> {
   /**
    * The Markdown: CommonMark with tables, task lists, strikethrough and
    * autolinks. It may come from anybody: raw HTML shows as text, and only web,
-   * mail, phone and relative addresses are kept.
+   * mail, phone and relative addresses are kept. Plugins and `components` are
+   * code of yours and are trusted.
    */
   children: string;
   /** The level of a `#`. Raise it so the text does not outrank the page. @default 2 */
@@ -49,6 +73,29 @@ export interface MarkdownProps extends Omit<ComponentProps<'div'>, 'children'> {
   onTaskToggle?: (markdown: string) => void;
   /** Numbers the lines of code blocks. @default false */
   codeLineNumbers?: boolean;
+  /**
+   * [remark](https://github.com/remarkjs/remark/blob/main/doc/plugins.md)
+   * plugins, which change the parsed Markdown. They run after GFM, and cannot be
+   * asynchronous.
+   */
+  remarkPlugins?: Options['remarkPlugins'];
+  /**
+   * [rehype](https://github.com/rehypejs/rehype/blob/main/doc/plugins.md)
+   * plugins, which change the elements made from it. Raw HTML is text by then,
+   * and the addresses of what they make are checked like any other; `srcset` and
+   * `srcdoc` are dropped. They cannot be asynchronous. An element
+   * that neither the library nor `components` draws leaves only its content.
+   * `details` with a `summary` is a collapsible block.
+   */
+  rehypePlugins?: Options['rehypePlugins'];
+  /**
+   * Draws elements your way, such as a link with the one of your router. Define
+   * the components outside of rendering, or everything they draw starts anew
+   * with each render. A mention is drawn by `renderMention`, an image that
+   * `allowImage` refuses as a link, and the tags are those of the text: `h1` is
+   * a `#`, whatever `headingLevel` is.
+   */
+  components?: MarkdownComponents;
 }
 
 const mentionScheme = 'mention:';
@@ -63,6 +110,8 @@ const allowedElements = [
   'br',
   'code',
   'del',
+  // No Markdown makes these two: a plugin does.
+  'details',
   'em',
   'h1',
   'h2',
@@ -78,6 +127,7 @@ const allowedElements = [
   'p',
   'pre',
   'strong',
+  'summary',
   'table',
   'tbody',
   'td',
@@ -109,32 +159,32 @@ const isTask = (node: Element) =>
 
 const textOf = (node: Element): string => node.value ?? node.children?.map(textOf).join('') ?? '';
 
-const isExternal = (href: string) => /^(https?:)?\/\//i.test(href);
+// A browser reads `\` as `/`.
+const isExternal = (href: string) => /^(https?:)?[\\/]{2}/i.test(href);
 
 const link = cn(
   'rounded-sm text-accent underline underline-offset-2 outline-hidden motion-state',
   'hover:text-accent-hover focus-visible:shadow-focus-accent',
 );
 
-/** Props are picked one by one: nothing from the text reaches the DOM unless named here. */
-function TextLink({
-  href,
-  title,
-  children,
-}: {
-  href?: string;
-  title?: string;
-  children: ReactNode;
-}) {
+/** Besides these, takes every prop of an `<a>`. */
+export type MarkdownLinkProps = ComponentProps<'a'> & ExtraProps;
+
+/**
+ * A link as `Markdown` draws it, for a component of your own that changes only
+ * some links: one to another site opens apart from the page, and one without an
+ * address is plain text.
+ */
+export function MarkdownLink({ href, className, children, node: _, ...props }: MarkdownLinkProps) {
   if (!href) return <span>{children}</span>;
   const external = isExternal(href);
   return (
     <a
-      href={href}
-      title={title}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer nofollow ugc' : undefined}
-      className={link}
+      {...props}
+      href={href}
+      className={cn(link, className)}
     >
       {children}
     </a>
@@ -147,24 +197,31 @@ const aligned = (style: ComponentProps<'td'>['style']) =>
   style?.textAlign ? { textAlign: style.textAlign } : undefined;
 
 /** What the elements of one text need from the props of its `Markdown`. */
-interface Instance extends Pick<MarkdownProps, 'allowImage' | 'renderMention' | 'onTaskToggle'> {
+interface Instance extends Pick<
+  MarkdownProps,
+  'allowImage' | 'renderMention' | 'onTaskToggle' | 'components'
+> {
   markdown: string;
   headingLevel: MarkdownHeadingLevel;
   codeLineNumbers: boolean;
 }
 
-type WithInstance = { data?: { lurt?: Instance }; children?: unknown[] };
+/**
+ * The instance of every node. A context would keep Server Components out, and a
+ * property of the node would reach the components of the caller, which may be
+ * Client Components that cannot be given functions.
+ */
+const instances = new WeakMap<object, Instance>();
 
-/** Puts the instance on every node. A context would keep Server Components out. */
 const rehypeInstance = (instance: Instance) => () => (tree: unknown) => {
-  const visit = (node: WithInstance) => {
-    node.data = { ...node.data, lurt: instance };
-    node.children?.forEach((child) => visit(child as WithInstance));
+  const visit = (node: { children?: unknown[] }) => {
+    instances.set(node, instance);
+    node.children?.forEach((child) => visit(child as { children?: unknown[] }));
   };
-  visit(tree as WithInstance);
+  visit(tree as { children?: unknown[] });
 };
 
-const instanceOf = (node: unknown) => (node as WithInstance).data!.lurt!;
+const instanceOf = (node: unknown) => instances.get(node as object)!;
 
 const heading =
   (depth: number) =>
@@ -190,12 +247,20 @@ const components: Components = {
   del: ({ children: content }) => <del>{content}</del>,
   br: () => <br />,
   hr: () => <Divider />,
-  a: ({ href, title, children: content, node }) => {
+  a: ({ href, title, children: content, node, ...attributes }) => {
     if (!href?.startsWith(mentionScheme)) {
+      const Own = instanceOf(node).components?.a;
+      if (Own && typeof Own !== 'string') {
+        return (
+          <Own {...attributes} href={href || undefined} title={title} node={node}>
+            {content}
+          </Own>
+        );
+      }
       return (
-        <TextLink href={href} title={title}>
+        <MarkdownLink href={href} title={title}>
           {content}
-        </TextLink>
+        </MarkdownLink>
       );
     }
     const { renderMention } = instanceOf(node);
@@ -213,11 +278,15 @@ const components: Components = {
       </span>
     );
   },
-  img: ({ src, alt, title, node }) => {
-    const { allowImage } = instanceOf(node);
+  img: ({ src, alt, title, node, ...attributes }) => {
+    const { allowImage, components: own } = instanceOf(node);
     const url = typeof src === 'string' ? src : '';
     if (!url || (allowImage && !allowImage(url))) {
-      return <TextLink href={url || undefined}>{alt || url}</TextLink>;
+      return <MarkdownLink href={url || undefined}>{alt || url}</MarkdownLink>;
+    }
+    const Own = own?.img;
+    if (Own && typeof Own !== 'string') {
+      return <Own {...attributes} src={url} alt={alt} title={title} node={node} />;
     }
     return (
       <img
@@ -238,9 +307,13 @@ const components: Components = {
     const code = node?.children[0];
     if (code?.type !== 'element') return null;
     const classes = code.properties.className;
+    // A plugin that highlights puts classes of its own before it.
     const language = Array.isArray(classes)
-      ? String(classes[0] ?? '').replace(/^language-/, '')
-      : '';
+      ? classes
+          .map(String)
+          .find((name) => name.startsWith('language-'))
+          ?.slice('language-'.length)
+      : undefined;
     return (
       <CodeBlock
         code={textOf(code as Element).replace(/\n$/, '')}
@@ -309,6 +382,27 @@ const components: Components = {
       {content}
     </td>
   ),
+  details: ({ children: content, node }) => {
+    const parts = Children.toArray(content);
+    // By the node: a summary of the caller's own is one too.
+    const at = parts.findIndex(
+      (part) => isValidElement<ExtraProps>(part) && part.props.node?.tagName === 'summary',
+    );
+    return (
+      <Collapsible
+        variant="tile"
+        title={at === -1 ? 'Details' : parts[at]}
+        defaultOpen={Boolean(node?.properties.open)}
+        // What is closed is still in the page, as in a `<details>`.
+        keepMounted
+      >
+        <div className="flex flex-col gap-3 px-3 pt-1 pb-2">
+          {parts.filter((_, index) => index !== at)}
+        </div>
+      </Collapsible>
+    );
+  },
+  summary: ({ children: content }) => <>{content}</>,
 };
 
 /**
@@ -322,9 +416,18 @@ export function Markdown({
   renderMention,
   onTaskToggle,
   codeLineNumbers = false,
+  remarkPlugins,
+  rehypePlugins,
+  components: ownProp,
   className,
   ...props
 }: MarkdownProps) {
+  // One that is `undefined` is not yours to draw, nor does it let its element in.
+  const own =
+    ownProp &&
+    (Object.fromEntries(
+      Object.entries(ownProp).filter(([, component]) => component),
+    ) as MarkdownComponents);
   const instance: Instance = {
     markdown: children,
     headingLevel,
@@ -332,7 +435,10 @@ export function Markdown({
     renderMention,
     onTaskToggle,
     codeLineNumbers,
+    components: own,
   };
+  // The built-in link and image decide themselves when yours are asked.
+  const drawn = own ? { ...components, ...own, a: components.a, img: components.img } : components;
   return (
     <div
       {...props}
@@ -343,12 +449,18 @@ export function Markdown({
       )}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkFootnotesAsText]}
-        rehypePlugins={[rehypeTasks, rehypeInstance(instance)]}
-        allowedElements={allowedElements}
+        remarkPlugins={[remarkGfm, remarkFootnotesAsText, ...(remarkPlugins ?? [])]}
+        rehypePlugins={[
+          rehypeRawAsText,
+          ...(rehypePlugins ?? []),
+          rehypeGuard(transformUrl, allowImage),
+          rehypeTasks,
+          rehypeInstance(instance),
+        ]}
+        allowedElements={own ? [...allowedElements, ...Object.keys(own)] : allowedElements}
         unwrapDisallowed
         urlTransform={transformUrl}
-        components={components}
+        components={drawn}
       >
         {children}
       </ReactMarkdown>

@@ -51,3 +51,51 @@ export type EditorUpload = (
     onProgress: (percent: number) => void;
   },
 ) => Promise<EditorUploadResult | null | undefined>;
+
+/** A row of a list of your own, such as an issue or an emoji. */
+export interface EditorSuggestion {
+  /** Tells the rows of one list apart. */
+  id: string;
+  /** Shown in the list, and what typing searches. */
+  label: string;
+  /** Said under the label. */
+  description?: string;
+  /** Said quietly at the end of the row, such as a number. */
+  hint?: string;
+  /** Before the label. An emoji goes here too. */
+  icon?: ReactNode;
+  /** Other words that find it. */
+  keywords?: string;
+  /** Markdown put where the character and what followed it were. */
+  insert: string;
+}
+
+/** A list of your own that a character opens, as `@` and `/` open theirs. */
+export interface EditorTrigger {
+  /**
+   * One character that is no letter, digit or space, such as `#` or `:`. `@`
+   * and `/` are free only without `mentions` and with `commands={false}`.
+   */
+  character: string;
+  /** Names the list, and heads it. */
+  label: string;
+  /**
+   * The rows. An array is matched against what is typed. A function is asked
+   * whenever that changes and its answer is shown as it is, so it can search a
+   * server; `signal` is aborted once the answer is of no use.
+   */
+  items:
+    | readonly EditorSuggestion[]
+    | ((
+        query: string,
+        options: { signal: AbortSignal },
+      ) => readonly EditorSuggestion[] | Promise<readonly EditorSuggestion[]>);
+  /**
+   * How much has to be typed before the list opens. Raise it for a character
+   * that prose uses, such as `:`.
+   * @default 0
+   */
+  minQuery?: number;
+  /** Lets the query hold single spaces, to search for titles. @default false */
+  allowSpaces?: boolean;
+}

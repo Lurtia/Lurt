@@ -1,6 +1,7 @@
 'use client';
 
-// What the list of `@` or `/` holds and which row the keys are on. The editor
+// What the list of `@`, `/` or a character of the caller's holds and which row
+// the keys are on. The editor
 // finds the trigger in its text; this says what to offer for it.
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -11,10 +12,13 @@ import type { EditorLabels } from './labels';
 import { matchCommands, matchMentions } from './match';
 import type { Suggestion } from './suggestion-menu';
 import type { Trigger } from './triggers';
-import type { EditorMention } from './types';
+import type { EditorMention, EditorSuggestion, EditorTrigger } from './types';
 
 /** The most people the list shows at once, when it filters them itself. */
 const MENTIONS_MAX = 8;
+
+/** The most rows of a caller's array the list shows at once. */
+const MATCHES_MAX = 50;
 
 const initials = (name: string) =>
   name
@@ -33,9 +37,75 @@ export interface SuggestionsOptions {
   onMentionQueryChange: ((query: string | null) => void) | undefined;
   mentionsLoading: boolean;
   commands: readonly MenuCommand[];
+  /** The lists of the caller. */
+  triggers?: readonly EditorTrigger[] | undefined;
   labels: EditorLabels;
   onPickMention: (mention: EditorMention, trigger: Trigger) => void;
   onPickCommand: (command: MenuCommand, trigger: Trigger) => void;
+  onPickSuggestion?: (suggestion: EditorSuggestion, trigger: Trigger) => void;
+}
+
+const noRows: readonly EditorSuggestion[] = [];
+
+/** What a function of the caller answered for one list, so far. */
+interface Answer {
+  place: string;
+  rows: readonly EditorSuggestion[];
+  /** Another answer is on its way. */
+  pending: boolean;
+  /** At least one has arrived: from then on the list waits without saying so. */
+  answered: boolean;
+}
+
+/**
+ * Asks the function of a list for the rows of `query`. The rows of the last
+ * answer stay until the next one, so the list does not flicker while typing.
+ */
+function useSearch(
+  source: EditorTrigger['items'] | undefined,
+  place: string | undefined,
+  query: string,
+) {
+  const [answer, setAnswer] = useState<Answer>();
+  // Read when asked: an array of triggers is often new with every render.
+  const latest = useRef(source);
+  useLayoutEffect(() => {
+    latest.current = source;
+  });
+  const asks = typeof source === 'function' ? place : undefined;
+
+  // Before the paint: what answers at once shows no spinner first.
+  useLayoutEffect(() => {
+    const search = latest.current;
+    // A list opened again at the same place starts over.
+    if (asks === undefined || typeof search !== 'function') return setAnswer(undefined);
+    const controller = new AbortController();
+    const settle = (rows: readonly EditorSuggestion[]) => {
+      if (controller.signal.aborted) return;
+      setAnswer({ place: asks, rows, pending: false, answered: true });
+    };
+    const fail = () => settle(noRows);
+    try {
+      const result = search(query, { signal: controller.signal });
+      if ('then' in result) {
+        setAnswer((before) =>
+          before?.place === asks
+            ? { ...before, pending: true }
+            : { place: asks, rows: noRows, pending: true, answered: false },
+        );
+        result.then(settle, fail);
+      } else settle(result);
+    } catch {
+      fail();
+    }
+    return () => controller.abort();
+  }, [asks, query]);
+
+  const current = asks !== undefined && answer?.place === asks ? answer : undefined;
+  return {
+    rows: current?.rows ?? noRows,
+    loading: Boolean(current?.pending && !current.answered),
+  };
 }
 
 /** A key press of the editor, a DOM event or React's. */
@@ -56,15 +126,30 @@ export function useSuggestions({
   onMentionQueryChange,
   mentionsLoading,
   commands,
+  triggers,
   labels,
   onPickMention,
   onPickCommand,
+  onPickSuggestion,
 }: SuggestionsOptions) {
   const listId = `${useId()}suggestions`;
 
   const kind = trigger?.kind;
   const query = trigger?.query ?? '';
-  const loading = kind === 'mention' && mentionsLoading;
+  const custom =
+    kind === 'custom'
+      ? triggers?.find((other) => other.character === trigger?.character)
+      : undefined;
+
+  // Escape hides the list of one `@` or `/`, until another is typed.
+  const [dismissed, setDismissed] = useState<string>();
+  const place = trigger
+    ? `${trigger.kind}${trigger.character ?? ''}:${trigger.start}`
+    : undefined;
+  if (dismissed !== undefined && dismissed !== place) setDismissed(undefined);
+
+  const search = useSearch(custom?.items, dismissed === place ? undefined : place, query);
+  const loading = kind === 'mention' ? mentionsLoading : search.loading;
 
   const people = useMemo(
     () =>
@@ -79,6 +164,10 @@ export function useSuggestions({
     () => (kind === 'command' ? matchCommands(commands, query) : []),
     [kind, commands, query],
   );
+  const rows =
+    !custom || typeof custom.items === 'function'
+      ? search.rows
+      : matchCommands(custom.items, query).slice(0, MATCHES_MAX);
   const items: Suggestion[] =
     kind === 'mention'
       ? people.map((mention) => ({
@@ -87,17 +176,20 @@ export function useSuggestions({
           description: mention.description,
           icon: mention.icon ?? <Avatar size="xs" initials={initials(mention.label)} />,
         }))
-      : found.map((command) => ({
-          key: command.id,
-          label: command.label,
-          hint: command.hint,
-          icon: command.icon,
-        }));
-
-  // Escape hides the list of one `@` or `/`, until another is typed.
-  const [dismissed, setDismissed] = useState<string>();
-  const place = trigger ? `${trigger.kind}:${trigger.start}` : undefined;
-  if (dismissed !== undefined && dismissed !== place) setDismissed(undefined);
+      : kind === 'custom'
+        ? rows.map((row) => ({
+            key: row.id,
+            label: row.label,
+            description: row.description,
+            hint: row.hint,
+            icon: row.icon,
+          }))
+        : found.map((command) => ({
+            key: command.id,
+            label: command.label,
+            hint: command.hint,
+            icon: command.icon,
+          }));
 
   const open = Boolean(trigger) && dismissed !== place && (items.length > 0 || loading);
 
@@ -113,7 +205,8 @@ export function useSuggestions({
 
   // Kept while the list fades: its heading does not change on the way out.
   const [label, setLabel] = useState(labels.commands);
-  const current = kind === 'mention' ? labels.people : labels.commands;
+  const current =
+    kind === 'mention' ? labels.people : (custom?.label ?? labels.commands);
   if (open && label !== current) setLabel(current);
 
   const report = useRef(onMentionQueryChange);
@@ -133,6 +226,9 @@ export function useSuggestions({
     if (trigger.kind === 'mention') {
       const mention = people.find((entry) => entry.id === key);
       if (mention) onPickMention(mention, trigger);
+    } else if (trigger.kind === 'custom') {
+      const row = rows.find((entry) => entry.id === key);
+      if (row) onPickSuggestion?.(row, trigger);
     } else {
       const command = found.find((entry) => entry.id === key);
       if (command) onPickCommand(command, trigger);

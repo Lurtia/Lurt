@@ -15,6 +15,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { FocusRescue } from '../modal/focus-rescue';
 import { RowDetail } from '../row-detail';
 import type { OverlayPlacement } from '../types';
@@ -424,6 +425,11 @@ export function MenuCheckboxItem({
 export interface MenuGroupProps extends Omit<BaseMenu.Group.Props, 'className'> {
   /** The heading over the items, which also names the group. */
   label?: ReactNode;
+  /**
+   * A quiet line under the items, such as what they act on. It is read as the
+   * description of the group, and is no item: keys pass it by.
+   */
+  footnote?: ReactNode;
   /** Added to the group's classes. */
   className?: string;
 }
@@ -432,15 +438,42 @@ export interface MenuGroupProps extends Omit<BaseMenu.Group.Props, 'className'> 
  * Items that belong together, under a heading. Without `label`, name it with
  * `aria-label`.
  */
-export function MenuGroup({ className, label, children, ...props }: MenuGroupProps) {
+export function MenuGroup({
+  className,
+  label,
+  footnote,
+  children,
+  'aria-describedby': describedBy,
+  ...props
+}: MenuGroupProps) {
+  const footnoteId = useId();
+  const noted = footnote != null && footnote !== false && footnote !== '';
+  const described = [describedBy, noted ? footnoteId : undefined].filter(Boolean).join(' ');
   return (
-    <BaseMenu.Group {...props} className={cn('flex shrink-0 flex-col gap-1', className)}>
+    <BaseMenu.Group
+      {...props}
+      aria-describedby={described || undefined}
+      className={cn('flex shrink-0 flex-col gap-1', className)}
+    >
       {label ? (
         <BaseMenu.GroupLabel className="flex min-h-8 shrink-0 items-center px-3.5 pt-2 text-body-xs-semibold wrap-anywhere text-text-muted">
           {label}
         </BaseMenu.GroupLabel>
       ) : null}
       {children}
+      {/* A row of its own, so it folds in and out as the items do. */}
+      {noted ? (
+        <div
+          id={footnoteId}
+          data-menu-footnote=""
+          className="shrink-0 px-3.5 py-1 text-body-xs wrap-anywhere text-text-muted"
+        >
+          {/* A new text fades in over the old, and the menu eases to its height. */}
+          <Crossfade resize swapKey={typeof footnote === 'string' ? footnote : 'node'}>
+            {footnote}
+          </Crossfade>
+        </div>
+      ) : null}
     </BaseMenu.Group>
   );
 }

@@ -415,7 +415,10 @@ function GroupedMenu() {
               Assign
             </MenuItem>
           </MenuGroup>
-          <MenuGroup label="Share">
+          <MenuGroup
+            label="Share"
+            footnote={offline ? 'Links work again once you are online.' : undefined}
+          >
             <MenuItem icon={<Link />}>Copy link</MenuItem>
             <MenuItem icon={<Mail />} unavailable={reason}>
               Send by email
@@ -439,5 +442,8 @@ function GroupedMenu() {
   );
 }
 
-/** Groups with headings, and items that say why they cannot be used. */
+/**
+ * Groups with headings, a footnote under one, and items that say why they cannot
+ * be used.
+ */
 export const Groups: Story = { render: () => <GroupedMenu /> };

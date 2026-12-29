@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { BottomLabels, gutterFor, ValueAxis } from './axes';
@@ -24,8 +24,14 @@ export interface BarChartProps extends ChartBaseProps {
   categoryLabel?: string;
   /** The room for the names of horizontal bars, in px. @default 96 */
   categoryWidth?: number;
-  /** A category was clicked, or picked with Enter or Space. */
-  onSelect?: (datum: ChartDatum, index: number) => void;
+  /**
+   * A category was clicked, or picked with Enter or Space. `series` is the one
+   * of the bar, or of the segment of a stack; with one series it is always that
+   * one. With several it is `undefined` for a click beside the bars, and for
+   * keys until the arrows across the categories have picked a series: Up and
+   * Down for columns, Left and Right for horizontal bars.
+   */
+  onSelect?: (datum: ChartDatum, index: number, series: ChartSeries | undefined) => void;
 }
 
 /** The room above the plot and the room of the axis below it, in px. */
@@ -104,6 +110,15 @@ export function BarChart({
       return { ...each, text: value ? formatValue(value.value) : '–' };
     });
 
+  // Which of several series is meant, as the pointer or the arrows say.
+  const selectable = Boolean(onSelect) && painted.length > 1;
+  const [segment, setSegment] = useState<string | null>(null);
+  /** The series that have a bar in a category, in the order of their bars. */
+  const keysAt = (index: number) =>
+    painted.filter((_, at) => spans[index]?.[at]).map((each) => each.key);
+  const seriesOf = (target: Element) =>
+    target.closest<HTMLElement>('[data-chart-series]')?.dataset.chartSeries ?? null;
+
   const cursor = useChartCursor({
     count: empty ? 0 : count,
     start: 0,
@@ -111,16 +126,39 @@ export function BarChart({
     activeIndex,
     defaultActiveIndex,
     onActiveIndexChange,
-    onSelect: onSelect && ((index) => onSelect(data[index]!, index)),
+    onSelect:
+      onSelect &&
+      ((index, target) => {
+        const key = target ? seriesOf(target) : segment;
+        const picked =
+          series.length === 1
+            ? series[0]
+            : series.find((each) => each.key === key && keysAt(index).includes(each.key));
+        onSelect(data[index]!, index, picked);
+      }),
+    onPoint: selectable ? (target) => setSegment(seriesOf(target)) : undefined,
+    onClear: () => setSegment(null),
+    onCross: selectable
+      ? (step, index) => {
+          const keys = keysAt(index);
+          // Before the first series is none of them: the category as a whole.
+          const at = segment === null ? -1 : keys.indexOf(segment);
+          setSegment(keys[Math.min(keys.length - 1, at + step)] ?? null);
+        }
+      : undefined,
     locate: (x, y, box, rtl) =>
       horizontal
         ? Math.floor(y / rowHeight)
         : Math.floor((((rtl ? box.width - x : x) - gutter) / (box.width - gutter)) * count),
   });
 
+  // The series picked in the category that shows, if it has a bar there.
+  const marked =
+    selectable && segment !== null && keysAt(cursor.current).includes(segment) ? segment : null;
   const datum = data[cursor.current];
   const valueText = datum
     ? `${titleOf(datum)}: ${read(cursor.current)
+        .filter((each) => marked === null || each.key === marked)
         .map((each) => (single ? each.text : `${each.name} ${each.text}`))
         .join(', ')}`
     : '';
@@ -134,7 +172,8 @@ export function BarChart({
     const at = along(reach, scale);
     tooltip = {
       id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
-      placement: 'above',
+      // Over a tall stack it would hide the segments there are to pick from.
+      placement: selectable && stacked && !horizontal ? 'side' : 'above',
       inverse: single,
       x: horizontal ? gutter + at * span : gutter + ((index + 0.5) / count) * span,
       y: horizontal ? index * rowHeight + 4 : top + (1 - at) * (height - top - bottom),
@@ -143,7 +182,11 @@ export function BarChart({
       ) : (
         <TooltipRows
           title={titleOf(picked)}
-          rows={rows.map((row) => ({ ...row, value: row.text }))}
+          rows={rows.map((row) => ({
+            ...row,
+            value: row.text,
+            picked: row.key === marked,
+          }))}
         />
       ),
     };
@@ -191,12 +234,21 @@ export function BarChart({
             marginBottom: inner && !down ? 2 : 0,
             marginTop: inner && down ? 2 : 0,
           };
+      // The other bars of its category step back from the picked one.
+      const picking = marked !== null && cursor.active === index;
       return (
         <div
           key={`${keyOf(each)}|${one.key}`}
           data-chart-bar={`${keyOf(each)}|${one.key}`}
+          data-chart-series={one.key}
+          data-picked={picking && one.key === marked ? '' : undefined}
           className={cn(
             'chart-mark absolute',
+            onSelect && 'cursor-pointer',
+            picking && one.key !== marked && 'opacity-40',
+            picking &&
+              one.key === marked &&
+              'forced-colors:outline-2 forced-colors:outline-offset-1 forced-colors:outline-[Highlight] forced-colors:outline-solid',
             horizontal ? 'chart-bar-horizontal' : 'chart-bar',
             last &&
               (horizontal

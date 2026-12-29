@@ -168,7 +168,10 @@ test('keys keep the item in sight in a scrolling box', async ({ page }) => {
   await page.keyboard.press('Space');
   await page.keyboard.press('End');
   await expect(page.getByTestId('item-0')).toBeInViewport();
+  // Dropped once it is there: Firefox then kept the rows above in place instead.
+  await settle(page);
   await page.keyboard.press('Space');
+  await settle(page);
   await expect(item).toBeFocused();
   await expect(item).toBeInViewport();
 });

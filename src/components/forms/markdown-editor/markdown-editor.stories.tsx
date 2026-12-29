@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Paperclip } from 'lucide-react';
+import { useRef } from 'react';
 
 import { Markdown } from '../../typography/markdown';
-import { commands, createUpload, people, useSearch } from '../editor/story-data';
-import { MarkdownEditor } from './markdown-editor';
+import { Button } from '../button/button';
+import { commands, createTriggers, createUpload, people, useSearch } from '../editor/story-data';
+import { MarkdownEditor, type MarkdownEditorActions } from './markdown-editor';
 
 const renderPreview = (value: string) => <Markdown>{value}</Markdown>;
 
@@ -114,3 +117,30 @@ function Searching() {
 }
 
 export const MentionSearch: Story = { render: () => <Searching /> };
+
+const triggers = createTriggers();
+
+/** Lists of the app's own: `#` asks a server, `:` matches an array. */
+export const Triggers: Story = {
+  args: { label: 'Comment', helper: 'Type # for an issue and : with a letter for an emoji.' },
+  render: (args) => <MarkdownEditor {...args} mentions={people} triggers={triggers} />,
+};
+
+function OutsideAttach() {
+  const actions = useRef<MarkdownEditorActions>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <MarkdownEditor label="Comment" actionsRef={actions} onUpload={upload} toolbar={false} />
+      <Button
+        variant="secondary"
+        leftIcon={<Paperclip />}
+        className="self-start"
+        onClick={() => actions.current?.openFilePicker()}
+      >
+        Attach file
+      </Button>
+    </div>
+  );
+}
+
+export const AttachFromOutside: Story = { render: () => <OutsideAttach /> };

@@ -94,6 +94,58 @@ npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/ma
 
 The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
 
+`Markdown` takes your `remarkPlugins`, `rehypePlugins` and `components`. A plugin changes what is in the text, such as turning a reference into a link, and a component says how it is drawn, such as with the link of your router:
+
+```tsx
+import { Markdown, MarkdownLink, type MarkdownLinkProps } from '@lurtia/lurt/markdown';
+
+// Outside of rendering, so that it stays the same component.
+function AppLink(props: MarkdownLinkProps) {
+  // `//other.site` is not a page of yours.
+  if (!/^\/(?![\\/])/.test(props.href ?? '')) return <MarkdownLink {...props} />;
+  return (
+    <RouterLink to={props.href!} className="text-accent underline">
+      {props.children}
+    </RouterLink>
+  );
+}
+
+<Markdown remarkPlugins={[remarkReferences]} components={{ a: AppLink }}>
+  {text}
+</Markdown>;
+```
+
+Addresses are checked whatever made them, and raw HTML stays text even with a plugin that would parse it. An element that neither the library nor `components` draws leaves only its content. A plugin that makes `details` with a `summary`, by giving a node `data.hName`, gets a collapsible block.
+
+`MarkdownEditor` opens lists of your own besides those of `@` and `/`, and `actionsRef` opens its file picker from a button of yours:
+
+```tsx
+const editor = useRef<MarkdownEditorActions>(null);
+
+<MarkdownEditor
+  actionsRef={editor}
+  onUpload={upload}
+  triggers={[
+    {
+      character: '#',
+      label: 'Issues',
+      // Searched on the server; `signal` is aborted as the query changes.
+      items: async (query, { signal }) =>
+        (await search(query, signal)).map((issue) => ({
+          id: issue.key,
+          label: issue.title,
+          hint: issue.key,
+          insert: `[${issue.key}](/issues/${issue.key})`,
+        })),
+    },
+    // An array is matched here. `minQuery` keeps a colon in prose a colon.
+    { character: ':', label: 'Emoji', minQuery: 2, items: emoji },
+  ]}
+/>;
+
+<Button onClick={() => editor.current?.openFilePicker()}>Attach file</Button>;
+```
+
 **Dark theme.** The theme follows the system. To pick one, put `class="dark"` or `class="light"` (or `data-theme`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Your own look.** Colours, corners and spacing are CSS variables: `:root { --lurt-primary-color: #0f766e; }` recolours every component. See [theming](docs/theming.md).

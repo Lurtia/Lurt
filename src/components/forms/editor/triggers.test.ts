@@ -51,3 +51,44 @@ describe('triggerAt', () => {
     expect(at('/a|', { mention: true, command: false })).toBeNull();
   });
 });
+
+describe('a list of your own', () => {
+  const own = {
+    mention: true,
+    command: true,
+    custom: [
+      { character: '#', allowSpaces: true },
+      { character: ':', minQuery: 2 },
+    ],
+  };
+  const find = (text: string) => at(text, own);
+
+  it.each([
+    ['#|', '#', ''],
+    ['see #12|', '#', '12'],
+    ['#fix login|', '#', 'fix login'],
+    [':sm|', ':', 'sm'],
+    ['@ada :+1|', ':', '+1'],
+  ])('opens for %s', (text, character, query) => {
+    expect(find(text)).toMatchObject({ kind: 'custom', character, query });
+  });
+
+  it.each([
+    '# Title|',
+    '##|',
+    'a#1|',
+    ':s|',
+    ': soon|',
+    ':so on|',
+    'note:ab|',
+    '`#1|',
+    '[x](#part|)',
+    '[#1|2](/issues/12)',
+  ])('stays closed for %s', (text) => expect(find(text)).toBeNull());
+
+  it('leaves @ and / to mentions and commands while they are on', () => {
+    const taken = { mention: true, command: false, custom: [{ character: '@' }] };
+    expect(at('@a|', taken)?.kind).toBe('mention');
+    expect(at('@a|', { ...taken, mention: false })?.kind).toBe('custom');
+  });
+});

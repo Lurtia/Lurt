@@ -501,7 +501,13 @@ export function SortableList({
         {...props}
         ref={list}
         data-sorting={drag ? drag.mode : undefined}
-        className={cn('relative isolate flex flex-col gap-0.5', className)}
+        className={cn(
+          'relative isolate flex flex-col gap-0.5',
+          // The order changes as an item is dropped: the browser must not scroll
+          // after the rows that move up, away from the item.
+          (drag || landing !== undefined) && '[overflow-anchor:none]',
+          className,
+        )}
         onMouseDown={(event) => {
           onMouseDown?.(event);
           // Keeps focus on the handle of the item that is picked up.

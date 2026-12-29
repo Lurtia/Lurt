@@ -125,6 +125,8 @@ export interface TooltipRow {
   name: ReactNode;
   value: ReactNode;
   style?: React.CSSProperties;
+  /** The one that is meant, of several. */
+  picked?: boolean;
 }
 
 /** The values of every series at a point. */
@@ -133,7 +135,16 @@ export function TooltipRows({ title, rows }: { title: ReactNode; rows: TooltipRo
     <span className="flex flex-col gap-1">
       <span className="text-body-2xs text-text-muted">{title}</span>
       {rows.map((row) => (
-        <span key={row.key} className="flex items-center gap-2 text-body-xs">
+        <span
+          key={row.key}
+          data-picked={row.picked ? '' : undefined}
+          // Its room is there picked or not, so nothing shifts.
+          className={cn(
+            '-mx-1.5 flex items-center gap-2 rounded-xs px-1.5 text-body-xs motion-state',
+            row.picked &&
+              'bg-accent-soft forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[Highlight]',
+          )}
+        >
           {row.style ? (
             <span className="chart-mark size-2 shrink-0 rounded-full" style={row.style} />
           ) : null}

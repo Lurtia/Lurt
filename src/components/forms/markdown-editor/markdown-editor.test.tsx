@@ -3,9 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { expectStoriesAccessible } from '../../../test/a11y';
-import type { EditorUpload } from '../editor/types';
-import { MarkdownEditor, type MarkdownEditorProps } from './markdown-editor';
+import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import type { EditorSuggestion, EditorTrigger, EditorUpload } from '../editor/types';
+import {
+  MarkdownEditor,
+  type MarkdownEditorActions,
+  type MarkdownEditorProps,
+} from './markdown-editor';
 import * as stories from './markdown-editor.stories';
 
 const people = [
@@ -241,4 +245,157 @@ describe('MarkdownEditor', () => {
   });
 
   it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
+});
+
+const emoji: EditorTrigger = {
+  character: ':',
+  label: 'Emoji',
+  minQuery: 1,
+  items: [
+    { id: 'smile', label: 'smile', icon: '😄', insert: '😄' },
+    { id: 'rocket', label: 'rocket', keywords: 'ship', insert: '🚀' },
+  ],
+};
+
+const issue = (id: string, label: string): EditorSuggestion => ({
+  id,
+  label,
+  insert: `[#${id}](/issues/${id})`,
+});
+
+/** A search that answers when the test says so. */
+function slowSearch() {
+  const asked: { query: string; signal: AbortSignal; answer: (ids: string[]) => Promise<void> }[] =
+    [];
+  const items = vi.fn(
+    (query: string, { signal }: { signal: AbortSignal }) =>
+      new Promise<EditorSuggestion[]>((resolve) => {
+        asked.push({
+          query,
+          signal,
+          answer: (ids) => act(async () => resolve(ids.map((id) => issue(id, `Issue ${id}`)))),
+        });
+      }),
+  );
+  const trigger: EditorTrigger = { character: '#', label: 'Issues', items };
+  return { asked, trigger, items };
+}
+
+describe('MarkdownEditor lists of your own', () => {
+  it('matches an array and puts in what the row says', async () => {
+    const { user } = draw({ triggers: [emoji] });
+    await user.type(text(), 'Go :');
+    expect(list()).not.toBeInTheDocument();
+    await user.keyboard('shi');
+    expect(list()).toHaveAccessibleName('Emoji');
+    expect(options()).toEqual(['rocket']);
+    await expectNoA11yViolations();
+    await user.keyboard('{Enter}');
+    expect(text()).toHaveValue('Go 🚀 ');
+    await waitFor(() => expect(list()).not.toBeInTheDocument());
+  });
+
+  it('asks a function, says it is searching and drops answers that are late', async () => {
+    const { asked, trigger } = slowSearch();
+    const { user } = draw({ triggers: [trigger] });
+    await user.type(text(), '#1');
+    expect(asked.map((one) => one.query)).toEqual(['', '1']);
+    expect(asked[0]!.signal.aborted).toBe(true);
+    expect(list()).toHaveTextContent('Searching…');
+    await asked[1]!.answer(['12', '13']);
+    await asked[0]!.answer(['99']);
+    expect(options()).toEqual(['Issue 12', 'Issue 13']);
+    // The rows of the last answer stay while the next one is looked for.
+    await user.keyboard('3');
+    expect(options()).toEqual(['Issue 12', 'Issue 13']);
+    await asked[2]!.answer(['13']);
+    await waitFor(() => expect(options()).toEqual(['Issue 13']));
+    await user.keyboard('{Tab}');
+    expect(text()).toHaveValue('[#13](/issues/13) ');
+    await waitFor(() => expect(list()).not.toBeInTheDocument());
+  });
+
+  it('closes when nothing is found, and stays closed until something is', async () => {
+    const { asked, trigger } = slowSearch();
+    const { user } = draw({ triggers: [trigger] });
+    await user.type(text(), '#x');
+    await asked.at(-1)!.answer([]);
+    await waitFor(() => expect(list()).not.toBeInTheDocument());
+    await user.keyboard('y');
+    expect(list()).not.toBeInTheDocument();
+    await asked.at(-1)!.answer(['1']);
+    expect(options()).toEqual(['Issue 1']);
+  });
+
+  it('takes an answer at once, and survives a search that fails', async () => {
+    const items = vi.fn((query: string) => {
+      if (query === 'x') return Promise.reject(new Error('offline'));
+      return [issue('1', 'One')];
+    });
+    const { user } = draw({ triggers: [{ character: '#', label: 'Issues', items }] });
+    await user.type(text(), '#');
+    expect(options()).toEqual(['One']);
+    await user.keyboard('x');
+    await waitFor(() => expect(list()).not.toBeInTheDocument());
+    expect(text()).toHaveValue('#x');
+  });
+
+  it('does not ask again after Escape, or once the caret has left', async () => {
+    const { asked, trigger, items } = slowSearch();
+    const { user } = draw({ triggers: [trigger] });
+    await user.type(text(), '#{Escape}');
+    expect(asked[0]!.signal.aborted).toBe(true);
+    await user.keyboard('1');
+    expect(items).toHaveBeenCalledTimes(1);
+    await user.keyboard(' x');
+    expect(items).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets an array of triggers be new with every render', async () => {
+    const { asked, items } = slowSearch();
+    const props = () => ({
+      label: 'Text',
+      triggers: [{ character: '#', label: 'Issues', items: items.bind(null) }],
+    });
+    const user = userEvent.setup();
+    const { rerender } = render(<MarkdownEditor {...props()} />);
+    await user.type(text(), '#');
+    rerender(<MarkdownEditor {...props()} />);
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.signal.aborted).toBe(false);
+  });
+
+  it('stops the search when the editor goes away', async () => {
+    const { asked, trigger } = slowSearch();
+    const { user, unmount } = draw({ triggers: [trigger] });
+    await user.type(text(), '#');
+    unmount();
+    expect(asked[0]!.signal.aborted).toBe(true);
+  });
+});
+
+describe('MarkdownEditor actionsRef', () => {
+  const picker = () => document.querySelector<HTMLInputElement>('input[type=file]')!;
+
+  it('opens the file picker from outside', () => {
+    const actions = createRef<MarkdownEditorActions>();
+    draw({ actionsRef: actions, onUpload: async () => null });
+    const click = vi.spyOn(picker(), 'click');
+    actions.current!.openFilePicker();
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ disabled: true }, { readOnly: true }])('opens none while %o', (props) => {
+    const actions = createRef<MarkdownEditorActions>();
+    draw({ actionsRef: actions, onUpload: async () => null, ...props });
+    const click = vi.spyOn(picker(), 'click');
+    actions.current!.openFilePicker();
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('does nothing in an editor that takes no files', () => {
+    const actions = createRef<MarkdownEditorActions>();
+    draw({ actionsRef: actions });
+    expect(() => actions.current!.openFilePicker()).not.toThrow();
+  });
 });

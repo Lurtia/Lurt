@@ -657,6 +657,41 @@ test.describe('pointer', () => {
   });
 });
 
+test.describe('a footnote under a group', () => {
+  test('folds away and back with the menu, and keys pass it by', async ({ page }) => {
+    await openStory(page, 'overlays-menu--groups');
+    await page.getByRole('button', { name: 'Issue' }).click();
+    const note = page.locator('[data-menu-footnote]');
+    await expect(note).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Share' })).toHaveAccessibleDescription(
+      'Links work again once you are online.',
+    );
+    await settle(page);
+    await page.keyboard.press('End');
+    await expect(item(page, /Delete/)).toBeFocused();
+    await expectNoAxeViolations(page);
+
+    // Flipped from outside: the menu stays open and its height follows.
+    const flip = () =>
+      page.evaluate(() => {
+        const button = [...document.querySelectorAll('button')].find((each) =>
+          /^Go (on|off)line$/.test(each.textContent ?? ''),
+        )!;
+        button.click();
+      });
+    for (const shown of [0, 1]) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { menu: '[role=menu]', after: '[role=menu] [role=separator]' },
+          action: flip,
+        }),
+        { properties: ['y', 'height'] },
+      );
+      await expect(note).toHaveCount(shown);
+    }
+  });
+});
+
 test.describe('accessibility', () => {
   test('stories with their menus open', async ({ page }) => {
     await checkStoriesA11y(page, 'Overlays/Menu', {
