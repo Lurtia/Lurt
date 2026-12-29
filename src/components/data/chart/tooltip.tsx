@@ -140,7 +140,7 @@ export function TooltipRows({ title, rows }: { title: ReactNode; rows: TooltipRo
           data-picked={row.picked ? '' : undefined}
           // Its room is there picked or not, so nothing shifts.
           className={cn(
-            '-mx-1.5 flex items-center gap-2 rounded-sm px-1.5 text-body-xs motion-state',
+            '-mx-1.5 flex items-center gap-2 rounded-xs px-1.5 text-body-xs motion-state',
             row.picked &&
               'bg-accent-soft forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[Highlight]',
           )}
