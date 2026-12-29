@@ -606,7 +606,7 @@
   margin-block: -2px;
 
   :where(& th, & td) {
-    padding-inline: 1rem;
+    padding-inline: --spacing(4);
     text-align: start;
     vertical-align: middle;
     overflow-wrap: break-word;
@@ -614,14 +614,14 @@
 
   :where(& caption) {
     @apply text-body-sm;
-    padding: 0 1rem 0.5rem;
+    padding: 0 --spacing(4) --spacing(2);
     text-align: start;
     color: var(--lurt-text-muted);
   }
 
   :where(& thead > tr > *) {
     @apply text-body-xs-semibold;
-    height: 2.75rem;
+    height: --spacing(11);
     color: var(--lurt-text-muted);
   }
 
@@ -632,7 +632,7 @@
 
   :where(& tbody > tr > *) {
     @apply text-body-md;
-    height: 4.25rem;
+    height: --spacing(17);
     color: var(--lurt-text-muted);
     background-color: var(--lurt-row);
     transition-property: color, background-color, border-color, border-radius, box-shadow, height;
@@ -647,7 +647,7 @@
 
   :where(& tfoot > tr > *) {
     @apply text-body-md-semibold;
-    height: 3rem;
+    height: --spacing(12);
     color: var(--lurt-text);
   }
 
@@ -676,7 +676,7 @@
   }
 
   :where(&[data-density='compact'] tbody > tr > *) {
-    height: 3rem;
+    height: --spacing(12);
   }
 
   &:where([data-variant='simple']) {
@@ -685,7 +685,7 @@
   }
 
   :where(&[data-variant='simple'] thead > tr > *) {
-    height: 2.5rem;
+    height: --spacing(10);
     background-color: var(--lurt-table-header);
   }
 
@@ -699,7 +699,7 @@
 
   :where(&[data-variant='simple'] tbody > tr > *) {
     position: relative;
-    height: 3rem;
+    height: --spacing(12);
     color: var(--lurt-text);
     background-color: transparent;
   }
@@ -714,7 +714,7 @@
   }
 
   :where(&[data-variant='simple'][data-density='compact'] tbody > tr > *) {
-    height: 2.5rem;
+    height: --spacing(10);
   }
 
   /* A line between rows, 2px away from each. */
