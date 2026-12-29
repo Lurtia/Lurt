@@ -116,6 +116,35 @@ function AppLink(props: MarkdownLinkProps) {
 
 Addresses are checked whatever made them, and raw HTML stays text even with a plugin that would parse it. An element that neither the library nor `components` draws leaves only its content. A plugin that makes `details` with a `summary`, by giving a node `data.hName`, gets a collapsible block.
 
+`MarkdownEditor` opens lists of your own besides those of `@` and `/`, and `actionsRef` opens its file picker from a button of yours:
+
+```tsx
+const editor = useRef<MarkdownEditorActions>(null);
+
+<MarkdownEditor
+  actionsRef={editor}
+  onUpload={upload}
+  triggers={[
+    {
+      character: '#',
+      label: 'Issues',
+      // Searched on the server; `signal` is aborted as the query changes.
+      items: async (query, { signal }) =>
+        (await search(query, signal)).map((issue) => ({
+          id: issue.key,
+          label: issue.title,
+          hint: issue.key,
+          insert: `[${issue.key}](/issues/${issue.key})`,
+        })),
+    },
+    // An array is matched here. `minQuery` keeps a colon in prose a colon.
+    { character: ':', label: 'Emoji', minQuery: 2, items: emoji },
+  ]}
+/>;
+
+<Button onClick={() => editor.current?.openFilePicker()}>Attach file</Button>;
+```
+
 **Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.

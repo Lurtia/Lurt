@@ -1,14 +1,18 @@
-// What is being typed that opens a list: `@` a mention, `/` a command. Worked
-// out from the text and the caret alone, so paste, undo, a moved caret and an
-// input method all give the same answer.
+// What is being typed that opens a list: `@` a mention, `/` a command, or a
+// character of the caller's. Worked out from the text and the caret alone, so
+// paste, undo, a moved caret and an input method all give the same answer.
 
-export type TriggerKind = 'mention' | 'command';
+import type { EditorTrigger } from './types';
+
+export type TriggerKind = 'mention' | 'command' | 'custom';
 
 /** A list being asked for: `start` is the offset of its character. */
 export interface Trigger {
   kind: TriggerKind;
   start: number;
   query: string;
+  /** The character of a list of the caller's. */
+  character?: string;
 }
 
 /** The longest query: past it the character is plain text. */
@@ -21,6 +25,13 @@ const before = /^[\s([{"'“‘\uFFFC]?$/;
 const mentionEnds = /[\n\r@[\]()\uFFFC]/;
 
 const commandQuery = /^(?:[\p{L}\p{N}]{1,20}(?: [\p{L}\p{N}]{0,20})?)?$/u;
+
+/** A list of the caller's takes one word, or a few with single spaces. */
+function customValid(query: string, { character, minQuery = 0, allowSpaces }: CustomTrigger) {
+  // `##` is a heading, not the start of a search.
+  if (query.length < minQuery || query.includes(character)) return false;
+  return allowSpaces ? !/^\s|\s{2}/.test(query) : !/\s/.test(query);
+}
 
 /** A line that opens or closes a fenced block. */
 const fenceLine = /^ {0,3}(?:```|~~~)/gm;
@@ -42,31 +53,43 @@ function mentionValid(text: string, caret: number, query: string) {
   return !/^(?:\\.|[^[\]\\\n])*\]\(mention:/.test(text.slice(caret, caret + 400));
 }
 
+type CustomTrigger = Pick<EditorTrigger, 'character' | 'minQuery' | 'allowSpaces'>;
+
+/** Which lists there are to open. */
+export interface TriggerKinds {
+  mention: boolean;
+  command: boolean;
+  custom?: readonly CustomTrigger[] | undefined;
+}
+
 /** The list the caret is in, or `null`. The nearest character wins. */
-export function triggerAt(
-  text: string,
-  caret: number,
-  kinds: { mention: boolean; command: boolean },
-): Trigger | null {
+export function triggerAt(text: string, caret: number, kinds: TriggerKinds): Trigger | null {
   const lowest = Math.max(0, caret - QUERY_MAX - 1);
   for (let index = caret - 1; index >= lowest; index--) {
     const char = text[index]!;
     if (char === '\n' || char === '\r') return null;
-    const kind: TriggerKind | undefined =
+    let kind: TriggerKind | undefined =
       char === '@' && kinds.mention
         ? 'mention'
         : char === '/' && kinds.command
           ? 'command'
           : undefined;
+    const custom = kind ? undefined : kinds.custom?.find((other) => other.character === char);
+    if (custom) kind = 'custom';
     // `ada@acme.dev` is an address and `and/or` is prose.
     if (!kind || !before.test(index === 0 ? '' : text[index - 1]!)) {
       if (mentionEnds.test(char)) return null;
       continue;
     }
     const query = text.slice(index + 1, caret);
-    const valid = kind === 'mention' ? mentionValid(text, caret, query) : commandQuery.test(query);
+    const valid =
+      kind === 'mention'
+        ? mentionValid(text, caret, query)
+        : custom
+          ? customValid(query, custom)
+          : commandQuery.test(query);
     if (!valid || inCode(text, index)) return null;
-    return { kind, start: index, query };
+    return { kind, start: index, query, ...(custom ? { character: char } : {}) };
   }
   return null;
 }

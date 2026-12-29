@@ -15,6 +15,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -27,7 +28,7 @@ import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
-import type { EditorCommand, EditorMention, EditorUpload } from '../editor/types';
+import type { EditorCommand, EditorMention, EditorTrigger, EditorUpload } from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { AutoHeight } from '../field/auto-height';
@@ -52,6 +53,16 @@ import {
 } from './editing';
 
 export type MarkdownEditorMode = 'write' | 'preview';
+
+/** What the editor can be told to do from outside, through `actionsRef`. */
+export interface MarkdownEditorActions {
+  /**
+   * Opens the file picker, as the attach button does. Call it from a click or a
+   * key press, or the browser refuses. Does nothing without `onUpload`, or while
+   * the editor is disabled or read only.
+   */
+  openFilePicker: () => void;
+}
 
 /**
  * Besides these, takes every prop of a `<textarea>` but `rows` and `cols`, and
@@ -97,6 +108,13 @@ export interface MarkdownEditorProps
    * the menu off, and `/` is then plain text.
    */
   commands?: readonly EditorCommand[] | false;
+  /**
+   * Lists of your own that a character opens, such as `#` for issues or `:` for
+   * emoji.
+   */
+  triggers?: readonly EditorTrigger[];
+  /** To act on the editor from outside, such as with an attach button of your own. */
+  actionsRef?: Ref<MarkdownEditorActions>;
   /**
    * Sends a file. With it files can be picked, pasted and dropped; without it
    * the editor takes none.
@@ -198,7 +216,7 @@ function Preview({
 
 /**
  * A Markdown editor: a textarea with a formatting toolbar, `/` commands, `@`
- * mentions, uploads and a preview. The value is the Markdown as typed. Cmd+B,
+ * mentions, lists of your own, uploads and a preview. The value is the Markdown as typed. Cmd+B,
  * Cmd+I and Cmd+E format, Cmd+K links a selection, Cmd+] and Cmd+[ indent, and
  * Enter continues a list.
  */
@@ -217,6 +235,8 @@ export function MarkdownEditor({
   filterMentions = true,
   mentionsLoading = false,
   commands: commandsProp = noCommands,
+  triggers,
+  actionsRef,
   onUpload,
   accept,
   onUploadingChange,
@@ -269,6 +289,7 @@ export function MarkdownEditor({
   const kinds = {
     mention: mentions.length > 0 || Boolean(onMentionQueryChange),
     command: commandsProp !== false,
+    custom: triggers,
   };
   /**
    * `typed`: the text changed at the caret. A caret that only moves closes or
@@ -281,7 +302,11 @@ export function MarkdownEditor({
         ? triggerAt(element.value, start, kinds)
         : null;
     setTrigger((before) => {
-      const same = found && before?.kind === found.kind && before.start === found.start;
+      const same =
+        found &&
+        before?.kind === found.kind &&
+        before.start === found.start &&
+        before.character === found.character;
       if (!found || (!typed && !same)) return null;
       return same && before.query === found.query ? before : found;
     });
@@ -345,6 +370,15 @@ export function MarkdownEditor({
 
   const picker = useRef<HTMLInputElement>(null);
   const takesFiles = Boolean(onUpload) && editable;
+  useImperativeHandle(
+    actionsRef,
+    () => ({
+      openFilePicker: () => {
+        if (takesFiles) picker.current?.click();
+      },
+    }),
+    [takesFiles],
+  );
 
   /** Types a character that opens a list, apart from the word before it. */
   const openList = (character: '@' | '/') => {
@@ -390,7 +424,16 @@ export function MarkdownEditor({
     onMentionQueryChange,
     mentionsLoading,
     commands,
+    triggers,
     labels,
+    onPickSuggestion: ({ insert }, { start }) => {
+      const element = textarea.current!;
+      const end = element.selectionStart;
+      const space = /\s$/.test(insert) || /^\s/.test(element.value.slice(end)) ? '' : ' ';
+      apply(insertText({ start, end }, `${insert}${space}`));
+      // After the edit: what was put in may read as the character asking again.
+      setTrigger(null);
+    },
     onPickMention: (mention, { start }) => {
       const element = textarea.current!;
       const end = element.selectionStart;
