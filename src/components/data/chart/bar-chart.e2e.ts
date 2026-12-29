@@ -305,3 +305,62 @@ test('dark, with a tooltip, is accessible', async ({ page }) => {
   await settle(page);
   await expectNoAxeViolations(page);
 });
+
+test.describe('picking a series', () => {
+  async function open(page: Page, options?: Parameters<typeof openStory>[2]) {
+    await openStory(page, 'data-barchart--selectable', options);
+    await settle(page);
+  }
+  const stacked = (page: Page) => chart(page, 'Stacked columns');
+  const inStack = (series: string) => `[data-chart-layer=vertical] ${bar('Sep', series)}`;
+  const said = (page: Page) => page.getByTestId('picked');
+
+  test('a click picks the segment under the pointer, and the others fade', async ({ page }) => {
+    await open(page);
+    const segment = page.locator(inStack('mobile'));
+    const other = inStack('desktop');
+    await expectSmooth(
+      await recordMotion(page, { targets: { other }, action: () => segment.hover() }),
+      { properties: ['opacity'] },
+    );
+    await expect(page.locator(other)).toHaveCSS('opacity', '0.4');
+    await segment.click();
+    await expect(said(page)).toHaveText('Picked: Mobile in Sep');
+    await expectSmooth(
+      await recordMotion(page, { targets: { other }, action: () => page.mouse.move(2, 2) }),
+      { properties: ['opacity'] },
+    );
+    await expect(page.locator(other)).toHaveCSS('opacity', '1');
+  });
+
+  test('the tooltip stands beside a stack, clear of its segments', async ({ page }) => {
+    await open(page);
+    await page.locator(inStack('mobile')).hover();
+    await settle(page);
+    const column = await box(page, inStack('mobile'));
+    const bubble = await box(page, `${tooltip} >> nth=0`);
+    const clear = bubble.x >= column.x + column.width - 1 || bubble.x + bubble.width <= column.x + 1;
+    expect(clear).toBe(true);
+  });
+
+  test('the arrows pick a segment, in the dark too', async ({ page }) => {
+    await open(page, { theme: 'dark' });
+    const plot = stacked(page);
+    await tabTo(page, plot);
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(plot).toHaveAttribute('aria-valuetext', 'September: Mobile 31');
+    await page.keyboard.press('Enter');
+    await expect(said(page)).toHaveText('Picked: Mobile in Sep');
+    await settle(page);
+    await expectNoAxeViolations(page);
+  });
+
+  test('a tap picks a bar, and it shows in forced colours', async ({ page, browserName }) => {
+    await open(page, browserName === 'webkit' ? {} : { forcedColors: true });
+    const segment = page.locator(inStack('tablet'));
+    await segment.click();
+    await expect(said(page)).toHaveText('Picked: Tablet in Sep');
+    if (browserName !== 'webkit') await expect(segment).toHaveCSS('outline-style', 'solid');
+  });
+});
