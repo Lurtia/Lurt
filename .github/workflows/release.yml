@@ -1,5 +1,5 @@
-# Keeps a release pull request open on main and publishes to npm once it is
-# merged. How to use it, and what has to be set up first: docs/releasing.md.
+# Tags, releases and publishes to npm once a release pull request is merged into
+# main. How to open one, and what has to be set up first: docs/releasing.md.
 #
 # npm trusts this file by name: renaming it breaks publishing.
 name: Release
@@ -43,6 +43,10 @@ jobs:
       - uses: googleapis/release-please-action@v5
         id: release
         if: steps.npm.outputs.published == 'true'
+        # The organisation does not let Actions open pull requests, so a
+        # maintainer opens it with the same tool: docs/releasing.md.
+        with:
+          skip-github-pull-request: true
 
   # Publishes without a token: npm checks the OIDC identity of this workflow.
   publish:
