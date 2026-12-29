@@ -8,7 +8,7 @@ const neutralHover = 'data-removable:not-data-disabled:hover:not-has-focus-visib
 /** The classes of a `Tag`, for another element that should look like one. */
 export const tagVariants = cva(
   [
-    'relative inline-flex max-w-full shrink-0 items-center gap-0.5 overflow-clip whitespace-nowrap rounded-full align-middle motion-state',
+    'relative inline-flex max-w-full shrink-0 items-center gap-0.5 overflow-clip whitespace-nowrap rounded-control align-middle motion-state',
     // Focus is on the X, and the whole pill shows it.
     'has-focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-accent)]',
     'data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
@@ -60,7 +60,7 @@ export const tagVariants = cva(
 /** The classes of a `ChoiceChip`. It is selected with `data-pressed`. */
 export const choiceChipVariants = cva(
   [
-    'group/chip inline-flex max-w-full shrink-0 cursor-pointer select-none items-center justify-center overflow-clip whitespace-nowrap rounded-full align-middle outline-hidden motion-chip',
+    'group/chip inline-flex max-w-full shrink-0 cursor-pointer select-none items-center justify-center overflow-clip whitespace-nowrap rounded-control align-middle outline-hidden motion-chip',
     // It clips its label, so it grows on a touch screen rather than reach past.
     'pointer-coarse:min-h-11',
     'pe-3.5 ps-3.5 data-pressed:ps-2.5',

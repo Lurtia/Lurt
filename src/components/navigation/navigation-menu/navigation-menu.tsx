@@ -105,7 +105,7 @@ export function NavigationMenu({
               // At the left of the positioner in right-to-left too: the positioner
               // takes its new width at once, and a popup at its right edge would jump.
               'absolute left-0 h-(--popup-height) w-(--popup-width) max-w-(--available-width)',
-              'max-h-(--available-height) origin-(--transform-origin) rounded-[28px]',
+              'max-h-(--available-height) origin-(--transform-origin) rounded-xl',
               'bg-surface-raised text-text shadow-soft-5 motion-navigation-popup',
               'data-anchor-hidden:opacity-0',
               'forced-colors:outline-1 forced-colors:outline-solid',
@@ -141,7 +141,7 @@ export const NavigationMenuItem = BaseNavigationMenu.Item;
 
 // What a trigger and a top level link share (78-navigation-menu).
 const pill = [
-  'group/pill relative inline-flex min-h-9 max-w-full cursor-pointer select-none items-center gap-1 rounded-[18px] touch-target',
+  'group/pill relative inline-flex min-h-9 max-w-full cursor-pointer select-none items-center gap-1 rounded-control-lg touch-target',
   'py-1.5 ps-3.5 pe-2.5 text-start text-label-md text-text-muted wrap-anywhere outline-hidden',
   'motion-state hover:bg-surface-hover hover:text-text',
   'focus-visible:text-text focus-visible:shadow-focus-accent',
@@ -353,7 +353,7 @@ export function NavigationMenuLink({
       <BaseNavigationMenu.Link
         {...shared}
         className={cn(
-          'group/link flex cursor-pointer items-center gap-3 rounded-[20px] p-2',
+          'group/link flex cursor-pointer items-center gap-3 rounded-lg p-2',
           'text-text outline-hidden motion-state wrap-anywhere',
           'hover:bg-surface-hover focus-visible:shadow-focus-accent',
           'data-active:bg-accent data-active:text-on-accent data-active:hover:bg-accent-hover',
@@ -370,7 +370,7 @@ export function NavigationMenuLink({
           <span
             aria-hidden
             className={cn(
-              'grid size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5',
+              'grid size-10 shrink-0 place-items-center rounded-md [&_svg]:size-5',
               'bg-accent-soft text-accent motion-state',
               'group-data-active/link:bg-surface',
               'group-aria-disabled/link:bg-disabled-bg group-aria-disabled/link:text-disabled-text',
@@ -432,7 +432,7 @@ export function NavigationMenuFeature({
         closeOnClick={closeOnClick}
         {...props}
         className={cn(
-          'flex h-full min-h-44 cursor-pointer flex-col items-start justify-between gap-3 rounded-[20px]',
+          'flex h-full min-h-44 cursor-pointer flex-col items-start justify-between gap-3 rounded-lg',
           'bg-accent-soft p-4 text-text outline-hidden motion-state wrap-anywhere',
           'hover:bg-accent-soft-hover focus-visible:shadow-focus-accent',
           'forced-colors:border forced-colors:border-[LinkText]',

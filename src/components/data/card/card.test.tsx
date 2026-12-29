@@ -58,7 +58,7 @@ describe('Card', () => {
     ['elevated', 'not-disabled:hover:shadow-elevation-4'],
     ['soft', 'not-disabled:hover:shadow-soft-5'],
     ['outlined', 'not-disabled:hover:border-line-input'],
-    ['flat', 'not-disabled:hover:bg-row-hover'],
+    ['flat', 'not-disabled:hover:bg-surface-pressed'],
   ] as const)('gives an interactive %s card a hover', (variant, expected) => {
     render(
       <Card interactive variant={variant}>

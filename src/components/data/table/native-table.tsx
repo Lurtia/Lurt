@@ -96,7 +96,7 @@ export function NativeTable({
         // The padding keeps focus rings from being cut off at the edges. The
         // width is the parent's: `auto` could be that of the content. Positioned,
         // or a `sr-only` text in a cell would stretch the page instead.
-        'relative -m-1 w-[calc(100%+0.5rem)] min-w-0 overflow-x-auto overflow-y-hidden rounded-[20px] p-1',
+        'relative -m-1 w-[calc(100%+0.5rem)] min-w-0 overflow-x-auto overflow-y-hidden rounded-snug p-1',
         'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
       )}
     >
@@ -107,7 +107,7 @@ export function NativeTable({
         data-density={density}
         className={cn(
           // It takes the focus when the last row goes with what had it.
-          'native-table rounded-[20px] focus-visible:shadow-focus-accent focus-visible:outline-hidden',
+          'native-table rounded-lg focus-visible:shadow-focus-accent focus-visible:outline-hidden',
           className,
         )}
       />

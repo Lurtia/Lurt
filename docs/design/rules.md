@@ -3,23 +3,26 @@
 Lurt is its own library. It must not look like Material Design.
 
 ## Look
-- Few borders; depth comes from shadows.
+- Few borders; depth comes from shadows, and in dark from surfaces that step up from near black.
 - The accent (cobalt blue) is for actions and the active state only.
 - Dark and light themes; every component works in both. Use semantic tokens (`theme.json`), never palette values.
 - Fonts: Inter for UI, JetBrains Mono for code. Icons: Lucide.
 
 ## Shape and spacing
+The values below are the defaults of [the theme variables](../theming.md). They replace the corners written in the component pages of the export.
+
 - Buttons, inputs and other controls are fully rounded. Checkboxes use 6px.
-- Cards and panels use 24px or 32px.
-- Keep radii concentric: outer radius = inner radius + padding.
+- Cards, panels and popups use 24px.
+- Keep radii concentric: inner radius = outer radius - gap. Nested surfaces are 8px apart, so the steps are 24, 16 and 8px.
+- No 1px outline around a card. The outlined card is there for who asks for it.
 - A multi-line field (textarea, wrapped combobox) uses a fixed radius (24px), not a pill. This holds for the textarea too, although the Figma component says 20px.
-- Segmented tiles (tables, tile tab bar, grouped lists): 2px between items, small inner corners (6px), large outer corners (20px).
+- Segmented tiles (tables, tile tab bar, grouped lists): 2px between items, small inner corners (6px), large outer corners (16px).
 - Items with a background are always separated by a gap, never by a 1px line. Exception: the "table simple" variant uses lines, has no surrounding card, and its rows have 6px radius with 2px from the line.
 - File tiles are 6px apart.
 - Button groups: full pill outside, 6px inner corners, 2px between buttons. This holds for vertical and split groups.
 - A tags input stays on one line as a pill; one that wraps to more lines uses the fixed 24px radius.
 - A form is a column of fields with 16px between them.
-- Menus are roomy: padding 8, gap 4, items 40px high.
+- Menus are roomy: padding 8, gap 4, items 40px high with a 16px corner.
 - A dropdown under a field is as wide as the field and centred on it (at least 160px), and grows from its centre.
 - In the full-pill tile tab bar the outer corners are half the height (30px). Do not combine 999px with a small radius on the same box.
 

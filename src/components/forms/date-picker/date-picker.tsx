@@ -157,7 +157,7 @@ export function DatePicker({
         day === null ? labels.chooseDate : `${labels.changeDate}, ${format.format(day)}`
       }
       dialogLabel={labels.chooseDate}
-      popupClassName={cn('w-78 gap-0 rounded-[32px] p-4', popupClassName)}
+      popupClassName={cn('w-78 gap-0 rounded-xl p-4', popupClassName)}
       popup={
         <CalendarView
           range={false}

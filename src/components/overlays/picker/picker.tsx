@@ -659,7 +659,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
             initialFocus={initialFocus ?? input}
             className={cn(
               'flex max-h-[min(var(--available-height),25rem)] w-62 max-w-(--available-width) flex-col gap-1',
-              'rounded-[28px] bg-surface-raised p-2 pb-1 text-text shadow-soft-5 outline-hidden motion-pop',
+              'rounded-xl bg-surface-raised p-surface pb-[calc(var(--lurt-gap,--spacing(2))-var(--lurt-spacing,0.25rem))] text-text shadow-soft-5 outline-hidden motion-pop',
               'in-data-anchor-hidden:opacity-0',
               'forced-colors:outline-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
               sheet && 'sheet-popup',
@@ -686,7 +686,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
               <div
                 data-picker-search=""
                 className={cn(
-                  'relative flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  'relative flex h-10 shrink-0 items-center gap-2 rounded-control bg-surface-inset ps-4 pe-3.5',
                   // No border to measure the loading line from.
                   '[--field-loading-edge:0px]',
                   'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid',

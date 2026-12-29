@@ -1,6 +1,5 @@
 /** What is left free at both ends of the window, and between two toasts. */
 const inset = 16;
-const gap = 12;
 
 interface Stacked {
   id: string;
@@ -23,6 +22,9 @@ export function outOfRoom(
   const screen = box.ownerDocument.documentElement.clientHeight;
   const edge = box.parentElement!.getBoundingClientRect();
   const room = (top ? screen - edge.top : edge.bottom) - inset;
+
+  // As the toasts are spaced, which follows --lurt-spacing.
+  const gap = parseFloat(getComputedStyle(box).rowGap) || 12;
 
   const out = new Set<string>();
   let taken = 0;

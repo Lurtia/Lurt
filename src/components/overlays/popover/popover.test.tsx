@@ -270,7 +270,7 @@ describe('Popover', () => {
   it('is a roomier panel without one', () => {
     render(<Example open content={{ arrow: false }} />);
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveClass('w-70', 'rounded-[28px]', 'p-5', 'gap-3');
+    expect(dialog).toHaveClass('w-70', 'rounded-xl', 'p-5', 'gap-3');
     expect(dialog.querySelector('svg')).not.toBeInTheDocument();
   });
 

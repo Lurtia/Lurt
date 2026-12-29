@@ -272,7 +272,7 @@ const components: Components = {
     return (
       <span
         data-mention={mention.id}
-        className="rounded-sm bg-accent-soft box-decoration-clone px-1 font-medium text-accent forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]"
+        className="rounded-xs bg-accent-soft box-decoration-clone px-1 font-medium text-accent forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]"
       >
         {mention.label}
       </span>
@@ -299,7 +299,7 @@ const components: Components = {
     );
   },
   code: ({ children: content }) => (
-    <code className="rounded-sm bg-row box-decoration-clone px-1 py-px font-mono text-[0.9em] wrap-anywhere">
+    <code className="rounded-xs bg-row box-decoration-clone px-1 py-px font-mono text-[0.9em] wrap-anywhere">
       {content}
     </code>
   ),

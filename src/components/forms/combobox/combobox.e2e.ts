@@ -80,7 +80,8 @@ test.describe('shape and layout', () => {
     await openStory(page, 'forms-combobox--controlled');
     const pill = page.locator(control);
     expect(await height(pill)).toBe(44);
-    expect(await radius(pill)).toBe('22px');
+    // The corner of a wrapped field, which is a pill on one line of 44px.
+    expect(await radius(pill)).toBe('24px');
     for (const name of ['Marek', 'Ola Nowak', 'Jola Zielińska']) await toggle(page, name).click();
     await settle(page);
     expect(await height(pill)).toBeGreaterThan(70);

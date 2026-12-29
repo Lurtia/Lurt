@@ -151,7 +151,7 @@ const noCommands: readonly EditorCommand[] = [];
 const linesHigh = (rows: number) => `${rows * 1.25 + 1.25}rem`;
 
 /** Text set the way the textarea sets it, so that it wraps in the same places. */
-const textLook = 'px-[15px] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
+const textLook = 'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
 
 const wrappers: Record<string, string> = { b: '**', i: '_', e: '`' };
 
@@ -204,7 +204,7 @@ function Preview({
       aria-label={label}
       style={style}
       className={cn(
-        'overflow-y-auto rounded-[20px] px-[15px] py-2.5 text-body-md outline-hidden motion-state',
+        'overflow-y-auto rounded-snug px-[calc(--spacing(4)-1px)] py-2.5 text-body-md outline-hidden motion-state',
         'focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-shadow-focus-accent)]',
         empty && 'text-text-muted',
       )}
@@ -750,7 +750,7 @@ export function MarkdownEditor({
             }}
             className="w-full justify-items-stretch gap-y-0"
           >
-            <TabsList aria-label={labels.mode} className="ms-1.5 mt-1.5 bg-row p-0.5">
+            <TabsList aria-label={labels.mode} className="ms-1.5 mt-1.5 bg-row">
               <Tab value="write" className="h-7 px-3 text-label-sm">
                 {labels.write}
               </Tab>

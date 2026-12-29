@@ -57,7 +57,7 @@ export function TableSelectionBar({
               {...props}
               className={cn(
                 // 24px is a pill at one line, and stays clear of the text when it wraps.
-                'flex min-h-12 flex-wrap items-center gap-2 rounded-[24px] bg-row-selected py-2 ps-4 pe-2',
+                'flex min-h-12 flex-wrap items-center gap-2 rounded-lg bg-row-selected py-2 ps-4 pe-2',
                 'table-bar-contrast outline-hidden',
                 className,
               )}

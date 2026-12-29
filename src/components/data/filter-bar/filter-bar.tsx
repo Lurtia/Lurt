@@ -68,7 +68,7 @@ const summary = (labels: string[]) =>
   labels.length > 2 ? `${labels.slice(0, 2).join(', ')} +${labels.length - 2}` : labels.join(', ');
 
 const row =
-  'group/option flex min-h-11 shrink-0 cursor-pointer select-none items-center gap-3 rounded-full ps-3 pe-3.5 py-2 text-body-md-medium text-text outline-hidden motion-state data-highlighted:not-data-disabled:bg-surface-hover data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText] forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] forced-colors:data-highlighted:outline-solid';
+  'group/option flex min-h-11 shrink-0 cursor-pointer select-none items-center gap-3 rounded-lg ps-3 pe-3.5 py-2 text-body-md-medium text-text outline-hidden motion-state data-highlighted:not-data-disabled:bg-surface-hover data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText] forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2 forced-colors:data-highlighted:outline-[Highlight] forced-colors:data-highlighted:outline-solid';
 
 const count = 'shrink-0 text-body-xs-medium text-text-muted';
 

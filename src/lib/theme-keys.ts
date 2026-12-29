@@ -119,3 +119,21 @@ export const zKeys = [
   'modal',
   'toast',
 ] as const;
+
+export const radiusKeys = [
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+  '2xl',
+  'snug',
+  'control',
+  'control-sm',
+  'control-md',
+  'control-lg',
+] as const;
+
+export const spacingKeys = [
+  'surface',
+] as const;

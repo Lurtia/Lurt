@@ -140,7 +140,7 @@ export const BoardColumn: Story = {
   render: function BoardColumn() {
     const [items] = useState(() => issuesOf(400));
     return (
-      <section className="flex w-72 max-w-full flex-col gap-3 rounded-2xl bg-surface-inset p-3">
+      <section className="flex w-72 max-w-full flex-col gap-surface rounded-xl bg-surface-inset p-surface">
         <h3 id="column" className="ps-1 text-body-sm-medium text-text">
           In progress
         </h3>
@@ -155,7 +155,7 @@ export const BoardColumn: Story = {
           renderItem={(item, row) => (
             <Card
               {...row}
-              className="gap-2 p-4 outline-hidden motion-tile focus-visible:shadow-focus-accent forced-colors:[outline:1px_solid_CanvasText] forced-colors:focus-visible:[outline:2px_solid_Highlight]"
+              className="gap-2 rounded-lg p-4 outline-hidden motion-tile focus-visible:shadow-focus-accent forced-colors:[outline:1px_solid_CanvasText] forced-colors:focus-visible:[outline:2px_solid_Highlight]"
             >
               <span className="text-body-xs text-text-muted">{item.id}</span>
               <span className="text-body-sm-medium text-text">{item.title}</span>

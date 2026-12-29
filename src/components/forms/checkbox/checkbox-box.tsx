@@ -37,8 +37,8 @@ export const checkboxBox = [
 ];
 
 export const checkboxSizes: Record<CheckboxSize, string> = {
-  sm: 'size-4 rounded-[5px] [&_svg]:size-2.5',
-  md: 'size-5 rounded-[6px] [&_svg]:size-3.5',
+  sm: 'size-4 rounded-[min(var(--lurt-radius-mark,0.375rem),0.3125rem)] [&_svg]:size-2.5',
+  md: 'size-5 rounded-xs [&_svg]:size-3.5',
 };
 
 /**

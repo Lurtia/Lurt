@@ -146,7 +146,9 @@ const editor = useRef<MarkdownEditorActions>(null);
 <Button onClick={() => editor.current?.openFilePicker()}>Attach file</Button>;
 ```
 
-**Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
+**Dark theme.** The theme follows the system. To pick one, put `class="dark"` or `class="light"` (or `data-theme`) on `<html>`, so that popups rendered on `<body>` get it too.
+
+**Your own look.** Colours, corners and spacing are CSS variables: `:root { --lurt-primary-color: #0f766e; }` recolours every component. See [theming](docs/theming.md).
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
 

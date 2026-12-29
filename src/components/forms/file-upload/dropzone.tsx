@@ -116,7 +116,7 @@ function Dashes() {
     // Half of the stroke falls outside and is clipped: an inside border.
     <span
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]"
+      className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
     >
       <svg className="block size-full overflow-visible">
         <rect
@@ -390,10 +390,10 @@ export function Dropzone({
       <div
         data-dropzone-surface=""
         className={cn(
-          'relative flex flex-col items-center gap-2 rounded-[24px] p-[25px] text-center motion-dropzone',
+          'relative flex flex-col items-center gap-2 rounded-xl p-[calc(--spacing(6)+1px)] text-center motion-dropzone',
           'bg-surface-raised',
           'group-data-invalid/dropzone:bg-danger-field',
-          'group-data-dragging/dropzone:bg-accent-soft group-data-dragging/dropzone:py-[26px]',
+          'group-data-dragging/dropzone:bg-accent-soft group-data-dragging/dropzone:py-6.5',
           'group-data-disabled/dropzone:bg-disabled-bg',
         )}
       >

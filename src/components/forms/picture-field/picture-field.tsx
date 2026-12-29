@@ -120,8 +120,8 @@ const present = (node: ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== '';
 
 const sizes = {
-  md: { avatar: 'xl', box: 'size-14', radius: 'rounded-[16px]', icon: 'size-6!' },
-  lg: { avatar: '2xl', box: 'size-20', radius: 'rounded-[24px]', icon: 'size-8!' },
+  md: { avatar: 'xl', box: 'size-14', radius: 'rounded-lg', icon: 'size-6!' },
+  lg: { avatar: '2xl', box: 'size-20', radius: 'rounded-xl', icon: 'size-8!' },
 } as const;
 
 const note = 'block pt-2 text-body-xs motion-state';

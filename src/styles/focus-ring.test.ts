@@ -10,7 +10,11 @@ function colorsOf(selector: ':root,' | '.dark,') {
   const start = tokens.indexOf(`\n${selector}`);
   const block = tokens.slice(start, tokens.indexOf('}', start));
   return Object.fromEntries(
-    [...block.matchAll(/--lurt-([\w-]+): (#[0-9a-f]{6});/g)].map((match) => [match[1], match[2]!]),
+    // A colour a project may set is the fallback of a var().
+    [...block.matchAll(/--lurt-([\w-]+): (?:var\([^;]*, )?(#[0-9a-f]{6})\)*;/g)].map((match) => [
+      match[1],
+      match[2]!,
+    ]),
   );
 }
 

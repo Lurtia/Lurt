@@ -92,8 +92,8 @@ describe('Checkbox', () => {
   });
 
   it.each([
-    ['sm', 'size-4', 'rounded-[5px]'],
-    ['md', 'size-5', 'rounded-[6px]'],
+    ['sm', 'size-4', 'rounded-[min(var(--lurt-radius-mark,0.375rem),0.3125rem)]'],
+    ['md', 'size-5', 'rounded-xs'],
   ] as const)('sizes %s', (size, width, radius) => {
     render(<Checkbox aria-label="Email" size={size} />);
     expect(box()).toHaveClass(width, radius, 'motion-state');

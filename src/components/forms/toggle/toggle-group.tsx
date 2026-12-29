@@ -31,9 +31,9 @@ const toggleSizes: Record<ToggleGroupSize, ToggleSize> = { sm: 'xs', md: 'sm', l
 // Half the height of one row, so a pill that stays a shape when the toggles
 // wrap, and concentric with the toggles 4px inside it.
 const trackRadius: Record<ToggleGroupSize, string> = {
-  sm: 'rounded-[16px]',
-  md: 'rounded-[20px]',
-  lg: 'rounded-[24px]',
+  sm: 'rounded-control-sm',
+  md: 'rounded-control-md',
+  lg: 'rounded-control-lg',
 };
 
 /**

@@ -22,7 +22,7 @@ export function HighlightedText({
     parts.push(
       <mark
         key={from}
-        className="rounded-[3px] bg-accent-soft text-inherit command-mark forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+        className="rounded-[calc(var(--lurt-radius-mark,0.375rem)/2)] bg-accent-soft text-inherit command-mark forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
       >
         {text.slice(from, to)}
       </mark>,

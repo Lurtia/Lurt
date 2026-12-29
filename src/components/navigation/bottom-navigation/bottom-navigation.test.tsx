@@ -274,11 +274,11 @@ describe('BottomNavigation', () => {
     });
 
     it.each([
-      ['rounded', 'group-data-first/item:rounded-s-[20px]'],
-      ['full', 'group-data-first/item:rounded-s-[30px]'],
+      ['rounded', 'group-data-first/item:rounded-s-lg'],
+      ['full', 'group-data-first/item:rounded-s-[min(var(--lurt-radius-control,9999px),1.875rem)]'],
     ] as const)('rounds the outer tiles on their outer side when %s', (shape, expected) => {
       render(<Example shape={shape} />);
-      expect(item('Home')).toHaveClass('rounded-[6px]', expected);
+      expect(item('Home')).toHaveClass('rounded-xs', expected);
     });
   });
 
@@ -316,7 +316,7 @@ describe('BottomNavigation', () => {
       rerender(<Example shape="full" action={action} />);
       await userEvent.click(item('New'));
       expect(onClick).toHaveBeenCalledOnce();
-      expect(item('New')).toHaveClass('size-15', 'rounded-full');
+      expect(item('New')).toHaveClass('size-15', 'rounded-control');
       rerender(<Example />);
       await waitFor(() => expect(screen.queryByRole('button', { name: 'New' })).toBeNull());
     });

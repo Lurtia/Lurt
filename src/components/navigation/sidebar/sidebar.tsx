@@ -223,10 +223,11 @@ export function Sidebar({
         data-mode={mode}
         data-variant={variant}
         className={cn(
-          'relative flex w-(--sidebar-width) shrink-0 flex-col gap-(--sidebar-group-gap) p-3 motion-sidebar',
+          'relative flex w-(--sidebar-width) shrink-0 flex-col gap-(--sidebar-group-gap) motion-sidebar',
           densities[density],
           docked
             ? [
+                'p-3',
                 // The design's gap; a compact sidebar has its own.
                 density === 'default' && '[--sidebar-group-gap:--spacing(4)]',
                 collapsed
@@ -234,10 +235,13 @@ export function Sidebar({
                   : 'z-0 [--sidebar-width:--spacing(60)]',
               ]
             : [
-                'rounded-2xl bg-surface-raised shadow-soft-4',
+                'rounded-xl bg-surface-raised p-surface shadow-soft-4',
                 // Forced colours drop the shadow, which is all that bounds the sidebar.
                 'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] forced-colors:outline-solid',
-                collapsed ? '[--sidebar-width:--spacing(17)]' : '[--sidebar-width:--spacing(66)]',
+                // The rail is the 44px of an item and the padding on both sides of it.
+                collapsed
+                  ? '[--sidebar-width:calc(--spacing(11)+var(--lurt-gap,--spacing(2))*2)]'
+                  : '[--sidebar-width:--spacing(66)]',
               ],
           // The rail's hover pills reach over the page.
           collapsed && 'z-dropdown',
@@ -364,7 +368,7 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
         className: render
           ? className
           : cn(
-              'relative grid size-8 cursor-pointer place-items-center rounded-full text-text-muted outline-hidden touch-target',
+              'relative grid size-8 cursor-pointer place-items-center rounded-control text-text-muted outline-hidden touch-target',
               'motion-state hover:bg-surface-hover hover:text-text focus-visible:shadow-focus-accent',
               className,
             ),
@@ -409,12 +413,12 @@ export function SidebarSearch({
       {
         ...(!render && { type: 'button' as const }),
         className: cn(
-          'flex h-(--sidebar-row) w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full',
+          'flex h-(--sidebar-row) w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-control',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted',
           compact && 'gap-2 text-body-sm',
           'motion-resize hover:bg-row-hover hover:text-text',
           rowFocusRing,
-          collapsed ? 'ps-[13px] pe-0' : 'px-4',
+          collapsed ? 'ps-3.25 pe-0' : 'px-4',
           'forced-colors:border forced-colors:border-[ButtonText]',
           className,
         ),
@@ -468,7 +472,7 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         // would be there before they have grown.
         'has-[[data-sidebar-section]:not([data-moving])_li:not([data-moving])~li:not([data-moving])]:min-h-[calc(2*var(--sidebar-row))]',
         // Set by useSidebarIndicator. The padding is room for the focus ring.
-        'data-scrolls:-mx-3 data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-3 data-scrolls:py-1',
+        'data-scrolls:-mx-surface data-scrolls:-my-1 data-scrolls:scroll-py-1 data-scrolls:px-surface data-scrolls:py-1',
         'data-scrolls:overflow-x-hidden data-scrolls:overflow-y-auto',
         'data-scrolls:[scrollbar-width:none] data-scrolls:[&::-webkit-scrollbar]:hidden',
         // A scroller clips sideways too, so in the rail it is made wide enough
@@ -482,7 +486,7 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         aria-hidden
         ref={pill}
         data-hidden=""
-        className="motion-indicator rounded-full bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
+        className="motion-indicator rounded-control bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
       />
       <SidebarEntries>
         {Children.map(children, (child) =>
@@ -849,7 +853,7 @@ export function SidebarItem({
           if (!elsewhere) select(key);
         },
         className: cn(
-          'absolute start-0 top-0 flex h-(--sidebar-row) cursor-pointer items-center gap-3 rounded-full',
+          'absolute start-0 top-0 flex h-(--sidebar-row) cursor-pointer items-center gap-3 rounded-control',
           'text-start text-label-md whitespace-nowrap select-none',
           compact && 'gap-2 text-label-sm',
           'motion-rail-item',
@@ -1029,7 +1033,7 @@ export function SidebarItem({
                     }
                     onKeyDown={onKeyDown}
                     className={cn(
-                      'relative grid size-(--sidebar-control) cursor-pointer place-items-center rounded-full outline-hidden touch-target',
+                      'relative grid size-(--sidebar-control) cursor-pointer place-items-center rounded-control outline-hidden touch-target',
                       'motion-sidebar-part focus-visible:shadow-focus-accent disabled:cursor-not-allowed',
                       filled
                         ? 'text-on-accent hover:bg-accent-hover forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
@@ -1159,11 +1163,11 @@ export function SidebarAccount({
       className={cn(
         'mt-auto flex shrink-0 items-center overflow-hidden motion-resize',
         collapsed
-          ? 'h-11 gap-0 rounded-[22px] bg-transparent ps-0.5 pe-0'
+          ? 'h-11 gap-0 rounded-control-lg bg-transparent ps-0.5 pe-0'
           : docked
             ? // Part of the page, with the avatar where the rail has it.
-              'h-11 gap-2.5 rounded-[22px] bg-transparent ps-0.5 pe-0'
-            : 'h-16 gap-3 rounded-[20px] bg-surface-inset ps-3 pe-2',
+              'h-11 gap-2.5 rounded-control-lg bg-transparent ps-0.5 pe-0'
+            : 'h-16 gap-3 rounded-lg bg-surface-inset ps-3 pe-2',
         className,
       )}
     >

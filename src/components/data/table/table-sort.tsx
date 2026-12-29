@@ -49,7 +49,7 @@ export function SortHeaderButton({
   return (
     <Button
       className={cn(
-        'relative flex h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-[8px] px-4 text-start motion-state',
+        'relative flex h-10 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-4 text-start motion-state',
         'touch-target',
         'hover:bg-row-hover focus-visible:not-hover:bg-surface focus-visible:shadow-focus-accent',
         // Only on focus: forced colours would draw a hidden outline around every header.

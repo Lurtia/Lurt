@@ -140,7 +140,7 @@ describe('DockedDrawer', () => {
     expect(nav.current).toHaveAttribute('data-kind', 'main');
     expect(nav.current).toHaveClass('h-60', 'w-60');
     expect(button.current).toBe(item('Home'));
-    expect(button.current).toHaveClass('font-bold', 'rounded-full');
+    expect(button.current).toHaveClass('font-bold', 'rounded-control');
     expect(button.current!.style.color).toBe('red');
     expect(button.current).toHaveAttribute('data-page', 'home');
     expect(button.current).toHaveAttribute('aria-current', 'location');

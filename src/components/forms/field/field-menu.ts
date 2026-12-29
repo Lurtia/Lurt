@@ -8,7 +8,7 @@
 export const fieldMenu = [
   'flex max-h-[min(var(--available-height),25rem)] w-(--anchor-width) max-w-(--available-width) min-w-40 flex-col',
   'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
-  'rounded-[28px] bg-surface-raised p-2 pb-1 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
+  'rounded-xl bg-surface-raised p-surface pb-[calc(var(--lurt-gap,--spacing(2))-var(--lurt-spacing,0.25rem))] outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
 ];
 
 /** A row of the list carries the 4px gap after it, so that it folds with it. */
@@ -17,7 +17,7 @@ export const listRow = 'flex flex-col pb-1';
 /** An option of the menu. Add the padding at the sides and the text style. */
 export const optionRow = [
   // 20px is the pill of one line; a longer label wraps instead of being cut.
-  'relative flex min-h-10 cursor-pointer select-none items-center rounded-[20px] py-2 touch-target',
+  'relative flex min-h-10 cursor-pointer select-none items-center rounded-lg py-2 touch-target',
   'text-text outline-none motion-state',
   'data-highlighted:bg-surface-hover',
   'data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disabled-text',

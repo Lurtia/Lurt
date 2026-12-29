@@ -146,7 +146,8 @@
     min-width: 0 !important;
     max-width: none !important;
     max-height: min(85dvh, 100dvh - var(--lurt-keyboard-inset, 0px) - 3rem) !important;
-    border-radius: 28px 28px 0 0 !important;
+    border-radius: 0 !important;
+    @apply rounded-t-xl!;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem) !important;
     overscroll-behavior: contain;
     @apply sheet-motion;
@@ -177,7 +178,8 @@
   @media (width < 40rem) {
     width: 100% !important;
     max-width: none !important;
-    border-radius: 28px 28px 0 0 !important;
+    border-radius: 0 !important;
+    @apply rounded-t-xl!;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem) !important;
     overscroll-behavior: contain;
     @apply sheet-motion;

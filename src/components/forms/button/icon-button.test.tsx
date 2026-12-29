@@ -30,7 +30,7 @@ describe('IconButton', () => {
         <Plus />
       </IconButton>,
     );
-    expect(screen.getByRole('button')).toHaveClass(expected, 'rounded-full');
+    expect(screen.getByRole('button')).toHaveClass(expected, 'rounded-control');
   });
 
   it('shows the spinner and ignores clicks while loading', async () => {

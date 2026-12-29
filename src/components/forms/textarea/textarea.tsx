@@ -79,7 +79,7 @@ export function Textarea({
           className={cn(
             // field-border keeps a strip under a textarea for the loading line,
             // so that scrolled text never passes behind it.
-            'field-border field-text-motion block min-h-24 w-full resize-none rounded-xl px-[15px] pt-[11px] pb-[3px]',
+            'field-border field-text-motion block min-h-24 w-full resize-none rounded-control-lg px-[calc(--spacing(4)-1px)] pt-[calc(--spacing(3)-1px)] pb-[calc(--spacing(1)-1px)]',
             'text-body-md text-text',
             'disabled:cursor-not-allowed disabled:text-disabled-text',
           )}

@@ -168,7 +168,7 @@ export function Alert({
             data-tone={tone}
             data-variant={variant}
             className={cn(
-              'relative flex w-full items-start gap-3 rounded-[28px] p-3 motion-state',
+              'relative flex w-full items-start gap-3 rounded-xl p-3 motion-state',
               // Forced colours drop the fill and the shadow that bound it.
               'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
               'focus-visible:outline-hidden forced-colors:focus-visible:outline-2',

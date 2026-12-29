@@ -23,7 +23,7 @@ export function AttachmentPill({
     <div
       data-attachment=""
       className={cn(
-        'flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-row ps-3.5 pe-2',
+        'flex h-11 max-w-full min-w-0 items-center gap-2 rounded-control bg-row ps-3.5 pe-2',
         // Forced colours drop the fill, which is its only edge.
         'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
       )}

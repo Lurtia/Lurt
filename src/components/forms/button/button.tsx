@@ -15,11 +15,11 @@ import { IconSwap } from './icon-swap';
 import { useLoadingAnnouncement } from './use-loading-announcement';
 
 const gap: Record<ButtonSize, string> = {
-  '2xs': '4px',
-  xs: '4px',
-  sm: '6px',
-  md: '8px',
-  lg: '8px',
+  '2xs': 'var(--lurt-spacing, 0.25rem)',
+  xs: 'var(--lurt-spacing, 0.25rem)',
+  sm: 'calc(var(--lurt-spacing, 0.25rem) * 1.5)',
+  md: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
+  lg: 'calc(var(--lurt-spacing, 0.25rem) * 2)',
 };
 
 // A word this long may not fit on any line, so this one may break anywhere.

@@ -64,7 +64,7 @@
     var(--toast-swipe-movement-x, 0px),
     calc(
       var(--toast-swipe-movement-y, 0px) + var(--lurt-toast-direction, -1) *
-        (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 0.75rem)
+        (var(--toast-offset-y, 0px) + var(--toast-index, 0) * var(--lurt-spacing, 0.25rem) * 3)
     )
   );
   translate: 0 0;
@@ -94,7 +94,7 @@
 
   &[data-starting-style] {
     opacity: 0;
-    translate: 0 calc(var(--lurt-toast-direction, -1) * -1 * (100% + 0.75rem));
+    translate: 0 calc(var(--lurt-toast-direction, -1) * -1 * (100% + var(--lurt-spacing, 0.25rem) * 3));
   }
 
   /* Fades and dips towards the edge, where it is: the delayed, instant

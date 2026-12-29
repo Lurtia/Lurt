@@ -44,7 +44,7 @@ export function CheckboxTile({
   return (
     <div
       className={cn(
-        'checkbox-tile group/checkbox-tile relative rounded-[20px]',
+        'checkbox-tile group/checkbox-tile relative rounded-lg',
         'has-data-disabled:cursor-not-allowed',
         className,
       )}

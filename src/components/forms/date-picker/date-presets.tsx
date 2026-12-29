@@ -47,7 +47,7 @@ export interface DatePresetsProps extends Omit<
 const custom = '\u0000custom';
 
 const row = [
-  'relative flex min-h-10 w-full cursor-pointer items-center rounded-[20px] px-3.5 py-2 text-start touch-target',
+  'relative flex min-h-10 w-full cursor-pointer items-center rounded-lg px-3.5 py-2 text-start touch-target',
   'text-body-md text-text select-none motion-state',
   ...rowFocusRing,
   'not-data-checked:not-data-disabled:hover:bg-surface-hover',
@@ -131,7 +131,7 @@ export function DatePresets({
       disabled={disabled}
       readOnly={readOnly}
       className={cn(
-        'flex w-50 max-w-full flex-col gap-1 rounded-[28px] bg-surface-raised p-2',
+        'flex w-50 max-w-full flex-col gap-1 rounded-xl bg-surface-raised p-surface',
         // A transparent outline: the edge of the panel in forced colours.
         'shadow-soft-5 outline-hidden',
         className,
