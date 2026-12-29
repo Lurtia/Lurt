@@ -18,6 +18,9 @@ export interface Trigger {
 /** The longest query: past it the character is plain text. */
 const QUERY_MAX = 40;
 
+/** How far the end of a label is looked for. */
+const LABEL_MAX = 400;
+
 /** What may stand right before the character. */
 const before = /^[\s([{"'“‘\uFFFC]?$/;
 
@@ -31,6 +34,17 @@ function customValid(query: string, { character, minQuery = 0, allowSpaces }: Cu
   // `##` is a heading, not the start of a search.
   if (query.length < minQuery || query.includes(character)) return false;
   return allowSpaces ? !/^\s|\s{2}/.test(query) : !/\s/.test(query);
+}
+
+/**
+ * In the address of a link, `[x](#part`, or in a label that starts with the
+ * character, `[#12](…)`, as a picked row may have left it: a new link would nest.
+ */
+function inLink(text: string, index: number, caret: number) {
+  if (text.slice(0, index).endsWith('](')) return true;
+  return (
+    text[index - 1] === '[' && /^(?:\\.|[^[\]\\\n])*\]\(/.test(text.slice(caret, caret + LABEL_MAX))
+  );
 }
 
 /** A line that opens or closes a fenced block. */
@@ -50,7 +64,7 @@ function mentionValid(text: string, caret: number, query: string) {
   // "@ noon" is not a mention, and neither is an `@` two words back.
   if (/^\s/.test(query) || /\s{2}/.test(query)) return false;
   // Inside the label of a mention that is there: a new link would nest in it.
-  return !/^(?:\\.|[^[\]\\\n])*\]\(mention:/.test(text.slice(caret, caret + 400));
+  return !/^(?:\\.|[^[\]\\\n])*\]\(mention:/.test(text.slice(caret, caret + LABEL_MAX));
 }
 
 type CustomTrigger = Pick<EditorTrigger, 'character' | 'minQuery' | 'allowSpaces'>;
@@ -86,7 +100,7 @@ export function triggerAt(text: string, caret: number, kinds: TriggerKinds): Tri
       kind === 'mention'
         ? mentionValid(text, caret, query)
         : custom
-          ? customValid(query, custom)
+          ? customValid(query, custom) && !inLink(text, index, caret)
           : commandQuery.test(query);
     if (!valid || inCode(text, index)) return null;
     return { kind, start: index, query, ...(custom ? { character: char } : {}) };

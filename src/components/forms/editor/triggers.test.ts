@@ -73,10 +73,18 @@ describe('a list of your own', () => {
     expect(find(text)).toMatchObject({ kind: 'custom', character, query });
   });
 
-  it.each(['# Title|', '##|', 'a#1|', ':s|', ': soon|', ':so on|', 'note:ab|', '`#1|'])(
-    'stays closed for %s',
-    (text) => expect(find(text)).toBeNull(),
-  );
+  it.each([
+    '# Title|',
+    '##|',
+    'a#1|',
+    ':s|',
+    ': soon|',
+    ':so on|',
+    'note:ab|',
+    '`#1|',
+    '[x](#part|)',
+    '[#1|2](/issues/12)',
+  ])('stays closed for %s', (text) => expect(find(text)).toBeNull());
 
   it('leaves @ and / to mentions and commands while they are on', () => {
     const taken = { mention: true, command: false, custom: [{ character: '@' }] };
