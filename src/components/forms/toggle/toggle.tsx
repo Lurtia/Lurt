@@ -19,7 +19,7 @@ const iconSizes: Record<ToggleSize, string> = {
 };
 
 const labelPadding: Record<ToggleSize, string> = {
-  xs: 'ps-1 pe-[3px]',
+  xs: 'ps-1 pe-[calc(--spacing(1)-1px)]',
   sm: 'ps-1.5 pe-1',
   md: 'ps-1.5 pe-1',
   lg: 'ps-2 pe-1.5',

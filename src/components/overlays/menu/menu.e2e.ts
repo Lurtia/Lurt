@@ -242,10 +242,7 @@ test.describe('motion', () => {
   test('is smooth at the real speed', async ({ page }) => {
     await openStory(page, 'overlays-menu--playground');
     const trigger = page.getByRole('button', { name: 'Options' });
-    for (const action of [
-      () => trigger.click(),
-      () => page.keyboard.press('Escape'),
-    ]) {
+    for (const action of [() => trigger.click(), () => page.keyboard.press('Escape')]) {
       const recording = await recordMotion(page, { targets, slowDown: 1, action });
       await expectSmooth(recording, { ignore: ['missing'] });
     }
@@ -660,6 +657,41 @@ test.describe('pointer', () => {
   });
 });
 
+test.describe('a footnote under a group', () => {
+  test('folds away and back with the menu, and keys pass it by', async ({ page }) => {
+    await openStory(page, 'overlays-menu--groups');
+    await page.getByRole('button', { name: 'Issue' }).click();
+    const note = page.locator('[data-menu-footnote]');
+    await expect(note).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Share' })).toHaveAccessibleDescription(
+      'Links work again once you are online.',
+    );
+    await settle(page);
+    await page.keyboard.press('End');
+    await expect(item(page, /Delete/)).toBeFocused();
+    await expectNoAxeViolations(page);
+
+    // Flipped from outside: the menu stays open and its height follows.
+    const flip = () =>
+      page.evaluate(() => {
+        const button = [...document.querySelectorAll('button')].find((each) =>
+          /^Go (on|off)line$/.test(each.textContent ?? ''),
+        )!;
+        button.click();
+      });
+    for (const shown of [0, 1]) {
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { menu: '[role=menu]', after: '[role=menu] [role=separator]' },
+          action: flip,
+        }),
+        { properties: ['y', 'height'] },
+      );
+      await expect(note).toHaveCount(shown);
+    }
+  });
+});
+
 test.describe('accessibility', () => {
   test('stories with their menus open', async ({ page }) => {
     await checkStoriesA11y(page, 'Overlays/Menu', {
@@ -674,6 +706,7 @@ test.describe('accessibility', () => {
           'Changing Items': 'Documents',
           'Key Shortcuts': 'Commands',
           'Removes Its Button': 'Edit Budget.xlsx',
+          Groups: 'Issue',
         };
         const name = names[story.name as keyof typeof names] ?? 'Options';
         await page.getByRole('button', { name }).click();
@@ -884,4 +917,63 @@ test.describe('touch', () => {
     await item(page, /Rename/).tap();
     await expect(menus(page)).toHaveCount(0);
   });
+});
+
+test.describe('groups and reasons', () => {
+  async function openGroups(page: Page) {
+    await openStory(page, 'overlays-menu--groups');
+    await page.getByRole('button', { name: 'Issue' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(menus(page)).toBeVisible();
+    await settle(page);
+  }
+
+  test('reaches an unavailable item with the arrows, reads why and does nothing', async ({
+    page,
+  }) => {
+    await openGroups(page);
+    await expect(page.getByRole('group', { name: 'Share' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    const assign = item(page, 'Assign');
+    await expect(assign).toBeFocused();
+    await expect(assign).toHaveAttribute('aria-disabled', 'true');
+    await expect(assign).toHaveAccessibleDescription('Needs a connection');
+    await page.keyboard.press('Enter');
+    await expect(menus(page)).toBeVisible();
+    // A submenu that cannot be used does not open.
+    await item(page, 'Publish').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(menus(page)).toHaveCount(1);
+  });
+
+  test('gives each item its full height with a reason, and fits the targets', async ({ page }) => {
+    await openGroups(page);
+    const plain = (await item(page, /^Duplicate/).boundingBox())!;
+    const blocked = (await item(page, 'Assign').boundingBox())!;
+    expect(plain.height).toBe(40);
+    expect(blocked.height).toBeGreaterThan(plain.height);
+    await expectTargetSize(page.getByRole('menuitem'));
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+
+    test('greys an unavailable item and its reason', async ({ page }) => {
+      await openGroups(page);
+      const assign = item(page, 'Assign');
+      const gray = await assign.evaluate((node) => getComputedStyle(node).color);
+      await expect(assign.locator('[data-detail]')).toHaveCSS('color', gray);
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`is accessible open, in ${theme}`, async ({ page }) => {
+      await openStory(page, 'overlays-menu--groups', { theme });
+      await page.getByRole('button', { name: 'Issue' }).click();
+      await expect(menus(page)).toBeVisible();
+      await settle(page);
+      await expectNoAxeViolations(page);
+    });
+  }
 });

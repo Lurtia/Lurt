@@ -4,6 +4,7 @@ import {
   emulate,
   expect,
   expectFocusVisible,
+  expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectSmooth,
   expectTargetSize,
@@ -16,7 +17,9 @@ import {
   type AnalyzeOptions,
 } from '../../../test/browser';
 
-const variants = ['primary', 'secondary', 'outline', 'ghost', 'soft', 'danger'];
+/** The variants of the Figma page. */
+const designed = ['primary', 'secondary', 'outline', 'ghost', 'soft', 'danger'];
+const variants = [...designed, 'ghost-neutral', 'ghost-danger'];
 const themes = ['light', 'dark'] as const;
 
 const targets = {
@@ -301,12 +304,27 @@ test.describe('layout', () => {
       ['lg', 48],
     ] as const) {
       const buttons = page.locator(`[data-matrix] > button.min-h-${height / 4}`);
-      await expect(buttons, size).toHaveCount(variants.length * 6);
+      await expect(buttons, size).toHaveCount(designed.length * 6);
       const heights = await buttons.evaluateAll((all) =>
         all.map((button) => button.getBoundingClientRect().height),
       );
       expect(new Set(heights), size).toEqual(new Set([height]));
     }
+  });
+
+  test('the compact sizes are 24 and 28px high, ghosts included', async ({ page }) => {
+    await openStory(page, 'forms-button--compact-sizes');
+    for (const [size, height] of [
+      ['2xs', 24],
+      ['xs', 28],
+    ] as const) {
+      const buttons = page.locator(`button.min-h-${height / 4}, button.size-${height / 4}`);
+      await expect(buttons, size).toHaveCount(variants.length + 1);
+      for (const button of await buttons.all()) {
+        expect((await button.boundingBox())!.height, size).toBe(height);
+      }
+    }
+    await expectNoAxeViolations(page);
   });
 
   test('right to left puts the left icon on the right', async ({ page }) => {
@@ -365,4 +383,77 @@ test.describe('touch', () => {
     await toggles(page).loading.tap();
     await expect(page.locator(targets.plain)).toHaveAttribute('aria-busy', 'true');
   });
+});
+
+test.describe('unavailable', () => {
+  const save = (page: Page) => page.getByRole('button', { name: 'Save changes' });
+  const hint = (page: Page) => page.locator('[data-unavailable-hint]');
+
+  test('keeps its place in the Tab order and says why', async ({ page }) => {
+    await openStory(page, 'forms-button--unavailable');
+    await tabTo(page, save(page));
+    await expectFocusVisible(save(page));
+    await expect(save(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(save(page)).toHaveAccessibleDescription('Needs a connection');
+    await expect(hint(page)).toHaveText('Needs a connection');
+    await page.keyboard.press('Enter');
+    await expect(save(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(hint(page)).toHaveCount(0);
+    await pressTab(page);
+    await expect(page.getByRole('button', { name: 'Invite' })).toBeFocused();
+  });
+
+  test('brings the reason in and out smoothly, by pointer too', async ({ page }) => {
+    await openStory(page, 'forms-button--unavailable');
+    const bubble = { bubble: '[data-unavailable-hint]' };
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: bubble,
+        action: async () => {
+          await save(page).hover();
+          await hint(page).waitFor();
+        },
+      }),
+    );
+    await settle(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: bubble,
+        action: async () => {
+          await page.mouse.move(0, 0);
+          await hint(page).waitFor({ state: 'detached' });
+        },
+      }),
+    );
+  });
+
+  test('is an ordinary button again once it can be used', async ({ page }) => {
+    await openStory(page, 'forms-button--unavailable');
+    await page.getByRole('button', { name: 'Go online' }).click();
+    await expect(save(page)).not.toHaveAttribute('aria-disabled');
+    await expect(save(page)).toHaveAccessibleDescription('');
+  });
+
+  test.describe('touch', () => {
+    test.use(emulate.touch);
+
+    test('says why when tapped', async ({ page }) => {
+      await openStory(page, 'forms-button--unavailable');
+      await save(page).tap({ force: true });
+      await expect(hint(page)).toHaveText('Needs a connection');
+      await page.touchscreen.tap(5, 5);
+      await expect(hint(page)).toHaveCount(0);
+    });
+  });
+
+  for (const theme of themes) {
+    test(`is accessible with its reason shown, in ${theme}`, async ({ page }) => {
+      await openStory(page, 'forms-button--unavailable', { theme });
+      await tabTo(page, save(page));
+      await expect(hint(page)).toBeVisible();
+      await settle(page);
+      await expectNoAxeViolations(page);
+    });
+  }
 });

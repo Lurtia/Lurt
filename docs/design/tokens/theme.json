@@ -1,23 +1,23 @@
 {
  "bg": {
   "Light": "#F5F6F8",
-  "Dark": "#0B0C0F"
+  "Dark": "#020203"
  },
  "surface": {
   "Light": "#FFFFFF",
-  "Dark": "#14161B"
+  "Dark": "#090A0D"
  },
  "surface-raised": {
   "Light": "#FFFFFF",
-  "Dark": "#1C1F26"
+  "Dark": "#16181E"
  },
  "surface-hover": {
   "Light": "#EEF0F4",
-  "Dark": "#232730"
+  "Dark": "#1B1E25"
  },
  "line": {
   "Light": "#E7E9EE",
-  "Dark": "#23262E"
+  "Dark": "#1A1D24"
  },
  "line-input": {
   "Light": "#6B7282",
@@ -33,15 +33,15 @@
  },
  "accent": {
   "Light": "#2F52D6",
-  "Dark": "#6388FB"
+  "Dark": "#567AE8"
  },
  "accent-hover": {
   "Light": "#2640AC",
-  "Dark": "#8FACFF"
+  "Dark": "#7292F5"
  },
  "accent-soft": {
   "Light": "#EEF3FF",
-  "Dark": "#1A2344"
+  "Dark": "#141C3A"
  },
  "on-accent": {
   "Light": "#FFFFFF",
@@ -65,31 +65,31 @@
  },
  "surface-elevation/1": {
   "Light": "#FFFFFF",
-  "Dark": "#202227"
+  "Dark": "#111318"
  },
  "surface-elevation/2": {
   "Light": "#FFFFFF",
-  "Dark": "#24262B"
+  "Dark": "#14161C"
  },
  "surface-elevation/3": {
   "Light": "#FFFFFF",
-  "Dark": "#292B2F"
+  "Dark": "#171A20"
  },
  "surface-elevation/4": {
   "Light": "#FFFFFF",
-  "Dark": "#303236"
+  "Dark": "#1C1F26"
  },
  "surface-elevation/5": {
   "Light": "#FFFFFF",
-  "Dark": "#37393D"
+  "Dark": "#21242C"
  },
  "surface-elevation/6": {
   "Light": "#FFFFFF",
-  "Dark": "#3A3B3F"
+  "Dark": "#272A32"
  },
  "surface-inset": {
   "Light": "#F5F6F8",
-  "Dark": "#232730"
+  "Dark": "#0F1115"
  },
  "shadow-inset/1": {
   "Light": "#00000014",
@@ -121,15 +121,15 @@
  },
  "accent-pressed": {
   "Light": "#1F338A",
-  "Dark": "#B4C8FF"
+  "Dark": "#93ACFF"
  },
  "surface-pressed": {
   "Light": "#E2E5EB",
-  "Dark": "#31353F"
+  "Dark": "#262A33"
  },
  "disabled-bg": {
   "Light": "#EEF0F4",
-  "Dark": "#1C1F26"
+  "Dark": "#14171C"
  },
  "disabled-text": {
   "Light": "#A3A9B6",
@@ -141,19 +141,19 @@
  },
  "success-soft": {
   "Light": "#CCEFD6",
-  "Dark": "#12291B"
+  "Dark": "#0D1F15"
  },
  "warning-soft": {
   "Light": "#FBE5B0",
-  "Dark": "#2E2410"
+  "Dark": "#231B0C"
  },
  "danger-soft": {
   "Light": "#FBD6D0",
-  "Dark": "#331713"
+  "Dark": "#26110E"
  },
  "info-soft": {
   "Light": "#C8EAF4",
-  "Dark": "#0E2830"
+  "Dark": "#0A1E25"
  },
  "on-danger": {
   "Light": "#FFFFFF",
@@ -169,35 +169,35 @@
  },
  "row": {
   "Light": "#ECEEF3",
-  "Dark": "#232730"
+  "Dark": "#0F1115"
  },
  "row-hover": {
   "Light": "#DCE0E9",
-  "Dark": "#31353F"
+  "Dark": "#1B1E25"
  },
  "row-selected": {
   "Light": "#D3DEFE",
-  "Dark": "#243468"
+  "Dark": "#1B2A5C"
  },
  "table-header": {
   "Light": "#E4E7EE",
-  "Dark": "#232730"
+  "Dark": "#0F1115"
  },
  "table-line": {
   "Light": "#D9DDE5",
-  "Dark": "#23262E"
+  "Dark": "#1A1D24"
  },
  "neutral-soft": {
   "Light": "#D5D9E2",
-  "Dark": "#434956"
+  "Dark": "#2A2F39"
  },
  "row-selected-hover": {
   "Light": "#BFCDFD",
-  "Dark": "#2D4183"
+  "Dark": "#23377A"
  },
  "avatar-blue-bg": {
   "Light": "#D9E3FE",
-  "Dark": "#1E3486"
+  "Dark": "#152566"
  },
  "avatar-blue-fg": {
   "Light": "#2743AE",
@@ -205,7 +205,7 @@
  },
  "avatar-violet-bg": {
   "Light": "#E7DFFD",
-  "Dark": "#432983"
+  "Dark": "#321E66"
  },
  "avatar-violet-fg": {
   "Light": "#5834AA",
@@ -213,7 +213,7 @@
  },
  "avatar-pink-bg": {
   "Light": "#FCDBEB",
-  "Dark": "#741C4B"
+  "Dark": "#56143A"
  },
  "avatar-pink-fg": {
   "Light": "#99235F",
@@ -221,7 +221,7 @@
  },
  "avatar-green-bg": {
   "Light": "#CFF0D9",
-  "Dark": "#154C2F"
+  "Dark": "#0F3A24"
  },
  "avatar-green-fg": {
   "Light": "#1A633A",
@@ -229,7 +229,7 @@
  },
  "avatar-amber-bg": {
   "Light": "#FBE8BC",
-  "Dark": "#583C06"
+  "Dark": "#412D04"
  },
  "avatar-amber-fg": {
   "Light": "#734E03",
@@ -237,7 +237,7 @@
  },
  "avatar-cyan-bg": {
   "Light": "#CDEBF4",
-  "Dark": "#094559"
+  "Dark": "#063341"
  },
  "avatar-cyan-fg": {
   "Light": "#0A5971",
@@ -245,7 +245,7 @@
  },
  "danger-field": {
   "Light": "#FEF3F1",
-  "Dark": "#331713"
+  "Dark": "#26110E"
  },
  "danger-hover": {
   "Light": "#8A2216",
@@ -257,43 +257,43 @@
  },
  "alert-success": {
   "Light": "#E4F6EA",
-  "Dark": "#12291B"
+  "Dark": "#0D1F15"
  },
  "alert-warning": {
   "Light": "#FDF2D8",
-  "Dark": "#2E2410"
+  "Dark": "#231B0C"
  },
  "alert-danger": {
   "Light": "#FDE9E6",
-  "Dark": "#331713"
+  "Dark": "#26110E"
  },
  "alert-info": {
   "Light": "#E3F4FA",
-  "Dark": "#0E2830"
+  "Dark": "#0A1E25"
  },
  "divider": {
   "Light": "#D9DDE5",
-  "Dark": "#3A404C"
+  "Dark": "#2A2F39"
  },
  "key": {
   "Light": "#FFFFFF",
-  "Dark": "#2C313C"
+  "Dark": "#1A1D24"
  },
  "key-pressed": {
   "Light": "#E2E5EB",
-  "Dark": "#444B59"
+  "Dark": "#2C313C"
  },
  "button-secondary": {
   "Light": "#FFFFFF",
-  "Dark": "#2C313C"
+  "Dark": "#1A1D24"
  },
  "button-secondary-hover": {
   "Light": "#EEF0F4",
-  "Dark": "#363C48"
+  "Dark": "#222630"
  },
  "button-secondary-pressed": {
   "Light": "#E2E5EB",
-  "Dark": "#424956"
+  "Dark": "#2C313C"
  },
  "chart-1": {
   "Light": "#2F52D6",

@@ -14,6 +14,7 @@ import {
   openStory,
   recordMotion,
   settle,
+  systemColor,
   tabSequence,
   test,
   type AnalyzeOptions,
@@ -427,13 +428,47 @@ test.describe('forced colours', () => {
       probe.style.color = 'CanvasText';
       return getComputedStyle(probe).color;
     });
-    const pills = page.locator('#storybook-root .rounded-full');
+    const pills = page.locator('#storybook-root .rounded-control');
     await expect(pills).toHaveCount(18);
     for (const pill of await pills.all()) await expect(pill).toHaveCSS('border-top-color', text);
 
     await open(page, 'examples', { forcedColors: true });
-    const dots = page.locator('#storybook-root [aria-hidden]');
+    const dots = page.locator('#storybook-root [data-slot=label-dot]');
     await expect(dots).toHaveCount(6);
     for (const dot of await dots.all()) await expect(dot).toHaveCSS('background-color', text);
+  });
+});
+
+test.describe('dots of their own colour', () => {
+  const first = '[data-testid=Design]';
+  const dot = `${first} [data-slot=label-dot]`;
+
+  test('are painted in it, and slide out and in', async ({ page }) => {
+    await openStory(page, 'data-badge--custom-dot');
+    await settle(page);
+    await expect(page.locator(dot)).toHaveCSS('background-color', 'rgb(217, 70, 239)');
+    await expect(page.locator(dot)).toHaveCSS('width', '6px');
+    await expect(page.locator(dot)).toHaveCSS('height', '6px');
+    for (const count of [0, 1]) {
+      const recording = await recordMotion(page, {
+        targets: { badge: first, dot: `${first} > [aria-hidden]` },
+        action: () => click(page, 'Show colours'),
+      });
+      await expectSmooth(recording);
+      await expect(page.locator(dot)).toHaveCount(count);
+    }
+  });
+
+  test.describe('in forced colours', () => {
+    test.use(emulate.forcedColors);
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+
+    test('are drawn in the text colour', async ({ page }) => {
+      await openStory(page, 'data-badge--custom-dot', { forcedColors: true });
+      await expect(page.locator(dot)).toHaveCSS(
+        'background-color',
+        await systemColor(page, 'CanvasText'),
+      );
+    });
   });
 });

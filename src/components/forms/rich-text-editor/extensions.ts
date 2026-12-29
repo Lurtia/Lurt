@@ -1,0 +1,82 @@
+// What the editor's document is made of. Only what Markdown can say: what is
+// typed, pasted or set as the value comes back out as the same Markdown.
+
+import { mergeAttributes, Node, type Extensions } from '@tiptap/core';
+import Image from '@tiptap/extension-image';
+import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { renderTableToMarkdown, Table, TableKit } from '@tiptap/extension-table';
+import { Markdown } from '@tiptap/markdown';
+import StarterKit from '@tiptap/starter-kit';
+
+import { mentionMarkdown } from '../editor/markdown-syntax';
+
+const mentionPattern = /^\[@((?:\\.|[^\\\]\n])*)\]\(mention:([^\s()]+)\)/;
+
+/** A mention is one thing: it is deleted whole, and its name cannot be edited. */
+const Mention = Node.create({
+  name: 'mention',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  selectable: true,
+
+  addAttributes() {
+    return {
+      id: {
+        default: '',
+        parseHTML: (element) => element.getAttribute('data-mention'),
+        renderHTML: ({ id }) => ({ 'data-mention': id }),
+      },
+      label: {
+        default: '',
+        parseHTML: (element) => element.textContent?.replace(/^@/, ''),
+        renderHTML: () => ({}),
+      },
+    };
+  },
+  parseHTML: () => [{ tag: 'span[data-mention]' }],
+  renderHTML({ node, HTMLAttributes }) {
+    return ['span', mergeAttributes(HTMLAttributes), `@${node.attrs.label}`];
+  },
+  renderText: ({ node }) => `@${node.attrs.label}`,
+
+  markdownTokenName: 'lurtMention',
+  markdownTokenizer: {
+    name: 'lurtMention',
+    level: 'inline',
+    start: '[@',
+    tokenize(source) {
+      const match = mentionPattern.exec(source);
+      if (!match) return undefined;
+      const [raw, label = '', id] = match;
+      return { type: 'lurtMention', raw, id, label: label.replace(/\\(.)/g, '$1') };
+    },
+  },
+  parseMarkdown: (token, helpers) =>
+    helpers.createNode('mention', { id: token.id, label: token.label }),
+  renderMarkdown: (node) =>
+    mentionMarkdown({ id: String(node.attrs?.id), label: String(node.attrs?.label) }),
+});
+
+export function editorExtensions(): Extensions {
+  return [
+    StarterKit.configure({
+      // Markdown has no underline.
+      underline: false,
+      link: { openOnClick: false, defaultProtocol: 'https' },
+    }),
+    TaskList,
+    TaskItem.configure({
+      nested: true,
+      a11y: { checkboxLabel: (node) => node.textContent || 'Task' },
+    }),
+    TableKit.configure({ table: false }),
+    // As Tiptap writes a table, without the empty lines it puts around it.
+    Table.extend({
+      renderMarkdown: (node, helpers) => renderTableToMarkdown(node, helpers).trim(),
+    }),
+    Image.configure({ inline: true }),
+    Mention,
+    Markdown,
+  ];
+}

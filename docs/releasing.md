@@ -5,9 +5,15 @@ Lurt is published to npm as `@lurtia/lurt`, from `main`. Versions and the change
 ## Each release
 
 1. Merge `dev` into `main` with a merge commit.
-2. The [release workflow](../.github/workflows/release.yml) opens or updates a release pull request with the next version and its `CHANGELOG.md` entry. Only `feat`, `fix` and breaking changes call for a release.
-3. CI on that pull request waits for **Approve workflows to run**, because GitHub Actions opened it. Approve it, and check the changelog.
-4. Merge the release pull request. The workflow tags the version, creates the GitHub release and publishes to npm.
+2. Open the release pull request with [release-please](https://github.com/googleapis/release-please), signed in to `gh`:
+
+   ```sh
+   npx release-please@17 release-pr --repo-url=Lurtia/Lurt --target-branch=main --token="$(gh auth token)"
+   ```
+
+   It sets the next version in `package.json` and `.release-please-manifest.json` and adds its `CHANGELOG.md` entry. Only `feat`, `fix` and breaking changes call for a release. Running it again updates the pull request, and undoes edits made to it.
+3. Check the changelog, and edit it on the pull request's branch if it needs it. The GitHub release takes its text from the description of the pull request, so edit that too, but keep its heading, the lines around it and the label `autorelease: pending`: the workflow finds the version by them.
+4. When CI passes, merge the release pull request with a merge commit. The [release workflow](../.github/workflows/release.yml) tags the version, creates the GitHub release and publishes to npm.
 5. Merge `main` back into `dev`, so that `dev` has the new version and changelog.
 
 While the version is below 1.0.0, a breaking change raises the minor version, as a feature does.
@@ -28,9 +34,9 @@ npm publish   # type-checks, tests, builds and checks the package first
 
 The account needs two-factor authentication and the right to publish in the `@lurtia` organisation.
 
-## Once: GitHub
+## Why not automatically
 
-In **Settings → Actions → General → Workflow permissions**, turn on **Allow GitHub Actions to create and approve pull requests**. If it cannot be changed there, turn it on in the organisation's settings first.
+The organisation does not allow GitHub Actions to create pull requests, so the workflow leaves opening the release pull request to a maintainer. If **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** is ever turned on, remove `skip-github-pull-request` from the workflow: it then opens and updates the pull request on every push to `main`. CI on it would wait for **Approve workflows to run**.
 
 ## Once: npm trusted publishing
 

@@ -124,3 +124,101 @@
     transition-property: opacity;
   }
 }
+
+/* A popup as a sheet from the bottom of a phone, below 40rem (Tailwind's `sm`).
+   !important: these beat the inline styles Base UI places a popup with, and the
+   classes the popup has for a wider screen. The durations are the sheet's. */
+
+/* The positioner of an anchored popup, pinned to the bottom edge. */
+@utility sheet-positioner {
+  @media (width < 40rem) {
+    position: fixed !important;
+    inset: auto 0 var(--lurt-keyboard-inset, 0px) !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
+/* The popup in it. */
+@utility sheet-popup {
+  @media (width < 40rem) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: min(85dvh, 100dvh - var(--lurt-keyboard-inset, 0px) - 3rem) !important;
+    border-radius: 0 !important;
+    @apply rounded-t-xl!;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem) !important;
+    overscroll-behavior: contain;
+    @apply sheet-motion;
+
+    /* Scrolled out of sight, its anchor no longer matters. */
+    [data-anchor-hidden] &:not([data-starting-style], [data-ending-style]) {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+  }
+}
+
+/* The viewport of a dialog, which holds it at the bottom. It does not scroll, the
+   dialog does: focusing a field of a sheet on its way up would scroll after it,
+   and the sheet would be there at once instead of sliding. */
+@utility sheet-viewport {
+  @media (width < 40rem) {
+    --sheet-room: calc(100dvh - 3rem - var(--lurt-keyboard-inset, 0px));
+    align-items: end !important;
+    overflow: clip !important;
+    padding: 3rem 0 var(--lurt-keyboard-inset, 0px) !important;
+    scrollbar-gutter: auto !important;
+  }
+}
+
+/* The dialog in it. */
+@utility sheet-dialog {
+  @media (width < 40rem) {
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    @apply rounded-t-xl!;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem) !important;
+    overscroll-behavior: contain;
+    @apply sheet-motion;
+  }
+}
+
+/* Shared part of sheet-popup and sheet-dialog; use one of those. */
+@utility sheet-motion {
+  transition-property: opacity, transform !important;
+  transition-duration: var(--lurt-duration-slow) !important;
+  transition-timing-function: var(--lurt-ease-emphasized) !important;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100%) !important;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-base) !important;
+    transition-timing-function: var(--lurt-ease-exit) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity !important;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none !important;
+    }
+  }
+}
+
+/* What a search found in a command: its mark fades in as it is typed. */
+@utility command-mark {
+  animation: command-mark var(--lurt-duration-quick) var(--lurt-ease-enter);
+}
+
+@keyframes command-mark {
+  from {
+    background-color: transparent;
+  }
+}

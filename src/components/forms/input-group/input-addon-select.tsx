@@ -51,7 +51,8 @@ export function InputAddonSelect({
 
   const look: SelectLook = {
     trigger: cn(
-      'group/trigger flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-full',
+      'group/trigger relative flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-control',
+      'touch-target',
       'bg-row ps-3 pe-2 text-text outline-hidden motion-state',
       addonHeights[group.size],
       addonText[group.size],
@@ -69,9 +70,9 @@ export function InputAddonSelect({
       'data-popup-open:rotate-180',
       'group-data-disabled/trigger:text-disabled-text group-disabled/trigger:text-disabled-text',
     ),
-    value: (text) => (
+    value: (text, content) => (
       <CrossFade inline id={text} className={addonCrossFade}>
-        <span className="min-w-0 truncate">{text}</span>
+        <span className="min-w-0 truncate">{content}</span>
       </CrossFade>
     ),
   };

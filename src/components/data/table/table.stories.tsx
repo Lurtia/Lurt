@@ -15,7 +15,7 @@ import { Badge, type BadgeTone } from '../badge/badge';
 import { Table, TableBody, TableHeader } from './table';
 import { TableCell, TableHead, TablePerson } from './table-cell';
 import { TableContainer, TableFooter, TableToolbar } from './table-container';
-import type { TableSort, TableVariant } from './table-context';
+import type { TableDensity, TableSort, TableVariant } from './table-context';
 import { TableEmpty } from './table-empty';
 import { TableRow } from './table-row';
 import type { TableCheckboxProps } from './table-selection';
@@ -293,11 +293,12 @@ const people = [
   ['Michael Brown', 'CFO', 'Active', 'michael@lurt.dev'],
 ];
 
-function Playable({ variant }: { variant: TableVariant }) {
+function Playable({ variant, density }: { variant: TableVariant; density?: TableDensity }) {
   const table = (
     <Table
       aria-label="Team"
       variant={variant}
+      {...(density ? { density } : {})}
       columns="minmax(0,300fr) minmax(0,150fr) minmax(0,150fr) minmax(0,322fr)"
     >
       <TableHeader>
@@ -334,6 +335,21 @@ export const Simple: Story = {
       <Playable variant="simple" />
     </div>
   ),
+};
+
+/** Lower rows for long lists, such as issues. */
+export const Compact: Story = {
+  render: function Render({ variant }) {
+    const [compact, setCompact] = useState(true);
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <Button variant="secondary" aria-pressed={compact} onClick={() => setCompact(!compact)}>
+          Compact rows
+        </Button>
+        <Playable variant={variant ?? 'tiled'} density={compact ? 'compact' : 'default'} />
+      </div>
+    );
+  },
 };
 
 /** Sort, select, search, remove members and switch states. */

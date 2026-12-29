@@ -1,0 +1,134 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { expectStoriesAccessible } from '../../../test/a11y';
+import type { EditorUpload } from '../editor/types';
+import { RichTextEditor, type RichTextEditorProps } from './rich-text-editor';
+import * as stories from './rich-text-editor.stories';
+
+// jsdom lays nothing out, and ProseMirror asks where the caret is to scroll to it.
+beforeAll(() => {
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+});
+
+const text = () => screen.getByRole('textbox', { name: 'Text' });
+const bold = () => screen.getByRole('button', { name: 'Bold' });
+
+async function draw(props: Partial<RichTextEditorProps> = {}) {
+  const user = userEvent.setup();
+  const view = render(<RichTextEditor label="Text" name="body" {...props} />);
+  await screen.findByRole('textbox', { name: 'Text' });
+  const submitted = () => view.container.querySelector<HTMLInputElement>('input[name=body]')!.value;
+  return { user, submitted, ...view };
+}
+
+describe('RichTextEditor', () => {
+  it('adds no <style> element, which a Content Security Policy would refuse', async () => {
+    render(<RichTextEditor label="Text" />);
+    await screen.findByRole('textbox', { name: 'Text' });
+    expect(document.querySelector('style[data-tiptap-style]')).toBeNull();
+  });
+
+  it('shows the Markdown formatted, under its label and helper', async () => {
+    await draw({ defaultValue: '## Title\n\n**word**', helper: 'Help' });
+    expect(text().querySelector('h2')).toHaveTextContent('Title');
+    expect(text().querySelector('strong')).toHaveTextContent('word');
+    expect(text()).toHaveAccessibleDescription('Help');
+    expect(text()).toHaveAttribute('aria-multiline', 'true');
+  });
+
+  it('reports only what is edited, as Markdown', async () => {
+    const onValueChange = vi.fn();
+    const ref = createRef<HTMLElement>();
+    const { user, submitted } = await draw({ defaultValue: '_word_', onValueChange, ref });
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(submitted()).toBe('_word_');
+    expect(ref.current).toBe(text());
+    act(() => text().focus());
+    await user.keyboard('{Control>}a{/Control}');
+    await user.click(bold());
+    await waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith('***word***'));
+    expect(submitted()).toBe('***word***');
+    expect(bold()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('takes a new value from outside without reporting it', async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = await draw({ value: 'one', onValueChange });
+    rerender(<RichTextEditor label="Text" value="**two**" onValueChange={onValueChange} />);
+    await waitFor(() => expect(text()).toHaveTextContent('two'));
+    expect(text().querySelector('strong')).toBeInTheDocument();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps a value its parent refuses to change', async () => {
+    const onValueChange = vi.fn();
+    const { user, submitted } = await draw({ value: 'one', onValueChange });
+    for (let time = 1; time <= 2; time++) {
+      await user.click(screen.getByRole('button', { name: 'Numbered list' }));
+      await waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(time));
+      await waitFor(() => expect(text().querySelector('ol')).toBeNull());
+      expect(submitted()).toBe('one');
+    }
+    expect(onValueChange).toHaveBeenLastCalledWith('1. one');
+  });
+
+  it('shows the placeholder while empty', async () => {
+    const { rerender, container } = await draw({ value: '', placeholder: 'Write' });
+    expect(container.querySelector('[data-placeholder]')).toHaveTextContent('Write');
+    rerender(<RichTextEditor label="Text" value="x" placeholder="Write" />);
+    await waitFor(() => expect(container.querySelector('[data-placeholder]')).toBeNull());
+  });
+
+  it('is part of its form, and resets with it', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <RichTextEditor label="Text" name="body" defaultValue="first" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await screen.findByRole('textbox', { name: 'Text' });
+    const body = () => new FormData(screen.getByTestId<HTMLFormElement>('form')).get('body');
+    await user.click(screen.getByRole('button', { name: 'Numbered list' }));
+    await waitFor(() => expect(body()).toBe('1. first'));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(body()).toBe('first'));
+  });
+
+  it('cannot be edited when read only', async () => {
+    await draw({ readOnly: true, defaultValue: 'x' });
+    expect(text()).toHaveAttribute('contenteditable', 'false');
+    expect(text()).toHaveAttribute('aria-readonly', 'true');
+    expect(text()).toHaveAttribute('tabindex', '0');
+    expect(bold()).toHaveAttribute('data-disabled');
+  });
+
+  it('cannot be reached when disabled', async () => {
+    await draw({ disabled: true });
+    expect(text()).toHaveAttribute('aria-disabled', 'true');
+    expect(text()).not.toHaveAttribute('tabindex');
+  });
+
+  it('marks an error', async () => {
+    await draw({ error: 'Too short' });
+    expect(text()).toHaveAttribute('aria-invalid', 'true');
+    expect(text()).toHaveAccessibleDescription('Too short');
+  });
+
+  it('puts an uploaded image and file into the document', async () => {
+    const onUpload: EditorUpload = async (file) => ({ url: `https://f.dev/${file.name}` });
+    const { user, container, submitted } = await draw({ onUpload });
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await user.upload(input, new File(['x'], 'a.png', { type: 'image/png' }));
+    await waitFor(() => expect(submitted()).toContain('![a.png](https://f.dev/a.png)'));
+    await user.upload(input, new File(['x'], 'b.pdf', { type: 'application/pdf' }));
+    await waitFor(() => expect(submitted()).toContain('[b.pdf](https://f.dev/b.pdf)'));
+    expect(submitted().indexOf('a.png')).toBeLessThan(submitted().indexOf('b.pdf'));
+  });
+
+  it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
+});

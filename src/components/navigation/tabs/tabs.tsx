@@ -15,7 +15,7 @@ const VariantContext = createContext<TabsVariant>('underline');
 
 // Ring in forced colours, where the focus shadow is dropped. Not outline-hidden:
 // that draws its outline there whether or not the part has focus.
-const focus = cn(
+export const focus = cn(
   'outline-none focus-visible:shadow-focus-accent',
   'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid',
   'forced-colors:focus-visible:outline-[Highlight]',
@@ -62,7 +62,7 @@ export function Tabs({ className, variant = 'underline', ref, ...props }: TabsPr
 
 const list: Record<TabsVariant, string> = {
   pill: cn(
-    'max-w-full gap-1 scroll-px-8 rounded-full bg-surface-hover p-1',
+    'max-w-full gap-1 scroll-px-8 rounded-control bg-surface-hover p-1',
     'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
   ),
   // The padding is room for a focus ring inside the scrolling box.
@@ -70,7 +70,7 @@ const list: Record<TabsVariant, string> = {
 };
 
 const indicator: Record<TabsVariant, string> = {
-  pill: 'rounded-full bg-accent',
+  pill: 'rounded-control bg-accent',
   // 2px along the bottom, under the label: the tab has 8px padding each side.
   underline: cn(
     'rounded-full bg-accent [--indicator-height:2px]',
@@ -127,8 +127,8 @@ export function TabsList({ className, children, onFocus, ref, ...props }: TabsLi
 
 const tab: Record<TabsVariant, string> = {
   pill: cn(
-    'h-9 items-center rounded-full px-4 data-active:text-on-accent',
-    'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+    'h-9 items-center rounded-control px-4 data-active:text-on-accent',
+    'before:absolute before:inset-0 before:-z-20 before:rounded-control before:motion-state',
     'not-data-disabled:hover:before:bg-surface-pressed',
     // The label sits on the indicator, without the backplate that would hide it.
     'forced-colors:data-active:text-[HighlightText]',
@@ -153,7 +153,7 @@ export function Tab({ className, children, ...props }: TabProps) {
     <BaseTabs.Tab
       {...props}
       className={cn(
-        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none',
+        'group/tab relative flex cursor-pointer justify-center gap-2 whitespace-nowrap select-none touch-target',
         'text-label-md text-text-muted motion-indicated',
         focus,
         'not-data-disabled:not-data-active:hover:text-text',

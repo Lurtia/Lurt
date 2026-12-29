@@ -11,6 +11,7 @@ import {
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { CrossFade } from '../internal/cross-fade';
+import { LabelDot } from '../internal/label-dot';
 import { badgeVariants } from './badge-variants';
 
 export type BadgeVariant = 'soft' | 'solid' | 'outline';
@@ -23,6 +24,12 @@ export interface BadgeProps extends ComponentProps<'span'> {
   tone?: BadgeTone;
   /** A dot in the text colour before the label. @default false */
   dot?: boolean;
+  /**
+   * A dot in this CSS colour, for a label whose colour the user picks:
+   * `'#7c3aed'`. It shows the dot without `dot`. Forced colours draw it in the
+   * text colour, so the label has to say what the colour means.
+   */
+  dotColor?: string;
   /**
    * The label. It cross-fades when what it reads changes: its text, and the
    * elements and icons in it. Plain text that does not fit ends in an ellipsis;
@@ -50,6 +57,7 @@ export function Badge({
   variant = 'soft',
   tone = 'neutral',
   dot = false,
+  dotColor,
   children,
   ...props
 }: BadgeProps) {
@@ -59,13 +67,15 @@ export function Badge({
   const label = isText ? parts.join('') : '';
   return (
     <span {...props} className={cn(badgeVariants({ variant, tone }), className)}>
-      <Presence present={dot}>
+      <Presence present={dot || Boolean(dotColor)}>
         <span
           aria-hidden
           // Under reduced motion it keeps its width while it fades.
-          className="size-1.5 shrink-0 rounded-full bg-current motion-collapse-x motion-reduce:data-ending-style:me-0 motion-reduce:data-ending-style:w-1.5 forced-colors:bg-[CanvasText]"
-          style={{ '--collapse-gap': '6px' } as CSSProperties}
-        />
+          className="w-1.5 shrink-0 motion-collapse-x motion-reduce:data-ending-style:me-0 motion-reduce:data-ending-style:w-1.5"
+          style={{ '--collapse-gap': 'calc(var(--lurt-spacing, 0.25rem) * 1.5)' } as CSSProperties}
+        >
+          <LabelDot color={dotColor} />
+        </span>
       </Presence>
       {/* As high as a line even without a label, or the text would sink while it fades. */}
       <CrossFade inline clip={false} id={isText ? label : signature(children)} className="min-h-4">

@@ -19,6 +19,8 @@ describe('IconButton', () => {
   });
 
   it.each([
+    ['2xs', 'size-6'],
+    ['xs', 'size-7'],
     ['sm', 'size-8'],
     ['md', 'size-10'],
     ['lg', 'size-12'],
@@ -28,7 +30,7 @@ describe('IconButton', () => {
         <Plus />
       </IconButton>,
     );
-    expect(screen.getByRole('button')).toHaveClass(expected, 'rounded-full');
+    expect(screen.getByRole('button')).toHaveClass(expected, 'rounded-control');
   });
 
   it('shows the spinner and ignores clicks while loading', async () => {

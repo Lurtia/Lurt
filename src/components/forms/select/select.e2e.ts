@@ -948,3 +948,46 @@ test.describe('touch', () => {
     });
   }
 });
+
+test.describe('with something before its labels', () => {
+  const story = 'forms-select--rich-options';
+  const box = async (locator: Locator) => (await locator.boundingBox())!;
+  const named = (page: Page, name: string) => page.getByRole('combobox', { name });
+
+  test('keeps the height of the pill and lines up the labels', async ({ page }) => {
+    await openStory(page, story);
+    expect((await box(named(page, 'Status'))).height).toBe(32);
+    expect((await box(named(page, 'Assignee'))).height).toBe(40);
+    expect((await box(named(page, 'Priority'))).height).toBe(48);
+    await named(page, 'Assignee').click();
+    await page.getByRole('listbox').waitFor();
+    await settle(page);
+    const labels = await page
+      .locator('[role=option] [data-leading] + span')
+      .evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect().x));
+    expect(labels).toHaveLength(5);
+    expect(new Set(labels).size).toBe(1);
+  });
+
+  test('cross-fades the picked value without moving the pill', async ({ page }) => {
+    await openStory(page, story);
+    const trigger = named(page, 'Priority');
+    await trigger.click();
+    await page.getByRole('listbox').waitFor();
+    await settle(page);
+    const field = '#storybook-root [data-field]:nth-child(4)';
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: {
+          trigger: `${field} [data-field-control]`,
+          // The placeholder is on its way out as the value comes.
+          value: `${field} [data-text*="Done"]`,
+        },
+        action: async () => {
+          await page.getByRole('option', { name: 'Done' }).click();
+          await page.getByRole('listbox').waitFor({ state: 'hidden' });
+        },
+      }),
+    );
+  });
+});

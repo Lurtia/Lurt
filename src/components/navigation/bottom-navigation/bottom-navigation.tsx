@@ -66,7 +66,7 @@ export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defa
 
 const bar: Record<BottomNavigationVariant, string> = {
   tiles: 'shadow-soft-5',
-  dock: 'rounded-full bg-surface-raised p-1.5 shadow-soft-5',
+  dock: 'rounded-control bg-surface-raised p-1.5 shadow-soft-5',
   line: 'flex min-h-20 w-full items-center bg-surface-raised px-2 pb-2 shadow-soft-5',
 };
 
@@ -79,8 +79,8 @@ const list: Record<BottomNavigationVariant, string> = {
 
 // Half the 60px height when full; never 999px next to the 6px inner corners.
 const outer: Record<BottomNavigationShape, string> = {
-  rounded: 'rounded-[20px]',
-  full: 'rounded-[30px]',
+  rounded: 'rounded-lg',
+  full: 'rounded-[min(var(--lurt-radius-control,9999px),1.875rem)]',
 };
 
 export function BottomNavigation({
@@ -142,7 +142,7 @@ export function BottomNavigation({
           className={cn(
             'motion-bottom-pill -z-10 bg-accent data-ending-style:opacity-0 data-starting-style:opacity-0',
             'motion-reduce:hidden forced-colors:hidden',
-            variant === 'tiles' ? 'rounded-[6px]' : 'rounded-full',
+            variant === 'tiles' ? 'rounded-xs' : 'rounded-control',
           )}
         />
       </Presence>
@@ -203,20 +203,20 @@ export function BottomNavigation({
 
 const item: Record<BottomNavigationVariant, string> = {
   tiles: cn(
-    'min-h-15 w-20 justify-center rounded-[6px] py-1 text-label-2xs',
+    'min-h-15 w-20 justify-center rounded-xs py-1 text-label-2xs',
     // The tile fill sits below the sliding accent tile, the content above it.
     'before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:bg-surface-raised before:motion-state',
   ),
   dock: cn(
-    'size-12 justify-center rounded-full',
-    'before:absolute before:inset-0 before:-z-20 before:rounded-full before:motion-state',
+    'size-12 justify-center rounded-control',
+    'before:absolute before:inset-0 before:-z-20 before:rounded-control before:motion-state',
   ),
   line: 'w-20 rounded-md text-label-2xs',
 };
 
 const corners: Record<BottomNavigationShape, string> = {
-  rounded: 'group-data-first/item:rounded-s-[20px] group-data-last/item:rounded-e-[20px]',
-  full: 'group-data-first/item:rounded-s-[30px] group-data-last/item:rounded-e-[30px]',
+  rounded: 'group-data-first/item:rounded-s-lg group-data-last/item:rounded-e-lg',
+  full: 'group-data-first/item:rounded-s-[min(var(--lurt-radius-control,9999px),1.875rem)] group-data-last/item:rounded-e-[min(var(--lurt-radius-control,9999px),1.875rem)]',
 };
 
 const idle: Record<BottomNavigationVariant, string> = {
@@ -384,7 +384,7 @@ export function BottomNavigationAction({
         'data-disabled:cursor-not-allowed data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
         'data-disabled:shadow-none data-disabled:focus-visible:shadow-focus-accent',
         'forced-colors:data-disabled:text-[GrayText]',
-        shape === 'full' ? 'size-15 rounded-full' : 'h-15 w-19 rounded-[20px]',
+        shape === 'full' ? 'size-15 rounded-control' : 'h-15 w-19 rounded-lg',
         className,
       )}
     >

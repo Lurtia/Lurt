@@ -78,9 +78,87 @@ export function App() {
 }
 ```
 
-**Dark theme.** Put `class="dark"` (or `data-theme="dark"`) on `<html>`, so that popups rendered on `<body>` get it too.
+**Markdown and the editors.** `CodeBlock` and `MarkdownEditor` come with the rest and need nothing more. `Markdown` and `RichTextEditor` have entries of their own, and their dependencies are optional peers: add them only if you import that entry.
+
+```tsx
+import { Markdown } from '@lurtia/lurt/markdown';
+import { RichTextEditor } from '@lurtia/lurt/rich-text-editor';
+```
+
+```sh
+# @lurtia/lurt/markdown
+npm install react-markdown remark-gfm
+# @lurtia/lurt/rich-text-editor
+npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit @tiptap/markdown @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image
+```
+
+The value of both editors is Markdown. A mention is stored as `[@Name](mention:id)`, which `Markdown` shows as a mention. An uploaded file goes where your `onUpload` says it is.
+
+`Markdown` takes your `remarkPlugins`, `rehypePlugins` and `components`. A plugin changes what is in the text, such as turning a reference into a link, and a component says how it is drawn, such as with the link of your router:
+
+```tsx
+import { Markdown, MarkdownLink, type MarkdownLinkProps } from '@lurtia/lurt/markdown';
+
+// Outside of rendering, so that it stays the same component.
+function AppLink(props: MarkdownLinkProps) {
+  // `//other.site` is not a page of yours.
+  if (!/^\/(?![\\/])/.test(props.href ?? '')) return <MarkdownLink {...props} />;
+  return (
+    <RouterLink to={props.href!} className="text-accent underline">
+      {props.children}
+    </RouterLink>
+  );
+}
+
+<Markdown remarkPlugins={[remarkReferences]} components={{ a: AppLink }}>
+  {text}
+</Markdown>;
+```
+
+Addresses are checked whatever made them, and raw HTML stays text even with a plugin that would parse it. An element that neither the library nor `components` draws leaves only its content. A plugin that makes `details` with a `summary`, by giving a node `data.hName`, gets a collapsible block.
+
+`MarkdownEditor` opens lists of your own besides those of `@` and `/`, and `actionsRef` opens its file picker from a button of yours:
+
+```tsx
+const editor = useRef<MarkdownEditorActions>(null);
+
+<MarkdownEditor
+  actionsRef={editor}
+  onUpload={upload}
+  triggers={[
+    {
+      character: '#',
+      label: 'Issues',
+      // Searched on the server; `signal` is aborted as the query changes.
+      items: async (query, { signal }) =>
+        (await search(query, signal)).map((issue) => ({
+          id: issue.key,
+          label: issue.title,
+          hint: issue.key,
+          insert: `[${issue.key}](/issues/${issue.key})`,
+        })),
+    },
+    // An array is matched here. `minQuery` keeps a colon in prose a colon.
+    { character: ':', label: 'Emoji', minQuery: 2, items: emoji },
+  ]}
+/>;
+
+<Button onClick={() => editor.current?.openFilePicker()}>Attach file</Button>;
+```
+
+**Dark theme.** The theme follows the system. To pick one, put `class="dark"` or `class="light"` (or `data-theme`) on `<html>`, so that popups rendered on `<body>` get it too.
+
+**Your own look.** Colours, corners and spacing are CSS variables: `:root { --lurt-primary-color: #0f766e; }` recolours every component. See [theming](docs/theming.md).
 
 **Server rendering.** Components render on the server. In the Next.js App Router they can be used from Server Components; the files that need the client are marked `'use client'`. As always there, event handlers and other functions can only be passed from your own Client Components.
+
+**Languages.** Dates, times and the figure of a `ProgressCircle` are written in the visitor's language unless you pass `locale`. A server does not know it, so it writes `en-US`, and the visitor's follows once the page has hydrated. Pass `locale` for text that never changes like this. The words of the components themselves are English; replace them with their `labels` and label props.
+
+**Touch screens.** Where the pointer is a finger (`pointer: coarse`), controls are at least 44px to press: the small ones keep their size and get a larger hit area, fields and list rows grow.
+
+**Phones.** `<SheetOnPhonesProvider>` around the app presents popovers, menus, selects, pickers, the command palette and dialogs as a sheet from the bottom edge on screens under 40rem; `sheetOnPhones` on one of them says yes or no for that one.
+
+**Content Security Policy.** Lurt works under one, with or without a nonce: see [docs/csp.md](docs/csp.md).
 
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 

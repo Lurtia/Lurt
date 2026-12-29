@@ -17,8 +17,8 @@ const meta = {
   component: Button,
   args: { children: 'Button', variant: 'primary', size: 'sm', loading: false, disabled: false },
   argTypes: {
-    variant: { control: 'inline-radio', options: variants },
-    size: { control: 'inline-radio', options: sizes },
+    variant: { control: 'select', options: [...variants, 'ghost-neutral', 'ghost-danger'] },
+    size: { control: 'inline-radio', options: ['2xs', 'xs', ...sizes] },
     leftIcon: { control: false },
     rightIcon: { control: false },
   },
@@ -78,6 +78,64 @@ export const Examples: Story = {
       <IconButton aria-label="Add" variant="ghost">
         <Plus />
       </IconButton>
+    </div>
+  ),
+};
+
+const ghosts: ButtonVariant[] = ['ghost', 'ghost-neutral', 'ghost-danger'];
+const compact: ButtonSize[] = ['2xs', 'xs', 'sm'];
+const ghostRows = ghosts.flatMap((variant) =>
+  compact.map((size) => `${variant} · ${size}` as const),
+);
+
+/** Beyond the Figma page: neutral and danger ghosts, and the 24 and 28px sizes. */
+export const CompactAndGhost: Story = {
+  parameters: pseudoStates,
+  render: () => (
+    <StateMatrix
+      title="Compact and ghost"
+      rows={ghostRows}
+      states={states}
+      render={(row, state) => {
+        const [variant, size] = row.split(' · ') as [ButtonVariant, ButtonSize];
+        const props = {
+          variant,
+          size,
+          disabled: state === 'disabled',
+          loading: state === 'loading',
+        };
+        // Each a child of the cell, which is where the forced states are aimed.
+        return (
+          <>
+            <Button {...props} leftIcon={<Plus />}>
+              Button
+            </Button>
+            <IconButton {...props} aria-label="Add" className="ms-1">
+              <Plus />
+            </IconButton>
+          </>
+        );
+      }}
+    />
+  ),
+};
+
+/** Every variant in the compact sizes. */
+export const CompactSizes: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-3 rounded-xl bg-surface p-6">
+      {compact.map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-2">
+          {[...variants, 'ghost-neutral' as const, 'ghost-danger' as const].map((variant) => (
+            <Button key={variant} variant={variant} size={size}>
+              {variant}
+            </Button>
+          ))}
+          <IconButton size={size} variant="ghost-neutral" aria-label={`Add, ${size}`}>
+            <Plus />
+          </IconButton>
+        </div>
+      ))}
     </div>
   ),
 };
@@ -185,3 +243,27 @@ export const LongContent: Story = {
     </div>
   ),
 };
+
+function OfflineActions() {
+  const [offline, setOffline] = useState(true);
+  const reason = offline ? 'Needs a connection' : undefined;
+  return (
+    <div className="flex min-h-40 flex-wrap items-center justify-center gap-3 rounded-xl bg-surface p-6">
+      <Button variant="ghost" onClick={() => setOffline(!offline)}>
+        {offline ? 'Go online' : 'Go offline'}
+      </Button>
+      <Button size="md" unavailable={reason}>
+        Save changes
+      </Button>
+      <Button size="md" variant="secondary" unavailable={reason}>
+        Invite
+      </Button>
+      <IconButton size="md" variant="outline" aria-label="Add file" unavailable={reason}>
+        <Plus />
+      </IconButton>
+    </div>
+  );
+}
+
+/** Buttons that say why they cannot be used, and keep their place in the Tab order. */
+export const Unavailable: Story = { render: () => <OfflineActions /> };

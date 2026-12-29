@@ -10,6 +10,7 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroup,
   MenuHeader,
   MenuItem,
   MenuLinkItem,
@@ -53,7 +54,7 @@ describe('Menu', () => {
     expect(screen.getByRole('menu', { name: 'Options' })).toHaveClass('motion-pop', 'w-62');
 
     const item = screen.getByRole('menuitem', { name: /New file/ });
-    expect(item).toHaveClass('h-10', 'motion-state', 'text-body-md', 'text-text');
+    expect(item).toHaveClass('min-h-10', 'motion-state', 'text-body-md', 'text-text');
     expect(item).toHaveTextContent('⌘N');
     await userEvent.click(item);
     expect(onClick).toHaveBeenCalledOnce();
@@ -132,7 +133,10 @@ describe('Menu', () => {
       </Example>,
     );
     await open();
-    expect(screen.getByRole('menuitemradio', { name: 'A' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: 'A' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'B' }));
     expect(onValueChange).toHaveBeenCalledWith('b', expect.anything());
     expect(screen.getByRole('menuitemradio', { name: 'B' })).toHaveAttribute(
@@ -480,5 +484,53 @@ describe('Menu accessibility', () => {
     );
     await open();
     await expectNoA11yViolations();
+  });
+});
+
+describe('MenuGroup footnote', () => {
+  it('describes its group and is no item', async () => {
+    render(
+      <Example>
+        <MenuGroup label="Share" footnote="Anyone with the link can read." aria-describedby="more">
+          <MenuItem>Copy link</MenuItem>
+          <MenuItem>Send</MenuItem>
+        </MenuGroup>
+        <p id="more">Public.</p>
+      </Example>,
+    );
+    await open();
+    const group = screen.getByRole('group', { name: 'Share' });
+    expect(group).toHaveAccessibleDescription('Public. Anyone with the link can read.');
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    // Round the two items, past the footnote.
+    for (const name of ['Copy link', 'Send', 'Copy link']) {
+      await userEvent.keyboard('{ArrowDown}');
+      await waitFor(() => expect(screen.getByRole('menuitem', { name })).toHaveFocus());
+    }
+    await expectNoA11yViolations();
+  });
+
+  it('comes, changes and goes with the text', () => {
+    const tree = (footnote?: string) => (
+      <Menu defaultOpen>
+        <MenuContent>
+          <MenuGroup aria-label="Share" footnote={footnote}>
+            <MenuItem>Copy link</MenuItem>
+          </MenuGroup>
+        </MenuContent>
+      </Menu>
+    );
+    const { rerender } = render(tree());
+    const group = () => screen.getByRole('group', { name: 'Share' });
+    expect(group()).not.toHaveAttribute('aria-describedby');
+    rerender(tree('One'));
+    expect(group()).toHaveAccessibleDescription('One');
+    rerender(tree('Two'));
+    expect(group()).toHaveTextContent('Two');
+    rerender(tree());
+    expect(group()).not.toHaveAttribute('aria-describedby');
+    rerender(tree(''));
+    expect(group()).not.toHaveAttribute('aria-describedby');
+    expect(group()).not.toHaveTextContent('Two');
   });
 });

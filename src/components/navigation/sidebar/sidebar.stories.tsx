@@ -1,10 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Calendar, FileText, Folder, House, LogOut, Mail, Settings, Users } from 'lucide-react';
+import {
+  Calendar,
+  Ellipsis,
+  FileText,
+  Folder,
+  House,
+  LogOut,
+  Mail,
+  Plus,
+  Settings,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { Avatar } from '../../data/avatar';
 import { Badge } from '../../data/badge';
 import { Button, IconButton } from '../../forms/button';
+import { Segment, SegmentedControl } from '../segmented-control';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import { FigmaMatrix } from '../story-matrix';
 import {
   Sidebar,
@@ -15,13 +28,17 @@ import {
   SidebarNav,
   SidebarSearch,
   SidebarTrigger,
+  type SidebarMode,
   type SidebarProps,
 } from './sidebar';
+import { SidebarAction } from './sidebar-action';
+import { SidebarContent, SidebarLayout } from './sidebar-layout';
 
 const meta = {
   title: 'Navigation/Sidebar',
   component: Sidebar,
-  args: { defaultValue: 'Home', defaultCollapsed: false },
+  args: { defaultValue: 'Home', defaultCollapsed: false, density: 'default' },
+  argTypes: { density: { control: 'inline-radio', options: ['default', 'compact'] } },
 } satisfies Meta<typeof Sidebar>;
 
 export default meta;
@@ -72,6 +89,12 @@ const App = (props: SidebarProps) => (
 );
 
 export const Playground: Story = { render: (args) => <App {...args} /> };
+
+/** Rows of 30px, for a dense app. */
+export const Compact: Story = {
+  args: { density: 'compact' },
+  render: (args) => <App {...args} />,
+};
 
 /** Hover an item of the rail: only that one grows into a labelled pill. */
 export const Rail: Story = {
@@ -247,6 +270,217 @@ export const LongContent: Story = {
   ),
 };
 
+function TreeExample(props: SidebarProps) {
+  const [extra, setExtra] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar aria-label="Workspace" {...props}>
+        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup label="Teams">
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              items={
+                <>
+                  <SidebarItem data-testid="sync" href="#web/sync">
+                    Sync engine
+                  </SidebarItem>
+                  <SidebarItem data-testid="mobile" href="#web/mobile" badge={badge}>
+                    Mobile app
+                  </SidebarItem>
+                  {extra ? (
+                    <SidebarItem data-testid="api" href="#web/api">
+                      Public API
+                    </SidebarItem>
+                  ) : null}
+                  <SidebarItem
+                    data-testid="cycles"
+                    items={
+                      <>
+                        <SidebarItem data-testid="current" href="#web/cycles/current">
+                          Current cycle
+                        </SidebarItem>
+                        <SidebarItem href="#web/cycles/next">Next cycle</SidebarItem>
+                      </>
+                    }
+                  >
+                    Cycles
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem
+              data-testid="design"
+              icon={<Folder />}
+              items={
+                <>
+                  <SidebarItem data-testid="brand" value="brand">
+                    Brand
+                  </SidebarItem>
+                  <SidebarItem value="research">Research</SidebarItem>
+                </>
+              }
+            >
+              Design
+            </SidebarItem>
+            {marketing ? (
+              <SidebarItem
+                data-testid="marketing"
+                icon={<Mail />}
+                href="#marketing"
+                defaultOpen
+                items={<SidebarItem href="#marketing/site">Website</SidebarItem>}
+              >
+                Marketing
+              </SidebarItem>
+            ) : null}
+            <SidebarItem data-testid="settings" icon={<Settings />}>
+              Settings
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setExtra((value) => !value)}>
+          Toggle nested item
+        </Button>
+        <Button variant="outline" onClick={() => setMarketing((value) => !value)}>
+          Toggle nested team
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Items nested under items, at any depth. A closed branch with the current page
+ * in it takes the pill, and so does the rail.
+ */
+export const Tree: Story = {
+  args: { defaultValue: '#web/sync' },
+  render: (args) => <TreeExample {...args} />,
+};
+
+const options = (name: string) => (
+  <Menu>
+    <MenuTrigger render={<SidebarAction aria-label={`Options of ${name}`} />}>
+      <Ellipsis />
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem>Rename</MenuItem>
+      <MenuItem>Leave</MenuItem>
+    </MenuContent>
+  </Menu>
+);
+
+const add = (label: string) => (
+  <SidebarAction aria-label={label}>
+    <Plus />
+  </SidebarAction>
+);
+
+function DenseExample(props: SidebarProps) {
+  const [creating, setCreating] = useState(true);
+  const [dense, setDense] = useState(true);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar
+        aria-label="Workspace"
+        defaultValue="#web/sync"
+        {...props}
+        density={dense ? 'compact' : 'default'}
+      >
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarSearch />
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem icon={<Mail />} badge={badge}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem data-testid="mine" icon={<FileText />}>
+              My issues
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup
+            data-testid="teams"
+            label="Teams"
+            action={creating ? add('Create team') : null}
+          >
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              action={
+                <>
+                  {creating ? add('Create project in Web') : null}
+                  {options('Web')}
+                </>
+              }
+              items={
+                <>
+                  <SidebarItem data-testid="sync" href="#web/sync" action={options('Sync engine')}>
+                    Sync engine
+                  </SidebarItem>
+                  <SidebarItem
+                    data-testid="mobile"
+                    href="#web/mobile"
+                    badge={badge}
+                    action={options('Mobile app')}
+                    actionVisibility="hover"
+                  >
+                    Mobile app
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem
+              data-testid="design"
+              icon={<Folder />}
+              action={options('Design')}
+              actionVisibility="hover"
+              items={<SidebarItem value="brand">Brand</SidebarItem>}
+            >
+              Design
+            </SidebarItem>
+            <SidebarItem
+              data-testid="files"
+              icon={<Settings />}
+              action={creating ? add('Add a file') : null}
+            >
+              Files with a name that is much too long
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setCreating((value) => !value)}>
+          Toggle create actions
+        </Button>
+        <Button variant="outline" onClick={() => setDense((value) => !value)}>
+          Toggle density
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The compact density, with buttons and menus at the end of rows and of a group
+ * header. An action with `actionVisibility="hover"` comes out under the pointer.
+ */
+export const CompactWithActions: Story = { render: (args) => <DenseExample {...args} /> };
+
 /** With a set height that is too short for the items, they scroll and the rest stays. */
 export const Scrolling: Story = {
   render: (args) => (
@@ -268,3 +502,121 @@ export const Empty: Story = {
     </Sidebar>
   ),
 };
+
+function DockedExample({ defaultMode = 'expanded', ...props }: SidebarProps) {
+  const [mode, setMode] = useState<SidebarMode>(defaultMode);
+
+  return (
+    <SidebarLayout className="h-160 w-240 rounded-xl">
+      <Sidebar
+        aria-label="Workspace"
+        defaultValue="Inbox"
+        {...props}
+        variant="docked"
+        mode={mode}
+        onModeChange={setMode}
+      >
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup>
+            <SidebarItem data-testid="inbox" icon={<Mail />} badge={badge}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem data-testid="mine" icon={<FileText />}>
+              My issues
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup data-testid="mobile" label="Mobile" mark="Mob">
+            <SidebarItem data-testid="android" icon="And">
+              Android
+            </SidebarItem>
+            <SidebarItem data-testid="ios" icon="iOS">
+              iOS
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup data-testid="platform" label="Platform">
+            <SidebarItem
+              data-testid="web"
+              icon={<Users />}
+              href="#web"
+              defaultOpen
+              action={add('New issue in Web')}
+              items={
+                <>
+                  <SidebarItem data-testid="app" href="#web/app">
+                    App shell
+                  </SidebarItem>
+                  <SidebarItem data-testid="sync" href="#web/sync" icon="Syn">
+                    Sync engine
+                  </SidebarItem>
+                </>
+              }
+            >
+              Web
+            </SidebarItem>
+            <SidebarItem data-testid="api">Public API</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+        <SidebarAccount avatar={avatar} name="Anna Kowalska" email="anna@lurt.dev" />
+      </Sidebar>
+      <SidebarContent>
+        <div className="flex flex-col gap-5 p-6">
+          <SegmentedControl
+            aria-label="Sidebar"
+            value={mode}
+            onValueChange={(next) => setMode(next as SidebarMode)}
+            className="self-start"
+          >
+            <Segment value="expanded">Always shown</Segment>
+            <Segment value="rail">Icons only</Segment>
+            <Segment value="hidden">Hidden</Segment>
+          </SegmentedControl>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="h-28 rounded-lg bg-row" />
+            <div className="h-28 rounded-lg bg-row" />
+            <div className="h-28 rounded-lg bg-row" />
+          </div>
+          <div className="h-72 rounded-lg bg-row" />
+        </div>
+      </SidebarContent>
+    </SidebarLayout>
+  );
+}
+
+/**
+ * Part of the page, with the app in a card beside it. The reader chooses the
+ * mode: always shown, icons only or hidden. In the rail, groups keep a mark or a
+ * line, and open branches stay open.
+ */
+export const Docked: Story = { render: (args) => <DockedExample {...args} /> };
+
+function OfflineExample(props: SidebarProps) {
+  const [offline, setOffline] = useState(true);
+  const reason = offline ? 'Needs a connection' : undefined;
+  return (
+    <div className="flex min-h-105 items-start gap-6">
+      <Sidebar {...props} aria-label="Workspace" defaultValue="#issues">
+        <SidebarHeader mark="L" title="Lurt" action={<SidebarTrigger />} />
+        <SidebarNav>
+          <SidebarGroup label="Workspace">
+            <SidebarItem icon={<House />} href="#issues">
+              Issues
+            </SidebarItem>
+            <SidebarItem icon={<Mail />} href="#inbox" unavailable={reason}>
+              Inbox
+            </SidebarItem>
+            <SidebarItem icon={<Folder />} unavailable={reason}>
+              Projects
+            </SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <Button variant="ghost" onClick={() => setOffline(!offline)}>
+        {offline ? 'Go online' : 'Go offline'}
+      </Button>
+    </div>
+  );
+}
+
+/** Items that need a connection: in the Tab order, and they say why. */
+export const Unavailable: Story = { render: (args) => <OfflineExample {...args} /> };

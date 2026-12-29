@@ -46,7 +46,11 @@ export interface InputGroupProps
   trailingAddon?: ReactNode;
 }
 
-const controlHeights: Record<FieldSize, string> = { sm: 'h-8', md: 'h-10', lg: 'h-12' };
+const controlHeights: Record<FieldSize, string> = {
+  sm: 'h-8 pointer-coarse:min-h-11',
+  md: 'h-10 pointer-coarse:min-h-11',
+  lg: 'h-12',
+};
 // The space between the text and the pill's edge or an addon.
 const inputPadding: Record<FieldSize, string> = { sm: 'px-2', md: 'px-3', lg: 'px-4' };
 
@@ -133,7 +137,7 @@ export function InputGroup({
           data-field-control=""
           className={cn(
             // With the border, the addons are 4px from the edge of the pill.
-            'field-border relative flex w-full cursor-text items-center rounded-full px-[3px] motion-state',
+            'field-border relative flex w-full cursor-text items-center rounded-control px-[calc(--spacing(1)-1px)] motion-state',
             'has-[[data-input-group-input]:disabled]:cursor-not-allowed',
             controlHeights[size],
           )}

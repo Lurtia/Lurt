@@ -3,9 +3,8 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import {
-  useCallback,
+  Fragment,
   useContext,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -13,18 +12,24 @@ import {
   type ComponentProps,
   type ReactNode,
   type Ref,
-  type RefObject,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import {
+  sheetBackdrop,
+  useKeyboardInset,
+  useSheetOnPhones,
+} from '../../overlays/sheet/sheet-on-phones';
 import { CheckboxBox } from '../checkbox/checkbox-box';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { InField } from '../field/in-field';
+import { fieldMenu, listRow, optionRow } from '../field/field-menu';
 import { fieldIcons, fieldLabel, fieldSizes, type FieldSize } from '../field/field-styles';
 import { LoadingLine, useFieldLoading } from '../field/loading-line';
 import { FoldRow } from './fold-row';
-import { toSections, type Section, type SelectOption, type SelectOptions } from './options';
-import { keepLeaving, toRows, toRuns, type Row } from './rows';
+import { Leading } from './leading';
+import { OptionRows } from './option-rows';
+import { toSections, type SelectOption, type SelectOptions } from './options';
 import { SelectLookContext } from './select-look';
 import { useFormReset } from './use-form-reset';
 import { ValueText } from './value-text';
@@ -60,6 +65,12 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   className?: string;
   /** Goes on the menu. */
   popupClassName?: string;
+  /**
+   * On a screen narrower than 40rem, the options come up as a sheet from the
+   * bottom edge over a dimmed page.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
   /** The trigger button. */
   ref?: Ref<HTMLButtonElement>;
 }
@@ -68,17 +79,7 @@ const countResults = (count: number) => (count === 1 ? '1 result' : `${count} re
 
 // A selected option keeps its fill when highlighted, so the keyboard position
 // shows as a ring there.
-const option = [
-  // 20px is the pill of one line; a longer label wraps instead of being cut.
-  'flex min-h-10 shrink-0 cursor-pointer select-none items-center rounded-[20px] py-2 ps-4 pe-3.5',
-  'text-text outline-none motion-state',
-  'data-highlighted:bg-surface-hover',
-  'data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disabled-text',
-  // Forced colours drop the fills that show the keyboard position.
-  'forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2',
-  'forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:outline-[Highlight]',
-  'forced-colors:data-disabled:text-[GrayText]',
-];
+const option = [...optionRow, 'shrink-0 ps-4 pe-3.5'];
 
 const singleOption = [
   'gap-2 text-body-md',
@@ -90,33 +91,42 @@ const singleOption = [
 
 const multipleOption = 'gap-2.5 text-label-md';
 
-const groupLabel =
-  'flex min-h-8 items-start px-4 pt-3 pb-1.5 text-overline-sm wrap-anywhere uppercase text-text-muted';
-
 const message = 'px-4 py-2.5 text-body-md wrap-anywhere text-text-muted';
 
-/** A row of the list carries the 4px gap after it, so that it folds with it. */
-const row = 'flex flex-col pb-1';
+/** The slot of an option's `leading`, as wide in every row so that the labels line up. */
+const optionLeading = 'size-5 in-data-disabled:opacity-50';
+
+/** The same before the picked value, within its line of text. */
+const valueLeading = [
+  'me-1.5 inline-grid align-top',
+  'group-data-disabled/trigger:opacity-50 group-disabled/trigger:opacity-50',
+];
 
 function OptionContent({
   item,
   selected,
   multiple,
+  rich,
 }: {
   item: SelectOption;
   selected: boolean;
   multiple: boolean;
+  /** Some option has a `leading`, so every row keeps room for one. */
+  rich: boolean;
 }) {
+  const leading = rich ? <Leading className={optionLeading}>{item.leading}</Leading> : null;
   if (multiple) {
     return (
       <>
         <CheckboxBox checked={selected} disabled={item.disabled ?? false} />
+        {leading}
         <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
       </>
     );
   }
   return (
     <>
+      {leading}
       {/* The picked option turns medium by degrees. */}
       <span className="min-w-0 flex-1 wrap-anywhere motion-weight">{item.label}</span>
       <span
@@ -147,7 +157,15 @@ function useKeepFocusInMenu() {
   return ref;
 }
 
-function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
+function Option({
+  item,
+  multiple,
+  rich,
+}: {
+  item: SelectOption;
+  multiple: boolean;
+  rich: boolean;
+}) {
   const ref = useKeepFocusInMenu();
   return (
     <BaseSelect.Item
@@ -158,7 +176,7 @@ function Option({ item, multiple }: { item: SelectOption; multiple: boolean }) {
       className={cn(option, multiple ? multipleOption : singleOption)}
       render={(props, state) => (
         <div {...props}>
-          <OptionContent item={item} selected={state.selected} multiple={multiple} />
+          <OptionContent item={item} selected={state.selected} multiple={multiple} rich={rich} />
         </div>
       )}
     />
@@ -171,11 +189,13 @@ function OptionGhost({
   selected,
   highlighted,
   multiple,
+  rich,
 }: {
   item: SelectOption;
   selected: boolean;
   highlighted: boolean;
   multiple: boolean;
+  rich: boolean;
 }) {
   return (
     <div
@@ -184,100 +204,9 @@ function OptionGhost({
       data-highlighted={highlighted ? '' : undefined}
       data-disabled={item.disabled ? '' : undefined}
     >
-      <OptionContent item={item} selected={selected} multiple={multiple} />
+      <OptionContent item={item} selected={selected} multiple={multiple} rich={rich} />
     </div>
   );
-}
-
-/**
- * The rows of the list. Base UI would drop a filtered or removed option at once,
- * so the filtering happens here and each row folds away.
- */
-function Rows({
-  sections,
-  multiple,
-  matches,
-  selected,
-  highlighted,
-}: {
-  sections: Section[];
-  multiple: boolean;
-  matches: (item: SelectOption) => boolean;
-  selected: readonly string[];
-  highlighted: RefObject<string | undefined>;
-}) {
-  const next = toRows(sections);
-  const [kept, setKept] = useState(next);
-  const rows = keepLeaving(kept, next);
-  const signature = (list: Row[]) => list.map((entry) => `${entry.key} ${entry.gone}`).join('\n');
-  if (signature(rows) !== signature(kept)) setKept(rows);
-  // The rows the list opens with are just there; any added later unfolds.
-  const [opened, setOpened] = useState(false);
-  useEffect(() => setOpened(true), []);
-  const forget = useCallback(
-    (key: string) => setKept((list) => list.filter((entry) => entry.key !== key)),
-    [],
-  );
-
-  const shown = (entry: Row) => !entry.gone && entry.option !== undefined && matches(entry.option);
-
-  // The options without a group are not wrapped: they are told apart by their
-  // own keys, so none mounts again when a group beside them comes or goes.
-  return toRuns(rows).flatMap((run) => {
-    const { section, group } = run[0]!;
-    const present = run.some(shown);
-    const content = run.map((entry) => {
-      const item = entry.option;
-      const fold = {
-        name: entry.key,
-        appear: opened,
-        onExit: entry.gone ? () => forget(entry.key) : undefined,
-        className: row,
-      };
-      if (item === undefined) {
-        const heading = (
-          <div aria-hidden className={groupLabel}>
-            {group}
-          </div>
-        );
-        return (
-          <FoldRow key={entry.key} {...fold} present={present} ghost={heading}>
-            {heading}
-          </FoldRow>
-        );
-      }
-      return (
-        <FoldRow
-          key={entry.key}
-          {...fold}
-          present={shown(entry)}
-          ghost={
-            <OptionGhost
-              item={item}
-              selected={selected.includes(item.value)}
-              highlighted={highlighted.current === item.value}
-              multiple={multiple}
-            />
-          }
-        >
-          <Option item={item} multiple={multiple} />
-        </FoldRow>
-      );
-    });
-
-    if (group === undefined) return content;
-    // Not Select.Group: that hides itself as soon as its last option is filtered out.
-    return (
-      <div
-        key={section}
-        role={present ? 'group' : undefined}
-        aria-label={present ? group : undefined}
-        className="flex shrink-0 flex-col"
-      >
-        {content}
-      </div>
-    );
-  });
 }
 
 /** The value of a select, single or multiple, as a list. */
@@ -304,6 +233,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   loadingLabel,
   className,
   popupClassName,
+  sheetOnPhones,
   ref,
   // Base UI's Select.Root.
   actionsRef,
@@ -337,9 +267,12 @@ export function Select<Multiple extends boolean | undefined = false>({
   const look = useContext(SelectLookContext);
   const busy = useFieldLoading(loadingProp, loadingLabel);
   const [query, setQuery] = useState('');
+  const sheet = useSheetOnPhones(sheetOnPhones);
+  const aboveKeyboard = useKeyboardInset(sheet);
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
+  const rich = flat.some((item) => Boolean(item.leading));
   const labelId = useId();
   const emptyId = useId();
 
@@ -358,11 +291,37 @@ export function Select<Multiple extends boolean | undefined = false>({
   const count = flat.filter(matches).length;
 
   const renderValue = (current: unknown) => {
-    const text = toValues(current)
-      .map((entry) => flat.find((item) => item.value === entry)?.label ?? entry)
-      .join(', ');
-    if (look) return look.value(text || String(placeholder));
-    return <ValueText id={text}>{text || placeholder}</ValueText>;
+    const picked = toValues(current).map((entry) => ({
+      value: entry,
+      item: flat.find((item) => item.value === entry),
+    }));
+    const text = picked.map(({ value, item }) => item?.label ?? value).join(', ');
+    // One line of text, with what leads each option before its label.
+    const content =
+      rich && picked.length
+        ? picked.map(({ value, item }, index) => (
+            <Fragment key={value}>
+              {index > 0 ? ', ' : null}
+              {item?.leading ? (
+                <Leading className={cn(valueLeading, size === 'lg' ? 'h-6' : 'h-5')}>
+                  {item.leading}
+                </Leading>
+              ) : null}
+              {item?.label ?? value}
+            </Fragment>
+          ))
+        : text;
+    if (look) return look.value(text || String(placeholder), content || placeholder);
+    return (
+      <ValueText
+        // Two options of one label can differ in what leads them.
+        id={rich ? `${picked.map(({ value }) => value).join()}|${text}` : text}
+        // As high as an avatar, also without one, so the placeholder does not move.
+        className={rich ? (size === 'lg' ? 'leading-6' : 'leading-5') : undefined}
+      >
+        {content || placeholder}
+      </ValueText>
+    );
   };
 
   // The list is named like the trigger: in a Field, by the field's label.
@@ -429,7 +388,7 @@ export function Select<Multiple extends boolean | undefined = false>({
           look
             ? look.trigger
             : cn(
-                'field-border group/trigger relative flex w-full cursor-pointer select-none items-center rounded-full',
+                'field-border group/trigger relative flex w-full cursor-pointer select-none items-center rounded-control',
                 'text-start text-text motion-state',
                 'data-placeholder:not-data-disabled:not-disabled:text-text-muted',
                 // Also `disabled:`, for a disabled <fieldset> around the field.
@@ -456,9 +415,14 @@ export function Select<Multiple extends boolean | undefined = false>({
         {look ? null : <LoadingLine loading={busy.loading} label={busy.loadingLabel} />}
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
+        {sheet ? <BaseSelect.Backdrop className={sheetBackdrop} /> : null}
         <BaseSelect.Positioner
+          ref={aboveKeyboard}
           // Its field scrolled out of sight: what is left of it stays out of the way.
-          className="z-modal data-anchor-hidden:pointer-events-none"
+          className={cn(
+            'z-modal data-anchor-hidden:pointer-events-none',
+            sheet && 'sheet-positioner',
+          )}
           sideOffset={8}
           align="center"
           alignItemWithTrigger={false}
@@ -466,20 +430,16 @@ export function Select<Multiple extends boolean | undefined = false>({
           <BaseSelect.Popup
             data-select-menu=""
             className={cn(
-              'flex max-h-[min(var(--available-height),25rem)] max-w-(--available-width) flex-col gap-1',
-              // As wide as the field, and grown from the middle of its edge. A
-              // very narrow field gets a 10rem menu, centred on it.
-              'w-(--anchor-width) min-w-40',
-              'data-[side=bottom]:origin-top data-[side=top]:origin-bottom',
-              // The rows carry the gap below them, hence the smaller bottom padding.
-              'rounded-[28px] bg-surface-raised p-2 pb-1 shadow-elevation-4 outline-hidden motion-pop in-data-anchor-hidden:opacity-0',
+              fieldMenu,
+              'gap-1 shadow-elevation-4',
+              sheet && 'sheet-popup',
               popupClassName,
             )}
           >
             {searchable ? (
               <div
                 className={cn(
-                  'relative flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-inset ps-4 pe-3.5',
+                  'relative flex h-10 shrink-0 items-center gap-2 rounded-control bg-surface-inset ps-4 pe-3.5',
                   // No border to measure the loading line from.
                   '[--field-loading-edge:0px]',
                   'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid',
@@ -507,7 +467,7 @@ export function Select<Multiple extends boolean | undefined = false>({
               </>
             ) : null}
             <div className="flex min-h-0 flex-col">
-              <FoldRow name="empty" present={count === 0} className={row} ghost={emptyText}>
+              <FoldRow name="empty" present={count === 0} className={listRow} ghost={emptyText}>
                 {emptyText}
               </FoldRow>
               <BaseSelect.List
@@ -516,12 +476,19 @@ export function Select<Multiple extends boolean | undefined = false>({
                 data-searchable={searchable ? '' : undefined}
                 className="flex min-h-0 flex-col overflow-y-auto"
               >
-                <Rows
+                <OptionRows
                   sections={sections}
-                  multiple={isMultiple}
-                  matches={matches}
-                  selected={selected}
-                  highlighted={highlighted}
+                  shown={matches}
+                  render={(item) => <Option item={item} multiple={isMultiple} rich={rich} />}
+                  ghost={(item) => (
+                    <OptionGhost
+                      item={item}
+                      selected={selected.includes(item.value)}
+                      highlighted={highlighted.current === item.value}
+                      multiple={isMultiple}
+                      rich={rich}
+                    />
+                  )}
                 />
               </BaseSelect.List>
             </div>

@@ -32,7 +32,7 @@
   }
 
   &[data-invalid],
-  &:has(input[data-invalid]) {
+  &:has(input[data-invalid], [data-editor-text][data-invalid]) {
     border-color: var(--lurt-danger);
     outline-color: var(--lurt-danger);
     background-color: var(--lurt-danger-field);
@@ -40,7 +40,7 @@
 
   /* Focus wins over error: an invalid select trigger has no caret, so the
      border is all that shows where the keyboard is. */
-  &:has(input:focus),
+  &:has(input:focus, [data-editor-text]:focus),
   &:is(textarea):focus,
   &:is(button):focus-visible,
   &[data-popup-open] {
@@ -51,7 +51,7 @@
   /* Not the hidden input of a disabled select in an addon of the field. */
   &[data-disabled],
   &:disabled,
-  &:has(input:disabled:not(:where([data-field-addon] *))) {
+  &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
     border-color: var(--lurt-line);
     outline-color: transparent;
     background-color: var(--lurt-disabled-bg);
@@ -105,12 +105,12 @@
     outline-style: none;
 
     &[data-invalid],
-    &:has(input[data-invalid]) {
+    &:has(input[data-invalid], [data-editor-text][data-invalid]) {
       outline-style: solid;
       outline-color: CanvasText;
     }
 
-    &:has(input:focus),
+    &:has(input:focus, [data-editor-text]:focus),
     &:is(textarea):focus,
     &:is(button):focus-visible,
     &[data-popup-open] {
@@ -120,7 +120,7 @@
 
     &[data-disabled],
     &:disabled,
-    &:has(input:disabled:not(:where([data-field-addon] *))) {
+    &:has(input:disabled:not(:where([data-field-addon] *)), [data-editor-text]:disabled) {
       border-color: GrayText;
       outline-style: none;
     }
@@ -494,20 +494,28 @@
    an open trigger, hidden inputs and a copy that is folding away are not
    members; use-member-motion leaves out the same. */
 @utility button-group {
-  --button-group-outer: 16px;
+  --button-group-outer: min(var(--lurt-radius-control, 9999px), 1rem);
+
+  &[data-size='2xs'] {
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 0.75rem);
+  }
+
+  &[data-size='xs'] {
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 0.875rem);
+  }
 
   &[data-size='md'] {
-    --button-group-outer: 20px;
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 1.25rem);
   }
 
   &[data-size='lg'] {
-    --button-group-outer: 24px;
+    --button-group-outer: min(var(--lurt-radius-control, 9999px), 1.5rem);
   }
 
   > :nth-child(
     n of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
   ) {
-    border-radius: 6px;
+    border-radius: var(--lurt-radius-mark, 0.375rem);
   }
 
   > :nth-child(
@@ -548,6 +556,20 @@
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
     border-end-start-radius: var(--button-group-outer);
+  }
+
+  /* On a touch screen, buttons side by side would take taps off each other: a
+     group widens their hit areas only across itself. */
+  @media (pointer: coarse) {
+    &[data-layout='horizontal'] > *::after {
+      left: 0 !important;
+      right: 0 !important;
+    }
+
+    &[data-layout='vertical'] > *::after {
+      top: 0 !important;
+      bottom: 0 !important;
+    }
   }
 
   /* The focus ring is drawn over the neighbours, not under the later one. */
@@ -605,6 +627,642 @@
       input&[data-has-tags]::-moz-placeholder {
         opacity: 0;
       }
+    }
+  }
+}
+
+/* A circle of an OTP input (28). Like field-border, the 2px of focus and error
+   is an outline over the 1px border, so only colour changes and nothing shifts.
+   The design has no hover, and no border on a disabled circle. Pair it with
+   motion-state. */
+@utility otp-box {
+  border: 1px solid var(--lurt-line-input);
+  background-color: var(--lurt-surface);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+
+  &[data-invalid] {
+    border-color: var(--lurt-danger);
+    outline-color: var(--lurt-danger);
+    background-color: var(--lurt-danger-field);
+  }
+
+  &:focus {
+    border-color: var(--lurt-accent);
+    outline-color: var(--lurt-accent);
+  }
+
+  &:disabled {
+    border-color: transparent;
+    outline-color: transparent;
+    background-color: var(--lurt-disabled-bg);
+  }
+
+  /* Forced colours paint the selection of the focused circle, whose text is not
+     drawn here, around the character. Opted out, with the system's colours. */
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    outline-style: none;
+
+    &[data-invalid] {
+      border-color: CanvasText;
+      outline: 2px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    &:focus {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+    }
+
+    &:disabled {
+      border-color: GrayText;
+      outline-style: none;
+      background-color: Canvas;
+    }
+  }
+}
+
+/* The loading wave of an OTP input, "Fala A" (28 and "Loading fields" in the
+   rules): over each circle, a 1px accent border with a 1px inner accent ring
+   that rises in 120ms and fades in 240ms, 120ms after the circle before, in a
+   1.4s loop. An element of its own, so that it can fade out from wherever the
+   wave has got to when loading ends, holding still while it does. Only colour
+   changes, so it keeps running under reduced motion. --otp-index is the circle's
+   place. Pair it with motion-fade. */
+@utility otp-wave {
+  --otp-wave: var(--lurt-accent);
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: var(--lurt-radius-control, 9999px);
+  box-shadow: inset 0 0 0 1px transparent;
+  pointer-events: none;
+  animation: lurt-otp-wave 1.4s var(--lurt-ease-standard) calc(var(--otp-index) * 120ms) infinite;
+
+  &[data-ending-style] {
+    animation-play-state: paused;
+  }
+
+  /* Forced colours paint a transparent border and drop shadows: opted out, the
+     wave is 2px of the highlight colour over the circle's own edge. */
+  @media (forced-colors: active) {
+    --otp-wave: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* The four looks of the design, 120ms apart, of 1400ms: rest, the peak of
+   border and ring at 120ms, the border alone at 240ms, rest from 360ms. */
+@keyframes lurt-otp-wave {
+  0%,
+  25.7143%,
+  100% {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  8.5714% {
+    border-color: var(--otp-wave);
+    box-shadow: inset 0 0 0 1px var(--otp-wave);
+  }
+  17.1429% {
+    border-color: var(--otp-wave);
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+/* The caret of an OTP input: the size of a circle, moved over the one that has
+   focus, with the line in its middle. Without motion it changes circle at once. */
+@utility otp-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition-property: opacity, translate, width, height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--lurt-duration-fast);
+  }
+
+  > * {
+    width: 2px;
+    height: var(--otp-caret);
+    border-radius: 1px;
+    background-color: var(--lurt-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > * {
+      animation: lurt-otp-caret 1.1s ease-in-out infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+
+  @media (forced-colors: active) {
+    > * {
+      background-color: Highlight;
+    }
+  }
+}
+
+@keyframes lurt-otp-caret {
+  0%,
+  40%,
+  100% {
+    opacity: 1;
+  }
+  60%,
+  90% {
+    opacity: 0;
+  }
+}
+
+/* A month of a calendar (31). The one that is left slides out on its side as the
+   new one comes in from the other; one that is asked for again on the way turns
+   round where it is. --calendar-side says where a month that leaves is (-1
+   before, 1 after the one shown), --calendar-from where a new one comes from.
+   Right to left, later months are on the left. Without motion they cross-fade. */
+@utility motion-calendar-month {
+  --calendar-flip: 1;
+  translate: 0px;
+  transition-property: translate, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-enter] {
+    @starting-style {
+      opacity: 0;
+      translate: calc(var(--calendar-from) * var(--calendar-flip) * 100%);
+    }
+  }
+
+  &[data-state='leaving'] {
+    opacity: 0;
+    translate: calc(var(--calendar-side) * var(--calendar-flip) * 100%);
+  }
+
+  @variant rtl {
+    --calendar-flip: -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-enter] {
+      @starting-style {
+        translate: 0px;
+      }
+    }
+
+    &[data-state='leaving'] {
+      translate: 0px;
+    }
+  }
+}
+
+/* The height of a calendar between months of four, five and six weeks. */
+@utility motion-calendar-height {
+  transition-property: height;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
+/* The band of a date range along one week. It grows and shrinks from where the
+   range is: an empty one has no width at the side the range is on, --band-rest.
+   Without motion it keeps its place and only fades. */
+@utility motion-range-band {
+  inset-inline-start: var(--band-start);
+  width: var(--band-width);
+  transition-property: inset-inline-start, width, opacity, border-radius;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-empty] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-empty] {
+      inset-inline-start: var(--band-rest);
+      width: 0px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+/* A time slot or a typed time box (49): motion-state, and the weight of the
+   text, which grows as a slot is chosen. */
+@utility time-slot {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, font-weight;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &:active {
+    transition-duration: var(--lurt-duration-instant);
+  }
+}
+
+/* The rows of a time wheel are drawn twice: outside the 44px pill in its muted
+   colours, and inside it lit. The pill is 72px from the top of the 188px drum. */
+@utility time-wheel-outside {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 72px,
+    0 72px,
+    0 116px,
+    100% 116px,
+    100% 100%,
+    0 100%
+  );
+}
+
+@utility time-wheel-inside {
+  clip-path: inset(72px 0);
+}
+
+/* The dropzone (45). Its fill changes like any state; the 1px its padding takes
+   from the wider drag border goes with the change of height. */
+@utility motion-dropzone {
+  transition:
+    background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+    padding var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+}
+
+/* Its dashed border. */
+@utility motion-dropzone-border {
+  transition:
+    stroke var(--lurt-duration-quick) var(--lurt-ease-standard),
+    stroke-width var(--lurt-duration-quick) var(--lurt-ease-standard);
+}
+
+/* The button of the dropzone, which leaves while files are over it: its row
+   closes under it and takes the 8px gap along. It stays in the page, to keep the
+   focus it may have, and is not clipped, to keep its ring; so it goes before the
+   edge reaches it, and comes back after. */
+@utility motion-dropzone-action {
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--lurt-duration-base) var(--lurt-ease-standard),
+    margin-top var(--lurt-duration-base) var(--lurt-ease-standard),
+    opacity var(--lurt-duration-quick) var(--lurt-ease-enter) var(--lurt-duration-fast);
+
+  &[data-collapsed] {
+    grid-template-rows: 0fr;
+    margin-top: -0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows var(--lurt-duration-base) var(--lurt-ease-standard),
+      margin-top var(--lurt-duration-base) var(--lurt-ease-standard),
+      opacity var(--lurt-duration-fast) var(--lurt-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-collapsed] {
+      transition: opacity var(--lurt-duration-fast) var(--lurt-ease-standard);
+    }
+  }
+}
+
+/* The space above the files of a FileUpload, which opens with the first one and
+   closes with the last. */
+@utility motion-file-list {
+  transition: padding-top var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The thumb and the fill of a slider (32): they glide to a value that a key or a
+   press on the track picks, and follow a drag of a fine slider at once. Without
+   motion they jump. The fill's colour changes with the field's state. */
+@utility slider-position {
+  transition-property: inset-inline-start, width, background-color;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  [data-following] & {
+    transition-property: background-color;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color;
+  }
+}
+
+@keyframes rich-text-gapcursor {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* The document of the RichTextEditor, which is Tiptap's DOM and not ours to put
+   classes on. It reads as the Markdown component draws the same text. */
+@utility rich-text {
+  & > * + * {
+    margin-top: --spacing(3);
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--lurt-text);
+
+    &:not(:first-child) {
+      margin-top: --spacing(5);
+    }
+  }
+
+  & h1 {
+    @apply text-heading-h3;
+  }
+
+  & h2 {
+    @apply text-heading-h4;
+  }
+
+  & h3 {
+    @apply text-heading-h5;
+  }
+
+  & :is(h4, h5, h6) {
+    @apply text-heading-h6;
+  }
+
+  & :is(ul, ol) {
+    padding-inline-start: --spacing(6);
+  }
+
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & li + li,
+  & li > p + *,
+  & li > div > * + * {
+    margin-top: --spacing(1);
+  }
+
+  & ul[data-type='taskList'] {
+    padding-inline-start: --spacing(0.5);
+    list-style: none;
+
+    & li {
+      display: flex;
+      align-items: flex-start;
+      gap: --spacing(2);
+    }
+
+    & li > label {
+      display: flex;
+      height: 1rem;
+      margin-block: 0.125rem;
+      flex-shrink: 0;
+      border-radius: calc(var(--lurt-radius-mark, 0.375rem) - 1px);
+    }
+
+    & li > label:has(input:focus-visible) {
+      box-shadow: 0 0 0 2px var(--lurt-shadow-focus-accent);
+    }
+
+    & li > div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* The box of the Checkbox: 16px drawn in a target of 24px. */
+    & input[type='checkbox'] {
+      box-sizing: border-box;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: -0.25rem;
+      appearance: none;
+      cursor: pointer;
+      border: 4px solid transparent;
+      border-radius: calc(var(--lurt-radius-mark, 0.375rem) + 3px);
+      background: var(--lurt-surface) padding-box;
+      box-shadow: inset 0 0 0 1.5px var(--lurt-line-input);
+      outline: none;
+      transition: background-color var(--lurt-duration-quick) var(--lurt-ease-standard);
+
+      /* The tick is a hole in the fill, so it takes the colour of the surface
+         in either theme. */
+      &:checked {
+        background: var(--lurt-accent) padding-box;
+        box-shadow: none;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M7.5 12.2l3 3 6-6.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E")
+          center / 100% no-repeat;
+      }
+    }
+
+    @media (forced-colors: active) {
+      & input[type='checkbox'] {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        border: 0;
+        appearance: auto;
+        mask: none;
+      }
+    }
+  }
+
+  &[contenteditable='false'] ul[data-type='taskList'] input[type='checkbox'] {
+    cursor: default;
+  }
+
+  & blockquote {
+    border-inline-start: 4px solid var(--lurt-divider);
+    padding-inline-start: --spacing(3);
+    color: var(--lurt-text-muted);
+
+    & > * + * {
+      margin-top: --spacing(3);
+    }
+  }
+
+  & :is(code, pre) {
+    @apply font-mono;
+  }
+
+  & :not(pre) > code {
+    @apply rounded-xs;
+    background-color: var(--lurt-row);
+    padding: 1px --spacing(1);
+    font-size: 0.9em;
+    box-decoration-break: clone;
+  }
+
+  & pre {
+    overflow-x: auto;
+    @apply rounded-lg;
+    background-color: var(--lurt-row);
+    padding: --spacing(3.5);
+    direction: ltr;
+    @apply text-code-sm;
+
+    & code {
+      white-space: pre;
+    }
+  }
+
+  & a {
+    color: var(--lurt-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--lurt-divider);
+    margin-block: --spacing(4);
+  }
+
+  & img {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 30rem;
+    @apply rounded-lg;
+    vertical-align: bottom;
+  }
+
+  & [data-mention] {
+    @apply rounded-xs;
+    background-color: var(--lurt-accent-soft);
+    padding-inline: --spacing(1);
+    font-weight: 500;
+    color: var(--lurt-accent-text);
+    box-decoration-break: clone;
+  }
+
+  /* The table scrolls in its wrapper, which Tiptap makes. */
+  & .tableWrapper {
+    overflow-x: auto;
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+
+    & :is(td, th) {
+      min-width: 6rem;
+      border-bottom: 1px solid var(--lurt-table-line);
+      padding: --spacing(2) --spacing(3);
+      vertical-align: top;
+      text-align: start;
+    }
+
+    & th {
+      @apply text-label-sm;
+      font-weight: 600;
+    }
+
+    & .selectedCell {
+      background-color: var(--lurt-accent-soft);
+    }
+  }
+
+  /* An image, a divider or a mention selected as one thing. */
+  & .ProseMirror-selectednode {
+    outline: 2px solid var(--lurt-accent);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    & [data-mention],
+    & :not(pre) > code,
+    & pre {
+      outline: 1px solid CanvasText;
+    }
+
+    & .ProseMirror-selectednode,
+    & .selectedCell {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  /* What Tiptap would add in a <style> element of its own (injectCSS), which a
+     Content Security Policy refuses. */
+  position: relative;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+
+  & [contenteditable='false'] {
+    white-space: normal;
+  }
+
+  & [contenteditable='false'] [contenteditable='true'],
+  & pre {
+    white-space: pre-wrap;
+  }
+
+  & img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  & .ProseMirror-gapcursor {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+    margin: 0;
+
+    &::after {
+      content: '';
+      display: block;
+      position: absolute;
+      top: -2px;
+      width: 20px;
+      border-top: 1px solid var(--lurt-text);
+      animation: rich-text-gapcursor 1.1s steps(2, start) infinite;
+    }
+  }
+
+  &.ProseMirror-focused .ProseMirror-gapcursor {
+    display: block;
+  }
+
+  &.ProseMirror-hideselection * {
+    caret-color: transparent;
+
+    &::selection {
+      background: transparent;
     }
   }
 }

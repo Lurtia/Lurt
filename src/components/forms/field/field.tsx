@@ -17,7 +17,7 @@ import { cn } from '../../../lib/cn';
 import { Presence, usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from './auto-height';
-import { FormTags, InField, tagValues, type ControlReport } from './in-field';
+import { FormValues, InField, readFormValues, type ControlReport } from './in-field';
 import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
@@ -39,8 +39,9 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
   message?: ReactNode;
   /**
    * `invalid` also marks the control. `validating` shows the loading line in a
-   * Lurt text field, select, tags input or input group and marks it busy, unless
-   * its own `loading` says otherwise. A disabled field is `disabled`, not a state.
+   * Lurt text field, select, tags input or input group, and the loading wave of
+   * an OTP input, and marks it busy, unless its own `loading` says otherwise. A
+   * disabled field is `disabled`, not a state.
    * @default 'default'
    */
   state?: FieldState;
@@ -162,7 +163,7 @@ export function Field({
       actions.current?.validate();
     }
   };
-  const formTags = useContext(FormTags);
+  const formValues = useContext(FormValues);
   const refused = present(own.error);
   const shownState = refused ? 'invalid' : state;
   const shownMessage = refused ? own.error : message;
@@ -187,7 +188,8 @@ export function Field({
       name={name ?? own.name}
       validate={
         validate &&
-        ((typed, values) => validate(value.current ?? typed, { ...values, ...tagValues(formTags) }))
+        ((typed, values) =>
+          validate(value.current ?? typed, { ...values, ...readFormValues(formValues) }))
       }
       className={cn(
         // Anywhere, or a word too long for the line widens the page.

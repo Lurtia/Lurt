@@ -32,7 +32,8 @@ const preview: Preview = {
       );
     },
     withThemeByClassName({
-      themes: { light: 'light', dark: 'dark' },
+      // `system` sets neither class, so the theme follows the operating system.
+      themes: { light: 'light', dark: 'dark', system: 'system' },
       defaultTheme: 'light',
     }),
   ],

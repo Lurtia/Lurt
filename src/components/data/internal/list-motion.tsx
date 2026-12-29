@@ -111,8 +111,6 @@ export function useListEntries(children: ReactNode) {
 }
 
 export interface ListMotionOptions {
-  /** The flex gap between items, which closes with them. */
-  gap?: number;
   /** How far an item draws above its own box, such as a line, and must keep drawing. */
   overhang?: number;
 }
@@ -124,13 +122,15 @@ const clip = ({ overhang }: ListMotionOptions): Keyframe =>
 /** The item closed, and as it is drawn right now. */
 function collapsed(element: HTMLElement, options: ListMotionOptions): [Keyframe, Keyframe] {
   const { opacity = '1', marginTop = '0px' } = getComputedStyle(element);
+  // The gap between items closes with them.
+  const gap = parseFloat(getComputedStyle(element.parentElement!).rowGap) || 0;
   if (prefersReducedMotion()) return [{ opacity: 0 }, { opacity: opacity || '1' }];
   return [
     {
       height: '0px',
       minHeight: '0px',
       paddingBlock: '0px',
-      marginTop: `${-(options.gap ?? 0)}px`,
+      marginTop: `${-gap}px`,
       opacity: 0,
       ...clip(options),
     },

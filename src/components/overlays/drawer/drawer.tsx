@@ -50,25 +50,25 @@ const sides: Record<
   right: {
     viewport: 'justify-end',
     popup: 'w-70 motion-drawer-right',
-    edge: 'rounded-l-2xl',
+    edge: 'rounded-l-xl',
     closed: 'translateX(calc(100% + 12px))',
   },
   left: {
     viewport: 'justify-start',
     popup: 'w-70 motion-drawer-left',
-    edge: 'rounded-r-2xl',
+    edge: 'rounded-r-xl',
     closed: 'translateX(calc(-100% - 12px))',
   },
   bottom: {
     viewport: 'flex-col justify-end',
     popup: 'max-h-[calc(100%-3rem)] w-full motion-drawer-bottom',
-    edge: 'rounded-t-2xl',
+    edge: 'rounded-t-xl',
     closed: 'translateY(calc(100% + 12px))',
   },
   top: {
     viewport: 'flex-col justify-start',
     popup: 'max-h-[calc(100%-3rem)] w-full motion-drawer-top',
-    edge: 'rounded-b-2xl',
+    edge: 'rounded-b-xl',
     closed: 'translateY(calc(-100% - 12px))',
   },
 };
@@ -133,6 +133,13 @@ export interface DrawerContentProps extends Omit<
   footer?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
+  /**
+   * The close button in the corner. Without it, give the drawer another way out
+   * that a screen reader can reach, such as a button in the footer. @default true
+   */
+  closeButton?: boolean;
+  /** The grip of a top or bottom sheet, which swipes either way. @default true */
+  handle?: boolean;
   /** Where the drawer is portalled to. @default document.body */
   container?: BaseDrawer.Portal.Props['container'];
 }
@@ -145,6 +152,8 @@ export function DrawerContent({
   description,
   footer,
   closeLabel = 'Close',
+  closeButton = true,
+  handle: grip = true,
   container,
   children,
   onClickCapture,
@@ -200,7 +209,7 @@ export function DrawerContent({
     },
     [sheet, focusKeeper, sheetHeight],
   );
-  const handle = sheet ? (
+  const handle = sheet && grip ? (
     <div aria-hidden className="flex shrink-0 cursor-grab justify-center">
       <span className="h-1 w-10 rounded-full bg-neutral-soft forced-colors:bg-[CanvasText]" />
     </div>
@@ -249,7 +258,7 @@ export function DrawerContent({
             'bg-surface-raised p-5 text-text shadow-soft-6 outline-hidden wrap-break-word',
             'starting:opacity-0 starting:[transform:var(--lurt-drawer-closed)]',
             'motion-reduce:starting:[transform:var(--lurt-drawer-rest)]',
-            floating ? 'rounded-2xl' : sides[side].edge,
+            floating ? 'rounded-xl' : sides[side].edge,
             sides[side].popup,
             // On a narrow screen a strip of the page stays in sight.
             !sheet && (floating ? 'max-w-[calc(100%-1.5rem)]' : 'max-w-[calc(100%-2.5rem)]'),
@@ -265,14 +274,16 @@ export function DrawerContent({
                 {title}
               </Crossfade>
             </BaseDrawer.Title>
-            <BaseDrawer.Close
-              ref={closeRef}
-              render={
-                <IconButton variant="ghost" aria-label={closeLabel}>
-                  <X />
-                </IconButton>
-              }
-            />
+            {closeButton ? (
+              <BaseDrawer.Close
+                ref={closeRef}
+                render={
+                  <IconButton variant="ghost" aria-label={closeLabel}>
+                    <X />
+                  </IconButton>
+                }
+              />
+            ) : null}
           </div>
           {/* The negative margin keeps focus rings from being clipped. */}
           <BaseDrawer.Content

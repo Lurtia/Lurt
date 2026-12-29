@@ -32,6 +32,8 @@ src/components/<group>/
     index.ts          the public exports
 ```
 
+A component with a heavy dependency does not join `src/index.ts`: it gets an entry of its own, such as `src/markdown.ts`, listed in `tsdown.config.ts` and in the `exports` of `package.json`, and its dependencies are optional peers. `pnpm check:package` fails if the main entry reaches one.
+
 ## API
 
 - File names in `kebab-case`, components in `PascalCase`. Prop names follow the Figma properties (`variant`, `size`), values in lower case; defaults are the Figma defaults.
@@ -42,14 +44,17 @@ src/components/<group>/
 ## Styling
 
 - Tailwind classes, joined with `cn`; `cva` for variants. No hex values, no `dark:` colour overrides: the tokens switch themselves.
-- Colours are the names in `theme.json`: `bg-surface`, `text-text-muted`, `border-line-input`, `bg-accent-soft`, `bg-surface-elevation-2`. The few the library adds to them (`accent-soft-hover`, `accent-soft-pressed`) are in [the token generator](../scripts/generate-tokens.mjs). `bg-swatch-*` is for the colour picker.
+- Colours are the names in `theme.json`: `bg-surface`, `text-text-muted`, `border-line-input`, `bg-accent-soft`, `bg-surface-elevation-2`. The few the library adds to them (`accent-soft-hover`, `accent-soft-pressed`, `accent-text`) are in [the token generator](../scripts/generate-tokens.mjs). `text-accent` paints with `accent-text`, which is lighter than the fill in dark; where a shape has to match an accent fill, use `text-[var(--lurt-accent)]`.
+- A project recolours, reshapes and respaces the library with [a few variables](theming.md). Do not write a value a variable stands for: no hex colour, no radius or padding in pixels. `src/styles/theme.test.ts` checks it. `bg-swatch-*` is for the colour picker.
 - Hover is `surface-hover` on a surface (`bg`, `surface`, `surface-raised`) and `row-hover` on a tinted fill (`row`, `surface-inset`), where `surface-hover` is the same colour or close to it. Pill tabs are the exception: Figma gives them `surface-pressed`.
 - Type is the Figma text style with `/` as `-`: `label/sm` → `text-label-sm`, `body/md/medium` → `text-body-md-medium`, `body/md/regular` → `text-body-md`. `code/*` also needs `font-mono`.
 - Spacing is Tailwind's 4px scale: 2px `0.5`, 8px `2`, 12px `3`, 16px `4`, 24px `6`.
-- Radii: 4 `rounded-sm`, 8 `rounded-md`, 12 `rounded-lg`, 24 `rounded-xl`, 32 `rounded-2xl`, pill `rounded-full`; others arbitrary (`rounded-[6px]`, `rounded-[20px]`).
+- Radii are theme steps. Surfaces: `rounded-xl` (24, a card, panel or popup), `rounded-lg` (16, what is nested in it, `p-surface` away), `rounded-md` (8, the level below), `rounded-snug` (20, 4px inside a panel). Controls: `rounded-control` for a pill, `rounded-control-sm`, `-md`, `-lg` for one that keeps its corner when it wraps (16, 20, 24). `rounded-xs` (6) for checkboxes, keys and inner tile corners, `rounded-sm` (4) for a focus ring round text. `rounded-full` is only for what is round by nature: an avatar, a radio, a dot.
+- A padding in pixels, such as Figma's less a border, is written from the unit: `px-[calc(--spacing(4)-1px)]`. A gap a script needs is read from the element, not written as a number.
 - Effect styles: `shadow-elevation-1`, `shadow-soft-3`, `shadow-inset-1`, `shadow-float-label`, `shadow-focus-accent`, `blur-2`, `backdrop-blur-2`.
 - Focus is `outline-hidden focus-visible:shadow-focus-accent`. Fields use a 2px accent border instead (see the rules).
 - Forced colours drop that shadow, and `outline-hidden` alone does not stand in for it: its outline is drawn there at rest too, so focus looks like rest. The [base styles](../src/styles/base.css) widen it in the highlight colour, but only on the focused element that has the class `outline-hidden`; where a container clips it, move it inside with `forced-colors:focus-visible:-outline-offset-4`. A control that draws its own border there takes `forcedColorsEdge` from `forms/choice`, so that the outline at rest is not seen as a second ring. Rows of a navigation or a pagination take `rowFocusRing` from `lib/focus-ring`, which draws no outline at rest, where it would run into the next row. When something else shows focus (a wrapper, a pseudo-element, a `focus-visible:outline-hidden` or `outline-none` part), give it `forced-colors:` outline classes of its own. Either way, check it with `expectFocusVisible` under `emulate.forcedColors`.
+- A touch screen (`pointer: coarse`) needs 44×44 to press. A control drawn smaller takes `touch-target`, a hit area that is not seen ([touch.css](../src/styles/touch.css)); it needs a positioned box (`relative`) and no `::after` of its own, and an ancestor that clips it takes the area away. A field or a row in a list grows instead: `pointer-coarse:min-h-11`.
 - Every portalled layer (backdrop, dialog, popover, menu, tooltip) uses `z-modal`, so DOM order stacks them and a select inside a dialog stays on top. Toasts use `z-toast`, sticky bars `z-sticky`.
 - Icons are Lucide, passed in as elements; size them with a wrapper, as `iconSlot` does.
 - In raw CSS use the `--lurt-*` variables (`var(--lurt-accent)`, `var(--lurt-duration-base)`).

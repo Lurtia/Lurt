@@ -6,6 +6,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
+import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
 import type { OverlayPlacement } from '../types';
 import { createFade } from './popover-fade';
 import { fitPopup } from './popover-layout';
@@ -62,8 +63,20 @@ export interface PopoverContentProps extends Omit<
   sideOffset?: number;
   /** Moves the panel along the side of the trigger. @default 0 */
   alignOffset?: number;
+  /**
+   * What the panel stands by, where that is not the trigger: such as the whole
+   * field around a button that opens it.
+   * @default the trigger
+   */
+  anchor?: BasePopover.Positioner.Props['anchor'];
   /** Where the popup is portalled to. @default document.body */
   container?: BasePopover.Portal.Props['container'];
+  /**
+   * On a screen narrower than 40rem, a sheet from the bottom edge over a dimmed
+   * page, instead of a panel by the trigger.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
 }
 
 /** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
@@ -82,10 +95,14 @@ export function PopoverContent({
   arrow = true,
   sideOffset = arrow ? 14 : 8,
   alignOffset,
+  anchor,
   container,
+  sheetOnPhones,
   children,
   ...props
 }: PopoverContentProps) {
+  const sheet = useSheetOnPhones(sheetOnPhones);
+  const aboveKeyboard = useKeyboardInset(sheet);
   // The side the panel holds on to once its content has changed.
   const [held, setHeld] = useState<OverlayPlacement>();
   const [asked, setAsked] = useState(placement);
@@ -101,10 +118,16 @@ export function PopoverContent({
 
   return (
     <BasePopover.Portal container={container}>
+      {sheet ? <BasePopover.Backdrop className={sheetBackdrop} /> : null}
       <BasePopover.Positioner
+        ref={aboveKeyboard}
         // Its trigger scrolled out of sight: what is left of it stays out of the way.
-        className="z-modal motion-popover-move data-anchor-hidden:pointer-events-none"
+        className={cn(
+          'z-modal motion-popover-move data-anchor-hidden:pointer-events-none',
+          sheet && 'sheet-positioner',
+        )}
         side={held ?? placement}
+        anchor={anchor}
         align={align}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
@@ -117,12 +140,15 @@ export function PopoverContent({
             'flex max-h-(--available-height) max-w-(--available-width) flex-col',
             'bg-surface-raised text-text wrap-anywhere shadow-soft-5 outline-hidden motion-pop',
             'in-data-anchor-hidden:opacity-0',
-            arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-[28px] p-5',
+            arrow ? 'w-55 gap-1 rounded-xl p-4' : 'w-70 gap-3 rounded-xl p-5',
+            sheet && 'sheet-popup',
             className,
           )}
         >
           {arrow ? (
-            <BasePopover.Arrow className={cn(arrowStyles.md, 'text-surface-raised')}>
+            <BasePopover.Arrow
+              className={cn(arrowStyles.md, 'text-surface-raised', sheet && 'max-sm:hidden')}
+            >
               <ArrowShape size="md" />
             </BasePopover.Arrow>
           ) : null}
@@ -130,7 +156,7 @@ export function PopoverContent({
           {/* The arrow hangs outside the panel, so this scrolls, not the panel. */}
           <div
             className={cn(
-              'relative isolate -m-1 flex min-h-0 flex-col self-stretch rounded-lg motion-popover-resize',
+              'relative isolate -m-1 flex min-h-0 flex-col self-stretch rounded-md motion-popover-resize',
               'data-clipped:overflow-clip data-scrollable:overflow-y-auto',
               'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
               '[align-items:inherit] [gap:inherit]',

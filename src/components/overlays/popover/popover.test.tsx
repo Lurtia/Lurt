@@ -248,6 +248,13 @@ describe('Popover', () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
+  it('asks for an anchor when it is not to sit by its trigger', async () => {
+    const anchor = vi.fn(() => document.body);
+    render(<Example content={{ anchor }} />);
+    await userEvent.click(trigger());
+    await waitFor(() => expect(anchor).toHaveBeenCalled());
+  });
+
   it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (placement) => {
     render(<Example open content={{ placement }} />);
     expect(screen.getByRole('dialog')).toHaveAttribute('data-side', placement);
@@ -263,7 +270,7 @@ describe('Popover', () => {
   it('is a roomier panel without one', () => {
     render(<Example open content={{ arrow: false }} />);
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveClass('w-70', 'rounded-[28px]', 'p-5', 'gap-3');
+    expect(dialog).toHaveClass('w-70', 'rounded-xl', 'p-5', 'gap-3');
     expect(dialog.querySelector('svg')).not.toBeInTheDocument();
   });
 

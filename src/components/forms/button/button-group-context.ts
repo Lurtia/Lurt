@@ -18,6 +18,8 @@ export const ButtonGroupContext = createContext<ButtonGroupContextValue | null>(
  * one has wrapped.
  */
 export const groupedIconButton: Record<ButtonSize, string> = {
+  '2xs': 'h-auto min-h-6',
+  xs: 'h-auto min-h-7',
   sm: 'h-auto min-h-8',
   md: 'h-auto min-h-10',
   lg: 'h-auto min-h-12',

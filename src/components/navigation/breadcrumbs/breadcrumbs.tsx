@@ -58,7 +58,7 @@ export function Breadcrumbs({ className, children, ...props }: BreadcrumbsProps)
         ref={trail}
         className={cn(
           // 20px is a pill at one line, and stays concentric with the crumbs on more.
-          'max-w-full rounded-[20px] motion-state has-[li:not([inert])]:bg-surface-inset',
+          'max-w-full rounded-control-md motion-state has-[li:not([inert])]:bg-surface-inset',
           'forced-colors:has-[li]:outline-1 forced-colors:has-[li]:-outline-offset-1',
           'forced-colors:has-[li]:outline-solid',
         )}
@@ -140,7 +140,7 @@ export function Breadcrumb({
         'aria-current': current ? 'page' : undefined,
         className: cn(
           // 16px is a pill at one line; a long label wraps inside it.
-          'flex min-h-8 min-w-0 items-center justify-center gap-2 rounded-[16px] px-3 py-1.5',
+          'relative flex min-h-8 min-w-0 items-center justify-center gap-2 rounded-control-sm px-3 py-1.5',
           // `anywhere`, so that a word with no break in it lets the pill shrink.
           'text-label-md wrap-anywhere',
           'outline-hidden motion-state focus-visible:shadow-focus-accent',
@@ -156,7 +156,7 @@ export function Breadcrumb({
               ? 'starting:bg-transparent starting:text-text-muted'
               : 'starting:bg-accent-soft starting:text-accent'),
           // The trail is a tinted fill, where surface-hover does not show.
-          !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text',
+          !current && interactive && 'cursor-pointer hover:bg-row-hover hover:text-text touch-target',
           className,
         ),
         children: (

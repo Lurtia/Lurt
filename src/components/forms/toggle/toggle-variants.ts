@@ -8,8 +8,8 @@ export const toggleVariants = cva(
   [
     // 24px is a pill up to 48px high, and stays clear of a label that wraps. The
     // focused one is drawn over its neighbours, which are closer than its ring.
-    'relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center',
-    'rounded-[24px] text-center text-text select-none focus-visible:z-1',
+    'relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center touch-target',
+    'rounded-control-lg text-center text-text select-none focus-visible:z-1',
     'outline-hidden motion-state focus-visible:shadow-focus-accent',
     'not-data-disabled:not-data-pressed:hover:bg-surface-hover',
     'not-data-disabled:not-data-pressed:active:bg-surface-pressed',
@@ -47,10 +47,10 @@ export const toggleVariants = cva(
       // A square at least: an icon alone makes a circle. The label brings the
       // rest of the padding with it.
       size: {
-        xs: 'min-h-6 min-w-6 px-[5px] py-[3px] text-label-xs',
-        sm: 'min-h-8 min-w-8 px-2 py-[7px] text-label-sm',
-        md: 'min-h-10 min-w-10 px-3 py-[9px] text-label-md',
-        lg: 'min-h-12 min-w-12 px-3.5 py-[13px] text-label-lg',
+        xs: 'min-h-6 min-w-6 px-[calc(--spacing(1)+1px)] py-[calc(--spacing(1)-1px)] text-label-xs',
+        sm: 'min-h-8 min-w-8 px-2 py-[calc(--spacing(2)-1px)] text-label-sm',
+        md: 'min-h-10 min-w-10 px-3 py-[calc(--spacing(2)+1px)] text-label-md',
+        lg: 'min-h-12 min-w-12 px-3.5 py-[calc(--spacing(3)+1px)] text-label-lg',
       },
       // In a joined group, on the tinted track where surface-hover does not show.
       joined: {
@@ -67,9 +67,9 @@ export const toggleVariants = cva(
       // Figma counts the border into the width; taken off the padding, an
       // outline toggle stays as wide as a ghost one, and round with an icon alone.
       { variant: 'outline', size: 'xs', className: 'px-1 py-0.5' },
-      { variant: 'outline', size: 'sm', className: 'px-[7px] py-1.5' },
-      { variant: 'outline', size: 'md', className: 'px-[11px] py-2' },
-      { variant: 'outline', size: 'lg', className: 'px-[13px] py-3' },
+      { variant: 'outline', size: 'sm', className: 'px-[calc(--spacing(2)-1px)] py-1.5' },
+      { variant: 'outline', size: 'md', className: 'px-[calc(--spacing(3)-1px)] py-2' },
+      { variant: 'outline', size: 'lg', className: 'px-[calc(--spacing(3)+1px)] py-3' },
     ],
     defaultVariants: { variant: 'ghost', size: 'xs', joined: false },
   },

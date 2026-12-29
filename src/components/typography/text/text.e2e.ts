@@ -94,7 +94,7 @@ const tones = {
   default: '--lurt-text',
   muted: '--lurt-text-muted',
   subtle: '--lurt-text-subtle',
-  accent: '--lurt-accent',
+  accent: '--lurt-accent-text',
   success: '--lurt-success',
   warning: '--lurt-warning',
   danger: '--lurt-danger',

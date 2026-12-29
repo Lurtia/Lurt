@@ -15,10 +15,10 @@ export const arrowStyles = {
   /** 20 × 8, one pixel under the panel. */
   md: [
     'flex items-center justify-center *:shrink-0',
-    'data-[side=top]:-bottom-[7px] data-[side=top]:h-2 data-[side=top]:w-5',
-    'data-[side=bottom]:-top-[7px] data-[side=bottom]:h-2 data-[side=bottom]:w-5',
-    'data-[side=left]:-right-[7px] data-[side=left]:h-5 data-[side=left]:w-2',
-    'data-[side=right]:-left-[7px] data-[side=right]:h-5 data-[side=right]:w-2',
+    'data-[side=top]:-bottom-[calc(--spacing(2)-1px)] data-[side=top]:h-2 data-[side=top]:w-5',
+    'data-[side=bottom]:-top-[calc(--spacing(2)-1px)] data-[side=bottom]:h-2 data-[side=bottom]:w-5',
+    'data-[side=left]:-right-[calc(--spacing(2)-1px)] data-[side=left]:h-5 data-[side=left]:w-2',
+    'data-[side=right]:-left-[calc(--spacing(2)-1px)] data-[side=right]:h-5 data-[side=right]:w-2',
     'data-[side=bottom]:*:rotate-180 data-[side=left]:*:-rotate-90 data-[side=right]:*:rotate-90',
   ],
 };

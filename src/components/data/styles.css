@@ -65,11 +65,12 @@
   }
 }
 
-/* A ghost button on the selection bar: the accent on row-selected is 3.64:1 in
-   dark, its hover shade 5.3:1. In light the accent already passes. */
+/* A ghost button on the selection bar: under the pointer its fill is lighter,
+   and in dark the accent text on it falls below 4.5:1, so it takes the pressed
+   shade there. In light it already passes. */
 @utility table-bar-contrast {
   & .text-accent:not([data-disabled]) {
-    color: light-dark(var(--lurt-accent), var(--lurt-accent-hover));
+    color: light-dark(var(--lurt-accent-text), var(--lurt-accent-text-pressed));
   }
 }
 
@@ -99,6 +100,20 @@
     color, background-color, border-radius, box-shadow, opacity, --table-row-contrast;
   transition-duration: var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
+}
+
+/* A table row: motion-tile, plus the height it gives up or takes back when the
+   density of its table changes. */
+@utility motion-row {
+  transition-property:
+    color, background-color, border-radius, box-shadow, opacity, --table-row-contrast, min-height;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property:
+      color, background-color, border-radius, box-shadow, opacity, --table-row-contrast;
+  }
 }
 
 /* The title of a plain accordion item: motion-tile, plus the margin and height
@@ -248,6 +263,532 @@
 
     [data-pressed] > & {
       transition-delay: 0s;
+    }
+  }
+}
+
+/* The card of a chat composer (54). Its radius is concentric with what is in
+   the corners, 6px in: 16px of a button, and 22px of an attachment pill. The
+   2px border of focus is an outline, so nothing shifts. Not motion-state, which
+   leaves out the corners. */
+@utility chat-composer {
+  border-radius: calc(
+    min(var(--lurt-radius-control, 9999px), 1rem) + var(--lurt-spacing, 0.25rem) * 1.5
+  );
+  background-color: var(--lurt-surface-raised);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition-property: background-color, box-shadow, outline-color, border-radius;
+  transition-duration: var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-attaching] {
+    border-radius: calc(
+      min(var(--lurt-radius-control, 9999px), 1.375rem) + var(--lurt-spacing, 0.25rem) * 1.5
+    );
+  }
+
+  &:has(textarea:focus),
+  &[data-dragging] {
+    outline-color: var(--lurt-accent);
+  }
+
+  &:has(textarea:disabled) {
+    background-color: var(--lurt-disabled-bg);
+    box-shadow: none;
+  }
+
+  /* Forced colours drop the shadow and the fill, which are the only edge. */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    /* System colours cannot be blended. */
+    transition-property: border-radius;
+
+    &:has(textarea:focus),
+    &[data-dragging] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    &:has(textarea:disabled) {
+      outline-color: GrayText;
+    }
+  }
+}
+
+/* The files of a chat composer, over its text: the 8px between them opens and
+   closes with the first and the last file. Without motion it changes at once,
+   when the last file has faded. */
+@utility chat-composer-files {
+  transition: padding-bottom var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  &:has([data-tag-item]:not([data-exiting], [data-gone])) {
+    padding-bottom: calc(var(--lurt-spacing, 0.25rem) * 2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:has([data-tag-item]:not([data-gone])) {
+      padding-bottom: calc(var(--lurt-spacing, 0.25rem) * 2);
+    }
+  }
+}
+
+/* On top of field-text-motion: while a message that was sent fades out, the
+   placeholder waits, and fades in once it is gone. */
+@utility chat-composer-input {
+  &[data-clearing]::placeholder {
+    color: transparent;
+    transition-duration: 0s;
+  }
+
+  /* Firefox colours its placeholder from the textarea (field-text-motion). */
+  @supports selector(::-moz-placeholder) {
+    &[data-clearing] {
+      --lurt-placeholder-color: transparent;
+    }
+  }
+
+  /* Forced colours paint even a transparent text. */
+  @media (forced-colors: active) {
+    &[data-clearing]::placeholder {
+      opacity: 0;
+    }
+  }
+}
+
+/* A row of a SortableList: how it lifts and settles, and how the others make
+   room. The one under a pointer follows it as it is. */
+@utility sortable-item {
+  transition:
+    background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+    box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+    border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+
+  [data-sorting] > &:not([data-lifted]),
+  [data-sorting='keyboard'] > & {
+    transition:
+      background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+      box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+      border-radius var(--lurt-duration-quick) var(--lurt-ease-standard),
+      translate var(--lurt-duration-base) var(--lurt-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sorting] > &:not([data-lifted]),
+    [data-sorting='keyboard'] > & {
+      transition:
+        background-color var(--lurt-duration-quick) var(--lurt-ease-standard),
+        box-shadow var(--lurt-duration-quick) var(--lurt-ease-standard),
+        border-radius var(--lurt-duration-quick) var(--lurt-ease-standard);
+    }
+  }
+}
+
+/* The colour of a series of a chart, from the --chart-color set on the mark.
+   Forced colours would drop it: the mark takes a system colour instead. */
+@utility chart-mark {
+  background-color: var(--chart-color);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: var(--chart-forced);
+  }
+}
+
+@utility chart-stroke {
+  stroke: var(--chart-color);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    stroke: var(--chart-forced);
+  }
+}
+
+/* Under forced colours the lines differ by their dashes too. */
+@utility chart-stroke-dashed {
+  stroke-dasharray: 6 6;
+}
+
+@utility chart-area {
+  fill: var(--chart-color);
+  fill-opacity: 0.1;
+
+  @media (forced-colors: active) {
+    fill: none;
+  }
+}
+
+/* The legend key of a dashed line. */
+@utility chart-dashes {
+  mask-image: linear-gradient(90deg, #000 0 6px, #0000 6px 10px, #000 10px);
+}
+
+/* What a chart draws, as it moves to a new value, joins or leaves. */
+@utility chart-glide {
+  transition-property:
+    inset-inline-start, inset-inline-end, top, bottom, width, height, margin, border-radius,
+    opacity, scale, outline-color;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, outline-color;
+  }
+}
+
+/* A column grows from the baseline and shrinks back to it. */
+@utility chart-bar {
+  @apply chart-glide;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    @media (prefers-reduced-motion: no-preference) {
+      margin: 0 !important;
+      top: var(--chart-from-start) !important;
+      bottom: var(--chart-from-end) !important;
+    }
+  }
+}
+
+@utility chart-bar-horizontal {
+  @apply chart-glide;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    @media (prefers-reduced-motion: no-preference) {
+      margin: 0 !important;
+      inset-inline-start: var(--chart-from-start) !important;
+      inset-inline-end: var(--chart-from-end) !important;
+    }
+  }
+}
+
+@utility chart-dot {
+  @apply chart-glide;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.4;
+    }
+  }
+}
+
+/* The plot, when its height changes. */
+@utility chart-size {
+  transition: height var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The box that carries a chart's tooltip from point to point. */
+@utility chart-tip {
+  transition: translate var(--lurt-duration-base) var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The legend folds open with the second series. */
+@utility chart-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+@utility chart-legend-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-inline-end: 1.25rem;
+  transition-property: grid-template-columns, margin, opacity;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      grid-template-columns: 0fr;
+      margin-inline-end: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+/* A slide of a carousel: all of them share a cell, each pushed --slide-offset
+   places from the one shown, and by --carousel-drag in a drag, which it follows
+   at once. Under reduced motion nothing travels: stacked slides cross-fade. */
+@utility motion-carousel-slide {
+  grid-area: 1 / 1;
+  translate: calc(
+      var(--slide-offset, 0) * var(--carousel-direction, 1) * (100% + --spacing(3)) +
+        var(--carousel-drag, 0px)
+    )
+    0;
+  transition-property: translate, opacity, visibility;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    pointer-events: none;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-exit);
+  }
+
+  [data-dragging] > & {
+    transition-property: opacity, visibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity, visibility;
+
+    [data-carousel-stacked] > & {
+      translate: var(--carousel-drag, 0px) 0;
+    }
+
+    [data-carousel-stacked] > &:not([data-current]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+/* A dot or a bar of a carousel, which widens and colours when its slide is shown. */
+@utility motion-carousel-mark {
+  transition-property: width, background-color, filter;
+  transition-duration: var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, filter;
+  }
+}
+
+/* NativeTable: the looks of Table on a <table>. Every selector inside weighs
+   nothing, so that a class on a cell or a row wins; later rules win here. */
+@utility native-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  /* The spacing is drawn above the first row and under the last one too. */
+  margin-block: -2px;
+
+  :where(& th, & td) {
+    padding-inline: --spacing(4);
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+  }
+
+  :where(& caption) {
+    @apply text-body-sm;
+    padding: 0 --spacing(4) --spacing(2);
+    text-align: start;
+    color: var(--lurt-text-muted);
+  }
+
+  :where(& thead > tr > *) {
+    @apply text-body-xs-semibold;
+    height: --spacing(11);
+    color: var(--lurt-text-muted);
+  }
+
+  /* A header with a sort button, which brings its own padding. */
+  :where(& th:has(> button)) {
+    padding-inline: 0;
+  }
+
+  :where(& tbody > tr > *) {
+    @apply text-body-md;
+    height: --spacing(17);
+    color: var(--lurt-text-muted);
+    background-color: var(--lurt-row);
+    transition-property: color, background-color, border-color, border-radius, box-shadow, height;
+    transition-duration: var(--lurt-duration-quick);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  :where(& tbody > tr > th) {
+    @apply text-body-md-semibold;
+    color: var(--lurt-text);
+  }
+
+  :where(& tfoot > tr > *) {
+    @apply text-body-md-semibold;
+    height: --spacing(12);
+    color: var(--lurt-text);
+  }
+
+  :where(& tbody > tr > :first-child) {
+    @apply rounded-s-xs;
+  }
+
+  :where(& tbody > tr > :last-child) {
+    @apply rounded-e-xs;
+  }
+
+  :where(& tbody > tr:first-child > :first-child) {
+    @apply rounded-ss-lg;
+  }
+
+  :where(& tbody > tr:first-child > :last-child) {
+    @apply rounded-se-lg;
+  }
+
+  :where(& tbody > tr:last-child > :first-child) {
+    @apply rounded-es-lg;
+  }
+
+  :where(& tbody > tr:last-child > :last-child) {
+    @apply rounded-ee-lg;
+  }
+
+  :where(&[data-density='compact'] tbody > tr > *) {
+    height: --spacing(12);
+  }
+
+  &:where([data-variant='simple']) {
+    border-spacing: 0 5px;
+    margin-block: -5px;
+  }
+
+  :where(&[data-variant='simple'] thead > tr > *) {
+    height: --spacing(10);
+    background-color: var(--lurt-table-header);
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :first-child) {
+    @apply rounded-s-lg;
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :last-child) {
+    @apply rounded-e-lg;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > *) {
+    position: relative;
+    height: --spacing(12);
+    color: var(--lurt-text);
+    background-color: transparent;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > :first-child) {
+    border-radius: 0;
+    @apply rounded-s-xs;
+  }
+
+  :where(&[data-variant='simple'] tbody > tr > :last-child) {
+    @apply rounded-e-xs;
+  }
+
+  :where(&[data-variant='simple'][data-density='compact'] tbody > tr > *) {
+    height: --spacing(10);
+  }
+
+  /* A line between rows, 2px away from each. */
+  :where(&[data-variant='simple'] tbody > tr > *)::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: -3px;
+    height: 1px;
+    background-color: var(--lurt-table-line);
+    transition: opacity var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+
+  :where(&[data-variant='simple'] tbody > tr:first-child > *)::before {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :where(& tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *) {
+      background-color: var(--lurt-row-hover);
+    }
+
+    /* The lines above and under the hovered row fade out. */
+    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *)::before,
+    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover + tr > *)::before {
+      opacity: 0;
+    }
+  }
+
+  :where(& tbody > tr:is([data-selected], [aria-selected='true']) > *) {
+    background-color: var(--lurt-row-selected);
+  }
+
+  @media (hover: hover) {
+    :where(& tbody > tr:is([data-selected], [aria-selected='true']):not([data-disabled], [aria-disabled='true']):hover > *) {
+      background-color: var(--lurt-row-selected-hover);
+      /* Muted text is too faint on this blue: a fifth of the way to text. */
+      --lurt-text-muted: color-mix(in srgb, var(--table-text-muted), var(--lurt-text) 20%);
+    }
+  }
+
+  :where(& tbody > tr) {
+    --table-text-muted: var(--lurt-text-muted);
+  }
+
+  :where(& tbody > tr:is([data-disabled], [aria-disabled='true'])) {
+    opacity: 0.45;
+  }
+
+  /* Forced colours drop the fills: the edge of a tile, and selection, are
+     borders there. One width, so that nothing moves as a row is selected. */
+  @media (forced-colors: active) {
+    :where(& tbody > tr > *) {
+      border-block: 2px solid Canvas;
+    }
+
+    :where(& tbody > tr > :first-child) {
+      border-inline-start: 2px solid Canvas;
+    }
+
+    :where(& tbody > tr > :last-child) {
+      border-inline-end: 2px solid Canvas;
+    }
+
+    :where(&[data-variant='tiled'] tbody > tr > *) {
+      border-color: CanvasText;
+    }
+
+    :where(&[data-variant='simple'] tbody > tr > *)::before {
+      background-color: CanvasText;
+    }
+
+    :where(& tbody > tr:is([data-selected], [aria-selected='true']) > *) {
+      border-color: Highlight;
     }
   }
 }

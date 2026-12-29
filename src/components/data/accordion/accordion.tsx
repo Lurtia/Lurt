@@ -64,7 +64,7 @@ export function Accordion<Value = unknown>({
     if (gone(item)) focusNear(element, item, gone);
   });
 
-  const list = useListMotion<HTMLDivElement>(children, { gap: variant === 'tiles' ? 2 : 0 });
+  const list = useListMotion<HTMLDivElement>(children);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
 
   return (
@@ -80,7 +80,7 @@ export function Accordion<Value = unknown>({
           variant === 'tiles'
             ? 'gap-0.5'
             : [
-                'rounded-xl bg-surface-raised p-2 shadow-soft-4',
+                'rounded-xl bg-surface-raised p-surface shadow-soft-4',
                 // Forced colours drop the fill and the shadow.
                 'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
               ],
@@ -102,7 +102,7 @@ function focusTitle(panel: HTMLElement) {
 
 const itemStyles: Record<AccordionVariant, string> = {
   tiles: cn(
-    'motion-tile rounded-[6px] bg-row first:rounded-t-[20px] last:rounded-b-[20px]',
+    'motion-tile rounded-xs bg-row first:rounded-t-lg last:rounded-b-lg',
     // Forced colours drop the fill that sets one tile apart from the next.
     'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
     // Not on touch screens, where a tap would leave the tile hovered.
@@ -122,7 +122,7 @@ const triggerStyles: Record<AccordionVariant, string> = {
   tiles: 'min-h-14 pe-4 ps-5 motion-state focus-visible:shadow-none',
   // Its hover tile keeps 2px from the line, as in the simple table.
   plain: cn(
-    'my-0.5 min-h-13 rounded-[6px] px-4 not-data-disabled:hover:bg-surface-hover',
+    'my-0.5 min-h-13 rounded-xs px-4 not-data-disabled:hover:bg-surface-hover',
     'focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-focus-ring)]',
     // The outer tiles are concentric with the card: its 24px radius less the 8px
     // to its edge, so they drop their margin on that side and keep the item's
@@ -131,8 +131,8 @@ const triggerStyles: Record<AccordionVariant, string> = {
     // item is not at the card's edge.
     '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:mt-0 [[data-list-key]:first-child>[data-slot=accordion-header]>&]:min-h-13.5',
     '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:mb-0 [[data-list-key]:last-child>[data-slot=accordion-header]>&]:min-h-13.5',
-    '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:rounded-t-[16px]',
-    '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:not-data-panel-open:rounded-b-[16px]',
+    '[[data-list-key]:first-child>[data-slot=accordion-header]>&]:rounded-t-lg',
+    '[[data-list-key]:last-child>[data-slot=accordion-header]>&]:not-data-panel-open:rounded-b-lg',
     'motion-tile-edge',
   ),
 };
@@ -175,7 +175,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
         <BaseAccordion.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            'group/trigger flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text',
+            'group/trigger relative flex w-full cursor-pointer items-center gap-3 py-2 text-start text-label-lg font-semibold text-text touch-target',
             'data-disabled:cursor-not-allowed data-disabled:text-disabled-text forced-colors:data-disabled:text-[GrayText]',
             rowFocusRing,
             triggerStyles[variant],
@@ -256,7 +256,7 @@ export function AccordionItem({ className, title, children, ...props }: Accordio
           className={cn(
             // A flow root, so that no child's margin is left out of the height.
             'flow-root text-body-md wrap-anywhere motion-state empty:hidden',
-            variant === 'tiles' ? 'px-5 pb-[18px]' : 'px-4 pb-4',
+            variant === 'tiles' ? 'px-5 pb-4.5' : 'px-4 pb-4',
           )}
         >
           {children}

@@ -37,7 +37,7 @@ export interface ScrollAreaProps extends Omit<BaseScrollArea.Root.Props, 'classN
 
 // The padding of the content, which keeps it clear of the scrollbars.
 const gutters = {
-  surface: { vertical: 'p-2 pe-4', horizontal: 'p-2 pb-4', both: 'p-2 pe-4 pb-4' },
+  surface: { vertical: 'p-surface pe-4', horizontal: 'p-surface pb-4', both: 'p-surface pe-4 pb-4' },
   bare: { vertical: 'pe-5', horizontal: 'pb-7.5', both: 'pe-5 pb-7.5' },
 } satisfies Record<string, Record<ScrollAreaOrientation, string>>;
 

@@ -6,10 +6,10 @@ export type SkeletonShape = 'text' | 'title' | 'circle' | 'button' | 'block';
 
 // The lines and blocks give way in a narrow row; a circle and a button keep their size.
 const shapes: Record<SkeletonShape, string> = {
-  text: 'h-3 w-full min-w-0 max-w-full rounded-full',
-  title: 'h-5 w-40 min-w-0 max-w-full rounded-full',
+  text: 'h-3 w-full min-w-0 max-w-full rounded-control',
+  title: 'h-5 w-40 min-w-0 max-w-full rounded-control',
   circle: 'size-12 shrink-0 rounded-full',
-  button: 'h-10 w-24 max-w-full shrink-0 rounded-full',
+  button: 'h-10 w-24 max-w-full shrink-0 rounded-control',
   block: 'h-28 w-full min-w-0 max-w-full rounded-xl',
 };
 

@@ -22,8 +22,8 @@ const meta = {
     disabled: false,
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: variants },
-    size: { control: 'inline-radio', options: sizes },
+    variant: { control: 'select', options: [...variants, 'ghost-neutral', 'ghost-danger'] },
+    size: { control: 'inline-radio', options: ['2xs', 'xs', ...sizes] },
     children: { control: false },
   },
 } satisfies Meta<typeof IconButton>;

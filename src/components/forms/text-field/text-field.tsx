@@ -155,7 +155,7 @@ export function TextFieldBase({
         data-field-control=""
         data-variant={filled ? 'filled' : undefined}
         className={cn(
-          'field-border relative flex w-full cursor-text items-center rounded-full motion-state',
+          'field-border relative flex w-full cursor-text items-center rounded-control motion-state',
           'has-[input:disabled]:cursor-not-allowed',
           fieldSizes[size],
           controlClassName,

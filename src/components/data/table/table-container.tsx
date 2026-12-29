@@ -21,7 +21,7 @@ export function TableContainer({ className, ...props }: ComponentProps<'div'>) {
     <div
       {...props}
       className={cn(
-        '@container flex w-full min-w-0 flex-col rounded-2xl bg-surface-raised p-3 shadow-soft-4',
+        '@container flex w-full min-w-0 flex-col rounded-xl bg-surface-raised p-surface shadow-soft-4',
         // The card's edge, where forced colours drop its shadow.
         'outline-hidden',
         className,

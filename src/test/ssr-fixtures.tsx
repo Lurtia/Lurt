@@ -421,6 +421,11 @@ export const fixtures: Fixtures = {
   buttonVariants: () => <a className={Lurt.buttonVariants({ size: 'md' })} href="#x" />,
   cardVariants: () => <div className={Lurt.cardVariants({ variant: 'soft' })} />,
   iconButtonVariants: () => <a className={Lurt.iconButtonVariants({ size: 'lg' })} href="#x" />,
+  CSPProvider: () => (
+    <Lurt.CSPProvider nonce="nonce" disableStyleElements>
+      <div />
+    </Lurt.CSPProvider>
+  ),
   cn: () => <div className={Lurt.cn('p-2', 'p-4')} />,
   createToastManager: () => (
     <ToastProvider toastManager={Lurt.createToastManager()}>App</ToastProvider>

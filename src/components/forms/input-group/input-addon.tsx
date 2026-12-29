@@ -61,7 +61,7 @@ export function InputAddon({ type = 'text', className, children, ...props }: Inp
     // Disabled text may be faint only if it says that it is disabled.
     'aria-disabled': disabled || undefined,
     className: cn(
-      'flex select-none items-center justify-center rounded-full bg-row px-2.5 whitespace-nowrap',
+      'flex select-none items-center justify-center rounded-control bg-row px-2.5 whitespace-nowrap',
       'text-text-muted motion-state',
       addonHeights[size],
       addonWidths[size],

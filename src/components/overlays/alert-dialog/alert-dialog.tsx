@@ -26,6 +26,7 @@ import { ButtonGroupContext } from '../../forms/button/button-group-context';
 import { IconSwap } from '../../forms/button/icon-swap';
 import { sendForm } from '../../forms/field/send-form';
 import { DialogSurface, firstFieldIn, has, textKey } from '../modal/dialog-surface';
+import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import { EaseHeight } from '../modal/ease-height';
 import { useFocusKeeper } from '../modal/focus-rescue';
 
@@ -238,6 +239,12 @@ export interface AlertDialogContentProps extends Omit<
   confirmProps?: AlertDialogButtonProps;
   /** Where the dialog is portalled to. @default document.body */
   container?: BaseAlertDialog.Portal.Props['container'];
+  /**
+   * On a screen narrower than 40rem, a sheet from the bottom edge, as wide as
+   * the screen.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
 }
 
 const isThenable = (value: unknown): value is PromiseLike<unknown> =>
@@ -268,8 +275,10 @@ export function AlertDialogContent({
   cancelProps,
   confirmProps,
   initialFocus,
+  sheetOnPhones,
   ...props
 }: AlertDialogContentProps) {
+  const sheet = useSheetOnPhones(sheetOnPhones);
   const state = useContext(AlertDialogContext);
   const { open, running, opener } = state;
   const centered = layout === 'centered';
@@ -443,6 +452,7 @@ export function AlertDialogContent({
         }
         {...props}
         opener={opener}
+        sheet={sheet}
         className={cn(centered ? 'w-80' : 'w-100', className)}
       >
         {centered ? (

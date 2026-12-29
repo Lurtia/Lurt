@@ -44,6 +44,22 @@ describe('Badge', () => {
     );
   });
 
+  it('draws a dot in a colour of its own, without `dot`', async () => {
+    const dot = () => badge().querySelector<HTMLElement>('[data-slot=label-dot]');
+    const { rerender } = render(
+      <Badge data-testid="badge" dotColor="#d946ef">
+        Design
+      </Badge>,
+    );
+    expect(dot()).toHaveStyle({ backgroundColor: '#d946ef' });
+    expect(badge()).not.toHaveAttribute('dotColor');
+
+    rerender(<Badge data-testid="badge">Design</Badge>);
+    // Its colour stays while it leaves.
+    if (dot()) expect(dot()).toHaveStyle({ backgroundColor: '#d946ef' });
+    await waitFor(() => expect(dot()).not.toBeInTheDocument());
+  });
+
   it('takes text put together from several parts as one label', async () => {
     const count = (n: number) => <Badge data-testid="badge">{n} seats</Badge>;
     const { rerender } = render(count(3));

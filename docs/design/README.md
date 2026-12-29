@@ -7,6 +7,10 @@ Snapshot of the Figma file "Lurt", taken 2026-12-27; pages 67 to 82 were added o
 - `components/`: one file per Figma page: component API (variants and properties) and the layout tree with sizes, padding, gaps, radii, tokens and shadows.
 - `screenshots/`: each page in light and dark. Use them to check the result, not to measure it.
 
+## Changed since the snapshot
+
+On 2026-12-28 the default look changed, by the owner's decision: a darker dark theme, a darker accent, 24/16/8px corners and tighter nested surfaces. `tokens/theme.json` and `tokens/shape.json` hold the new values; the component pages and screenshots still show the old corners and dark colours. Where they differ, [rules.md](rules.md) and the tokens win.
+
 ## Reading a layout tree
 
 `row gap=6 pad=0 12 0 12` is a flex row, 6px gap, padding top right bottom left. `w=hug|fill|fixed` is the sizing.

@@ -3,23 +3,12 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
+import { changesHeight } from '../changes-height';
 import { animateChildren, onlyGhostsLeft } from './child-motion';
 
 const removesElements = (records: MutationRecord[]) =>
   !onlyGhostsLeft(records) &&
   records.some((record) => Array.from(record.removedNodes).some((node) => node instanceof Element));
-
-/** Whether an animation or a transition in `scope` is changing a height. */
-const changesHeight = (scope: Element) =>
-  (scope.getAnimations?.({ subtree: true }) ?? []).some((animation) => {
-    const effect = animation.effect as KeyframeEffect | null;
-    return (
-      animation.playState !== 'finished' &&
-      // A loop goes nowhere.
-      effect?.getComputedTiming().endTime !== Infinity &&
-      (effect?.getKeyframes().some((frame) => 'height' in frame) ?? false)
-    );
-  });
 
 /**
  * Eases to the new height when something is added to or removed from its
@@ -61,14 +50,19 @@ export function EaseHeight({ children }: { children: ReactNode }) {
 
     const entering = new WeakMap<Node, Animation>();
 
-    // What scrolls a dialog taller than the screen, and how far it was.
+    // What scrolls a dialog taller than the screen, and how far it was. A sheet on
+    // a phone scrolls itself, any other dialog scrolls in its viewport.
     const popup = outer.closest('[role$="dialog"]');
-    const view = popup?.parentElement;
-    let scrolled = view?.scrollTop ?? 0;
-    const remember = () => {
-      scrolled = view!.scrollTop;
+    const around = popup?.parentElement;
+    const scroller = () =>
+      popup && getComputedStyle(popup).overflowY === 'auto' ? popup : around;
+    let scrolled = scroller()?.scrollTop ?? 0;
+    const remember = (event: Event) => {
+      const view = scroller();
+      if (view && event.target === view) scrolled = view.scrollTop;
     };
-    view?.addEventListener('scroll', remember, { passive: true });
+    const listening = { passive: true, capture: true };
+    around?.addEventListener('scroll', remember, listening);
 
     const change = (records: MutationRecord[]) => {
       // Another picture, or none.
@@ -120,7 +114,9 @@ export function EaseHeight({ children }: { children: ReactNode }) {
     // Runs after React has changed the content and before the browser paints.
     const mutation = new MutationObserver((records) => {
       change(records);
-      if (!view || !removesElements(records)) return;
+      if (!removesElements(records)) return;
+      const view = scroller();
+      if (!view) return;
       // The view moves by itself when something measures it before the old
       // height is back, or focuses the dialog for what had focus and is gone.
       if (view.scrollTop < scrolled || outer.ownerDocument.activeElement === popup) {
@@ -146,7 +142,7 @@ export function EaseHeight({ children }: { children: ReactNode }) {
     inner.addEventListener('error', loaded, true);
 
     return () => {
-      view?.removeEventListener('scroll', remember);
+      around?.removeEventListener('scroll', remember, listening);
       inner.removeEventListener('load', loaded, true);
       inner.removeEventListener('error', loaded, true);
       cancelAnimationFrame(frame);

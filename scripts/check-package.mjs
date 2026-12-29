@@ -121,6 +121,47 @@ try {
   fail(`Node cannot import dist/index.js: ${error.message}`);
 }
 
+// --- Optional peer dependencies ----------------------------------------------
+
+const optional = Object.keys(manifest.peerDependenciesMeta);
+
+/** The packages an entry of dist/ imports, through its own files. */
+function packagesOf(entry) {
+  const found = new Set();
+  const visited = new Set();
+  const walk = (path) => {
+    // Declarations name the script that goes with them.
+    const file = entry.endsWith('.d.ts') ? path.replace(/(\.d\.ts|\.js)?$/, '.d.ts') : path;
+    if (visited.has(file)) return;
+    visited.add(file);
+    const code = readFileSync(file, 'utf8');
+    for (const [, path] of code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)) {
+      if (path.startsWith('.')) walk(join(dirname(file), path));
+      else found.add(path.split('/').slice(0, path.startsWith('@') ? 2 : 1).join('/'));
+    }
+  };
+  walk(join(dist, entry));
+  return [...found];
+}
+
+// What installs without them has to work without them.
+for (const entry of ['index.js', 'index.d.ts']) {
+  const needed = packagesOf(entry).filter((name) => optional.includes(name));
+  if (needed.length) fail(`dist/${entry} needs the optional ${needed.join(', ')}`);
+}
+
+try {
+  const { createElement } = await import('react');
+  const { renderToString } = await import('react-dom/server');
+  const { Markdown } = await import(pathToFileURL(join(dist, 'markdown.js')).href);
+  const html = renderToString(createElement(Markdown, null, '**bold**'));
+  if (!html.includes('<strong')) fail(`server render of Markdown gave ${html}`);
+  const rich = await import(pathToFileURL(join(dist, 'rich-text-editor.js')).href);
+  renderToString(createElement(rich.RichTextEditor, { 'aria-label': 'Text' }));
+} catch (error) {
+  fail(`Node cannot use the entries with optional peers: ${error.message}`);
+}
+
 // --- CSS ---------------------------------------------------------------------
 
 const read = (file) => readFileSync(join(dist, file), 'utf8');
@@ -182,7 +223,11 @@ async function bundled(name) {
 
 for (const [name, allowed] of [
   ['cn', /^lib\//],
-  ['Button', /^(lib|components\/forms\/button)\//],
+  // With the reason of an unavailable button, which needs no more of the overlays.
+  [
+    'Button',
+    /^(lib|components\/forms\/button)\/|^components\/overlays\/(popup-arrow|tooltip\/(use-unavailable|tooltip-styles))\.js$/,
+  ],
   ['Badge', /^(lib|components\/data\/(badge|internal))\//],
   ['Spinner', /^(lib|components\/feedback\/(spinner|shared))\//],
 ]) {
