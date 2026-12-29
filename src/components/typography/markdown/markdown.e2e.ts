@@ -4,8 +4,11 @@ import {
   expectFocusVisible,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
+  expectSmooth,
   expectTargetSize,
   openStory,
+  recordMotion,
+  settle,
   tabTo,
   test,
 } from '../../../test/browser';
@@ -55,4 +58,40 @@ test('nothing makes a narrow page scroll sideways', async ({ page }) => {
   await page.setViewportSize(emulate.reflow.viewport);
   await openStory(page, 'typography-markdown--playground');
   await expectNoHorizontalScroll(page);
+});
+
+test('a link of the app opens in place, and a plugin block opens and closes smoothly', async ({
+  page,
+}) => {
+  await openStory(page, 'typography-markdown--with-plugins');
+  await page.getByRole('link', { name: 'LRT-12' }).click();
+  await expect(page.getByTestId('route')).toHaveText('Route: /issues/LRT-12');
+
+  const trigger = page.getByRole('button', { name: 'Steps to reproduce LRT-7' });
+  const block = '[data-slot=collapsible]';
+  const targets = { block, after: `${block} + p` };
+  await expectSmooth(
+    await recordMotion(page, { targets, action: () => trigger.click() }),
+    { properties: ['y', 'height'] },
+  );
+  await expect(page.getByText('Open the editor.')).toBeVisible();
+  await expectNoAxeViolations(page);
+  await settle(page);
+  await expectSmooth(
+    await recordMotion(page, { targets, action: () => trigger.click() }),
+    { properties: ['y', 'height'] },
+  );
+  await expect(page.getByText('Open the editor.')).toBeHidden();
+});
+
+test('the block is opened with the keyboard and fits a narrow page', async ({ page }) => {
+  await page.setViewportSize(emulate.reflow.viewport);
+  await openStory(page, 'typography-markdown--with-plugins', { theme: 'dark' });
+  const trigger = page.getByRole('button', { name: 'Steps to reproduce LRT-7' });
+  await tabTo(page, trigger);
+  await expectFocusVisible(trigger);
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
 });
