@@ -707,7 +707,7 @@ export function MarkdownEditor({
             }}
             className="w-full justify-items-stretch gap-y-0"
           >
-            <TabsList aria-label={labels.mode} className="ms-1.5 mt-1.5 bg-row p-0.5">
+            <TabsList aria-label={labels.mode} className="ms-1.5 mt-1.5 bg-row">
               <Tab value="write" className="h-7 px-3 text-label-sm">
                 {labels.write}
               </Tab>

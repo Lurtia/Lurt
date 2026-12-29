@@ -242,7 +242,7 @@ export function CodeBlock({
           <TabsList
             aria-label={tabsLabel}
             activateOnFocus
-            className="ms-2 max-w-[calc(100%-3rem)] gap-0.5 justify-self-start bg-row p-[calc(--spacing(1)-1px)]"
+            className="ms-2 max-w-[calc(100%-3rem)] gap-0.5 justify-self-start bg-row"
           >
             {tabs.map((tab) => (
               <Tab key={tab.value} value={tab.value} className="h-7 px-3 text-label-xs">
