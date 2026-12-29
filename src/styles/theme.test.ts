@@ -45,8 +45,8 @@ const pairs: [string, string[]][] = [
   ['info', [...surfaces, 'info-soft', 'alert-info']],
   ['on-accent', ['accent', 'accent-hover', 'accent-pressed']],
   ['on-danger', ['danger', 'danger-hover', 'danger-pressed']],
-  ['accent-hover', ['accent-soft-hover']],
-  ['accent-pressed', ['accent-soft-pressed']],
+  ['accent-text-hover', ['accent-soft-hover']],
+  ['accent-text-pressed', ['accent-soft-pressed']],
   ...['blue', 'violet', 'pink', 'green', 'amber', 'cyan'].map(
     (hue): [string, string[]] => [`avatar-${hue}-fg`, [`avatar-${hue}-bg`]],
   ),

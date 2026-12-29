@@ -70,7 +70,7 @@
    shade there. In light it already passes. */
 @utility table-bar-contrast {
   & .text-accent:not([data-disabled]) {
-    color: light-dark(var(--lurt-accent-text), var(--lurt-accent-pressed));
+    color: light-dark(var(--lurt-accent-text), var(--lurt-accent-text-pressed));
   }
 }
 

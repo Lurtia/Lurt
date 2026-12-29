@@ -79,11 +79,15 @@
   --color-accent-soft-hover: var(--lurt-accent-soft-hover);
   --color-accent-soft-pressed: var(--lurt-accent-soft-pressed);
   --color-accent-text: var(--lurt-accent-text);
+  --color-accent-text-hover: var(--lurt-accent-text-hover);
+  --color-accent-text-pressed: var(--lurt-accent-text-pressed);
   --color-progress-success: var(--lurt-progress-success);
   --color-progress-warning: var(--lurt-progress-warning);
   --color-progress-danger: var(--lurt-progress-danger);
 
   --text-color-accent: var(--lurt-accent-text);
+  --text-color-accent-hover: var(--lurt-accent-text-hover);
+  --text-color-accent-pressed: var(--lurt-accent-text-pressed);
 
   --shadow-elevation-1: 0 1px 3.5px 0 #0000001f, 0 1px 1.2px 0 #00000024, 0 2px 1.2px -1px #00000033;
   --shadow-elevation-2: 0 1px 5.9px 0 #0000001f, 0 2px 2.4px 0 #00000024, 0 3px 1.2px -2px #00000033;

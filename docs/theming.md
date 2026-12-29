@@ -25,7 +25,7 @@ Put the class or attribute on `<html>`, so that popups rendered on `<body>` get 
 
 That is the whole change. Hover, pressed, the soft fills, selected rows, focus rings and the first chart colour are mixed from it. Without `-dark`, the dark theme uses the light value.
 
-In browsers with relative colour syntax the library also keeps the result readable: text on a primary fill turns white or black, and the colour used as text or as a focus ring is darkened on light and lightened on dark as far as contrast needs. To choose the text colour yourself, set `--lurt-on-primary-color` and `--lurt-on-primary-color-dark`.
+In browsers with relative colour syntax the library also keeps the result readable: text on a primary fill turns white or black, and the colour used as text or as a focus ring is darkened on light and lightened on dark as far as contrast needs. A fill darkens under the pointer on light and lightens on dark, or the other way round where its text would become hard to read. To choose the text colour yourself, set `--lurt-on-primary-color` and `--lurt-on-primary-color-dark`.
 
 The status colours work the same way:
 

@@ -29,6 +29,9 @@ const theme = {
   // The accent as text and icons. Lighter in the dark than the fill, which is
   // too dark to read on a tinted surface.
   'accent-text': { Light: '#2F52D6', Dark: '#7292F5' },
+  // The same under the pointer and pressed, on the soft fills.
+  'accent-text-hover': figma['accent-hover'],
+  'accent-text-pressed': figma['accent-pressed'],
   // The progress fills: the 500 palette steps in Figma, the same in both.
   ...Object.fromEntries(
     ['success', 'warning', 'danger'].map((n) => [
@@ -72,7 +75,17 @@ const onSurface = (hue, share) => mix(from(hue), share, 'var(--lurt-surface)');
 const readable = (hue, mode, bound) =>
   `oklch(from ${from(hue)} ${mode === 'Light' ? 'min' : 'max'}(l, ${bound}) c h)`;
 /** White or black, whichever reads better on the hue. */
-const contrasting = (hue) => `oklch(from ${from(hue)} clamp(0, (0.57 - l) * 999, 1) 0 0)`;
+const contrasting = (color) => `oklch(from ${color} clamp(0, (0.57 - l) * 999, 1) 0 0)`;
+/**
+ * What a fill is mixed with under the pointer: black on light and white on dark,
+ * unless that would bring it too close to the text on it. Then it is the other.
+ */
+const away = (hue, mode) =>
+  `oklch(from ${from(hue)} ${
+    mode === 'Light'
+      ? 'clamp(0, min((l - 0.57) * 999, (0.85 - l) * 999), 1)'
+      : 'clamp(0, max((l - 0.57) * 999, (0.3 - l) * 999), 1)'
+  } 0 0)`;
 
 // token: [hue, light, dark]. An entry is the CSS of the derived colour; `relative`
 // entries need relative colour syntax and replace the plain one where it works.
@@ -96,6 +109,8 @@ const derived = {
   'row-selected': tint('primary', 22, 32),
   'row-selected-hover': tint('primary', 32, 45),
   'accent-text': ['primary', from('primary'), from('primary')],
+  'accent-text-hover': shade('primary', 82, 82),
+  'accent-text-pressed': shade('primary', 66, 64),
   'focus-ring': ['primary', from('primary'), from('primary')],
   'shadow-focus-accent': ['primary', from('primary'), from('primary')],
   'chart-1': ['primary', from('primary'), from('primary')],
@@ -116,25 +131,42 @@ const derived = {
   'alert-info': tint('info', 12, 16),
 };
 
+/** The colours as text, the status fills included. */
+const accentText = [readable('primary', 'Light', 0.5), readable('primary', 'Dark', 0.7)];
+const danger = [readable('danger', 'Light', 0.48), readable('danger', 'Dark', 0.7)];
+const success = [readable('success', 'Light', 0.46), readable('success', 'Dark', 0.72)];
+const shadeOf = (hue, [light, dark], lightShare, darkShare) => [
+  hue,
+  mix(light, lightShare, 'black'),
+  mix(dark, darkShare, 'white'),
+];
+const fill = (lightShare, darkShare) => [
+  'primary',
+  mix(from('primary'), lightShare, away('primary', 'Light')),
+  mix(from('primary'), darkShare, away('primary', 'Dark')),
+];
+
 const relative = {
-  'on-accent': ['primary', contrasting('primary'), contrasting('primary')],
-  'accent-text': [
-    'primary',
-    readable('primary', 'Light', 0.5),
-    readable('primary', 'Dark', 0.7),
-  ],
-  'focus-ring': ['primary', readable('primary', 'Light', 0.62), readable('primary', 'Dark', 0.74)],
+  'on-accent': ['primary', contrasting(from('primary')), contrasting(from('primary'))],
+  'accent-hover': fill(82, 82),
+  'accent-pressed': fill(66, 64),
+  'accent-text': ['primary', ...accentText],
+  'accent-text-hover': shadeOf('primary', accentText, 82, 82),
+  'accent-text-pressed': shadeOf('primary', accentText, 66, 64),
+  'focus-ring': ['primary', readable('primary', 'Light', 0.6), readable('primary', 'Dark', 0.74)],
   'shadow-focus-accent': [
     'primary',
-    readable('primary', 'Light', 0.62),
+    readable('primary', 'Light', 0.6),
     readable('primary', 'Dark', 0.7),
   ],
-  'on-danger': ['danger', contrasting('danger'), contrasting('danger')],
-  'on-success': ['success', contrasting('success'), contrasting('success')],
+  'on-danger': ['danger', ...danger.map(contrasting)],
+  'on-success': ['success', ...success.map(contrasting)],
+  'danger-hover': shadeOf('danger', danger, 85, 82),
+  'danger-pressed': shadeOf('danger', danger, 70, 66),
   // The status colours are text as well as fills.
-  success: ['success', readable('success', 'Light', 0.46), readable('success', 'Dark', 0.72)],
+  success: ['success', ...success],
   warning: ['warning', readable('warning', 'Light', 0.46), readable('warning', 'Dark', 0.72)],
-  danger: ['danger', readable('danger', 'Light', 0.5), readable('danger', 'Dark', 0.7)],
+  danger: ['danger', ...danger],
   info: ['info', readable('info', 'Light', 0.46), readable('info', 'Dark', 0.72)],
 };
 
@@ -312,6 +344,8 @@ const inlineLines = [
   ...colorNames.map((n) => `--color-${n}: var(--lurt-${n});`),
   '',
   '--text-color-accent: var(--lurt-accent-text);',
+  '--text-color-accent-hover: var(--lurt-accent-text-hover);',
+  '--text-color-accent-pressed: var(--lurt-accent-text-pressed);',
   '',
   ...shadows.map(([n, v]) => `--shadow-${n}: ${v};`),
   '',
