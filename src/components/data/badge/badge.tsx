@@ -72,7 +72,7 @@ export function Badge({
           aria-hidden
           // Under reduced motion it keeps its width while it fades.
           className="w-1.5 shrink-0 motion-collapse-x motion-reduce:data-ending-style:me-0 motion-reduce:data-ending-style:w-1.5"
-          style={{ '--collapse-gap': '6px' } as CSSProperties}
+          style={{ '--collapse-gap': 'calc(var(--lurt-spacing, 0.25rem) * 1.5)' } as CSSProperties}
         >
           <LabelDot color={dotColor} />
         </span>

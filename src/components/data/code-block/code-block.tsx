@@ -110,7 +110,7 @@ function Code({
 
   return (
     <div
-      className={cn('min-w-0', !bare && 'overflow-clip rounded-[16px] bg-row')}
+      className={cn('min-w-0', !bare && 'overflow-clip rounded-lg bg-row')}
       // Code reads from the left in any language around it.
       dir="ltr"
     >
@@ -125,8 +125,8 @@ function Code({
             'focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-shadow-focus-accent)]',
             'forced-colors:focus-visible:-outline-offset-4',
             'font-mono text-code-sm leading-[22px] text-text',
-            'rounded-[16px]',
-            bare ? 'py-[5px] ps-3' : 'p-3.5',
+            'rounded-lg',
+            bare ? 'py-[calc(--spacing(1)+1px)] ps-3' : 'p-3.5',
           )}
         >
           {lineNumbers ? (
@@ -224,7 +224,7 @@ export function CodeBlock({
       {...props}
       data-code-block={type}
       className={cn(
-        'relative flex w-full min-w-0 flex-col gap-2 rounded-xl bg-surface-raised p-2 text-start shadow-soft-4',
+        'relative flex w-full min-w-0 flex-col gap-surface rounded-xl bg-surface-raised p-surface text-start shadow-soft-4',
         'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
         className,
       )}
@@ -242,7 +242,7 @@ export function CodeBlock({
           <TabsList
             aria-label={tabsLabel}
             activateOnFocus
-            className="ms-2 max-w-[calc(100%-3rem)] gap-0.5 justify-self-start bg-row p-[3px]"
+            className="ms-2 max-w-[calc(100%-3rem)] gap-0.5 justify-self-start bg-row"
           >
             {tabs.map((tab) => (
               <Tab key={tab.value} value={tab.value} className="h-7 px-3 text-label-xs">
@@ -311,7 +311,7 @@ export function CodeBlock({
             <span
               data-copied=""
               className={cn(
-                'flex h-9 items-center gap-2 rounded-full bg-text ps-3.5 pe-4 text-label-sm font-semibold whitespace-nowrap text-bg motion-from-top',
+                'flex h-9 items-center gap-2 rounded-control bg-text ps-3.5 pe-4 text-label-sm font-semibold whitespace-nowrap text-bg motion-from-top',
                 'shadow-float-label forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
               )}
             >

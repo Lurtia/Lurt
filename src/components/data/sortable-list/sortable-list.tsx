@@ -179,7 +179,7 @@ export function SortableList({
     [children, order],
   );
 
-  const motion = useListMotion<HTMLUListElement>(ordered, { gap: 2 });
+  const motion = useListMotion<HTMLUListElement>(ordered);
   const list = motion.ref;
   useImperativeHandle(ref, () => list.current!, []);
 
@@ -561,10 +561,10 @@ export function SortableItem({
       data-lifted={lifted ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'relative flex min-h-16 items-center gap-3 rounded-[6px] bg-row py-3 ps-3 pe-4 text-body-md-medium text-text sortable-item',
-        'data-first:rounded-t-[20px] data-last:rounded-b-[20px]',
+        'relative flex min-h-16 items-center gap-3 rounded-xs bg-row py-3 ps-3 pe-4 text-body-md-medium text-text sortable-item',
+        'data-first:rounded-t-lg data-last:rounded-b-lg',
         // The ring is drawn inside, where a scrolling box around the list cannot cut it off.
-        'data-lifted:z-10 data-lifted:rounded-[16px] data-lifted:bg-surface-raised data-lifted:shadow-float-label data-lifted:inset-ring-2 data-lifted:inset-ring-accent',
+        'data-lifted:z-10 data-lifted:rounded-lg data-lifted:bg-surface-raised data-lifted:shadow-float-label data-lifted:inset-ring-2 data-lifted:inset-ring-accent',
         // Forced colours drop the ring and the shadow.
         'forced-colors:data-lifted:outline-2 forced-colors:data-lifted:-outline-offset-2 forced-colors:data-lifted:outline-[Highlight] forced-colors:data-lifted:outline-solid',
         className,
@@ -585,7 +585,7 @@ export function SortableItem({
         onKeyDown={(event) => list.onHandleKeyDown(value, event)}
         onBlur={() => list.onHandleBlur(value)}
         className={cn(
-          'relative grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-full text-text-muted outline-hidden select-none motion-state touch-target',
+          'relative grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-control text-text-muted outline-hidden select-none motion-state touch-target',
           'hover:bg-row-hover hover:text-text focus-visible:shadow-focus-accent active:cursor-grabbing',
           'disabled:cursor-default disabled:bg-transparent disabled:text-disabled-text forced-colors:disabled:text-[GrayText]',
         )}

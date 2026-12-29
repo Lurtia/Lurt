@@ -738,7 +738,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
             // The design: 44px on one line, 8px before a chip, and 6px between.
             className={cn(
               'field-border relative flex w-full cursor-text flex-wrap content-start items-center gap-1.5 motion-tags-input',
-              'min-h-11 rounded-[22px] bg-surface-raised py-[7px] ps-2 pe-3 text-body-md data-wrapped:rounded-[24px]',
+              'min-h-11 rounded-control-lg bg-surface-raised py-[calc(--spacing(2)-1px)] ps-2 pe-3 text-body-md',
               // Clips a line that the field has not grown around yet, but no focus ring.
               'overflow-clip has-[button:focus-visible]:overflow-visible',
               'has-[input:disabled]:cursor-not-allowed',

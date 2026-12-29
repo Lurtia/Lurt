@@ -12,6 +12,11 @@ export type CardVariant = 'elevated' | 'soft' | 'outlined' | 'flat';
 
 // A button may only hold phrasing content, so its title and text are spans.
 const InButtonContext = createContext(false);
+// How many cards are around this one.
+const DepthContext = createContext(0);
+// A card in a card takes the next corner down, so the two stay concentric when
+// the outer one is padded with `p-surface`.
+const nestedCorners = ['', 'rounded-lg', 'rounded-md'];
 
 /** Besides these, takes every prop of a `<div>`. */
 export interface CardProps extends useRender.ComponentProps<'div'> {
@@ -43,6 +48,7 @@ export function Card({
   ref,
   ...props
 }: CardProps) {
+  const depth = useContext(DepthContext);
   const button =
     interactive && (!render || (typeof render === 'object' && render.type === 'button'));
   const element = useRender({
@@ -51,14 +57,24 @@ export function Card({
     ref,
     props: mergeProps<'div'>(
       {
+        ...({ 'data-slot': 'card' } as object),
         // A button is only as wide as its content; a card fills its place.
-        className: cn(cardVariants({ variant, interactive }), button && 'w-full', className),
+        className: cn(
+          cardVariants({ variant, interactive }),
+          nestedCorners[Math.min(depth, nestedCorners.length - 1)],
+          button && 'w-full',
+          className,
+        ),
         ...(button && !render ? ({ type: 'button' } as object) : {}),
       },
       props,
     ),
   });
-  return <InButtonContext.Provider value={button}>{element}</InButtonContext.Provider>;
+  return (
+    <InButtonContext.Provider value={button}>
+      <DepthContext.Provider value={depth + 1}>{element}</DepthContext.Provider>
+    </InButtonContext.Provider>
+  );
 }
 
 /**

@@ -570,7 +570,7 @@ test.describe('right to left', () => {
     const home = (await item(page, 'Home').boundingBox())!;
     const icon = (await item(page, 'Home').locator('svg').boundingBox())!;
     expect(icon.x + icon.width).toBeCloseTo(home.x + home.width - 16, 0);
-    expect((await trigger(page).boundingBox())!.x).toBeCloseTo(sidebar.x + 12, 0);
+    expect((await trigger(page).boundingBox())!.x).toBeCloseTo(sidebar.x + 8, 0);
     await expect(pill(page)).toHaveCSS('opacity', '1');
     expect(await pill(page).boundingBox()).toEqual(home);
     await expect(trigger(page).locator('svg')).toHaveCSS('scale', '-1 1');

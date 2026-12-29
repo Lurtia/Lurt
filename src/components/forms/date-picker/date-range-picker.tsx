@@ -224,7 +224,7 @@ export function DateRangePicker({
       }
       dialogLabel={labels.chooseDates}
       popupClassName={cn(
-        'gap-0 rounded-[32px] p-0',
+        'gap-0 rounded-xl p-0',
         offered?.length ? 'w-128' : 'w-78',
         popupClassName,
       )}

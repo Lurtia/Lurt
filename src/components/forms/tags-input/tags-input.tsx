@@ -141,9 +141,9 @@ function requiredMessage() {
 // One line: the padding of Figma less the border, and 4px between. Once the tags
 // wrap: 10px all round, 6px between and the radius stops being half the height.
 const controlSizes: Record<FieldSize, string> = {
-  sm: 'min-h-8 rounded-[16px] px-[3px] py-[3px] text-body-sm pointer-coarse:min-h-11',
-  md: 'min-h-10 rounded-[20px] px-[5px] py-[5px] text-body-md pointer-coarse:min-h-11',
-  lg: 'min-h-12 rounded-[24px] px-[7px] py-[7px] text-body-lg',
+  sm: 'min-h-8 rounded-control-sm px-[calc(--spacing(1)-1px)] py-[calc(--spacing(1)-1px)] text-body-sm pointer-coarse:min-h-11',
+  md: 'min-h-10 rounded-control-md px-[calc(--spacing(1)+1px)] py-[calc(--spacing(1)+1px)] text-body-md pointer-coarse:min-h-11',
+  lg: 'min-h-12 rounded-control-lg px-[calc(--spacing(2)-1px)] py-[calc(--spacing(2)-1px)] text-body-lg',
 };
 
 const inputHeights: Record<FieldSize, string> = { sm: 'h-6', md: 'h-7', lg: 'h-8' };
@@ -479,7 +479,7 @@ export function TagsInput({
       className={cn(
         'field-border relative flex w-full cursor-text flex-wrap content-start items-center gap-1 motion-tags-input',
         controlSizes[size],
-        'data-wrapped:gap-1.5 data-wrapped:rounded-[24px] data-wrapped:p-2.5',
+        'data-wrapped:gap-1.5 data-wrapped:rounded-control-lg data-wrapped:p-2.5',
         // Clips a line that the field has not grown around yet, but no focus ring.
         'overflow-clip has-[button:focus-visible]:overflow-visible',
         'has-[input:disabled]:cursor-not-allowed',

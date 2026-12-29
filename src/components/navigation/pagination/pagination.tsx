@@ -53,10 +53,10 @@ export function PaginationItem({
       focusableWhenDisabled
       {...props}
       className={cn(
-        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full select-none touch-target',
+        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-control select-none touch-target',
         'text-label-md text-text motion-indicated',
         rowFocusRing,
-        'before:absolute before:inset-0 before:-z-10 before:rounded-full before:motion-state',
+        'before:absolute before:inset-0 before:-z-10 before:rounded-control before:motion-state',
         'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
         'forced-colors:data-disabled:text-[GrayText]',
         current
@@ -338,12 +338,12 @@ export function Pagination({
         <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
           {/* Items of one width, so it only needs to know how many are before it. */}
           <span
-            className="motion-page-pill rounded-full"
+            className="motion-page-pill rounded-control"
             style={{ '--pagination-at': items.indexOf(current) + 1 } as CSSProperties}
           >
             <span
               className={cn(
-                'block size-full rounded-full motion-state',
+                'block size-full rounded-control motion-state',
                 disabled
                   ? 'bg-disabled-bg forced-colors:bg-[GrayText]'
                   : 'bg-accent forced-colors:bg-[Highlight]',

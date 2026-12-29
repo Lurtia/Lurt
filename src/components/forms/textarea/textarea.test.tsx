@@ -16,7 +16,7 @@ describe('Textarea', () => {
     const textarea = screen.getByRole('textbox', { name: 'Description' });
     expect(textarea.tagName).toBe('TEXTAREA');
     expect(textarea).toHaveAccessibleDescription('Optional.');
-    expect(textarea).toHaveClass('rounded-xl', 'min-h-24', 'field-border', 'field-text-motion');
+    expect(textarea).toHaveClass('rounded-control-lg', 'min-h-24', 'field-border', 'field-text-motion');
   });
 
   it('passes textarea props and the ref through', () => {

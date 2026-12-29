@@ -59,7 +59,7 @@ const layouts: Record<CheckboxGroupLayout, string> = {
   // 2px apart, with small corners where two tiles meet.
   tiles: [
     'flex-col gap-0.5',
-    '[&>*:not(:first-child)]:rounded-t-[6px] [&>*:not(:last-child)]:rounded-b-[6px]',
+    '[&>*:not(:first-child)]:rounded-t-xs [&>*:not(:last-child)]:rounded-b-xs',
   ].join(' '),
   // Under the text of the parent: a 20px box and a 10px gap.
   nested: 'flex-col items-start gap-3 [&>*:not(:has([data-parent]))]:ms-7.5',

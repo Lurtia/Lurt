@@ -233,7 +233,7 @@ export function TimeTyped({
           data-time-box={part}
           data-active={selected || undefined}
           className={cn(
-            'relative grid h-18 w-21 place-items-center rounded-full time-slot',
+            'relative grid h-18 w-21 place-items-center rounded-control time-slot',
             '-outline-offset-2 outline-2 outline-transparent outline-solid',
             'has-[input:focus]:outline-accent',
             disabled
@@ -266,7 +266,7 @@ export function TimeTyped({
             aria-valuetext={value === null ? labels.notSelected : written}
             data-time-part={part}
             // Unseen, under the digits that cross-fade: it takes the focus and the keys.
-            className="absolute inset-0 size-full cursor-text rounded-full text-center opacity-0 disabled:cursor-not-allowed"
+            className="absolute inset-0 size-full cursor-text rounded-control text-center opacity-0 disabled:cursor-not-allowed"
             value={text}
             disabled={disabled}
             readOnly={readOnly}

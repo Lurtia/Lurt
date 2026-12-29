@@ -299,7 +299,7 @@ export function OtpInput({
                             index === 0 || invalid ? group['aria-describedby'] : undefined
                           }
                           className={cn(
-                            'peer size-full min-w-0 rounded-full p-0 text-center otp-box motion-state',
+                            'peer size-full min-w-0 rounded-control p-0 text-center otp-box motion-state',
                             'disabled:cursor-not-allowed',
                             // Drawn by Character. The fill colour too: the
                             // browser's autofill keeps its own `color`.

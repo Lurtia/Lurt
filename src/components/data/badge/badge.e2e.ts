@@ -428,7 +428,7 @@ test.describe('forced colours', () => {
       probe.style.color = 'CanvasText';
       return getComputedStyle(probe).color;
     });
-    const pills = page.locator('#storybook-root .rounded-full');
+    const pills = page.locator('#storybook-root .rounded-control');
     await expect(pills).toHaveCount(18);
     for (const pill of await pills.all()) await expect(pill).toHaveCSS('border-top-color', text);
 

@@ -113,7 +113,7 @@ export function CarouselMarks({
     );
     if (!onPick) {
       return (
-        <span key={key} data-current={current ? '' : undefined} className="flex px-[3px]">
+        <span key={key} data-current={current ? '' : undefined} className="flex px-[calc(--spacing(1)-1px)]">
           {mark}
         </span>
       );
@@ -129,7 +129,7 @@ export function CarouselMarks({
         tabIndex={current ? 0 : -1}
         onClick={() => onPick(at)}
         className={cn(
-          'flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-[3px]',
+          'flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-control px-[calc(--spacing(1)-1px)]',
           // Marks stand too close for a wider target: it only grows up and down.
           'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5',
           'motion-state hover:*:not-data-current:brightness-90',
@@ -146,7 +146,7 @@ export function CarouselMarks({
       {...(onPick ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true })}
       data-carousel-indicator={kind}
       // The room beside the outer marks is not part of the row.
-      className="-mx-[3px] flex min-w-0 flex-wrap items-center"
+      className="-mx-[calc(--spacing(1)-1px)] flex min-w-0 flex-wrap items-center"
     >
       <Growing items={items} />
     </span>

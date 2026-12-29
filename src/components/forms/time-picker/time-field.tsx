@@ -275,7 +275,7 @@ export function TimeField({
               data-time-trigger=""
               className={cn(
                 // Not outline-hidden, which leaves a ring at rest in forced colours.
-                'size-full cursor-pointer rounded-full outline-none focus-visible:shadow-focus-accent',
+                'size-full cursor-pointer rounded-control outline-none focus-visible:shadow-focus-accent',
                 'forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid',
                 'forced-colors:focus-visible:outline-[Highlight]',
                 'disabled:cursor-default',

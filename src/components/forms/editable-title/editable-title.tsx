@@ -60,7 +60,7 @@ export interface EditableTitleProps extends Omit<
 const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ');
 
 /** What the text and its copy that sizes it must share, or they wrap apart. */
-const text = 'col-start-1 row-start-1 min-w-0 px-[14px] py-0.5 wrap-anywhere whitespace-pre-wrap';
+const text = 'col-start-1 row-start-1 min-w-0 px-3.5 py-0.5 wrap-anywhere whitespace-pre-wrap';
 
 /**
  * A title that is edited where it stands. Enter or leaving it saves, Escape puts
@@ -142,7 +142,7 @@ export function EditableTitle({
     <span
       data-slot="editable-title-field"
       className={cn(
-        'block rounded-[24px] border-2 border-transparent motion-state',
+        'block rounded-control-lg border-2 border-transparent motion-state',
         'forced-colors:border-[Canvas]',
         'focus-within:border-accent forced-colors:focus-within:border-[Highlight]',
         !locked && 'not-focus-within:hover:bg-surface-hover',
@@ -187,7 +187,7 @@ export function EditableTitle({
             }}
             className={cn(
               text,
-              'field-text-motion block size-full resize-none overflow-hidden rounded-[22px] border-0 bg-transparent outline-none',
+              'field-text-motion block size-full resize-none overflow-hidden rounded-control-md border-0 bg-transparent outline-none',
               'disabled:cursor-not-allowed disabled:text-disabled-text forced-colors:disabled:text-[GrayText]',
             )}
           />
@@ -209,7 +209,7 @@ export function EditableTitle({
     props: {
       className: cn(
         headingVariants({ level }),
-        'block w-full rounded-[24px] outline-hidden focus-visible:shadow-focus-accent',
+        'block w-full rounded-control-lg outline-hidden focus-visible:shadow-focus-accent',
         className,
       ),
       // Not in the Tab order: only where the focus is left after an edit.

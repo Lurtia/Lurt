@@ -164,7 +164,7 @@ export function FileRowList({
   );
   // The keys the list motion gives these.
   const keys = toEntries(wrapped).map((entry) => entry.key);
-  const list = useListMotion<HTMLUListElement>(wrapped, { gap: 6 });
+  const list = useListMotion<HTMLUListElement>(wrapped);
   const count = keys.length;
 
   const root = useRef<HTMLDivElement>(null);
@@ -215,7 +215,7 @@ export function FileRowList({
         role={count ? 'list' : undefined}
         aria-label={count ? label : undefined}
         tabIndex={-1}
-        className="flex flex-col gap-1.5 rounded-[20px] outline-hidden focus-visible:shadow-focus-accent"
+        className="flex flex-col gap-1.5 rounded-lg outline-hidden focus-visible:shadow-focus-accent"
       >
         <Ends.Provider value={[keys[0], keys.at(-1)]}>{list.children}</Ends.Provider>
       </ul>

@@ -152,7 +152,7 @@ export function SegmentedControl({
         className={cn(
           // The indicator sits between the hover fills and the labels. 24px is a
           // pill around one row, and stays a shape when the segments wrap.
-          'relative isolate flex min-w-0 flex-wrap gap-0.5 rounded-[24px] bg-row p-1 empty:hidden',
+          'relative isolate flex min-w-0 flex-wrap gap-0.5 rounded-control-lg bg-row p-1 empty:hidden',
           // The browser points its "required" bubble at a hidden input: from the
           // bottom edge it opens under the control, not over the choices.
           '[&>input]:bottom-0',
@@ -167,7 +167,7 @@ export function SegmentedControl({
             aria-hidden
             className={cn(
               // Placed by useSegmentPill; only the fade is a transition.
-              'absolute top-0 left-0 -z-10 rounded-[20px] bg-accent',
+              'absolute top-0 left-0 -z-10 rounded-control-md bg-accent',
               'motion-fade data-hidden:opacity-0',
               // Under reduced motion and in forced colours the segments show it.
               'motion-reduce:hidden forced-colors:hidden',
@@ -248,13 +248,13 @@ export function Segment({ ref: forwardedRef, className, icon, children, ...props
       render={<button type="button" />}
       data-segment={String(props.value)}
       className={cn(
-        'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[20px] touch-target',
+        'relative flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-control-md touch-target',
         'px-4 py-1 text-center wrap-break-word text-text-muted outline-hidden select-none',
         'motion-indicated focus-visible:shadow-focus-accent',
         // Clips the label while the segment changes width.
         'data-moving:overflow-clip',
         // The track is a tinted fill, where surface-hover does not show.
-        'before:absolute before:inset-0 before:-z-20 before:rounded-[20px] before:motion-state',
+        'before:absolute before:inset-0 before:-z-20 before:rounded-control-md before:motion-state',
         'not-data-disabled:hover:before:bg-row-hover',
         'not-data-disabled:not-data-checked:hover:text-text',
         'data-checked:text-on-accent data-disabled:cursor-not-allowed',

@@ -215,7 +215,7 @@ describe('Breadcrumbs', () => {
     expect(link).toHaveAttribute('id', 'home');
     expect(link).toHaveAttribute('data-test', 'home');
     expect(link).toHaveAttribute('aria-describedby', 'hint');
-    expect(link).toHaveClass('px-6', 'rounded-[16px]');
+    expect(link).toHaveClass('px-6', 'rounded-control-sm');
     expect(link).not.toHaveClass('px-3');
     expect(link).toHaveStyle({ marginTop: '2px' });
     await userEvent.click(link);

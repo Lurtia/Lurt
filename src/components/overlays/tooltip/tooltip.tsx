@@ -24,7 +24,7 @@ export type TooltipVariant = 'inverse' | 'accent';
 
 const variants: Record<TooltipVariant, { popup: string; arrow: string }> = {
   inverse: { popup: 'bg-text text-surface', arrow: 'text-text' },
-  accent: { popup: 'bg-accent text-on-accent', arrow: 'text-accent' },
+  accent: { popup: 'bg-accent text-on-accent', arrow: 'text-[var(--lurt-accent)]' },
 };
 
 /**

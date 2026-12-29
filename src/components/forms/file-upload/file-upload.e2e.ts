@@ -96,7 +96,7 @@ test('has the sizes of the design', async ({ page }) => {
   ] as const) {
     const row = page.getByTestId(state).locator('[data-file-row]');
     expect((await boxOf(row)).height, state).toBe(height);
-    await expect(row).toHaveCSS('border-radius', '20px');
+    await expect(row).toHaveCSS('border-radius', '16px');
   }
   const bar = page.getByTestId('uploading').getByRole('progressbar').locator('> div');
   expect((await boxOf(bar)).height).toBe(6);
@@ -108,9 +108,9 @@ test('rows of a list are 6px apart, with the corners of one tile', async ({ page
   await openStory(page, 'forms-fileupload--files');
   await settle(page);
   await expect(rows(page)).toHaveCount(3);
-  await expect(rows(page).nth(0)).toHaveCSS('border-radius', '20px 20px 8px 8px');
+  await expect(rows(page).nth(0)).toHaveCSS('border-radius', '16px 16px 8px 8px');
   await expect(rows(page).nth(1)).toHaveCSS('border-radius', '8px');
-  await expect(rows(page).nth(2)).toHaveCSS('border-radius', '8px 8px 20px 20px');
+  await expect(rows(page).nth(2)).toHaveCSS('border-radius', '8px 8px 16px 16px');
   const [first, second] = [await boxOf(rows(page).nth(0)), await boxOf(rows(page).nth(1))];
   expect(second.y - first.y - first.height).toBe(6);
   const drop = await boxOf(surface(page));

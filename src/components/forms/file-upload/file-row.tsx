@@ -105,7 +105,7 @@ const action = [
 
 /** A place for a part that joins and leaves, and clips no focus ring at rest. */
 const slot = 'flex shrink-0 justify-center motion-collapse-x has-focus-visible:overflow-visible';
-const gap = { '--collapse-gap': '12px' } as CSSProperties;
+const gap = { '--collapse-gap': 'calc(var(--lurt-spacing, 0.25rem) * 3)' } as CSSProperties;
 
 /**
  * One file: its name, how far its upload is, and what can be done about it. It
@@ -232,8 +232,8 @@ export function FileRow({
       className={cn(
         'relative flex w-full shrink-0 items-center gap-3 py-3 ps-3 pe-2 motion-tile',
         list
-          ? 'rounded-[8px] data-first:rounded-t-[20px] data-last:rounded-b-[20px]'
-          : 'rounded-[20px]',
+          ? 'rounded-md data-first:rounded-t-lg data-last:rounded-b-lg'
+          : 'rounded-lg',
         failed ? 'bg-alert-danger' : 'bg-row',
         // Forced colours drop the fill that marks the row off.
         'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',

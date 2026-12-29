@@ -93,7 +93,7 @@ export function FilterChip({
       data-active={active ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'relative inline-flex h-9 max-w-full shrink-0 items-center rounded-full border border-transparent text-label-sm whitespace-nowrap motion-state pointer-coarse:h-11',
+        'relative inline-flex h-9 max-w-full shrink-0 items-center rounded-control border border-transparent text-label-sm whitespace-nowrap motion-state pointer-coarse:h-11',
         active
           ? 'bg-accent-soft text-accent not-data-disabled:hover:bg-accent-soft-hover not-data-disabled:hover:text-accent-hover'
           : 'bg-surface-raised text-text shadow-soft-2 not-data-disabled:hover:bg-surface-hover',
@@ -116,8 +116,8 @@ export function FilterChip({
         disabled={disabled}
         data-chip-body=""
         className={cn(
-          'flex h-full min-w-0 cursor-pointer items-center rounded-full ps-[11px] outline-none disabled:cursor-default',
-          removable ? 'pe-0' : 'pe-[13px]',
+          'flex h-full min-w-0 cursor-pointer items-center rounded-control ps-[calc(--spacing(3)-1px)] outline-none disabled:cursor-default',
+          removable ? 'pe-0' : 'pe-[calc(--spacing(3)+1px)]',
           // The chip around it draws the focus ring, forced colours too.
           'forced-colors:focus-visible:outline-none',
         )}
@@ -156,7 +156,7 @@ export function FilterChip({
             onRemove?.();
           }}
           className={cn(
-            'relative me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full outline-hidden motion-fade touch-target disabled:cursor-default',
+            'relative me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control outline-hidden motion-fade touch-target disabled:cursor-default',
             'hover:not-disabled:bg-accent-soft-pressed focus-visible:shadow-focus-accent',
             'data-ending-style:absolute data-ending-style:end-0.5',
           )}
