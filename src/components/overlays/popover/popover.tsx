@@ -6,6 +6,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
+import { usePositionMethod } from '../position-method';
 import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
 import type { OverlayPlacement } from '../types';
 import { createFade } from './popover-fade';
@@ -102,7 +103,7 @@ export function PopoverContent({
   ...props
 }: PopoverContentProps) {
   const sheet = useSheetOnPhones(sheetOnPhones);
-  const aboveKeyboard = useKeyboardInset(sheet);
+  const { positionMethod, positionerRef } = usePositionMethod(useKeyboardInset(sheet));
   // The side the panel holds on to once its content has changed.
   const [held, setHeld] = useState<OverlayPlacement>();
   const [asked, setAsked] = useState(placement);
@@ -120,12 +121,13 @@ export function PopoverContent({
     <BasePopover.Portal container={container}>
       {sheet ? <BasePopover.Backdrop className={sheetBackdrop} /> : null}
       <BasePopover.Positioner
-        ref={aboveKeyboard}
+        ref={positionerRef}
         // Its trigger scrolled out of sight: what is left of it stays out of the way.
         className={cn(
           'z-modal motion-popover-move data-anchor-hidden:pointer-events-none',
           sheet && 'sheet-positioner',
         )}
+        positionMethod={positionMethod}
         side={held ?? placement}
         anchor={anchor}
         align={align}

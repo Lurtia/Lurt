@@ -27,6 +27,7 @@ import { Leading } from '../../forms/select/leading';
 import { OptionRows } from '../../forms/select/option-rows';
 import { toSections, type Section, type SelectOption } from '../../forms/select/options';
 import { useListHeight } from '../command-palette/use-list-height';
+import { usePositionMethod } from '../position-method';
 import { RowDetail } from '../row-detail';
 import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
 import type { OverlayPlacement } from '../types';
@@ -519,6 +520,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
     },
     [aboveKeyboard],
   );
+  const { positionMethod, positionerRef } = usePositionMethod(setPositioner);
   const highlighted = useRef<string | undefined>(undefined);
   // Once its content changes, an open popup stays on its side.
   const [held, setHeld] = useState<OverlayPlacement>();
@@ -638,7 +640,8 @@ export function Picker<Multiple extends boolean | undefined = false>({
       <BasePopover.Portal container={container}>
         {sheet ? <BasePopover.Backdrop className={sheetBackdrop} /> : null}
         <BasePopover.Positioner
-          ref={setPositioner}
+          ref={positionerRef}
+          positionMethod={positionMethod}
           // Its trigger scrolled out of sight: what is left of it stays out of the way.
           className={cn(
             'z-modal data-anchor-hidden:pointer-events-none',
