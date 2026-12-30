@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -24,7 +25,7 @@ import { uploadedFile } from '../editor/markdown-syntax';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
-import type { EditorCommand, EditorMention, EditorUpload } from '../editor/types';
+import type { EditorActions, EditorCommand, EditorMention, EditorUpload } from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { AutoHeight } from '../field/auto-height';
@@ -32,6 +33,9 @@ import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel } from '../field/field-styles';
 import { editorExtensions } from './extensions';
 import { LinkPopover } from './link-popover';
+
+/** What the editor can be told to do from outside, through `actionsRef`. */
+export type RichTextEditorActions = EditorActions;
 
 /**
  * Besides these, takes every prop of a `<div>`, and they go on the outermost
@@ -77,6 +81,8 @@ export interface RichTextEditorProps
    * the menu off, and `/` is then plain text. `insert` is read as Markdown.
    */
   commands?: readonly EditorCommand[] | false;
+  /** To act on the editor from outside, such as with an attach button of your own. */
+  actionsRef?: Ref<RichTextEditorActions>;
   /**
    * Sends a file. With it files can be picked, pasted and dropped; without it
    * the editor takes none.
@@ -176,6 +182,7 @@ export function RichTextEditor({
   filterMentions = true,
   mentionsLoading = false,
   commands: commandsProp = noCommands,
+  actionsRef,
   onUpload,
   accept,
   onUploadingChange,
@@ -247,7 +254,10 @@ export function RichTextEditor({
       handleDrop: (view, event) => {
         if (!event.dataTransfer?.types.includes('Files')) return false;
         const found = view.posAtCoords({ left: event.clientX, top: event.clientY });
-        if (found) editor?.commands.setTextSelection(found.pos);
+        if (found) {
+          editor?.commands.setTextSelection(found.pos);
+          setVisited(true);
+        }
         return true;
       },
       handleDOMEvents: {
@@ -317,11 +327,27 @@ export function RichTextEditor({
     accept,
     onUploadingChange,
     onUploaded: (result, file) => {
-      if (editor) insertFile(editor, uploadedFile(result, file), editor.isFocused);
+      if (!editor) return;
+      // Nobody has been in the text: its start is no place anybody chose.
+      if (!visited) editor.commands.setTextSelection(editor.state.doc.content.size);
+      insertFile(editor, uploadedFile(result, file), editor.isFocused);
     },
   });
   const picker = useRef<HTMLInputElement>(null);
+  const { add: addFiles } = uploads;
   const takesFiles = Boolean(onUpload) && editable;
+  useImperativeHandle(
+    actionsRef,
+    () => ({
+      openFilePicker: () => {
+        if (takesFiles) picker.current?.click();
+      },
+      addFiles: (files) => {
+        if (takesFiles) addFiles(Array.from(files));
+      },
+    }),
+    [takesFiles, addFiles],
+  );
 
   const format = (kind: BlockFormat) => {
     if (!editor) return;
@@ -739,7 +765,7 @@ export function RichTextEditor({
               const files = Array.from(event.currentTarget.files ?? []);
               // The same file can be chosen again.
               event.currentTarget.value = '';
-              editor?.commands.focus();
+              editor?.commands.focus(visited ? null : 'end');
               uploads.add(files);
             }}
           />

@@ -5,7 +5,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { expectStoriesAccessible } from '../../../test/a11y';
 import type { EditorUpload } from '../editor/types';
-import { RichTextEditor, type RichTextEditorProps } from './rich-text-editor';
+import {
+  RichTextEditor,
+  type RichTextEditorActions,
+  type RichTextEditorProps,
+} from './rich-text-editor';
 import * as stories from './rich-text-editor.stories';
 
 // jsdom lays nothing out, and ProseMirror asks where the caret is to scroll to it.
@@ -128,6 +132,42 @@ describe('RichTextEditor', () => {
     await user.upload(input, new File(['x'], 'b.pdf', { type: 'application/pdf' }));
     await waitFor(() => expect(submitted()).toContain('[b.pdf](https://f.dev/b.pdf)'));
     expect(submitted().indexOf('a.png')).toBeLessThan(submitted().indexOf('b.pdf'));
+  });
+
+  it('opens the picker and takes files from outside through actionsRef', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async (file) => ({ url: `https://f.dev/${file.name}` }));
+    const { submitted, container } = await draw({ actionsRef: actions, onUpload });
+    const click = vi.spyOn(container.querySelector<HTMLInputElement>('input[type=file]')!, 'click');
+    actions.current!.openFilePicker();
+    expect(click).toHaveBeenCalledOnce();
+    act(() => actions.current!.addFiles([new File(['x'], 'a.png', { type: 'image/png' })]));
+    await waitFor(() => expect(submitted()).toContain('![a.png](https://f.dev/a.png)'));
+  });
+
+  it('puts a file after the text of an editor nobody has been in', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload: EditorUpload = async (file) => ({ url: `https://f.dev/${file.name}` });
+    const { submitted } = await draw({ actionsRef: actions, onUpload, defaultValue: 'Hi' });
+    act(() =>
+      actions.current!.addFiles([
+        new File(['x'], 'a.pdf', { type: 'application/pdf' }),
+        new File(['x'], 'b.pdf', { type: 'application/pdf' }),
+      ]),
+    );
+    await waitFor(() =>
+      expect(submitted()).toBe(
+        'Hi\n\n[a.pdf](https://f.dev/a.pdf)\n\n[b.pdf](https://f.dev/b.pdf)',
+      ),
+    );
+  });
+
+  it('takes no files through actionsRef while read only', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async () => null);
+    await draw({ actionsRef: actions, onUpload, readOnly: true });
+    act(() => actions.current!.addFiles([new File(['x'], 'a.txt')]));
+    expect(onUpload).not.toHaveBeenCalled();
   });
 
   it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
