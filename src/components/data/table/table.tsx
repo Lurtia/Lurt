@@ -165,8 +165,10 @@ export function Table({
       >
         {children}
       </div>
-      {/* Outside the table, and there before it has anything to say. */}
-      <span role="status" className="sr-only">
+      {/* Outside the table, and there before it has anything to say. At the top
+          of its containing block: where it stands in the flow, after a long
+          table, it would stretch the page past a box the caller scrolls. */}
+      <span role="status" className="sr-only top-0">
         {message}
       </span>
     </TableContext.Provider>

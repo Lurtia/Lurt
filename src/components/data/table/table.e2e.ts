@@ -241,6 +241,26 @@ test.describe('motion', () => {
   });
 });
 
+// A box the caller scrolls, with no `position` of its own: the status region
+// after the table, out of sight, must not stick out of it and stretch the page.
+test('does not stretch the page from a box that scrolls', async ({ page }) => {
+  await members(page);
+  await table(page).waitFor();
+  const heights = await page.evaluate(() => {
+    const own = document.querySelector('[role=table]')!;
+    const scroller = document.createElement('div');
+    scroller.style.cssText = 'height: 120px; overflow: auto';
+    const filler = document.createElement('div');
+    filler.style.height = '5000px';
+    own.before(scroller);
+    // The table and the status region that follows it.
+    scroller.append(filler, own, own.nextElementSibling!);
+    const root = document.documentElement;
+    return { page: root.scrollHeight, view: root.clientHeight };
+  });
+  expect(heights.page).toBeLessThanOrEqual(heights.view);
+});
+
 test.describe('rows removed from a popup', () => {
   test.beforeEach(({ page }) => openStory(page, 'data-table--row-actions'));
 
