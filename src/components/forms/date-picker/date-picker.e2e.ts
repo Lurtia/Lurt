@@ -527,6 +527,56 @@ test.describe('in a container', () => {
   }
 });
 
+test.describe('as a sheet on a phone', () => {
+  test.use(emulate.touch);
+  test.skip(({ browserName }) => browserName === 'firefox', 'no touch emulation');
+
+  /** Flush with the bottom edge and as wide as the screen. */
+  async function expectSheet(page: Page) {
+    await settle(page);
+    const box = await boxOf(popup(page));
+    const screen = page.viewportSize()!;
+    expect(Math.round(box.x)).toBe(0);
+    expect(Math.round(box.width)).toBe(screen.width);
+    expect(Math.round(box.y + box.height)).toBe(screen.height);
+  }
+
+  for (const name of ['Departure', 'Stay']) {
+    test(`${name} slides up and down, and fits`, async ({ page }) => {
+      await openStory(page, 'forms-datepicker--sheet');
+      const input = page.getByRole('combobox', { name });
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await input.tap();
+            await popup(page).waitFor();
+          },
+        }),
+      );
+      await expectSheet(page);
+      await expectNoHorizontalScroll(page);
+      await expectNoAxeViolations(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await page.keyboard.press('Escape');
+            await popup(page).waitFor({ state: 'hidden' });
+          },
+        }),
+      );
+    });
+  }
+
+  test('a picker that says no stays by its field, under a provider too', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--sheet');
+    await page.getByRole('combobox', { name: 'Return' }).tap();
+    await settle(page);
+    expect((await boxOf(popup(page))).width).toBeLessThan(page.viewportSize()!.width);
+  });
+});
+
 test.describe('in a dialog', () => {
   test('closes the calendar alone on Escape, and picks a date in it', async ({ page }) => {
     await openStory(page, 'forms-datepicker--in-modal');

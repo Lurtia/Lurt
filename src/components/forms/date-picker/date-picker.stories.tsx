@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../button';
 import { Field } from '../field';
 import { Modal, ModalContent, ModalTrigger } from '../../overlays/modal';
+import { SheetOnPhonesProvider } from '../../overlays/sheet';
 import { Calendar } from './calendar';
 import { DatePicker } from './date-picker';
 import { DatePresets } from './date-presets';
@@ -469,6 +470,20 @@ export const InContainer: Story = {
       </div>
     );
   },
+};
+
+/** On a phone the calendar comes up as a sheet from the bottom edge. */
+export const Sheet: Story = {
+  render: () => (
+    <div className="flex w-78 max-w-full flex-col gap-4">
+      <DatePicker label="Departure" today={today} sheetOnPhones />
+      <DateRangePicker label="Stay" today={today} presets={datePresets} sheetOnPhones />
+      {/* Its own word goes before the provider's. */}
+      <SheetOnPhonesProvider>
+        <DatePicker label="Return" today={today} sheetOnPhones={false} />
+      </SheetOnPhonesProvider>
+    </div>
+  ),
 };
 
 export const LongContent: Story = {

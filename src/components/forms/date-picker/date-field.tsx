@@ -45,7 +45,7 @@ export type DateFieldTextProps = Omit<
 >;
 
 export interface DateFieldProps
-  extends DateFieldTextProps, Pick<DatePickerOptions, 'container'> {
+  extends DateFieldTextProps, Pick<DatePickerOptions, 'container' | 'sheetOnPhones'> {
   inputRef: Ref<HTMLInputElement>;
   text: string;
   onType: (text: string) => void;
@@ -90,6 +90,7 @@ export function DateField({
   popupClassName,
   popup,
   container,
+  sheetOnPhones,
   disabled: disabledProp = false,
   readOnly = false,
   error,
@@ -98,7 +99,7 @@ export function DateField({
   onKeyDown,
   ...props
 }: DateFieldProps) {
-  const sheet = useSheetOnPhones(undefined);
+  const sheet = useSheetOnPhones(sheetOnPhones);
   const field = useContext(InField);
   const input = useRef<HTMLInputElement | null>(null);
   // The browser turns only the input off: a press beside it would still open.
@@ -315,6 +316,7 @@ export function DateField({
         arrow={false}
         anchor={control}
         container={container}
+        sheetOnPhones={sheet}
         // A calendar is narrower than the sheet a phone may show it in.
         className={cn(popupClassName, sheet && 'max-sm:items-center')}
         initialFocus={() => (entered ? (dayInFocus() ?? true) : false)}

@@ -19,4 +19,10 @@ export interface DatePickerOptions extends CalendarOptions, DateFieldTextProps {
   popupClassName?: string;
   /** Where the popup with the calendar is portalled to. @default document.body */
   container?: PopoverContentProps['container'];
+  /**
+   * On a screen narrower than 40rem, the calendar comes up as a sheet from the
+   * bottom edge over a dimmed page.
+   * @default false, or what a `SheetOnPhonesProvider` around it says
+   */
+  sheetOnPhones?: boolean;
 }
