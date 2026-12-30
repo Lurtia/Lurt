@@ -12,6 +12,30 @@ import { mentionMarkdown } from '../editor/markdown-syntax';
 
 const mentionPattern = /^\[@((?:\\.|[^\\\]\n])*)\]\(mention:([^\s()]+)\)/;
 
+/**
+ * A quote holds a line at least. Tiptap reads a lone `>`, which an empty quote
+ * is written as, into a quote that nothing can be typed in.
+ */
+const Starter = StarterKit.extend({
+  addExtensions() {
+    return (this.parent?.() ?? []).map((extension) =>
+      extension.name !== 'blockquote'
+        ? extension
+        : (extension as Node).extend({
+            parseMarkdown: (token, helpers) => {
+              const parse = helpers.parseBlockChildren ?? helpers.parseChildren;
+              const content = parse(token.tokens ?? []);
+              return helpers.createNode(
+                'blockquote',
+                undefined,
+                content.length > 0 ? content : [helpers.createNode('paragraph')],
+              );
+            },
+          }),
+    );
+  },
+});
+
 /** A mention is one thing: it is deleted whole, and its name cannot be edited. */
 const Mention = Node.create({
   name: 'mention',
@@ -60,7 +84,7 @@ const Mention = Node.create({
 
 export function editorExtensions(): Extensions {
   return [
-    StarterKit.configure({
+    Starter.configure({
       // Markdown has no underline.
       underline: false,
       link: { openOnClick: false, defaultProtocol: 'https' },

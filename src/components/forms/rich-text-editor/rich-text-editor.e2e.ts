@@ -93,6 +93,21 @@ test('the text grows line by line, and what is below follows', async ({ page }) 
   await expectSmooth(shrinking, { properties: ['y', 'height'] });
 });
 
+test('the placeholder gives way to an empty list, table or code block', async ({ page }) => {
+  await open(page);
+  const placeholder = page.locator('[data-placeholder]');
+  for (const name of ['Bulleted list', 'Task list', 'Code block']) {
+    await expect(placeholder).toBeVisible();
+    await tool(page, name).click();
+    await expect(placeholder).toHaveCount(0);
+    await tool(page, name).click();
+  }
+  await page.keyboard.type('/table');
+  await page.keyboard.press('Enter');
+  await expect(text(page).getByRole('table')).toBeVisible();
+  await expect(placeholder).toHaveCount(0);
+});
+
 test('long text scrolls inside the editor, down to the caret', async ({ page }) => {
   await openStory(page, 'forms-richtexteditor--long-text');
   const field = page.getByRole('textbox', { name: 'Description' });

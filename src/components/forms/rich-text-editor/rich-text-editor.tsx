@@ -145,9 +145,27 @@ function findTrigger(
   return found && { ...found, start: $from.start() + found.start };
 }
 
+/**
+ * Nothing but empty lines. A list, a table or a code block with nothing typed in
+ * it is something, which `editor.isEmpty` does not count.
+ */
+function blank({ state: { doc } }: Editor) {
+  for (let index = 0; index < doc.childCount; index++) {
+    const node = doc.child(index);
+    if (node.type.name !== 'paragraph' || node.childCount > 0) return false;
+  }
+  return true;
+}
+
 /** The document as Markdown, without the empty lines Tiptap keeps at its end. */
 const read = (editor: Editor) =>
-  editor.isEmpty ? '' : editor.getMarkdown().replace(/(?:\s|&nbsp;)+$/, '');
+  blank(editor)
+    ? ''
+    : editor
+        .getMarkdown()
+        .replace(/(?:\s|&nbsp;)+$/, '')
+        // The space after an empty task is what makes it one.
+        .replace(/([-+*] \[[ xX]\])$/, '$1 ');
 
 /** Puts a finished upload in a paragraph, with an empty one after it to type on. */
 function insertFile(editor: Editor, file: ReturnType<typeof uploadedFile>, focused: boolean) {
@@ -333,7 +351,7 @@ export function RichTextEditor({
     editor,
     selector: ({ editor }) =>
       editor && {
-        empty: editor.isEmpty,
+        empty: blank(editor),
         from: editor.state.selection.from,
         // A picture or a divider picked whole has no text to format.
         to: 'node' in editor.state.selection

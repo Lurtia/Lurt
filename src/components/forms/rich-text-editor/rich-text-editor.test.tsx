@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/core';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
@@ -200,6 +201,55 @@ describe('RichTextEditor', () => {
     act(() => text().focus());
     expect(onValueChange).not.toHaveBeenCalled();
     expect(submitted()).toBe('* [ ] Ship it');
+  });
+
+  describe('a document with a block and nothing typed in it', () => {
+    const blocks = [
+      ['Bulleted list', '-'],
+      ['Numbered list', '1.'],
+      ['Task list', '- [ ] '],
+      ['Quote', '>'],
+      ['Code block', '```\n\n```'],
+    ] as const;
+
+    it.each(blocks)('is not empty: %s', async (name, markdown) => {
+      const onValueChange = vi.fn();
+      const { user, submitted, container } = await draw({ placeholder: 'Say', onValueChange });
+      expect(container.querySelector('[data-placeholder]')).not.toBeNull();
+      await user.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(submitted()).toBe(markdown));
+      expect(onValueChange).toHaveBeenLastCalledWith(markdown);
+      expect(container.querySelector('[data-placeholder]')).toBeNull();
+      // Taken off again, the text is empty.
+      await user.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(submitted()).toBe(''));
+      expect(container.querySelector('[data-placeholder]')).not.toBeNull();
+    });
+
+    it.each([
+      ...blocks.map(([, markdown]) => markdown),
+      '|     |     |\n| --- | --- |\n|     |     |',
+      '- [ ] a\n- [ ] ',
+    ])('is read back as it was written: %j', async (markdown) => {
+      const onValueChange = vi.fn();
+      const { submitted, container } = await draw({
+        defaultValue: markdown,
+        placeholder: 'Say',
+        onValueChange,
+      });
+      expect(container.querySelector('[data-placeholder]')).toBeNull();
+      const { editor } = text() as unknown as { editor: Editor };
+      expect(() => editor.state.doc.check()).not.toThrow();
+      // An edit and its undoing write the document anew.
+      act(() => {
+        editor.commands.insertContentAt(editor.state.doc.content.size, 'x');
+      });
+      await waitFor(() => expect(submitted()).not.toBe(markdown));
+      act(() => {
+        editor.commands.undo();
+      });
+      await waitFor(() => expect(submitted()).toBe(markdown));
+    });
   });
 
   it('holds the buttons of the app inside the field', async () => {
