@@ -23,7 +23,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
-import { Avatar } from '../../data/avatar/avatar';
+import { Avatar, type AvatarColor } from '../../data/avatar/avatar';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button } from '../button/button';
 import { AutoHeight } from '../field/auto-height';
@@ -45,7 +45,7 @@ import { usePreview } from './use-preview';
 /** Besides these, takes every prop of a `<div>`, which is the drop target. */
 export interface PictureFieldProps
   extends
-    Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'>,
+    Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children' | 'color'>,
     Pick<FieldProps, 'label' | 'helper' | 'error'> {
   /**
    * The picture: the address of a saved one, the file that was picked, or `null`
@@ -65,6 +65,11 @@ export interface PictureFieldProps
   size?: 'md' | 'lg';
   /** Shown while there is no picture, in place of the icon. */
   initials?: string;
+  /**
+   * The colour of the initials or the icon shown while there is no picture, one
+   * of those of an `Avatar`. Grey without it.
+   */
+  color?: AvatarColor;
   /** Names the picture. Leave it out where the label says enough. */
   alt?: string;
   /** As on a file input. Dropped and pasted files are held to it too. @default 'image/*' */
@@ -105,6 +110,14 @@ export interface PictureFieldProps
   /** @default false */
   disabled?: boolean;
   /**
+   * Why the picture cannot be changed now, such as `Needs a connection`. The
+   * buttons then look disabled and do nothing, and no drop or paste is taken,
+   * but they stay in the Tab order, as with `unavailable` on a `Button`: the
+   * reason is their description, and shows under hover, keyboard focus or a
+   * press. The picture the field has is still submitted.
+   */
+  unavailable?: string;
+  /**
    * Stops the browser from opening a file dropped anywhere else on the page
    * while the field is there.
    * @default true
@@ -142,6 +155,7 @@ export function PictureField({
   shape = 'circle',
   size = 'lg',
   initials,
+  color,
   alt,
   accept = 'image/*',
   maxSize,
@@ -158,6 +172,7 @@ export function PictureField({
   required = false,
   requiredMessage,
   disabled: disabledProp = false,
+  unavailable,
   preventPageDrop = true,
   inputRef,
   buttonRef,
@@ -208,6 +223,8 @@ export function PictureField({
 
   const attributes = useInputAttributes(input);
   const disabled = disabledProp || attributes.disabled || Boolean(inField?.disabled);
+  // Nothing changes the picture now, for one reason or the other.
+  const locked = disabled || Boolean(unavailable);
   const native = useFileInput(input, files);
   // A Lurt Form does not fire `invalid`: it shows the input's own message.
   const unmet = required && value === null;
@@ -264,7 +281,7 @@ export function PictureField({
   }, [attempt, say]);
 
   const take = (incoming: File[]) => {
-    if (disabled || !incoming.length) return;
+    if (locked || !incoming.length) return;
     const result = sortFiles(incoming, files.length, limits);
     setRejected(result.rejected);
     setMissing(null);
@@ -288,11 +305,11 @@ export function PictureField({
     say(() => removedMessage);
   };
 
-  const drag = useFileDrag(root, { disabled, onDrop: take });
+  const drag = useFileDrag(root, { disabled: locked, onDrop: take });
   usePageDropGuard(root, preventPageDrop);
 
   const open = () => {
-    if (!disabled) input.current?.click();
+    if (!locked) input.current?.click();
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -320,7 +337,7 @@ export function PictureField({
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
     onPaste?.(event);
-    if (event.defaultPrevented || disabled) return;
+    if (event.defaultPrevented || locked) return;
     const pasted = Array.from(event.clipboardData.files);
     if (!pasted.length) return;
     event.preventDefault();
@@ -361,6 +378,7 @@ export function PictureField({
         data-dragging={drag.over ? '' : undefined}
         data-invalid={invalid ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
+        data-unavailable={unavailable ? '' : undefined}
         className="group/picture relative flex w-full flex-col"
         onPaste={handlePaste}
         onDragEnter={compose(onDragEnter, drag.handlers.onDragEnter)}
@@ -384,6 +402,8 @@ export function PictureField({
           {/* A press opens the dialog too; the button beside it is the control. */}
           <span
             data-picture=""
+            // Faded initials may be so only if they say that they are disabled.
+            aria-disabled={locked || undefined}
             onClick={(event: MouseEvent) => {
               event.preventDefault();
               open();
@@ -393,11 +413,12 @@ export function PictureField({
               'group-data-dragging/picture:outline-accent',
               'forced-colors:outline-[Canvas] forced-colors:group-data-dragging/picture:outline-[Highlight]',
               shape === 'circle' ? 'rounded-full' : look.radius,
-              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+              locked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
             )}
           >
             <Avatar
               size={look.avatar}
+              color={color}
               src={source}
               alt={alt ?? ''}
               initials={initials}
@@ -410,7 +431,7 @@ export function PictureField({
               }
               className={cn(
                 look.box,
-                !initials && 'bg-row',
+                !initials && !color && 'bg-row',
                 shape === 'square' && [look.radius, '**:rounded-[inherit] after:rounded-[inherit]'],
               )}
             />
@@ -425,6 +446,7 @@ export function PictureField({
                     variant={value === null ? 'primary' : 'secondary'}
                     leftIcon={value === null ? <Upload /> : undefined}
                     disabled={disabled}
+                    {...(unavailable && { unavailable })}
                     onClick={open}
                     aria-describedby={
                       cn(present(noteShown) && noteId, attributes.describedBy, describedBy) ||
@@ -437,7 +459,12 @@ export function PictureField({
                   </Button>
                   <Presence present={value !== null}>
                     <span className="flex motion-fade">
-                      <Button variant="ghost" disabled={disabled} onClick={remove}>
+                      <Button
+                        variant="ghost"
+                        disabled={disabled}
+                        {...(unavailable && { unavailable })}
+                        onClick={remove}
+                      >
                         {removeLabel}
                       </Button>
                     </span>
@@ -478,8 +505,12 @@ export function PictureField({
           // Reached only by a Form that focuses its first invalid control.
           onFocus={() => button.current?.focus()}
           onChange={handleChange}
-          // The click that opens the dialog is not one on the field.
-          onClick={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            // The click that opens the dialog is not one on the field.
+            event.stopPropagation();
+            // A <label> of the field reaches the input past the buttons.
+            if (unavailable) event.preventDefault();
+          }}
           onInvalid={handleInvalid}
           className="pointer-events-none absolute bottom-0 left-1/2 size-px opacity-0"
         />

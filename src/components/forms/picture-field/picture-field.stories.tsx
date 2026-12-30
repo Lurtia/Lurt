@@ -24,6 +24,12 @@ const meta = {
     error: { control: 'text' },
     shape: { control: 'inline-radio', options: ['circle', 'square'] },
     size: { control: 'inline-radio', options: ['md', 'lg'] },
+    initials: { control: 'text' },
+    color: {
+      control: 'select',
+      options: [undefined, 'blue', 'violet', 'pink', 'green', 'amber', 'cyan'],
+    },
+    unavailable: { control: 'text' },
     disabled: { control: 'boolean' },
     maxSize: { control: 'number' },
     value: { control: false },
@@ -58,9 +64,11 @@ const cells: [string, PictureFieldProps][] = [
   ['empty', { helper: 'Square, at least 256 px' }],
   ['picture', { defaultValue: saved }],
   ['initials', { initials: 'AK', size: 'md' }],
+  ['coloured', { initials: 'JS', color: 'violet' }],
   ['square', { shape: 'square', size: 'lg', helper: 'Your logo' }],
   ['error', { error: 'A photo is needed for your badge.' }],
   ['disabled', { disabled: true, defaultValue: saved, helper: 'Set by your admin.' }],
+  ['unavailable', { unavailable: 'Needs a connection', defaultValue: saved }],
 ];
 
 export const AllStates: Story = {
@@ -103,6 +111,26 @@ function Controlled() {
 }
 
 export const Motion: Story = { render: () => <Controlled /> };
+
+/** A connection that comes and goes: the field says why it waits. */
+function Connection() {
+  const [online, setOnline] = useState(false);
+  return (
+    <div className="flex w-80 max-w-full flex-col items-start gap-4 pt-10">
+      <PictureField
+        label="Profile photo"
+        initials="AK"
+        color="blue"
+        {...(!online && { unavailable: 'Needs a connection' })}
+      />
+      <Button variant="secondary" onClick={() => setOnline((now) => !now)}>
+        {online ? 'Go offline' : 'Go online'}
+      </Button>
+    </div>
+  );
+}
+
+export const Unavailable: Story = { render: () => <Connection /> };
 
 function FormDemo() {
   const [sent, setSent] = useState('');

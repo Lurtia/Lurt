@@ -192,6 +192,96 @@ describe('PictureField', () => {
     });
   });
 
+  describe('initials', () => {
+    const avatar = () => document.querySelector<HTMLElement>('[data-picture] > span')!;
+
+    it('stands in with initials in one of the avatar colours', () => {
+      render(<Photo initials="AL" color="violet" />);
+      expect(avatar()).toHaveTextContent('AL');
+      expect(avatar()).toHaveClass('bg-avatar-violet-bg', 'text-avatar-violet-fg');
+    });
+
+    it('colours the icon too, and is grey without a colour', () => {
+      const { rerender } = render(<Photo color="green" />);
+      expect(avatar()).toHaveClass('bg-avatar-green-bg');
+      expect(avatar()).not.toHaveClass('bg-row');
+      rerender(<Photo />);
+      expect(avatar()).toHaveClass('bg-row');
+    });
+  });
+
+  describe('unavailable', () => {
+    const reason = 'Needs a connection';
+
+    it('keeps its buttons in the Tab order, saying why', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<Photo unavailable={reason} defaultValue="/me.png" />);
+      for (const button of [pick(), remove()!]) {
+        await user.tab();
+        expect(button).toHaveFocus();
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(button).not.toBeDisabled();
+        expect(button).toHaveAccessibleDescription(reason);
+      }
+      expect(zone()).toHaveAttribute('data-unavailable');
+      await expectNoA11yViolations(container);
+    });
+
+    it('adds the reason to the description of the helper', () => {
+      render(<Photo unavailable={reason} helper="Square" />);
+      expect(pick()).toHaveAccessibleDescription(`Square ${reason}`);
+    });
+
+    it('takes and removes nothing, by any way in', async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      render(<Photo unavailable={reason} defaultValue="/me.png" onValueChange={onValueChange} />);
+      const open = vi.spyOn(input(), 'click');
+      await user.click(pick());
+      await user.click(remove()!);
+      await user.click(document.querySelector('[data-picture]')!);
+      expect(open).not.toHaveBeenCalled();
+      // A label of the field clicks the input itself.
+      expect(fireEvent.click(input())).toBe(false);
+      fireEvent.drop(zone(), { dataTransfer: carrying([photo()]) });
+      fireEvent.paste(zone(), { clipboardData: { files: [photo()] } });
+      await user.upload(input(), photo());
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(pick()).toHaveAccessibleName('Change photo');
+    });
+
+    it('does not mark itself under a dragged file', () => {
+      render(<Photo unavailable={reason} />);
+      fireEvent.dragEnter(zone(), { dataTransfer: carrying([photo()]) });
+      expect(zone()).not.toHaveAttribute('data-dragging');
+    });
+
+    it('works again once it is available, on the same button', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(<Photo unavailable={reason} />);
+      const button = pick();
+      rerender(<Photo />);
+      expect(pick()).toBe(button);
+      expect(button).not.toHaveAttribute('aria-disabled');
+      const open = vi.spyOn(input(), 'click');
+      await user.click(button);
+      expect(open).toHaveBeenCalledOnce();
+    });
+
+    it('still hands a Form the picture it has', async () => {
+      const user = userEvent.setup();
+      const onFormSubmit = vi.fn();
+      render(
+        <Form onFormSubmit={onFormSubmit}>
+          <Photo name="photo" defaultValue="/me.png" unavailable={reason} />
+          <button type="submit">Save</button>
+        </Form>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+      expect(onFormSubmit).toHaveBeenLastCalledWith({ photo: '/me.png' }, expect.anything());
+    });
+  });
+
   describe('the value', () => {
     it('follows a controlled one', async () => {
       const user = userEvent.setup();
