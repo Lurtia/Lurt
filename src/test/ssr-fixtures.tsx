@@ -193,7 +193,7 @@ const tooltip = () => (
 const drawer = () => (
   <Drawer defaultOpen>
     <DrawerTrigger>Open</DrawerTrigger>
-    <DrawerContent title="Filters" footer={<DrawerClose>Done</DrawerClose>}>
+    <DrawerContent title="Filters" actions={<DrawerClose>Done</DrawerClose>}>
       Body
     </DrawerContent>
   </Drawer>

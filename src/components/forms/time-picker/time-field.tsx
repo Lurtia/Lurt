@@ -353,7 +353,7 @@ export function TimeField({
           container={container}
           // 8px from the edges of a phone, and no wider than one.
           className="-mb-1 w-[calc(100%+0.5rem)] max-w-105 gap-2 self-center p-4"
-          footer={
+          actions={
             <DrawerClose
               render={
                 <Button

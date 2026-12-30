@@ -130,12 +130,12 @@ export interface DrawerContentProps extends Omit<
   /** The text under the title, and the accessible description of the drawer. */
   description?: ReactNode;
   /** The buttons, aligned to the end. */
-  footer?: ReactNode;
+  actions?: ReactNode;
   /** Name of the close button in the corner. @default 'Close' */
   closeLabel?: string;
   /**
    * The close button in the corner. Without it, give the drawer another way out
-   * that a screen reader can reach, such as a button in the footer. @default true
+   * that a screen reader can reach, such as a button among the actions. @default true
    */
   closeButton?: boolean;
   /** The grip of a top or bottom sheet, which swipes either way. @default true */
@@ -144,13 +144,13 @@ export interface DrawerContentProps extends Omit<
   container?: BaseDrawer.Portal.Props['container'];
 }
 
-/** The panel, its backdrop included. What does not fit scrolls between title and footer. */
+/** The panel, its backdrop included. What does not fit scrolls between title and actions. */
 export function DrawerContent({
   className,
   style,
   title,
   description,
-  footer,
+  actions,
   closeLabel = 'Close',
   closeButton = true,
   handle: grip = true,
@@ -169,9 +169,9 @@ export function DrawerContent({
   const focusKeeper = useFocusKeeper();
   const closeRef = useRef<HTMLButtonElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const hasDescription = Boolean(description);
-  const hasFooter = Boolean(footer);
+  const hasActions = Boolean(actions);
   const hasChildren = Boolean(children);
   // True from a press made while the drawer is open until what it sets off has
   // happened: the button that submits a form may close the drawer first.
@@ -191,12 +191,12 @@ export function DrawerContent({
   useLayoutEffect(() => {
     const parts = [
       [hasDescription, descriptionRef],
-      [hasFooter, footerRef],
+      [hasActions, actionsRef],
     ] as const;
     for (const [present, part] of parts) {
       if (!present && part.current?.contains(document.activeElement)) closeRef.current?.focus();
     }
-  }, [hasDescription, hasFooter]);
+  }, [hasDescription, hasActions]);
   // On the header: it is always there, and the popup is its parent.
   const popupChild = useCallback(
     (node: HTMLDivElement | null) => {
@@ -318,9 +318,9 @@ export function DrawerContent({
           {/* As above, the popup's own gap is inside, so it comes and goes too. */}
           <div className="-mt-3 shrink-0">
             <Ease>
-              <Presence present={hasFooter}>
-                <div ref={footerRef} className="flex flex-wrap justify-end gap-2 pt-3 motion-fade">
-                  {footer}
+              <Presence present={hasActions}>
+                <div ref={actionsRef} className="flex flex-wrap justify-end gap-2 pt-3 motion-fade">
+                  {actions}
                 </div>
               </Presence>
             </Ease>
