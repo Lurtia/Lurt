@@ -30,6 +30,7 @@ import { DialogSurface } from '../modal/dialog-surface';
 import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import { RowDetail } from '../row-detail';
 import { HighlightedText } from './highlighted-text';
+import { keyShortcutsOf } from './key-shortcuts';
 import { matchRanges, type CommandPaletteMatch } from './match-ranges';
 import { useHotkey } from './use-hotkey';
 import { useListHeight } from './use-list-height';
@@ -53,6 +54,12 @@ export interface CommandPaletteCommand {
    * the keys yourself. The highlighted row shows `↵` in its place.
    */
   shortcut?: ReactNode;
+  /**
+   * The keys of `shortcut` for screen readers, as `aria-keyshortcuts` takes
+   * them, such as `Meta+N`.
+   * @default what `shortcut` says, when it is modifiers and one key: `⌘N`, `Ctrl+K`, `C`
+   */
+  keyShortcuts?: string;
   /** More words the search finds the command by. */
   keywords?: readonly string[];
   /** A second line under the label. The search does not look through it. */
@@ -291,6 +298,7 @@ function CommandContent({
   detailId?: string | undefined;
 }) {
   const { icon, identifier, shortcut, label, description, unavailable, step } = command;
+  const keys = keysOf(command);
   const marked = (text: string, ranges: readonly CommandPaletteMatch[] | undefined) => (
     <HighlightedText text={text} ranges={highlight ? (ranges ?? matchRanges(text, query)) : []} />
   );
@@ -339,6 +347,8 @@ function CommandContent({
           <span
             dir="auto"
             data-shortcut=""
+            // Said as the keys of the option instead, not as part of its name.
+            aria-hidden={keys ? true : undefined}
             className={cn(
               'col-start-1 row-start-1 motion-fade',
               'group-data-highlighted/command:not-group-data-disabled/command:opacity-0',
@@ -374,6 +384,12 @@ function CommandContent({
   );
 }
 
+/** What `aria-keyshortcuts` says for the shortcut a row shows. */
+function keysOf({ shortcut, keyShortcuts }: CommandPaletteCommand) {
+  if (!shortcut) return undefined;
+  return keyShortcuts ?? (typeof shortcut === 'string' ? keyShortcutsOf(shortcut) : undefined);
+}
+
 /** One command. Its own component, for the id of its second line. */
 function CommandRow({
   command,
@@ -396,6 +412,7 @@ function CommandRow({
       disabled={blocked ? false : disabled}
       {...(blocked && { 'aria-disabled': true, 'data-disabled': '', 'data-unavailable': '' })}
       aria-describedby={unavailable || description ? detailId : undefined}
+      aria-keyshortcuts={keysOf(command)}
       onClick={() => run(command)}
       className={row}
     >

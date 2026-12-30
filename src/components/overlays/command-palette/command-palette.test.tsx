@@ -87,8 +87,11 @@ describe('CommandPalette', () => {
         'Delete workspace↵',
         'Zürich café↵',
       ]);
-      // ↵ is a picture; the shortcut is part of the name.
-      expect(screen.getByRole('option', { name: /^New project ?⌘N$/ })).toBeInTheDocument();
+      // ↵ is a picture; the shortcut is said as the keys of the option.
+      expect(screen.getByRole('option', { name: 'New project' })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Meta+N',
+      );
       expect(screen.getByRole('option', { name: 'Delete workspace' })).toHaveAttribute(
         'aria-disabled',
         'true',
@@ -501,6 +504,13 @@ describe('CommandPalette', () => {
   });
 
   describe('rows', () => {
+    it('keeps icons out of what screen readers hear', async () => {
+      await open({
+        commands: [{ value: 'new', label: 'New', icon: <svg aria-label="a picture" /> }],
+      });
+      expect(screen.getByRole('option', { name: 'New' })).toBeInTheDocument();
+    });
+
     it('shows an identifier before the label, and finds the command by it', async () => {
       const { user } = await open({
         commands: [
@@ -513,6 +523,27 @@ describe('CommandPalette', () => {
       await user.type(input(), 'web-4');
       await waitFor(() => expect(options()).toEqual(['WEB-42 Fix the login↵']));
       expect(document.querySelector('[data-identifier] mark')).toHaveTextContent('WEB-4');
+    });
+
+    it('takes the keys of a hint it cannot read, and leaves the rest in the name', async () => {
+      await open({
+        commands: [
+          { value: 'a', label: 'Alpha', shortcut: <b>⌘A</b>, keyShortcuts: 'Meta+A' },
+          { value: 'b', label: 'Beta', shortcut: 'G B' },
+          { value: 'c', label: 'Gamma', keyShortcuts: 'Meta+G' },
+        ],
+      });
+      expect(screen.getByRole('option', { name: 'Alpha' })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Meta+A',
+      );
+      expect(screen.getByRole('option', { name: /^Beta ?G B$/ })).not.toHaveAttribute(
+        'aria-keyshortcuts',
+      );
+      // Nothing is shown, so nothing is promised.
+      expect(screen.getByRole('option', { name: 'Gamma' })).not.toHaveAttribute(
+        'aria-keyshortcuts',
+      );
     });
 
     it('closes with an X, named without the key, on a touch screen', async () => {
