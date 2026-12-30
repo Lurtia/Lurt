@@ -37,7 +37,12 @@ import {
   type SidebarBranchState,
 } from './sidebar-branch';
 import { unwrapFragments } from './unwrap-fragments';
-import { SidebarEntries, SidebarEntryContext, SidebarSection } from './sidebar-entries';
+import {
+  SidebarDividersContext,
+  SidebarEntries,
+  SidebarEntryContext,
+  SidebarSection,
+} from './sidebar-entries';
 import { useSidebarIndicator } from './use-sidebar-indicator';
 
 interface SidebarContextValue {
@@ -442,14 +447,27 @@ export function SidebarSearch({
 }
 
 /** Every prop of a `<nav>`. It is named "Main"; replace `aria-label` to translate it. */
-export type SidebarNavProps = ComponentProps<'nav'>;
+export interface SidebarNavProps extends ComponentProps<'nav'> {
+  /**
+   * Draws a line between the groups, in the middle of the space between them. A
+   * docked rail then marks a group with its `mark` alone.
+   * @default false
+   */
+  dividers?: boolean;
+}
 
 /**
  * Holds the groups, and the pill that slides to the active item. Groups added or
  * removed later animate in and out. In a sidebar with a set height that is too
  * short for them they scroll, and the header and account stay.
  */
-export function SidebarNav({ className, children, ref, ...props }: SidebarNavProps) {
+export function SidebarNav({
+  dividers = false,
+  className,
+  children,
+  ref,
+  ...props
+}: SidebarNavProps) {
   const { collapsed } = useSidebarContext();
   const { nav, pill } = useSidebarIndicator();
   const setRefs = useCallback<RefCallback<HTMLElement>>(
@@ -488,22 +506,37 @@ export function SidebarNav({ className, children, ref, ...props }: SidebarNavPro
         data-hidden=""
         className="motion-indicator rounded-control bg-accent forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
       />
-      <SidebarEntries>
-        {Children.map(children, (child) =>
-          isValidElement(child) ? <SidebarSection>{child}</SidebarSection> : child,
-        )}
-      </SidebarEntries>
+      <SidebarDividersContext value={dividers}>
+        <SidebarEntries>
+          {Children.map(children, (child) =>
+            isValidElement(child) ? <SidebarSection>{child}</SidebarSection> : child,
+          )}
+        </SidebarEntries>
+      </SidebarDividersContext>
     </nav>
   );
 }
 
+/**
+ * How the heading of a group looks: a small uppercase overline, as in the
+ * design, or a title in sentence case.
+ */
+export type SidebarGroupLabelVariant = 'overline' | 'title';
+
 /** Besides these, takes every prop of a `<div>`. */
 export interface SidebarGroupProps extends ComponentProps<'div'> {
   /**
-   * An overline above the items, which also names their list. In the rail it
-   * folds away, unless there is a `mark`; a docked sidebar draws a short line.
+   * A heading above the items, which also names their list. In the rail it folds
+   * away, unless there is a `mark`; a docked sidebar draws a short line.
    */
   label?: ReactNode;
+  /** The look of `label`. @default 'overline' */
+  labelVariant?: SidebarGroupLabelVariant;
+  /**
+   * Merged with the classes of the text of `label`, to restyle it; a conflicting
+   * class wins over the built-in one. The header is as tall as the text needs.
+   */
+  labelClassName?: string;
   /** A few letters or a small icon in place of `label` in the rail, such as `WEB`. */
   mark?: ReactNode;
   /**
@@ -522,6 +555,8 @@ export interface SidebarGroupProps extends ComponentProps<'div'> {
 /** A list of SidebarItems. Items added or removed later animate in and out. */
 export function SidebarGroup({
   label,
+  labelVariant = 'overline',
+  labelClassName,
   mark,
   action,
   actionVisibility = 'always',
@@ -530,12 +565,13 @@ export function SidebarGroup({
   ...props
 }: SidebarGroupProps) {
   const { collapsed, compact, docked } = useSidebarContext();
+  const dividers = useContext(SidebarDividersContext);
   const id = useId();
   // What the header shows in the rail, where its label has no room.
   const railMark =
     mark !== undefined && mark !== null && mark !== false ? (
       mark
-    ) : docked ? (
+    ) : docked && !dividers ? (
       <span className="h-0.5 w-5 rounded-full bg-neutral-soft forced-colors:bg-[CanvasText]" />
     ) : null;
   const hasAction = action !== undefined && action !== null && action !== false;
@@ -568,20 +604,24 @@ export function SidebarGroup({
             <div
               ref={header}
               className={cn(
-                'group/sidebar-row relative flex ps-4 motion-resize',
+                // As tall as the label needs, so that a restyled one fits.
+                'group/sidebar-row relative flex items-center ps-4 motion-resize',
                 compact && 'ps-2.5',
                 hasAction
-                  ? 'h-(--sidebar-row) items-center gap-2 pe-(--sidebar-inset) pb-0'
-                  : cn('h-[23px] pe-4 pb-2.5', compact && 'h-[19px] pe-2.5 pb-1.5'),
+                  ? 'min-h-(--sidebar-row) gap-2 pe-(--sidebar-inset) pb-0'
+                  : cn('min-h-[23px] pe-4 pb-2.5', compact && 'min-h-[19px] pe-2.5 pb-1.5'),
               )}
             >
               <div
                 id={id}
                 className={cn(
-                  'min-w-0 flex-1 overflow-hidden text-overline-sm leading-[13px] whitespace-nowrap uppercase motion-state',
-                  overline,
+                  'min-w-0 flex-1 overflow-hidden whitespace-nowrap motion-state',
+                  labelVariant === 'title'
+                    ? cn('text-body-sm-semibold text-text', compact && 'text-body-xs-semibold')
+                    : cn('text-overline-sm leading-[13px] uppercase', overline),
                   // One after the other: the two would read as one word.
                   collapsed ? 'opacity-0' : railMark && 'delay-(--lurt-duration-quick)',
+                  labelClassName,
                 )}
               >
                 {label}
@@ -595,20 +635,25 @@ export function SidebarGroup({
                     'pointer-events-none absolute start-0 top-0 flex w-11 items-center justify-center',
                     'text-overline-sm leading-[13px] whitespace-nowrap uppercase motion-state [&_svg]:size-3.5',
                     overline,
-                    hasAction ? 'h-full' : 'h-[13px]',
+                    // Level with the label, above the padding under it.
+                    hasAction ? 'bottom-0' : cn('bottom-2.5', compact && 'bottom-1.5'),
                     collapsed ? 'delay-(--lurt-duration-quick)' : 'opacity-0',
                   )}
                 >
                   {railMark}
                 </span>
               ) : null}
-              <SidebarActions
-                present={hasAction && !collapsed}
-                visibility={actionVisibility}
-                onLeavingWithFocus={focusFirst}
-              >
-                {action}
-              </SidebarActions>
+              {/* No height of its own: an action that is leaving would hold the
+                  header up until it is gone, and then let it drop. */}
+              <span className="flex h-0 shrink-0 items-center">
+                <SidebarActions
+                  present={hasAction && !collapsed}
+                  visibility={actionVisibility}
+                  onLeavingWithFocus={focusFirst}
+                >
+                  {action}
+                </SidebarActions>
+              </span>
             </div>
           </div>
         </div>

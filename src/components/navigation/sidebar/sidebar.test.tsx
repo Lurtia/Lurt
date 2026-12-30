@@ -994,3 +994,50 @@ describe('an item with no icon', () => {
     expect(screen.getByRole('button', { name: 'Drafts' })).toHaveTextContent(/^Drafts$/);
   });
 });
+
+describe('group headings and dividers', () => {
+  const Groups = ({ dividers, ...props }: SidebarProps & { dividers?: boolean }) => (
+    <Sidebar aria-label="Workspace" {...props}>
+      <SidebarNav dividers={dividers}>
+        <SidebarGroup label="Pinned">
+          <SidebarItem>Roadmap</SidebarItem>
+        </SidebarGroup>
+        <SidebarGroup label="Manage" labelVariant="title" labelClassName="text-accent">
+          <SidebarItem>Team</SidebarItem>
+        </SidebarGroup>
+      </SidebarNav>
+    </Sidebar>
+  );
+  const heading = (text: string) => screen.getByText(text);
+  const sections = () => document.querySelectorAll('[data-sidebar-section]');
+
+  it('is an overline by default, or a title, and takes classes of its own', () => {
+    render(<Groups />);
+    expect(heading('Pinned')).toHaveClass('text-overline-sm', 'uppercase', 'text-text-subtle');
+    expect(heading('Manage')).toHaveClass('text-body-sm-semibold', 'text-accent');
+    expect(heading('Manage')).not.toHaveClass('uppercase', 'text-text');
+    // Either way it names its list.
+    expect(screen.getByRole('list', { name: 'Manage' })).toBeInTheDocument();
+  });
+
+  it('draws lines only when asked', () => {
+    const { rerender } = render(<Groups />);
+    for (const section of sections()) expect(section).not.toHaveAttribute('data-divided');
+    rerender(<Groups dividers />);
+    expect(sections()).toHaveLength(2);
+    for (const section of sections()) expect(section).toHaveAttribute('data-divided');
+  });
+
+  it('leaves the short lines of a docked rail out beside dividers', () => {
+    const { rerender } = render(<Groups variant="docked" collapsed />);
+    const marks = () => document.querySelectorAll('[data-sidebar-group-mark]');
+    expect(marks()).toHaveLength(2);
+    rerender(<Groups variant="docked" collapsed dividers />);
+    expect(marks()).toHaveLength(0);
+  });
+
+  it('is accessible', async () => {
+    render(<Groups dividers />);
+    await expectNoA11yViolations();
+  });
+});

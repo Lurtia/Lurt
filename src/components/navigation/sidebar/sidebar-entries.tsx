@@ -32,6 +32,9 @@ export interface SidebarEntryState {
 
 export const SidebarEntryContext = createContext<SidebarEntryState | null>(null);
 
+/** Whether the SidebarNav draws a line between its groups. */
+export const SidebarDividersContext = createContext(false);
+
 const controls = '[data-sidebar-row] > a[href], [data-sidebar-row] > button:not(:disabled)';
 
 /** An item or a group on its way out. */
@@ -103,15 +106,17 @@ function SidebarEntry({
  */
 export function SidebarSection({ children }: { children: ReactNode }) {
   const entry = useContext(SidebarEntryContext);
+  const divided = useContext(SidebarDividersContext);
 
   return (
     <div
       ref={entry?.ref as Ref<HTMLDivElement> | undefined}
       data-sidebar-section=""
+      data-divided={divided ? '' : undefined}
       data-moving={entry?.moving ? '' : undefined}
       data-starting-style={entry?.status === 'starting' ? '' : undefined}
       data-ending-style={entry?.status === 'ending' ? '' : undefined}
-      className="motion-sidebar-section has-[>div:empty]:hidden"
+      className="motion-sidebar-section sidebar-divider has-[>div:empty]:hidden"
     >
       <div>
         {/* What is inside is not this entry: items have their own. */}

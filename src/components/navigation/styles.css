@@ -103,12 +103,13 @@
    offset are listed, for the two reading directions. */
 @utility motion-resize {
   transition-property:
-    width, height, padding, gap, right, left, border-radius, color, background-color, box-shadow;
+    width, height, min-height, padding, gap, right, left, border-radius, color, background-color,
+    box-shadow;
   transition-duration:
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
-    var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
-    var(--lurt-duration-quick);
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 
   @media (prefers-reduced-motion: reduce) {
@@ -328,6 +329,36 @@
     &[data-ending-style] {
       grid-template-rows: minmax(0, 1fr);
       margin-bottom: 0;
+    }
+  }
+}
+
+/* The line over a group of a sidebar with dividers (data-divided). It lies in
+   the middle of the gap and takes no room. Only a group with one that stays
+   before it shows it, so that it fades as the first group comes or goes. */
+@utility sidebar-divider {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: --spacing(3);
+    top: calc(var(--sidebar-group-gap, --spacing(5)) / -2 - 0.5px);
+    border-top: 1px solid var(--lurt-line);
+    pointer-events: none;
+    opacity: 0;
+    transition-property: opacity, top;
+    transition-duration: var(--lurt-duration-base);
+    transition-timing-function: var(--lurt-ease-standard);
+  }
+
+  [data-sidebar-section]:not([data-ending-style], :has(> div:empty)) ~ &[data-divided]::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition-property: opacity;
     }
   }
 }
