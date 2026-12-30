@@ -64,6 +64,16 @@ describe('ScatterChart', () => {
     expect(within(table).getByRole('row', { name: /^A/ })).toHaveTextContent('A18Feature');
   });
 
+  it('takes the headers of its table from the app', () => {
+    render(<Example series={series} pointLabel="Punkt" seriesLabel="Seria" />);
+    const table = screen.getByRole('table', { name: 'Times' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Punkt', 'Day', 'Days', 'Seria']);
+  });
+
   it('leaves out what it cannot place', () => {
     render(<Example />);
     expect(document.querySelectorAll('[data-chart-point]')).toHaveLength(3);

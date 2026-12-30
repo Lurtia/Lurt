@@ -36,6 +36,10 @@ export interface ScatterChartProps extends ChartBaseProps {
   xLabel?: string;
   /** What y is. @default 'Y' */
   yLabel?: string;
+  /** Names the column of the points in the table. @default 'Point' */
+  pointLabel?: string;
+  /** Names the column of the series in the table, shown with two or more. @default 'Series' */
+  seriesLabel?: string;
   /** Writes an x value, such as a date from a timestamp. */
   formatX?: (value: number) => string;
   /** The x values to name under the plot, instead of round ones. */
@@ -61,6 +65,8 @@ export function ScatterChart({
   references = [],
   xLabel = 'X',
   yLabel = 'Y',
+  pointLabel = 'Point',
+  seriesLabel = 'Series',
   formatX = formatNumber,
   xTicks,
   zero = true,
@@ -189,7 +195,7 @@ export function ScatterChart({
       plotRef={plotRef}
       table={{
         note: references.map((each) => `${each.label}: ${formatValue(each.value)}`).join(', '),
-        columns: ['Point', xLabel, yLabel, ...(many ? ['Series'] : [])],
+        columns: [pointLabel, xLabel, yLabel, ...(many ? [seriesLabel] : [])],
         rows: drawn.map((point) => ({
           key: point.key,
           cells: [
