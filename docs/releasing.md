@@ -4,7 +4,7 @@ Lurt is published to npm as `@lurtia/lurt`, from `main`. Versions and the change
 
 ## Each release
 
-1. Merge `dev` into `main` with a merge commit.
+1. Run every browser test on `dev` (`pnpm e2e:all`), then merge it into `main` with a merge commit. No workflow runs the component tests: their sizes and motion fail on GitHub's runners, Linux and macOS alike.
 2. Open the release pull request with [release-please](https://github.com/googleapis/release-please), signed in to `gh`:
 
    ```sh
@@ -13,12 +13,12 @@ Lurt is published to npm as `@lurtia/lurt`, from `main`. Versions and the change
 
    It sets the next version in `package.json` and `.release-please-manifest.json` and adds its `CHANGELOG.md` entry. Only `feat`, `fix` and breaking changes call for a release. Running it again updates the pull request, and undoes edits made to it.
 3. Check the changelog, and edit it on the pull request's branch if it needs it. If there is an `Unreleased` section, written ahead for people who update, move what it says into the new entry and remove it. The GitHub release takes its text from the description of the pull request, so edit that too, but keep its heading, the lines around it and the label `autorelease: pending`: the workflow finds the version by them.
-4. When CI passes, merge the release pull request with a merge commit. The [release workflow](../.github/workflows/release.yml) tags the version, creates the GitHub release and publishes to npm.
+4. When CI passes, merge the release pull request with a merge commit. The [release workflow](../.github/workflows/release.yml) tags the version, creates the GitHub release, runs CI on the tag, and only then publishes to npm.
 5. Merge `main` back into `dev`, so that `dev` has the new version and changelog.
 
 While the version is below 1.0.0, a breaking change raises the minor version, as a feature does.
 
-If publishing fails, fix the cause and use **Re-run failed jobs** on that run: the tag and release already exist.
+If a run fails for a passing reason, such as the network or a registry, use **Re-run failed jobs** on it: the tag and release already exist. It builds from the tag again, so it cannot pick up a fix. If the code is at fault, fix it on `dev` and release the next patch version, and say on the GitHub release of the broken one that it never reached npm.
 
 ## Once: the first release
 
