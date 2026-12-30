@@ -56,6 +56,13 @@ const controls: [
   ],
   ['switch', 'forms-switch--playground', {}, (page) => page.getByRole('switch'), vertical],
   [
+    'swatch',
+    'forms-swatchpicker--playground',
+    {},
+    (page) => page.getByRole('radio', { name: 'Violet' }),
+    all,
+  ],
+  [
     'filter remove',
     'data-filterbar--active',
     {},
