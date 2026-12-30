@@ -316,6 +316,32 @@ test.describe('keyboard and focus', () => {
     await expectNoAxeViolations(page);
   });
 
+  test('a reset after a submit leaves no errors behind', async ({ page }) => {
+    await openStory(page, 'forms-field--in-form');
+    const name = page.getByRole('textbox', { name: 'Team name' });
+    const invalid = page.locator('form [aria-invalid=true]');
+    const errors = page.locator('[data-field-error]:not([data-leaving]):not(:empty)');
+
+    await button(page, 'Create').click();
+    await expect(invalid).not.toHaveCount(0);
+    await button(page, 'Reset').click();
+    await expect(invalid).toHaveCount(0);
+    await expect(errors).toHaveCount(0);
+
+    await name.fill('team');
+    await page.getByRole('textbox', { name: 'Email' }).fill('team@example.com');
+    await page.getByRole('checkbox', { name: 'Terms' }).click();
+    await button(page, 'Create').click();
+    await expect(page.locator('output')).toContainText('team');
+    await button(page, 'Reset').click();
+    await expect(name).toHaveValue('');
+    await expect(page.getByRole('checkbox', { name: 'Terms' })).not.toBeChecked();
+    // Past the timers of the controls, which put their values back late.
+    await settle(page);
+    await expect(invalid).toHaveCount(0);
+    await expect(errors).toHaveCount(0);
+  });
+
   test('a form with errors focuses the first of them', async ({ page }) => {
     await openStory(page, 'forms-field--in-form');
     await button(page, 'Create').click();

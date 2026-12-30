@@ -5,6 +5,7 @@ import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 're
 
 import { cn } from '../../../lib/cn';
 import { FormValues, readFormValues, type ReadControl } from './in-field';
+import { FormResets } from './reset-field';
 import { answer, letThrough, lurtForms } from './send-form';
 
 export interface FormProps<
@@ -25,12 +26,14 @@ export interface FormProps<
 
 /**
  * A column of fields, 16px apart. `errors` shows what a server said under the
- * field of that `name`, and a submit with an invalid field focuses the first.
+ * field of that `name`, and a submit with an invalid field focuses the first. A
+ * reset takes the errors away, and the fields are judged again at the next submit.
  */
 export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
   className,
   onFormSubmit,
   onSubmit,
+  onReset,
   ref,
   actionsRef,
   ...props
@@ -51,31 +54,38 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
     [ref],
   );
   const [controls] = useState(() => new Map<string, ReadControl>());
+  const [resets] = useState(() => new Set<() => void>());
   return (
     <FormValues value={controls}>
-      <BaseForm<Values>
-        {...props}
-        ref={element}
-        actionsRef={actions}
-        // Base UI calls this for what it lets through, and only for that.
-        onSubmit={(event) => {
-          calledOff.current = !letThrough(event.currentTarget);
-          if (calledOff.current) event.preventDefault();
-          else onSubmit?.(event);
-        }}
-        // Base UI reads a control by the text in its input, which is not always its
-        // value: tags, a date written out, files.
-        onFormSubmit={
-          onFormSubmit &&
-          ((values, details) => {
-            if (calledOff.current) return;
-            answer(own.current, () =>
-              onFormSubmit({ ...values, ...readFormValues(controls) }, details),
-            );
-          })
-        }
-        className={cn('flex flex-col gap-4', className)}
-      />
+      <FormResets value={resets}>
+        <BaseForm<Values>
+          {...props}
+          ref={element}
+          actionsRef={actions}
+          onReset={(event) => {
+            onReset?.(event);
+            if (!event.defaultPrevented) resets.forEach((reset) => reset());
+          }}
+          // Base UI calls this for what it lets through, and only for that.
+          onSubmit={(event) => {
+            calledOff.current = !letThrough(event.currentTarget);
+            if (calledOff.current) event.preventDefault();
+            else onSubmit?.(event);
+          }}
+          // Base UI reads a control by the text in its input, which is not always its
+          // value: tags, a date written out, files.
+          onFormSubmit={
+            onFormSubmit &&
+            ((values, details) => {
+              if (calledOff.current) return;
+              answer(own.current, () =>
+                onFormSubmit({ ...values, ...readFormValues(controls) }, details),
+              );
+            })
+          }
+          className={cn('flex flex-col gap-4', className)}
+        />
+      </FormResets>
     </FormValues>
   );
 }

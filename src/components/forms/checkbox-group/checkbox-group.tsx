@@ -16,6 +16,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from '../field/auto-height';
+import { ResetField } from '../field/reset-field';
 import { GroupMessage } from './group-message';
 import { present } from './present';
 
@@ -153,6 +154,7 @@ export function CheckboxGroup({
       disabled={disabled ?? false}
       invalid={present(error) || undefined}
     >
+      <ResetField />
       <BaseCheckboxGroup
         {...props}
         ref={root}
