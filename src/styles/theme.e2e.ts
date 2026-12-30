@@ -143,7 +143,8 @@ test('the native table follows the spacing unit', async ({ page }) => {
 test('draws the components and code in a project’s own fonts', async ({ page }) => {
   await openStory(page, 'foundations-theming--default');
   const save = page.getByRole('button', { name: 'Save' });
-  await expect(save).toHaveCSS('font-family', /^"Inter Variable"/);
+  // Only Chromium quotes the name back.
+  await expect(save).toHaveCSS('font-family', /^"?Inter Variable\b/);
 
   await page.evaluate(() => {
     const root = document.documentElement;
