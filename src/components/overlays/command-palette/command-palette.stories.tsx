@@ -350,6 +350,29 @@ export const Steps: Story = {
   render: (args) => <Page {...args} />,
 };
 
+const issues: CommandPaletteCommands = [
+  {
+    label: 'Issues',
+    commands: [
+      { value: 'web-42', identifier: 'WEB-42', label: 'Sign-in forgets the page you came from' },
+      {
+        value: 'web-7',
+        identifier: 'WEB-7',
+        label: 'Export to CSV',
+        description: 'Waiting for a review',
+      },
+      { value: 'api-128', identifier: 'API-128', label: 'Rate limit answers with a 500' },
+    ],
+  },
+  { label: 'Actions', commands: actions },
+];
+
+/** An ID before the label, such as an issue key, which the search finds too. */
+export const Identifiers: Story = {
+  args: { commands: issues },
+  render: (args) => <Page {...args} />,
+};
+
 /**
  * What the app does once the palette is gone, such as moving focus on, goes in
  * `onOpenChangeComplete`.

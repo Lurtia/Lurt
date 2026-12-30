@@ -501,6 +501,20 @@ describe('CommandPalette', () => {
   });
 
   describe('rows', () => {
+    it('shows an identifier before the label, and finds the command by it', async () => {
+      const { user } = await open({
+        commands: [
+          { value: 'login', label: 'Fix the login', identifier: 'WEB-42' },
+          { value: 'send', label: 'Send a toast', identifier: 'API-7' },
+        ],
+      });
+      expect(options()).toEqual(['WEB-42 Fix the login↵', 'API-7 Send a toast↵']);
+      expect(screen.getByRole('option', { name: /^WEB-42 ?Fix the login$/ })).toBeInTheDocument();
+      await user.type(input(), 'web-4');
+      await waitFor(() => expect(options()).toEqual(['WEB-42 Fix the login↵']));
+      expect(document.querySelector('[data-identifier] mark')).toHaveTextContent('WEB-4');
+    });
+
     it('closes with an X, named without the key, on a touch screen', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query === '(pointer: coarse)',

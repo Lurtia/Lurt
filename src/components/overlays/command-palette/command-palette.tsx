@@ -41,6 +41,11 @@ export interface CommandPaletteCommand {
   value: string;
   /** The text of the row, which the search looks through. */
   label: string;
+  /**
+   * A short ID before the label, such as an issue key: `WEB-42`. The search
+   * looks through it too.
+   */
+  identifier?: string;
   /** A 16px icon before the label. */
   icon?: ReactNode;
   /**
@@ -170,9 +175,10 @@ export interface CommandPaletteProps extends Omit<
   /** An element that opens the palette, such as a `Button`. */
   trigger?: ReactElement;
   /**
-   * Whether the typed text keeps a command. By default its label or one of its
-   * keywords contains the text, whatever the case and accents. Pass `null` where
-   * `commands` already are the results of a search, such as one on a server.
+   * Whether the typed text keeps a command. By default its label, its
+   * identifier or one of its keywords contains the text, whatever the case and
+   * accents. Pass `null` where `commands` already are the results of a search,
+   * such as one on a server.
    */
   filter?: ((command: CommandPaletteCommand, query: string) => boolean) | null;
   /** Results are on the way: a line runs along the search field. @default false */
@@ -284,7 +290,7 @@ function CommandContent({
   /** Missing on the picture of a row that leaves. */
   detailId?: string | undefined;
 }) {
-  const { icon, shortcut, label, description, unavailable, step } = command;
+  const { icon, identifier, shortcut, label, description, unavailable, step } = command;
   const marked = (text: string, ranges: readonly CommandPaletteMatch[] | undefined) => (
     <HighlightedText text={text} ranges={highlight ? (ranges ?? matchRanges(text, query)) : []} />
   );
@@ -294,6 +300,22 @@ function CommandContent({
         <span aria-hidden className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">
           {icon}
         </span>
+      ) : null}
+      {identifier ? (
+        <>
+          {/* A key keeps its own order: `WEB-42` must not turn around. */}
+          <bdi
+            dir="ltr"
+            data-identifier=""
+            className={cn(
+              'max-w-32 shrink-0 font-mono text-code-sm wrap-anywhere text-text-muted',
+              'group-data-disabled/command:text-disabled-text',
+              'forced-colors:group-data-disabled/command:text-[GrayText]',
+            )}
+          >
+            {marked(identifier, undefined)}
+          </bdi>{' '}
+        </>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="wrap-anywhere">{marked(label, command.labelMatches)}</span>
@@ -667,7 +689,8 @@ export function CommandPalette({
     const command = option as CommandPaletteCommand;
     if (view.query === '' || search === null) return true;
     if (search) return search(command, view.query);
-    return [command.label, ...(command.keywords ?? [])].some((text) => contains(text, view.query));
+    const { label, identifier = '', keywords = [] } = command;
+    return [label, identifier, ...keywords].some((text) => contains(text, view.query));
   };
   const found = toCommandSections(view.commands)
     .map((section) => ({ ...section, options: section.options.filter(matches) }))

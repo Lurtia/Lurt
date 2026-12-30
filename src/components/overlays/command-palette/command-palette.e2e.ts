@@ -526,6 +526,44 @@ test.describe('right to left', () => {
   });
 });
 
+test.describe('identifiers', () => {
+  test('stand before the label and keep their order in right to left', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, story('identifiers'), { dir });
+      await openPalette(page);
+      const item = option(page, /Export to CSV/);
+      const key = await box(item.locator('[data-identifier]'));
+      const label = await box(item.getByText('Export to CSV'));
+      if (dir === 'ltr') expect(key.x + key.width).toBeLessThan(label.x);
+      else expect(label.x + label.width).toBeLessThan(key.x);
+      await expect(item.locator('[data-identifier]')).toHaveCSS('direction', 'ltr');
+      await expect(item).toHaveAccessibleName('WEB-7 Export to CSV');
+    }
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible in ${theme}`, async ({ page }) => {
+      await openStory(page, story('identifiers'), { theme });
+      await openPalette(page);
+      await page.keyboard.type('web');
+      await settle(page);
+      await expectNoAxeViolations(page);
+    });
+  }
+
+  test.describe('narrow', () => {
+    test.use(emulate.reflow);
+    test('fit beside a long label', async ({ page }) => {
+      await openStory(page, story('identifiers'));
+      await openPalette(page);
+      await expectNoHorizontalScroll(page);
+      expect(await page.locator(viewport).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+        true,
+      );
+    });
+  });
+});
+
 test.describe('forced colours', () => {
   test.use(emulate.forcedColors);
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
