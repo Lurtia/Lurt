@@ -24,7 +24,9 @@ export interface InputAddonButtonProps extends Omit<
   'size' | 'loading' | 'loadingLabel'
 > {
   /** @default 'soft' */
-  variant?: ButtonProps['variant'];
+  // `ButtonProps['variant']` of an optional prop holds `undefined`, which the
+  // interface it extends does not take under `exactOptionalPropertyTypes`.
+  variant?: NonNullable<ButtonProps['variant']>;
 }
 
 /** A button inside the pill of an `InputGroup`, such as "Copy". */

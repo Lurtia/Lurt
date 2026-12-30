@@ -106,6 +106,8 @@ function viteApp(name, { css, tailwind }) {
     lib: ['ES2022', 'DOM', 'DOM.Iterable'],
     jsx: 'react-jsx',
     strict: true,
+    // The strictest an app is likely to be: our declarations have to hold up there.
+    exactOptionalPropertyTypes: true,
     noEmit: true,
     types: ['vite/client'],
     module: 'ESNext',
