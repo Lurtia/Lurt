@@ -3,7 +3,7 @@ import { Bot, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../forms/button/button';
-import { Avatar, type AvatarColor, type AvatarSize } from './avatar';
+import { Avatar, type AvatarColor, type AvatarSize, type AvatarStatus } from './avatar';
 import { AvatarGroup } from './avatar-group';
 
 const sizes: AvatarSize[] = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
@@ -22,10 +22,11 @@ const hash = (text: string) =>
 const meta = {
   title: 'Data/Avatar',
   component: Avatar,
-  args: { initials: 'AK', size: 'lg', status: false },
+  args: { initials: 'AK', size: 'lg' },
   argTypes: {
     size: { control: 'inline-radio', options: sizes },
     color: { control: 'inline-radio', options: [undefined, ...colors] },
+    status: { control: 'inline-radio', options: [undefined, 'online', 'away', 'busy', 'offline'] },
     icon: { control: false },
   },
 } satisfies Meta<typeof Avatar>;
@@ -67,9 +68,9 @@ export const Examples: Story = {
   render: () => (
     <div className="flex flex-col gap-5 rounded-xl bg-surface p-6">
       <div className="flex gap-4">
-        <Avatar size="lg" color="blue" initials="AK" alt="Anna Kowalska" status />
-        <Avatar size="lg" color="violet" initials="MN" alt="Marek Nowak" status />
-        <Avatar size="lg" color="pink" initials="JS" alt="Julia Sikora" status />
+        <Avatar size="lg" color="blue" initials="AK" alt="Anna Kowalska" status="online" />
+        <Avatar size="lg" color="violet" initials="MN" alt="Marek Nowak" status="online" />
+        <Avatar size="lg" color="pink" initials="JS" alt="Julia Sikora" status="online" />
       </div>
       <AvatarGroup aria-label="Members">
         <Avatar color="blue" initials="AK" />
@@ -85,6 +86,45 @@ export const Examples: Story = {
       </div>
     </div>
   ),
+};
+
+const presence: AvatarStatus[] = ['online', 'away', 'busy', 'offline'];
+
+/** The four statuses in every size, and one that changes. */
+export const Statuses: Story = {
+  render: function Render() {
+    const [index, setIndex] = useState(0);
+    const status = presence[index % presence.length]!;
+    return (
+      <section className="flex w-max flex-col items-start gap-6 rounded-xl bg-surface p-6">
+        <div className="grid grid-cols-[80px_repeat(6,80px)] items-center gap-y-4">
+          {presence.map((each) => (
+            <div key={each} className="contents">
+              <span className="text-body-xs-semibold text-text-muted capitalize">{each}</span>
+              {sizes.map((size) => (
+                <div key={size}>
+                  <Avatar size={size} initials="AK" color="blue" status={each} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-4">
+          <Avatar
+            data-testid="changing"
+            size="2xl"
+            initials="MN"
+            color="violet"
+            alt="Marek Nowak"
+            status={status}
+          />
+          <Button variant="secondary" onClick={() => setIndex(index + 1)}>
+            Change status
+          </Button>
+        </div>
+      </section>
+    );
+  },
 };
 
 /**
@@ -119,7 +159,7 @@ export const Motion: Story = {
             size="2xl"
             initials="AK"
             src={shown ? (second ? otherPicture : picture) : undefined}
-            status={shown}
+            status={shown ? 'online' : undefined}
           />
           {/* An address that never answers leaves the placeholder. */}
           <Avatar
@@ -258,7 +298,11 @@ export const NextToAName: Story = {
         ['MN', 'Marek Nowak'],
       ].map(([initials, name], index) => (
         <li key={name} className="flex items-center gap-3">
-          <Avatar size="lg" initials={initials as string} status={index === 0} />
+          <Avatar
+            size="lg"
+            initials={initials as string}
+            status={index === 0 ? 'online' : undefined}
+          />
           <span>{name}</span>
         </li>
       ))}

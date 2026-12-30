@@ -180,7 +180,7 @@ const accordion = () => (
   </Accordion>
 );
 
-const avatar = () => <Avatar initials="AL" alt="Ada Lovelace" src="/ada.png" status />;
+const avatar = () => <Avatar initials="AL" alt="Ada Lovelace" src="/ada.png" status="online" />;
 
 const tooltip = () => (
   <TooltipProvider>
