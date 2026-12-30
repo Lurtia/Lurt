@@ -179,7 +179,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
       const items = await row(page);
       expect(items.every((item) => !item.exiting)).toBe(true);
       const steps = items.slice(1).map((item, index) => Math.abs(item.x - items[index]!.x));
-      expect(steps).toEqual([32, 32]);
+      expect(steps).toEqual([34, 34]);
       await expect(page.locator('[data-testid=group]')).not.toHaveAttribute('style');
     });
   });
@@ -481,4 +481,27 @@ test('a status eases into the next one, and offline opens into a ring', async ({
 test('the statuses are accessible in the dark', async ({ page }) => {
   await openStory(page, 'data-avatar--statuses', { theme: 'dark' });
   await expectNoAxeViolations(page);
+});
+
+test('no avatar of a group covers the initials under it', async ({ page }) => {
+  for (const dir of ['ltr', 'rtl'] as const) {
+    await openStory(page, 'data-avatar--groups', { dir });
+    await settle(page);
+    const covered = await page.evaluate((rtl) => {
+      return [...document.querySelectorAll('[role=group]')].flatMap((group) => {
+        const avatars = [...group.querySelectorAll('[data-list-key]')];
+        return avatars.slice(0, -1).flatMap((avatar, index) => {
+          const range = document.createRange();
+          range.selectNodeContents(avatar.querySelector('[data-layer]')!);
+          const text = range.getBoundingClientRect();
+          const next = avatars[index + 1]!.getBoundingClientRect();
+          // How far the next one reaches over the letters.
+          const over = rtl ? next.right - text.left : text.right - next.left;
+          const name = `${group.ariaLabel} ${avatar.textContent}`;
+          return over > 0.5 ? [`${name} ${over.toFixed(1)}px`] : [];
+        });
+      });
+    }, dir === 'rtl');
+    expect(covered).toEqual([]);
+  }
 });

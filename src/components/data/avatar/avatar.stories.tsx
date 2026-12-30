@@ -88,6 +88,23 @@ export const Examples: Story = {
   ),
 };
 
+/** Every size of group, each as far over the one before as its initials allow. */
+export const Groups: Story = {
+  render: () => (
+    <div className="flex w-max flex-col items-start gap-4 rounded-xl bg-surface p-6">
+      {sizes.map((size) => (
+        <AvatarGroup key={size} size={size} aria-label={`Members, ${size}`}>
+          <Avatar color="blue" initials="AK" />
+          <Avatar color="violet" initials="MN" />
+          <Avatar color="pink" initials="JS" />
+          <Avatar color="green" initials="PW" />
+          <Avatar color="amber" initials="+5" />
+        </AvatarGroup>
+      ))}
+    </div>
+  ),
+};
+
 const presence: AvatarStatus[] = ['online', 'away', 'busy', 'offline'];
 
 /** The four statuses in every size, and one that changes. */

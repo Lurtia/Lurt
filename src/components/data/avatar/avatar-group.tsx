@@ -7,6 +7,17 @@ import type { AvatarSize } from './avatar';
 import { AvatarGroupContext } from './avatar-group-context';
 import { useStackMotion } from './use-stack-motion';
 
+// How far each avatar lies over the one before it: about an eighth of its size,
+// which clears two initials of the one underneath. Figma's 8px at md does not.
+const overlaps: Record<AvatarSize, string> = {
+  xs: '[&>:not([data-exiting])~:not([data-exiting])]:-ms-0.75',
+  sm: '[&>:not([data-exiting])~:not([data-exiting])]:-ms-1',
+  md: '[&>:not([data-exiting])~:not([data-exiting])]:-ms-1',
+  lg: '[&>:not([data-exiting])~:not([data-exiting])]:-ms-1.5',
+  xl: '[&>:not([data-exiting])~:not([data-exiting])]:-ms-2',
+  '2xl': '[&>:not([data-exiting])~:not([data-exiting])]:-ms-2.5',
+};
+
 export interface AvatarGroupProps extends ComponentProps<'div'> {
   /** The size of every avatar that does not set its own. @default 'md' */
   size?: AvatarSize;
@@ -43,10 +54,7 @@ export function AvatarGroup({
         ref={setRow}
         // The overlap goes on whoever follows another, not counting those on their
         // way out: they are already out of the row.
-        className={cn(
-          'relative flex items-center [&>:not([data-exiting])~:not([data-exiting])]:-ms-2',
-          className,
-        )}
+        className={cn('relative flex items-center', overlaps[size], className)}
       >
         {stack.children}
       </div>
