@@ -83,7 +83,8 @@ export function useSelectionToolbar({
     const tool =
       tools?.querySelector<HTMLElement>('[data-tool][tabindex="0"]') ??
       tools?.querySelector<HTMLElement>('[data-tool]');
-    tool?.focus();
+    // Safari shows no ring for focus moved by a script out of a text field.
+    tool?.focus({ focusVisible: true } as FocusOptions);
     return Boolean(tool);
   };
 
