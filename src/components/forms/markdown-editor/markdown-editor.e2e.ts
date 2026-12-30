@@ -584,3 +584,26 @@ test.describe('toolbar="selection"', () => {
     });
   });
 });
+
+test('no line between groups is left at the end of a wrapped row', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openStory(page, playground);
+  const toolbar = page.getByRole('toolbar').first();
+  // A line that shows has a button on each side of it, on its own row.
+  const loose = () =>
+    toolbar.evaluate((bar) =>
+      [...bar.querySelectorAll<HTMLElement>('[role="separator"]')].filter((line) => {
+        if (getComputedStyle(line).opacity === '0') return false;
+        const { top, bottom } = line.getBoundingClientRect();
+        return [line.previousElementSibling, line.nextElementSibling].some((other) => {
+          const box = other?.getBoundingClientRect();
+          return box && (box.top >= bottom || box.bottom <= top);
+        });
+      }).length,
+    );
+  await expect.poll(loose).toBe(0);
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 667 });
+    await expect.poll(loose).toBe(0);
+  }
+});
