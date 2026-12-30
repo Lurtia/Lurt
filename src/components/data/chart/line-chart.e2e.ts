@@ -238,3 +238,22 @@ test('dark, with a tooltip, is accessible', async ({ page }) => {
   await settle(page);
   await expectNoAxeViolations(page);
 });
+
+test('fills the height its card has left, and follows it', async ({ page }) => {
+  await openStory(page, 'data-linechart--filling-a-card');
+  await settle(page);
+  const room = () =>
+    page.getByRole('slider').evaluate((plot) => {
+      const card = plot.closest('[data-slot=chart]')!.parentElement!;
+      const inner =
+        card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom);
+      const box = plot.getBoundingClientRect();
+      return { gap: inner - box.bottom, height: box.height };
+    });
+  const tall = await room();
+  expect(tall.gap).toBeCloseTo(0, 0);
+  expect(tall.height).toBeGreaterThan(320);
+  await page.getByRole('button', { name: 'Height' }).click();
+  await expect.poll(async () => (await room()).height).toBeLessThan(260);
+  expect((await room()).gap).toBeCloseTo(0, 0);
+});

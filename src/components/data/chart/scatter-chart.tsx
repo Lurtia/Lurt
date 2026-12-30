@@ -70,7 +70,7 @@ export function ScatterChart({
   formatX = formatNumber,
   xTicks,
   zero = true,
-  height = 240,
+  height: heightProp = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
   emptyLabel = 'No data',
@@ -84,6 +84,10 @@ export function ScatterChart({
   const painted = useSeriesColors(series ?? [{ key: '', name: yLabel }]);
   const [plotRef, size, plot] = useSize<HTMLDivElement>();
   const many = painted.length > 1;
+  const fill = heightProp === 'fill';
+  const height = fill ? 240 : heightProp;
+  // What the plot measures, once it has, where it follows its container.
+  const drawnHeight = (fill && size.height) || height;
 
   // By place in `points`, those that can be drawn, from left to right.
   const order = points
@@ -157,7 +161,7 @@ export function ScatterChart({
         placement: 'above',
         inverse: false,
         x: start + across(picked.x) * span,
-        y: top + (1 - along(picked.y, scale)) * (height - top - bottom) - 4,
+        y: top + (1 - along(picked.y, scale)) * (drawnHeight - top - bottom) - 4,
         content: (
           <TooltipRows
             title={picked.label}
@@ -184,6 +188,7 @@ export function ScatterChart({
     <ChartFrame
       {...props}
       height={height}
+      fill={fill}
       empty={empty}
       emptyLabel={emptyLabel}
       legend={series ? painted.map((each) => ({ ...each, shape: 'dot' })) : []}

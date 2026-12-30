@@ -100,4 +100,11 @@ describe('ScatterChart', () => {
     expect(left('a')).toBe('0%');
     expect(left('b')).toBe('100%');
   });
+
+  it('leaves the height to its container with height="fill"', () => {
+    render(<Example height="fill" />);
+    const plot = slider().parentElement!;
+    expect(plot.style.height).toBe('');
+    expect(plot.parentElement!.style.flexBasis).toBe('240px');
+  });
 });
