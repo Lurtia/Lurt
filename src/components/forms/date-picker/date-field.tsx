@@ -27,6 +27,7 @@ import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
 import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
+import type { DatePickerOptions } from './picker-options';
 
 /** The props of a field that a date picker passes on to its text field. */
 export type DateFieldTextProps = Omit<
@@ -43,7 +44,8 @@ export type DateFieldTextProps = Omit<
   | 'ref'
 >;
 
-export interface DateFieldProps extends DateFieldTextProps {
+export interface DateFieldProps
+  extends DateFieldTextProps, Pick<DatePickerOptions, 'container'> {
   inputRef: Ref<HTMLInputElement>;
   text: string;
   onType: (text: string) => void;
@@ -87,6 +89,7 @@ export function DateField({
   dialogLabel,
   popupClassName,
   popup,
+  container,
   disabled: disabledProp = false,
   readOnly = false,
   error,
@@ -311,6 +314,7 @@ export function DateField({
         placement="bottom"
         arrow={false}
         anchor={control}
+        container={container}
         // A calendar is narrower than the sheet a phone may show it in.
         className={cn(popupClassName, sheet && 'max-sm:items-center')}
         initialFocus={() => (entered ? (dayInFocus() ?? true) : false)}

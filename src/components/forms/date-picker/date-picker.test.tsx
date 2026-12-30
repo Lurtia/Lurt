@@ -1351,3 +1351,15 @@ describe('when a date changes without typing', () => {
     expect(onFormSubmit.mock.lastCall![0]).toEqual({ day: '2026-12-09', due: '2026-12-03' });
   });
 });
+
+describe('the popup of a picker', () => {
+  it.each([
+    ['DatePicker', DatePicker],
+    ['DateRangePicker', DateRangePicker],
+  ])('portals into the container of a %s', async (_, Picker) => {
+    const container = document.body.appendChild(document.createElement('div'));
+    render(<Picker aria-label="When" today={today} container={container} defaultOpen />);
+    expect(container).toContainElement(await screen.findByRole('dialog'));
+    container.remove();
+  });
+});

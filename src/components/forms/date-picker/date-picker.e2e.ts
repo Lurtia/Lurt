@@ -496,6 +496,37 @@ test.describe('on a touch screen', () => {
   });
 });
 
+test.describe('in a container', () => {
+  for (const name of ['Departure', 'Stay']) {
+    test(`${name} opens there, by its field, and the page stays`, async ({ page }) => {
+      await openStory(page, 'forms-datepicker--in-container');
+      const input = page.getByRole('combobox', { name });
+      await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      const scrolled = () => page.evaluate(() => window.scrollY);
+      const before = await scrolled();
+      expect(before).toBeGreaterThan(0);
+
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await input.press('ArrowDown');
+            await popup(page).waitFor();
+          },
+        }),
+      );
+      await expect(page.getByTestId('container').getByRole('dialog')).toBeVisible();
+      await expect(day(page, '27 December 2026')).toBeFocused();
+      expect(await scrolled()).toBe(before);
+
+      await page.keyboard.press('Escape');
+      await expect(popup(page)).toHaveCount(0);
+      await expect(input).toBeFocused();
+      expect(await scrolled()).toBe(before);
+    });
+  }
+});
+
 test.describe('in a dialog', () => {
   test('closes the calendar alone on Escape, and picks a date in it', async ({ page }) => {
     await openStory(page, 'forms-datepicker--in-modal');

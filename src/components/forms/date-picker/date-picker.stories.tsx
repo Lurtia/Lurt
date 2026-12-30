@@ -455,6 +455,22 @@ export const InModal: Story = {
   ),
 };
 
+/** The calendar portalled into an element of your own, here one far below the fields. */
+export const InContainer: Story = {
+  render: function Render() {
+    const [container, setContainer] = useState<HTMLElement | null>(null);
+    return (
+      <div className="flex w-78 max-w-full flex-col gap-4">
+        <div className="h-[900px]" />
+        <DatePicker label="Departure" today={today} container={container} />
+        <DateRangePicker label="Stay" today={today} container={container} />
+        <div className="h-[900px]" />
+        <div ref={setContainer} data-testid="container" className="relative" />
+      </div>
+    );
+  },
+};
+
 export const LongContent: Story = {
   render: () => (
     <div className="flex w-78 max-w-full flex-col gap-4">

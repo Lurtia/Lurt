@@ -1,3 +1,4 @@
+import type { PopoverContentProps } from '../../overlays/popover';
 import type { CalendarOptions } from './calendar';
 import type { DateFieldTextProps } from './date-field';
 
@@ -16,4 +17,6 @@ export interface DatePickerOptions extends CalendarOptions, DateFieldTextProps {
   formatOptions?: Intl.DateTimeFormatOptions;
   /** Goes on the popup with the calendar. */
   popupClassName?: string;
+  /** Where the popup with the calendar is portalled to. @default document.body */
+  container?: PopoverContentProps['container'];
 }
