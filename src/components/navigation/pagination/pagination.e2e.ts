@@ -564,3 +564,19 @@ for (const width of [320, 375, 430]) {
     await expectNoHorizontalScroll(page);
   });
 }
+
+test('siblings left out for want of room come back with it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await openStory(page, 'navigation-pagination--long-content');
+  await settle(page);
+  const nav = page.getByRole('navigation', { name: 'Pagination, thousands of pages' });
+  const slots = nav.locator('li:not([inert]) > [data-slot]');
+  const narrow = await slots.count();
+  // As wide as its items, with no room held for the ones it left out.
+  const slack = () =>
+    nav.evaluate((element) => element.clientWidth - element.querySelector('ul')!.scrollWidth);
+  expect(await slack()).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect.poll(() => slots.count()).toBeGreaterThan(narrow);
+});

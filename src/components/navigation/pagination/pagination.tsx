@@ -364,13 +364,17 @@ const gap = 0.25;
 const digit = 0.5625;
 
 /**
- * How many siblings there is room for, up to what was asked. `spacer` goes on a
- * box as wide as the whole pager would be, held by its container: it says how
- * wide the pager may be, whatever its slots show now. `redrawn` tells what was
- * first drawn with too many apart from what takes its place.
+ * How many siblings there is room for, up to what was asked. `probe` goes on an
+ * empty box in the pager. For the length of a measurement, and never on screen,
+ * it is made `full` rem wide, as the whole pager would be: how wide it then gets
+ * says how much the container allows, whatever the slots show now. The rest of
+ * the time it takes no width, so that the pager is as wide as its items, which
+ * ease. `redrawn` tells what was first drawn with too many apart from what takes
+ * its place.
  */
-function useSiblings(page: number, count: number, asked: number) {
-  const spacer = useRef<HTMLSpanElement>(null);
+function useSiblings(page: number, count: number, asked: number, full: number) {
+  const probe = useRef<HTMLSpanElement>(null);
+  // `room` in rem, endless where nothing holds the pager back.
   const [fit, setFit] = useState<{ room: number; redrawn: boolean }>();
 
   // Whether `siblings` fit in `room` with every number readable.
@@ -381,27 +385,39 @@ function useSiblings(page: number, count: number, asked: number) {
   const first = useRef(fits);
 
   useLayoutEffect(() => {
-    const element = spacer.current;
-    if (!element || typeof ResizeObserver !== 'function') return;
+    const element = probe.current;
+    const nav = element?.parentElement;
+    if (!element || !nav || typeof ResizeObserver !== 'function') return;
+    const view = element.ownerDocument.defaultView;
     const measure = () => {
       const rem = parseFloat(getComputedStyle(element.ownerDocument.documentElement).fontSize);
-      const room = element.offsetWidth / rem;
+      element.style.width = `${full}rem`;
+      const width = element.offsetWidth / rem;
+      element.style.width = '';
       // Not laid out yet, or hidden.
-      if (!room) return;
-      setFit((before) => ({
-        room,
-        redrawn: before ? before.redrawn : !first.current(asked, room),
-      }));
+      if (!width) return;
+      const room = width < full - 1 / rem ? width : Infinity;
+      setFit((before) =>
+        before?.room === room
+          ? before
+          : { room, redrawn: before ? before.redrawn : !first.current(asked, room) },
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [asked]);
+    observer.observe(nav);
+    if (nav.parentElement) observer.observe(nav.parentElement);
+    // A container as wide as the pager does not grow when the window does.
+    view?.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      view?.removeEventListener('resize', measure);
+    };
+  }, [asked, full]);
 
   let siblings = asked;
   while (fit && siblings > 0 && !fits(siblings, fit.room)) siblings--;
-  return { spacer, siblings, redrawn: fit?.redrawn ?? false };
+  return { probe, siblings, redrawn: fit?.redrawn ?? false };
 }
 
 /**
@@ -428,7 +444,16 @@ export function Pagination({
   const total = Math.max(1, whole(count, 1));
   const current = Math.min(total, Math.max(1, whole(page ?? uncontrolled, 1)));
   const asked = Math.max(0, whole(siblingCount, 1));
-  const { spacer, siblings, redrawn } = useSiblings(current, total, asked);
+  // Every item is as wide as the next, 36px unless the numbers need more.
+  const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
+  // Every slot that was asked for, and the two arrows.
+  const all = paginationRange(current, total, asked).length + 2;
+  const { probe, siblings, redrawn } = useSiblings(
+    current,
+    total,
+    asked,
+    all * width + (all - 1) * gap,
+  );
   const items = paginationRange(current, total, siblings);
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
@@ -492,18 +517,13 @@ export function Pagination({
       ?.focus({ preventScroll: true });
   });
 
-  // Every item is as wide as the next, 36px unless the numbers need more, and
-  // shrinks with the others when there is no room. A `count` with more or fewer
-  // digits changes the width, which motion-page-size eases.
-  const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
+  // Items shrink together when there is no room. A `count` with more or fewer
+  // digits changes their width, which motion-page-size eases.
   const sizes = {
     '--pagination-item': `${width}rem`,
     '--pagination-ratio': width / 2.25,
     '--pagination-digits': String(total).length,
   } as CSSProperties;
-  // Every slot that was asked for, and the two arrows.
-  const all = paginationRange(current, total, asked).length + 2;
-
   const item =
     'h-auto w-(--pagination-item) max-w-full aspect-(--pagination-ratio) [container-type:inline-size]';
   // The pill sits between the hover fills and the numbers.
@@ -515,13 +535,8 @@ export function Pagination({
       {...props}
       className={cn('w-max max-w-full min-w-0', className)}
     >
-      {/* Takes no height: it only says how wide the pager may be. */}
-      <span
-        ref={spacer}
-        aria-hidden
-        className="block h-0 max-w-full"
-        style={{ width: `${all * width + (all - 1) * gap}rem` }}
-      />
+      {/* Takes no room: it only measures how wide the pager may be. */}
+      <span ref={probe} aria-hidden className="block h-0 w-0 max-w-full" />
       <ul
         ref={list}
         style={sizes}
