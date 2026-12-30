@@ -114,3 +114,14 @@ export const ToolbarOnSelection: Story = {
     defaultValue: 'Select a few of these words.\n\nThen pick how they look.',
   },
 };
+
+/** A document that ends where no line of text follows: with a list or a table. */
+export const EndsWithList: Story = {
+  args: { defaultValue: '- [ ] Write it\n- [ ] Ship it' },
+  render: (args) => <WithSource {...args} />,
+};
+
+export const EndsWithTable: Story = {
+  args: { defaultValue: '| Package | Size |\n| --- | --- |\n| lurt | small |' },
+  render: (args) => <WithSource {...args} />,
+};

@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { expectStoriesAccessible } from '../../../test/a11y';
 import type { EditorUpload } from '../editor/types';
@@ -168,6 +168,38 @@ describe('RichTextEditor', () => {
     await draw({ actionsRef: actions, onUpload, readOnly: true });
     act(() => actions.current!.addFiles([new File(['x'], 'a.txt')]));
     expect(onUpload).not.toHaveBeenCalled();
+  });
+
+  // Tiptap focuses at once there, in the middle of the command of the first tap.
+  describe('on Android, before anybody has been in the text', () => {
+    const android = () =>
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    afterEach(() => vi.restoreAllMocks());
+
+    it('ticks a task of a document that ends with a list', async () => {
+      android();
+      const { submitted } = await draw({ defaultValue: '- [ ] Ship it' });
+      act(() => screen.getByRole('checkbox', { name: 'Ship it' }).click());
+      await waitFor(() => expect(submitted()).toBe('- [x] Ship it'));
+    });
+
+    it.each([
+      ['list', '- Ship it', '## Ship it'],
+      ['table', '| a |\n| --- |\n| b |', '##'],
+    ])('formats a document that ends with a %s', async (_, defaultValue, heading) => {
+      android();
+      const { user, submitted } = await draw({ defaultValue });
+      await user.click(screen.getByRole('button', { name: 'Heading' }));
+      await waitFor(() => expect(submitted()).toContain(heading));
+    });
+  });
+
+  it('says nothing about a value until it is edited', async () => {
+    const onValueChange = vi.fn();
+    const { submitted } = await draw({ defaultValue: '* [ ] Ship it', onValueChange });
+    act(() => text().focus());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(submitted()).toBe('* [ ] Ship it');
   });
 
   it('holds the buttons of the app inside the field', async () => {

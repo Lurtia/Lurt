@@ -322,3 +322,27 @@ test('toolbar="selection" comes to selected text smoothly, and Escape puts it aw
     }),
   );
 });
+
+// Tiptap focuses at once on a phone, in the middle of the command of the first tap.
+test.describe('the first tap on a phone', () => {
+  test.use({
+    ...emulate.touch,
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36',
+  });
+
+  for (const story of ['ends-with-list', 'ends-with-table']) {
+    test(`on the toolbar of a document that ${story.replaceAll('-', ' ')}`, async ({ page }) => {
+      await openStory(page, `forms-richtexteditor--${story}`);
+      await tool(page, 'Heading').tap();
+      await expect(text(page).getByRole('heading', { level: 2 })).toHaveCount(1);
+    });
+  }
+
+  test('on a task', async ({ page }) => {
+    await openStory(page, 'forms-richtexteditor--ends-with-list');
+    const task = text(page).getByRole('listitem').first();
+    await task.getByRole('checkbox').tap();
+    await expect(task).toHaveAttribute('data-checked', 'true');
+  });
+});

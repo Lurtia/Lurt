@@ -263,6 +263,15 @@ export function RichTextEditor({
     // The server has no document to put it in.
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
+    // The empty line kept after a list, a table or a code block comes with the
+    // first transaction. Left to the first use, that is on iOS and Android the
+    // focus in the middle of a command, such as a tap on a checkbox, which then
+    // no longer fits the document and is lost.
+    onMount: ({ editor }) => {
+      editor.view.dispatch(
+        editor.state.tr.setMeta('preventUpdate', true).setMeta('addToHistory', false),
+      );
+    },
     editorProps: {
       attributes: () => live.current.attributes,
       handleKeyDown: (_view, event) => live.current.keydown(event),
