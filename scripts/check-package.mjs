@@ -169,6 +169,10 @@ const styles = read('styles.css');
 for (const expected of ['--lurt-accent:', '.dark', '@keyframes', '@font-face', '.bg-accent']) {
   if (!styles.includes(expected)) fail(`styles.css has no ${expected}`);
 }
+// Global names an app may well use for something else, which no component needs.
+for (const name of ['collapse', 'container', 'table', 'transform', 'filter', 'visible']) {
+  if (new RegExp(`[{},]\\.${name}[,{]`).test(styles)) fail(`styles.css styles every .${name}`);
+}
 for (const leftover of ['@apply', '@utility', '@theme', '@source', '@import']) {
   if (styles.includes(leftover)) fail(`styles.css still has ${leftover}`);
 }
