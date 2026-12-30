@@ -277,7 +277,11 @@ export function TimeTyped({
               setActive(part);
               event.target.select();
             }}
-            onBlur={() => flush(part)}
+            // Not for another window: the digit on its way is finished when it comes back.
+            onBlur={(event) => {
+              const box = event.currentTarget;
+              if (box.ownerDocument.activeElement !== box) flush(part);
+            }}
           />
         </div>
         <span

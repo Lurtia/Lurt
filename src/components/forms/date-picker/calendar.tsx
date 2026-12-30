@@ -91,10 +91,11 @@ export interface RangeCalendarProps extends CalendarBaseProps {
   value?: DateRangeSelection | null;
   defaultValue?: DateRangeSelection | null;
   /**
-   * Called with the first day, `end` still `null`, and again with both. With
-   * `confirm` it is called only by Apply, with both.
+   * Called with the first day, `end` still `null`, and again with both, and with
+   * `null` when Escape drops the first day. With `confirm` it is called only by
+   * Apply, with both.
    */
-  onValueChange?: (value: DateRangeSelection) => void;
+  onValueChange?: (value: DateRangeSelection | null) => void;
   /** Adds the footer: the count of days, Cancel and Apply. @default false */
   confirm?: boolean;
   /** Called by Cancel, after the calendar has gone back to the value. */
@@ -204,10 +205,11 @@ export function Calendar({
     setOwn(next);
     if (!range) (onValueChange as ((value: Date) => void) | undefined)?.(fromDay(next.start!));
     else {
-      (onValueChange as ((value: DateRangeSelection) => void) | undefined)?.({
-        start: fromDay(next.start!),
-        end: next.end === null ? null : fromDay(next.end),
-      });
+      (onValueChange as ((value: DateRangeSelection | null) => void) | undefined)?.(
+        next.start === null
+          ? null
+          : { start: fromDay(next.start), end: next.end === null ? null : fromDay(next.end) },
+      );
     }
   };
 
@@ -237,10 +239,12 @@ export function Calendar({
     // Escape drops the first day of a range; a dialog around stays open.
     if (event.defaultPrevented || event.key !== 'Escape') return;
     if (!range || shown.start === null || (!draft && shown.end !== null)) return;
+    // With `confirm` only Apply speaks: a lone first day that came as the value stays.
+    if (!draft && confirm) return;
     event.preventDefault();
     event.stopPropagation();
     if (draft) setDraft(null);
-    else emit(nothing as Days);
+    else emit(nothing);
   };
 
   // What Apply has not taken is not submitted.

@@ -62,7 +62,7 @@ function Demo({ side, variant }: { side: DrawerSide; variant: DrawerVariant }) {
       <DrawerTrigger render={<Button variant="secondary" size="md" className="capitalize" />}>
         {side}
       </DrawerTrigger>
-      <DrawerContent title="Drawer title" footer={side === 'top' ? undefined : <Footer />}>
+      <DrawerContent title="Drawer title" actions={side === 'top' ? undefined : <Footer />}>
         {placeholder}
       </DrawerContent>
     </Drawer>
@@ -95,7 +95,7 @@ function Frame({
   side,
   variant = 'edge',
   title,
-  footer,
+  actions,
   className,
   children,
   label,
@@ -103,7 +103,7 @@ function Frame({
   side: DrawerSide;
   variant?: DrawerVariant;
   title: string;
-  footer?: boolean;
+  actions?: boolean;
   className?: string;
   children: ReactNode;
   label: string;
@@ -124,7 +124,7 @@ function Frame({
               container={container}
               initialFocus={false}
               finalFocus={false}
-              footer={footer ? <Footer /> : undefined}
+              actions={actions ? <Footer /> : undefined}
             >
               {children}
             </DrawerContent>
@@ -146,7 +146,7 @@ export const AllStates: Story = {
             side={side}
             variant={variant}
             title="Drawer title"
-            footer={side !== 'top'}
+            actions={side !== 'top'}
             className={side === 'bottom' || side === 'top' ? 'h-65' : undefined}
             label={`${variant} · ${side}`}
           >
@@ -220,7 +220,7 @@ export const LongContent: Story = {
       <DrawerContent
         title={`A title long enough to need a second line, about ${longWord}`}
         description={`${paragraph} ${longWord}`}
-        footer={
+        actions={
           <>
             <DrawerClose render={<Button variant="ghost" />}>Keep the current settings</DrawerClose>
             <DrawerClose render={<Button />}>Save and notify everyone</DrawerClose>
@@ -296,7 +296,7 @@ function Invoice({ side, variant }: { side: DrawerSide; variant: DrawerVariant }
       <DrawerContent
         title={editing ? 'Edit invoice' : 'Invoice'}
         description={editing ? 'Nothing is sent until you save.' : undefined}
-        footer={editing ? <Button onClick={() => setEditing(false)}>Save</Button> : undefined}
+        actions={editing ? <Button onClick={() => setEditing(false)}>Save</Button> : undefined}
       >
         <Button variant="secondary" className="shrink-0" onClick={() => setEditing(!editing)}>
           {editing ? 'Discard' : 'Edit'}
@@ -333,7 +333,7 @@ export const Nested: Story = {
           <DrawerTrigger render={<Button variant="secondary" className="self-start" />}>
             Advanced
           </DrawerTrigger>
-          <DrawerContent title="Advanced" footer={<Footer />}>
+          <DrawerContent title="Advanced" actions={<Footer />}>
             {placeholder}
           </DrawerContent>
         </Drawer>
@@ -355,7 +355,7 @@ function Unsaved() {
         <DrawerContent
           title="Unsaved changes"
           description="Only the buttons close this drawer."
-          footer={
+          actions={
             <DrawerClose render={<Button onClick={() => setSaves(saves + 1)} />}>Save</DrawerClose>
           }
         />
@@ -376,7 +376,7 @@ function SaveAndClose() {
         <DrawerTrigger render={<Button variant="secondary" />}>Edit</DrawerTrigger>
         <DrawerContent
           title="Edit name"
-          footer={
+          actions={
             <DrawerClose render={<Button type="submit" form="drawer-edit-name" />}>
               Save
             </DrawerClose>

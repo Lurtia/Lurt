@@ -33,8 +33,8 @@ export const signUps = thisYear.map((value, index) =>
 );
 
 export const signUpSeries = [
-  { key: 'now', name: '2026' },
-  { key: 'before', name: '2025' },
+  { key: 'now', label: '2026' },
+  { key: 'before', label: '2025' },
 ];
 
 /** Ten days of a cycle of 30 points; the days ahead have no values yet. */
@@ -49,8 +49,8 @@ export const burnUp: ChartDatum[] = Array.from({ length: 14 }, (_, index) => ({
 }));
 
 export const burnUpSeries = [
-  { key: 'scope', name: 'Scope', color: 'var(--lurt-text-muted)' },
-  { key: 'started', name: 'Started', color: 'var(--lurt-chart-2)' },
-  { key: 'completed', name: 'Completed', color: 'var(--lurt-chart-1)', area: true },
-  { key: 'pace', name: 'Even pace', color: 'var(--lurt-text-muted)', dashed: true },
+  { key: 'scope', label: 'Scope', color: 'var(--lurt-text-muted)' },
+  { key: 'started', label: 'Started', color: 'var(--lurt-chart-2)' },
+  { key: 'completed', label: 'Completed', color: 'var(--lurt-chart-1)', area: true },
+  { key: 'pace', label: 'Even pace', color: 'var(--lurt-text-muted)', dashed: true },
 ];

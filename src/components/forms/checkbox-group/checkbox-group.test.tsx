@@ -219,6 +219,20 @@ describe('CheckboxGroup', () => {
       expect(sent(screen.getByTestId('form'))).toBe('channel=email');
     });
 
+    it('resets to the default it has by then', async () => {
+      const view = (value: string[]) => (
+        <form data-testid="form">
+          <Channels name="channel" defaultValue={value} />
+          <button type="reset">Reset</button>
+        </form>
+      );
+      const { rerender } = render(view(['email']));
+      rerender(view(['push']));
+      await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(box('Push')).toBeChecked());
+      expect(box('Email')).not.toBeChecked();
+    });
+
     it('resets boxes that arrived later', async () => {
       function Late() {
         const [more, setMore] = useState(false);

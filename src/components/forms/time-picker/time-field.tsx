@@ -16,7 +16,12 @@ import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../../overlays/drawer';
-import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  type PopoverContentProps,
+} from '../../overlays/popover';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
 import { Button } from '../button';
 import { InField } from '../field/in-field';
@@ -73,7 +78,14 @@ export interface TimeFieldProps
    */
   popupTitle?: ReactNode;
   /** Where the popup is portalled to. @default document.body */
-  container?: HTMLElement | null;
+  container?: PopoverContentProps['container'];
+  /**
+   * The popup by the field comes up as a sheet from the bottom of the screen on a
+   * phone, as other pickers do. Says otherwise than a `SheetOnPhonesProvider`
+   * around it. With `popup="sheet"` it is a sheet on every screen already.
+   * @default false
+   */
+  sheetOnPhones?: boolean;
   /** @default '--:--' */
   placeholder?: string;
 }
@@ -95,6 +107,7 @@ export function TimeField({
   popup = 'popover',
   popupTitle,
   container,
+  sheetOnPhones,
   type = 'wheel',
   min,
   max,
@@ -208,8 +221,8 @@ export function TimeField({
   const locked = disabled || inField?.disabled || readOnly;
   const shown = open && !locked;
   const sheet = popup === 'sheet';
-  // The popover by the field is a sheet too under a `SheetOnPhonesProvider`.
-  const onPhones = useSheetOnPhones(undefined);
+  // Whether the popover by the field is a sheet on a phone.
+  const onPhones = useSheetOnPhones(sheetOnPhones);
   const show = () => {
     if (locked) return;
     opener.current = input.current;
@@ -249,7 +262,9 @@ export function TimeField({
       value={text}
       onValueChange={onText}
       onBlur={(event) => {
-        commit();
+        // Another window: the input still has focus when the page gets it back.
+        const element = event.currentTarget;
+        if (element.ownerDocument.activeElement !== element) commit();
         onBlur?.(event);
       }}
       onClick={(event) => {
@@ -351,7 +366,7 @@ export function TimeField({
           container={container}
           // 8px from the edges of a phone, and no wider than one.
           className="-mb-1 w-[calc(100%+0.5rem)] max-w-105 gap-2 self-center p-4"
-          footer={
+          actions={
             <DrawerClose
               render={
                 <Button
@@ -386,6 +401,7 @@ export function TimeField({
         aria-label={typeof title === 'string' ? title : labels.choose}
         finalFocus={opener}
         container={container}
+        sheetOnPhones={onPhones}
         className={cn('w-auto gap-0 rounded-xl p-0 shadow-soft-4', onPhones && 'max-sm:items-center')}
       >
         {panel(panelWidths[type])}

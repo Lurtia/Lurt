@@ -130,7 +130,8 @@ export interface MarkdownEditorProps
   actionsRef?: Ref<MarkdownEditorActions>;
   /**
    * Sends a file. With it files can be picked, pasted and dropped; without it
-   * the editor takes none.
+   * the editor takes none. A file that arrives while the editor is disabled or
+   * read only goes in once it can be changed again.
    */
   onUpload?: EditorUpload;
   /** Which files are taken, as on `<input type="file">`. */
@@ -386,7 +387,8 @@ export function MarkdownEditor({
 
   const visited = useRef(false);
   const uploads = useUploads({
-    onUpload: editable ? onUpload : undefined,
+    editable,
+    onUpload,
     accept,
     onUploadingChange,
     onUploaded: (result, file) => {

@@ -31,13 +31,13 @@ export function matchMentions(mentions: readonly EditorMention[], query: string)
 }
 
 /** Every word of the query starts a word of the label or the keywords. */
-export function matchCommands<T extends { label: string; keywords?: string }>(
+export function matchCommands<T extends { label: string; keywords?: readonly string[] }>(
   commands: readonly T[],
   query: string,
 ): T[] {
   const wanted = fold(query).split(' ').filter(Boolean);
   return commands.filter((command) => {
-    const have = fold(`${command.label} ${command.keywords ?? ''}`).split(' ');
+    const have = fold([command.label, ...(command.keywords ?? [])].join(' ')).split(' ');
     return wanted.every((word) => have.some((other) => other.startsWith(word)));
   });
 }

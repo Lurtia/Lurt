@@ -4,7 +4,7 @@ A React UI library built on [Base UI](https://base-ui.com) and Tailwind CSS v4: 
 
 ## Install
 
-Lurt needs React 19. It is ESM only.
+Lurt needs React 19. It is ESM only. Installing and building need Node 22.12 or later.
 
 ```sh
 npm install @lurtia/lurt react react-dom
@@ -30,12 +30,26 @@ Without Tailwind, one compiled stylesheet with the fonts:
 import '@lurtia/lurt/styles.css';
 ```
 
-```tsx
-import { Button, Modal, ModalClose, ModalContent, ModalTrigger, TextField } from '@lurtia/lurt';
+This stylesheet includes Tailwind's [base reset](https://tailwindcss.com/docs/preflight) for the whole page: headings, lists and margins that rely on the browser's defaults lose them. It also has global utility classes, such as `.hidden` and `.flex`. It is all in cascade layers, so a rule of your own outside a layer wins.
 
-export function Rename() {
+```tsx
+'use client';
+
+import { useState } from 'react';
+import {
+  Button,
+  Form,
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalTrigger,
+  TextField,
+} from '@lurtia/lurt';
+
+export function Rename({ onRename }: { onRename: (name: string) => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Modal type="form">
+    <Modal type="form" open={open} onOpenChange={setOpen}>
       <ModalTrigger render={<Button variant="secondary" />}>Rename</ModalTrigger>
       <ModalContent
         title="Rename project"
@@ -48,9 +62,15 @@ export function Rename() {
           </>
         }
       >
-        <form id="rename">
+        <Form
+          id="rename"
+          onFormSubmit={(values) => {
+            onRename(String(values.name));
+            setOpen(false);
+          }}
+        >
           <TextField label="Name" name="name" required />
-        </form>
+        </Form>
       </ModalContent>
     </Modal>
   );
@@ -160,7 +180,7 @@ const editor = useRef<MarkdownEditorActions>(null);
 
 **Content Security Policy.** Lurt works under one, with or without a nonce: see [docs/csp.md](docs/csp.md).
 
-**Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in Base UI's `DirectionProvider` (add `@base-ui/react` to your dependencies) so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
+**Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in `DirectionProvider` from `@lurtia/lurt` with `direction="rtl"`, so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 
 ## Develop
 

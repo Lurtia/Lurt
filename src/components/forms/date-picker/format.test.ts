@@ -37,6 +37,9 @@ const locales = [
   'zh-CN',
   'zh-TW',
   'ko-KR',
+  'ca-ES',
+  'eu-ES',
+  'mn-MN',
 ];
 
 const today = dayOf(2026, 11, 27);
@@ -81,6 +84,31 @@ describe.each(locales)('%s', (locale) => {
     for (const range of ranges) {
       const text = format.formatRange(...range);
       expect(format.parseRange(text, today)?.map(isoDay), text).toEqual(range.map(isoDay));
+    }
+  });
+});
+
+// Every day, not only the samples above: some names are two words or carry an ending.
+describe.each(['ca-ES', 'eu-ES', 'mn-MN', 'ml', 'cy'])('%s through the year', (locale) => {
+  it.each(formats)('reads back the %s date of every day', (_, options) => {
+    const format = dateFormat(locale, options);
+    for (let day = dayOf(2026, 0, 1); day <= dayOf(2026, 11, 31); day++) {
+      const text = format.format(day);
+      const read = format.parse(text, today);
+      expect(read === null ? null : isoDay(read), text).toBe(isoDay(day));
+    }
+  });
+
+  it('reads back a range from every month into the next', () => {
+    const format = dateFormat(locale);
+    for (let month = 0; month < 12; month++) {
+      for (const range of [
+        [dayOf(2026, month, 14), dayOf(2026, month, 18)],
+        [dayOf(2026, month, 28), dayOf(2026, month + 1, 3)],
+      ] as const) {
+        const text = format.formatRange(...range);
+        expect(format.parseRange(text, today)?.map(isoDay), text).toEqual(range.map(isoDay));
+      }
     }
   });
 });

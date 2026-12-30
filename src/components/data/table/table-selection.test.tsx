@@ -54,6 +54,21 @@ describe('Table selection', () => {
     expect(screen.getByRole('table').style.getPropertyValue('--table-check-width')).toBe('3.5rem');
   });
 
+  // Counted, not timed: a new map for every row copies all those before it.
+  it('takes its rows on without going through all of them for each one', () => {
+    const rows = Array.from({ length: 500 }, (_, index) => `Row ${index}`);
+    const set = vi.spyOn(Map.prototype, 'set');
+    render(<Members rows={rows} />);
+    // The registry holds a row's key and whether it is disabled, and a copy of a
+    // map sets every entry anew.
+    const written = set.mock.calls.filter(
+      ([key, value]) => typeof value === 'boolean' && String(key).startsWith('row '),
+    ).length;
+    set.mockRestore();
+    expect(written).toBeGreaterThanOrEqual(rows.length);
+    expect(written).toBeLessThan(rows.length * 4);
+  });
+
   it('selects a row', async () => {
     const onSelectedKeysChange = vi.fn();
     render(<Members onSelectedKeysChange={onSelectedKeysChange} />);

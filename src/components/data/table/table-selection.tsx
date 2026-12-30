@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useReducer,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { TableContext } from './table-context';
 import { useControlledState } from './use-controlled-state';
@@ -62,17 +69,22 @@ export function useTableSelection({
 }: TableSelectionProps): TableSelection {
   const [initial] = useState(() => defaultSelectedKeys ?? []);
   const [keys, setSelected] = useControlledState(selectedKeys, initial, onSelectedKeysChange);
-  const [rows, setRows] = useState<ReadonlyMap<string, boolean>>(new Map());
+  // Changed in place, and rendered once for all the rows of a commit: a new map
+  // for each of them would take the square of their number.
+  const [rows] = useState(() => new Map<string, boolean>());
+  const [, rowsChanged] = useReducer((count: number) => count + 1, 0);
 
-  const register = useCallback((key: string, disabled: boolean) => {
-    setRows((current) => new Map(current).set(key, disabled));
-    return () =>
-      setRows((current) => {
-        const next = new Map(current);
-        next.delete(key);
-        return next;
-      });
-  }, []);
+  const register = useCallback(
+    (key: string, disabled: boolean) => {
+      rows.set(key, disabled);
+      rowsChanged();
+      return () => {
+        rows.delete(key);
+        rowsChanged();
+      };
+    },
+    [rows],
+  );
 
   return {
     selected: new Set(keys),

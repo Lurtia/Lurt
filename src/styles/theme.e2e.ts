@@ -23,6 +23,24 @@ test('follows the system until the app picks a theme', async ({ page }) => {
   await expect.poll(() => background(page)).toBe(nearBlack);
 });
 
+test('a dark: utility of the project follows the theme of the tokens', async ({ page }) => {
+  const line = (id: string) => page.getByTestId(id);
+  for (const [system, theme, underlined] of [
+    ['dark', 'system', true],
+    ['light', 'system', false],
+    ['dark', 'light', false],
+    ['light', 'dark', true],
+  ] as const) {
+    await page.emulateMedia({ colorScheme: system });
+    await openStory(page, 'foundations-theming--dark-utility', { theme });
+    await expect(line('page')).toHaveCSS(
+      'text-decoration-line',
+      underlined ? 'underline' : 'none',
+    );
+    await expect(line('light-part')).toHaveCSS('text-decoration-line', 'none');
+  }
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`mixes the states of a set primary colour, ${theme}`, async ({ page }) => {
     await openStory(page, 'foundations-theming--turquoise', { theme });

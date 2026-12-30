@@ -53,7 +53,7 @@ export const Variants: Story = {
             title: `Week ${index + 1}`,
             values: { time: value },
           }))}
-          series={[{ key: 'time', name: 'Response time' }]}
+          series={[{ key: 'time', label: 'Response time' }]}
         />
       </ChartCard>
     </div>
@@ -87,8 +87,8 @@ function Changing() {
     },
   }));
   const series = [
-    { key: 'done', name: 'Completed', area: true },
-    ...(both ? [{ key: 'scope', name: 'Scope' }] : []),
+    { key: 'done', label: 'Completed', area: true },
+    ...(both ? [{ key: 'scope', label: 'Scope' }] : []),
   ];
   return (
     <div className="flex w-134 max-w-full flex-col gap-3">

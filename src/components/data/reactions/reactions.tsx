@@ -134,8 +134,12 @@ export function Reactions({
 
   const change = (what: ReactionChange) => {
     const next = toggled(latest.current, what, currentUser);
-    latest.current = next;
-    if (value === undefined) setInner(next);
+    // A controlled row is what its parent shows: a press before the answer asks
+    // for the same change again, not for the one that would take it back.
+    if (value === undefined) {
+      latest.current = next;
+      setInner(next);
+    }
     onValueChange?.(next, what);
   };
 

@@ -154,7 +154,7 @@ export function LineChart({
   const datum = data[cursor.current];
   const valueText = datum
     ? `${titleOf(datum)}: ${read(cursor.current)
-        .map((each) => (single ? each.text : `${each.name} ${each.text}`))
+        .map((each) => (single ? each.text : `${each.label} ${each.text}`))
         .join(', ')}`
     : '';
 
@@ -163,7 +163,7 @@ export function LineChart({
   if (picked && !empty) {
     const rows = read(cursor.active!);
     tooltip = {
-      id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.label}${row.text}`)}`,
       placement: 'side',
       inverse: single,
       x: start + across(cursor.active!) * span,
@@ -219,7 +219,7 @@ export function LineChart({
       plotRef={plotRef}
       table={{
         note: references.map((each) => `${each.label}: ${formatValue(each.value)}`).join(', '),
-        columns: [categoryLabel, ...series.map((each) => each.name)],
+        columns: [categoryLabel, ...series.map((each) => each.label)],
         rows: data.map((each, index) => ({
           key: keyOf(each),
           cells: [titleOf(each), ...read(index).map((row) => row.text)],

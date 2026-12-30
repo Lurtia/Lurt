@@ -193,7 +193,7 @@ const tooltip = () => (
 const drawer = () => (
   <Drawer defaultOpen>
     <DrawerTrigger>Open</DrawerTrigger>
-    <DrawerContent title="Filters" footer={<DrawerClose>Done</DrawerClose>}>
+    <DrawerContent title="Filters" actions={<DrawerClose>Done</DrawerClose>}>
       Body
     </DrawerContent>
   </Drawer>
@@ -425,6 +425,11 @@ export const fixtures: Fixtures = {
     <Lurt.CSPProvider nonce="nonce" disableStyleElements>
       <div />
     </Lurt.CSPProvider>
+  ),
+  DirectionProvider: () => (
+    <Lurt.DirectionProvider direction="rtl">
+      <div />
+    </Lurt.DirectionProvider>
   ),
   cn: () => <div className={Lurt.cn('p-2', 'p-4')} />,
   createToastManager: () => (

@@ -318,7 +318,9 @@ export function DateField({
         }}
         onBlur={(event) => {
           onBlur?.(event);
-          onCommit();
+          // Another window: the input still has focus when the page gets it back.
+          const element = event.currentTarget;
+          if (element.ownerDocument.activeElement !== element) onCommit();
         }}
         leadingIcon={
           <PopoverTrigger

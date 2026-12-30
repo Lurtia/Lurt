@@ -9,8 +9,10 @@ export interface RowRecord {
   /** Where it was drawn, from the top of the view. */
   top: number;
   height: number;
-  /** A copy to fade out, if the row turns out to have left. */
-  ghost: HTMLElement;
+  /** The row's element: a row that leaves is copied from it, once it has. */
+  element: HTMLElement;
+  /** Its corners while it had siblings, which a copy would not have. */
+  radius: string;
 }
 
 export interface Snapshot {
@@ -28,16 +30,16 @@ const running = new WeakMap<HTMLElement, Running>();
 const animates = (element: HTMLElement) => typeof element.animate === 'function';
 
 /** Where a row is drawn, which is not where it is laid out while it moves. */
-function drawnTop(element: HTMLElement) {
-  const [, y = ''] = (getComputedStyle(element).translate || '').split(' ');
+function drawnTop(element: HTMLElement, { translate }: CSSStyleDeclaration) {
+  const [, y = ''] = (translate || '').split(' ');
   return element.offsetTop + (parseFloat(y) || 0);
 }
 
 /** A copy that looks like the row and is nothing to anyone. */
-function ghostOf(element: HTMLElement) {
+function ghostOf({ element, radius }: RowRecord) {
   const ghost = element.cloneNode(true) as HTMLElement;
   // Rounded corners come from the row's place among its siblings.
-  ghost.style.borderRadius = getComputedStyle(element).borderRadius;
+  ghost.style.borderRadius = radius;
   for (const node of [ghost, ...ghost.querySelectorAll<HTMLElement>('*')]) {
     node.removeAttribute('id');
     node.removeAttribute('name');
@@ -48,10 +50,12 @@ function ghostOf(element: HTMLElement) {
 }
 
 export function recordRow(element: HTMLElement, scroll: number): RowRecord {
+  const style = getComputedStyle(element);
   return {
-    top: drawnTop(element) - scroll,
+    top: drawnTop(element, style) - scroll,
     height: element.offsetHeight,
-    ghost: ghostOf(element),
+    element,
+    radius: style.borderRadius,
   };
 }
 
@@ -169,7 +173,8 @@ export function animateRows({
   // Gone from the data, or moved out of what is drawn.
   for (const [key, record] of before.rows) {
     if (rows.has(key) || !inView(record.top, record.height)) continue;
-    fadeOut(layer, record.ghost, record.top + scroll);
+    // React has taken it out of the document, with what it held still in it.
+    fadeOut(layer, ghostOf(record), record.top + scroll);
   }
 }
 

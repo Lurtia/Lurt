@@ -56,6 +56,41 @@ describe('VirtualList', () => {
     expect(names()).toContain('Item 1');
   });
 
+  it('copies no row for another array of the same items', () => {
+    const { rerender } = render(<Example />);
+    const copy = vi.spyOn(Element.prototype, 'cloneNode');
+    const clone = vi.spyOn(Node.prototype, 'cloneNode');
+    rerender(<Example items={[...items]} />);
+    expect([...copy.mock.calls, ...clone.mock.calls]).toHaveLength(0);
+    copy.mockRestore();
+    clone.mockRestore();
+  });
+
+  it('takes another estimate for the rows it has not measured', () => {
+    const { rerender } = render(<Example estimateSize={48} />);
+    expect(list()).toHaveStyle({ height: '49998px' });
+    rerender(<Example estimateSize={100} />);
+    expect(list()).toHaveStyle({ height: '101998px' });
+    rerender(<Example estimateSize={() => 20} />);
+    expect(list()).toHaveStyle({ height: '21998px' });
+  });
+
+  it('does not keep the heights of rows long gone', () => {
+    let measured = 100;
+    const height = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(() => measured);
+    const generation = (of: number) => Array.from({ length: 10 }, (_, index) => `${of}-${index}`);
+    const { rerender } = render(<Example items={generation(0)} />);
+    expect(list()).toHaveStyle({ height: '1018px' });
+    for (let of = 1; of <= 20; of++) rerender(<Example items={generation(of)} />);
+    // Not laid out any more, so nothing is measured anew.
+    measured = 0;
+    rerender(<Example items={generation(0)} />);
+    expect(list()).toHaveStyle({ height: '498px' });
+    height.mockRestore();
+  });
+
   it('is one Tab stop, moved with the keys', async () => {
     const user = userEvent.setup();
     render(
