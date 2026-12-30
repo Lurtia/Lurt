@@ -99,6 +99,15 @@ test('goes on with Tab after Escape, rather than back into the field', async ({ 
   await expect(first).toBeFocused();
 });
 
+test('leaves a read-only title for its heading on Escape too', async ({ page }) => {
+  await openStory(page, 'forms-editabletitle--states');
+  await tabTo(page, page.getByRole('textbox', { name: 'Read-only title' }));
+  await page.keyboard.press('Escape');
+  const left = page.getByRole('heading').nth(1);
+  await expect(left).toBeFocused();
+  await expectFocusVisible(left);
+});
+
 test('eases its hover and focus colours', async ({ page }) => {
   await smooth(page, () => field(page).hover());
   await smooth(page, () => field(page).click());
