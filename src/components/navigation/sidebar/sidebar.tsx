@@ -304,7 +304,7 @@ export function SidebarHeader({
       </span>
       <span
         className={cn(
-          'min-w-0 flex-1 overflow-hidden whitespace-nowrap motion-state',
+          'min-w-0 flex-1 overflow-hidden whitespace-nowrap motion-inherited',
           collapsed && 'opacity-0',
         )}
       >
@@ -329,7 +329,7 @@ export function SidebarHeader({
         >
           <span
             className={cn(
-              'grid place-items-center motion-state',
+              'grid place-items-center motion-inherited',
               swaps &&
                 // Scaled only where there is hover: on touch the hidden action
                 // keeps its full target over the mark.
@@ -378,7 +378,9 @@ export function SidebarTrigger({ render, ref, className, ...props }: SidebarTrig
               className,
             ),
         children: (
-          <span className={cn('grid place-items-center motion-state', collapsed && 'rotate-180')}>
+          <span
+            className={cn('grid place-items-center motion-inherited', collapsed && 'rotate-180')}
+          >
             <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           </span>
         ),
@@ -421,7 +423,7 @@ export function SidebarSearch({
           'flex h-(--sidebar-row) w-full shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-control',
           'bg-surface-inset text-body-md whitespace-nowrap text-text-muted',
           compact && 'gap-2 text-body-sm',
-          'motion-resize hover:bg-row-hover hover:text-text',
+          'motion-resize-tinted hover:bg-row-hover hover:text-text',
           rowFocusRing,
           collapsed ? 'ps-3.25 pe-0' : 'px-4',
           'forced-colors:border forced-colors:border-[ButtonText]',
@@ -435,7 +437,9 @@ export function SidebarSearch({
             >
               {icon}
             </span>
-            <span className={cn('min-w-0 overflow-hidden motion-state', collapsed && 'opacity-0')}>
+            <span
+              className={cn('min-w-0 overflow-hidden motion-inherited', collapsed && 'opacity-0')}
+            >
               {children}
             </span>
           </>
@@ -1020,7 +1024,7 @@ export function SidebarItem({
                 aria-hidden
                 className={cn(
                   'absolute end-(--sidebar-inset) top-(--sidebar-inset) grid size-(--sidebar-control)',
-                  'place-items-center motion-sidebar-part',
+                  'place-items-center motion-inherited',
                   collapsed && 'opacity-0',
                   onFill,
                 )}
@@ -1149,7 +1153,10 @@ export function SidebarItem({
 function BranchChevron({ open }: { open: boolean }) {
   return (
     <span
-      className={cn('grid place-items-center motion-state', !open && '-rotate-90 rtl:rotate-90')}
+      className={cn(
+        'grid place-items-center motion-inherited',
+        !open && '-rotate-90 rtl:rotate-90',
+      )}
     >
       <ChevronDown aria-hidden className="size-3.5" />
     </span>
@@ -1214,7 +1221,7 @@ export function SidebarAccount({
       <span className="flex shrink-0">{avatar}</span>
       <span
         className={cn(
-          'flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap motion-state',
+          'flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap motion-inherited',
           collapsed && 'opacity-0',
         )}
       >

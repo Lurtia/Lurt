@@ -136,7 +136,7 @@ export function SidebarActions({
     <span
       data-sidebar-actions=""
       className={cn(
-        'flex shrink-0 items-center motion-state',
+        'flex shrink-0 items-center motion-inherited',
         visibility === 'hover' && [
           // Out of sight only where there is a pointer to bring it back with.
           '[@media(hover:hover)]:opacity-0',

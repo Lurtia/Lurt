@@ -70,7 +70,7 @@ export function SearchButton({
         className: cn(
           'relative flex h-11 w-90 max-w-full min-w-11 cursor-pointer items-center gap-2.5 overflow-hidden rounded-control ps-4 pe-2',
           'bg-row text-start text-body-md whitespace-nowrap text-text-muted select-none',
-          'motion-resize not-disabled:hover:bg-row-hover not-disabled:hover:text-text data-popup-open:bg-row-hover',
+          'motion-resize-tinted not-disabled:hover:bg-row-hover not-disabled:hover:text-text data-popup-open:bg-row-hover',
           rowFocusRing,
           'disabled:cursor-not-allowed disabled:text-disabled-text forced-colors:disabled:text-[GrayText]',
           'forced-colors:border forced-colors:border-[ButtonText] forced-colors:disabled:border-[GrayText]',

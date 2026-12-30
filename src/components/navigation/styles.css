@@ -98,18 +98,52 @@
   }
 }
 
-/* The parts of the sidebar that change size when it collapses; they may also
-   have a hover colour, which is quicker than the resize. Both sides of an end
+/* A part that may not transition its colour, as it has none of its own: what it
+   inherits changes on every frame of its parent's transition, which would start
+   its own over each time and leave it behind. It fades, turns, moves and takes
+   another size. */
+@utility motion-inherited {
+  transition-property: opacity, translate, scale, rotate, width, height, top, right, left;
+  transition-duration:
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* The parts of the sidebar that change size when it collapses. Like
+   motion-inherited not their colour, for the same reason. Both sides of an end
    offset are listed, for the two reading directions. */
 @utility motion-resize {
   transition-property:
-    width, height, min-height, padding, gap, right, left, border-radius, color, background-color,
+    width, height, min-height, padding, gap, right, left, border-radius, background-color,
     box-shadow;
   transition-duration:
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-quick),
-    var(--lurt-duration-quick), var(--lurt-duration-quick);
+    var(--lurt-duration-quick);
+  transition-timing-function: var(--lurt-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--lurt-duration-quick);
+  }
+}
+
+/* motion-resize for a search pill, which does set its colour: its hover is
+   quicker than the resize. */
+@utility motion-resize-tinted {
+  transition-property: width, height, padding, gap, color, background-color, box-shadow;
+  transition-duration:
+    var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
+    var(--lurt-duration-base), var(--lurt-duration-quick), var(--lurt-duration-quick),
+    var(--lurt-duration-quick);
   transition-timing-function: var(--lurt-ease-standard);
 
   @media (prefers-reduced-motion: reduce) {
@@ -124,14 +158,14 @@
    it has arrived. Under reduced motion it fades, then gives up its room. */
 @utility motion-sidebar {
   transition-property:
-    width, height, padding, gap, margin, border-radius, color, background-color, box-shadow,
-    opacity, visibility, z-index;
+    width, height, padding, gap, margin, border-radius, background-color, box-shadow, opacity,
+    visibility, z-index;
   transition-duration:
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
     var(--lurt-duration-base), var(--lurt-duration-base), var(--lurt-duration-base),
-    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
-    var(--lurt-duration-base), var(--lurt-duration-base), 0s;
-  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-base);
+    var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-base),
+    var(--lurt-duration-base), 0s;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
 
   &[data-mode='hidden'] {
@@ -140,22 +174,22 @@
 
   /* A ResizeHandle of its own is being dragged: the width follows at once. */
   &:has(> [data-resizing]) {
-    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-property: background-color, box-shadow, opacity, visibility;
     transition-duration: var(--lurt-duration-quick);
     transition-delay: 0s;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition-property: color, background-color, box-shadow, opacity, visibility;
+    transition-property: background-color, box-shadow, opacity, visibility;
     transition-duration: var(--lurt-duration-quick);
     transition-delay: 0s;
 
     &[data-mode='hidden'] {
-      transition-property: color, background-color, box-shadow, opacity, visibility, margin;
+      transition-property: background-color, box-shadow, opacity, visibility, margin;
       transition-duration:
         var(--lurt-duration-quick), var(--lurt-duration-quick), var(--lurt-duration-quick),
-        var(--lurt-duration-quick), var(--lurt-duration-quick), 0s;
-      transition-delay: 0s, 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
+        var(--lurt-duration-quick), 0s;
+      transition-delay: 0s, 0s, 0s, 0s, var(--lurt-duration-quick);
     }
   }
 }

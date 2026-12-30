@@ -1552,3 +1552,92 @@ test.describe('groups, headings and dividers', () => {
     });
   }
 });
+
+// A part with no colour of its own must not ease it: the value it inherits
+// changes on every frame of the parent's transition, which would start its own
+// over each time and leave it behind.
+test.describe('parts that inherit their colour', () => {
+  /** Slows the transitions, so that there are frames to look at. */
+  const slow = (page: Page) =>
+    page.evaluate(() => {
+      for (const name of ['quick', 'base']) {
+        document.documentElement.style.setProperty(`--lurt-duration-${name}`, '600ms');
+      }
+    });
+
+  /**
+   * The colour of a control and of what `parts` finds in it, on every frame of
+   * the change `action` makes.
+   */
+  async function colours(control: Locator, parts: string, action: () => Promise<unknown>) {
+    const frames = control.evaluate(
+      (element, selector) =>
+        new Promise<{ control: string; parts: string[] }[]>((resolve) => {
+          const found = [...element.querySelectorAll(selector)];
+          const seen: { control: string; parts: string[] }[] = [];
+          const start = performance.now();
+          const tick = () => {
+            seen.push({
+              control: getComputedStyle(element).color,
+              parts: found.map((part) => getComputedStyle(part).color),
+            });
+            if (performance.now() - start < 1500) requestAnimationFrame(tick);
+            else resolve(seen);
+          };
+          requestAnimationFrame(tick);
+        }),
+      parts,
+    );
+    await action();
+    return frames;
+  }
+
+  async function expectToFollow(
+    control: Locator,
+    parts: string,
+    action: () => Promise<unknown> = () => control.hover(),
+  ) {
+    await settle(control.page());
+    const frames = await colours(control, parts, action);
+    // The control did ease, and every part was found.
+    expect(new Set(frames.map((frame) => frame.control)).size).toBeGreaterThan(5);
+    expect(frames[0]!.parts.length).toBeGreaterThan(0);
+    const behind = frames.filter((frame) => frame.parts.some((colour) => colour !== frame.control));
+    expect(behind.slice(0, 3), `${behind.length} of ${frames.length} frames differ`).toEqual([]);
+  }
+
+  // The icon box, its svg and the label of an item.
+  const inside = ':scope > span, :scope > span svg, .motion-sidebar-text > span';
+
+  test('the icon and label of an item follow it, pointed at and chosen', async ({ page }) => {
+    await openStory(page, playground);
+    await slow(page);
+    await expectToFollow(item(page, 'Projects'), inside);
+    await expectToFollow(item(page, 'Calendar'), inside, () => item(page, 'Calendar').click());
+  });
+
+  test('the label of the search pill follows it', async ({ page }) => {
+    await openStory(page, playground);
+    await slow(page);
+    await expectToFollow(aside(page).getByRole('button', { name: 'Search' }), 'span, svg');
+  });
+
+  test('the chevron of the trigger follows it', async ({ page }) => {
+    // Its trigger has the colours of the library.
+    await openStory(page, motion);
+    await slow(page);
+    await expectToFollow(trigger(page), 'span, svg');
+  });
+
+  test('the chevron of the button beside a link follows it', async ({ page }) => {
+    await openStory(page, 'navigation-sidebar--tree');
+    await slow(page);
+    await expectToFollow(toggle(page, 'Web'), 'span, svg');
+  });
+
+  test('the chevron of a row that opens and closes follows it', async ({ page }) => {
+    await openStory(page, 'navigation-sidebar--tree');
+    await slow(page);
+    await expectToFollow(item(page, 'Design'), inside);
+  });
+});
