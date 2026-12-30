@@ -85,6 +85,22 @@ export interface DateFieldProps
 }
 
 /**
+ * Takes Tab from the last stop of the calendar to the first, and back. Base UI
+ * traps the focus only around a close button, and then hides the field, which is
+ * part of the picker, from screen readers.
+ */
+function wrapTab(event: KeyboardEvent<HTMLElement>) {
+  const stops = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>('button, input, a[href], [tabindex]'),
+  ].filter((stop) => stop.tabIndex >= 0 && !stop.matches(':disabled') && !stop.closest('[inert]'));
+  const at = stops.indexOf(event.target as HTMLElement);
+  const leaves = event.shiftKey ? at === 0 : at === stops.length - 1;
+  if (!leaves) return;
+  event.preventDefault();
+  stops.at(event.shiftKey ? -1 : 0)?.focus();
+}
+
+/**
  * The text field of a date with the calendar in a popup: an APG date picker
  * combobox. The field is typed into; its icon, a press on it or Arrow Down open
  * the calendar.
@@ -401,8 +417,9 @@ export function DateField({
         onPointerDownCapture={(event) => {
           finger.current = event.pointerType === 'touch';
         }}
-        onKeyDownCapture={() => {
+        onKeyDownCapture={(event) => {
           finger.current = false;
+          if (event.key === 'Tab') wrapTab(event);
         }}
       >
         {/* What is in the popup is no control of a Field around the picker, and

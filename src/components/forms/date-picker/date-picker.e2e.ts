@@ -620,6 +620,21 @@ test.describe('the clear button', () => {
     });
   }
 
+  test('keeps the focus in the open calendar on Tab', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    const name = 'Due date, md';
+    await tabTo(page, combobox(page, name));
+    await page.keyboard.press('ArrowDown');
+    await expect(popup(page)).toBeVisible();
+    // Round the whole calendar and then some, both ways.
+    for (const shift of [false, true]) {
+      for (let step = 0; step < 8; step++) {
+        await pressTab(page, { shift });
+        await expect(popup(page).locator(':focus')).toHaveCount(1);
+      }
+    }
+  });
+
   test('is the Tab stop after the input, and hands focus back to it', async ({ page }) => {
     await openStory(page, 'forms-datepicker--clearable');
     const name = 'Due date, md';
