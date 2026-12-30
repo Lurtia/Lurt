@@ -158,3 +158,34 @@ test.describe('forced colours', () => {
 test('every story is accessible, light and dark', async ({ page }) => {
   await checkStoriesA11y(page, 'Navigation/SearchButton');
 });
+
+// The label has no colour of its own: easing what it inherits would start over
+// on every frame of the button's transition, and leave it behind.
+test('its label follows its colour on every frame', async ({ page }) => {
+  await openStory(page, playground);
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty('--lurt-duration-quick', '600ms'),
+  );
+  const frames = search(page).evaluate(
+    (element) =>
+      new Promise<{ button: string; label: string }[]>((resolve) => {
+        const label = element.querySelector(':scope > span:nth-child(2)')!;
+        const seen: { button: string; label: string }[] = [];
+        const start = performance.now();
+        const tick = () => {
+          seen.push({
+            button: getComputedStyle(element).color,
+            label: getComputedStyle(label).color,
+          });
+          if (performance.now() - start < 1500) requestAnimationFrame(tick);
+          else resolve(seen);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  await search(page).hover();
+  const seen = await frames;
+  expect(new Set(seen.map((frame) => frame.button)).size).toBeGreaterThan(5);
+  const behind = seen.filter((frame) => frame.label !== frame.button);
+  expect(behind.slice(0, 3), `${behind.length} of ${seen.length} frames differ`).toEqual([]);
+});

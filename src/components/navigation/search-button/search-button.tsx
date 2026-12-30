@@ -86,7 +86,7 @@ export function SearchButton({
               {icon}
             </span>
             {/* Clipped, not truncated: an ellipsis would show while it narrows. */}
-            <span className={cn('min-w-0 flex-1 overflow-hidden motion-state', collapse?.part)}>
+            <span className={cn('min-w-0 flex-1 overflow-hidden motion-inherited', collapse?.part)}>
               {children}
             </span>
             <Presence present={Boolean(shortcut)}>
