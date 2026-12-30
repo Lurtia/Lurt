@@ -355,6 +355,9 @@ export function PictureField({
           labelledBy ?? (inField ? inField.labelId : present(label) ? labelId : undefined)
         }
         data-picture-field=""
+        // The buttons copy the description of the input, a moment after a Form
+        // has moved the focus to them: an error is announced all the same.
+        data-described-late=""
         data-dragging={drag.over ? '' : undefined}
         data-invalid={invalid ? '' : undefined}
         data-disabled={disabled ? '' : undefined}

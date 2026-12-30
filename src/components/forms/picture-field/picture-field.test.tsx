@@ -316,6 +316,51 @@ describe('PictureField', () => {
       expect(onFormSubmit).toHaveBeenCalledOnce();
     });
 
+    const announced = (text: string) =>
+      waitFor(() =>
+        expect(screen.getAllByRole('status').map((region) => region.textContent)).toContain(text),
+      );
+
+    it('announces the error of a failed submit, which moves the focus to it', async () => {
+      const user = userEvent.setup();
+      render(
+        <Form>
+          <Photo name="photo" required requiredMessage="Add a photo." />
+          <button type="submit">Save</button>
+        </Form>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+      expect(pick()).toHaveFocus();
+      await announced('Photo: Add a photo.');
+    });
+
+    it('announces it inside a Field too', async () => {
+      const user = userEvent.setup();
+      render(
+        <Form>
+          <Field label="Avatar" name="photo">
+            <PictureField required requiredMessage="Add an avatar." />
+          </Field>
+          <button type="submit">Save</button>
+        </Form>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+      await announced('Avatar: Add an avatar.');
+    });
+
+    it('announces the error that removing the picture brings back', async () => {
+      const user = userEvent.setup();
+      render(
+        <Form validationMode="onChange">
+          <Photo name="cover" required requiredMessage="Add a cover." />
+        </Form>,
+      );
+      await user.upload(input(), photo());
+      // The focus goes to the button that stays, just before the error appears.
+      await user.click(remove()!);
+      await announced('Photo: Add a cover.');
+    });
+
     it('lets a Form through after a file it turned down', async () => {
       const user = userEvent.setup({ applyAccept: false });
       const onFormSubmit = vi.fn();

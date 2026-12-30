@@ -62,9 +62,11 @@ export function useErrorAnnouncement() {
       if (!next) return;
       timer = setTimeout(() => {
         // Focus that has just arrived, as on a failed submit, reads the message
-        // with the field.
+        // with the field. Not on a control that says it is described only after
+        // it has the focus, which would leave the message unheard.
         const active = field.ownerDocument.activeElement;
-        if (field.contains(active) && Date.now() - focused < 500) return;
+        const arrived = field.contains(active) && Date.now() - focused < 500;
+        if (arrived && !active?.closest('[data-described-late]')) return;
         // A select's label is not a <label>.
         const name = textOf(field.querySelector('label, [data-field-label]'));
         announce(name ? `${name}: ${next}` : next, field);
