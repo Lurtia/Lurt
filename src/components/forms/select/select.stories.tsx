@@ -375,3 +375,18 @@ export const InModal: Story = {
     </Modal>
   ),
 };
+
+/** A menu portalled into an element of your own, here one far below the field. */
+export const InContainer: Story = {
+  render: function Render() {
+    const [container, setContainer] = useState<HTMLElement | null>(null);
+    return (
+      <div className="flex w-70 max-w-full flex-col">
+        <div className="h-[900px]" />
+        <Select label="City" options={cities} defaultValue="warsaw" container={container} />
+        <div className="h-[900px]" />
+        <div ref={setContainer} data-testid="container" className="relative" />
+      </div>
+    );
+  },
+};

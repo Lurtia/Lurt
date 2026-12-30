@@ -292,6 +292,13 @@ describe('Select props', () => {
     render(<Select label="City" options={cities} defaultOpen />);
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
   });
+
+  it('portals the menu into its container', async () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    render(<Select label="City" options={cities} container={container} />);
+    expect(container).toContainElement(await open());
+    container.remove();
+  });
 });
 
 describe('Select in a form', () => {

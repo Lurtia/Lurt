@@ -678,6 +678,37 @@ test.describe('in a scroll area', () => {
   }
 });
 
+test.describe('in a container', () => {
+  for (const [how, opens] of [
+    ['a press', (field: Locator) => field.click()],
+    ['a key', (field: Locator) => field.press('Enter')],
+  ] as const) {
+    test(`${how} opens the menu there, by its field, and the page stays`, async ({ page }) => {
+      await openStory(page, 'forms-select--in-container');
+      const field = combobox(page, 'City');
+      await field.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      const scrolled = () => page.evaluate(() => window.scrollY);
+      const before = await scrolled();
+      expect(before).toBeGreaterThan(0);
+
+      await record(page, async () => {
+        await opens(field);
+        await listbox(page).waitFor();
+      });
+      await expect(page.getByTestId('container').getByRole('listbox')).toBeVisible();
+      await expect(page.getByRole('option', { name: 'Warsaw' })).toBeFocused();
+      expect(await scrolled()).toBe(before);
+      const trigger = (await field.boundingBox())!;
+      const menu = (await menuOf(page).boundingBox())!;
+      expect(menu.y).toBeCloseTo(trigger.y + trigger.height + 8, 0);
+
+      await record(page, press(page, 'Escape', false));
+      await expect(field).toBeFocused();
+      expect(await scrolled()).toBe(before);
+    });
+  }
+});
+
 test.describe('in a dialog', () => {
   test('the menu is on top, Escape closes it alone and focus stays inside', async ({ page }) => {
     await openStory(page, 'forms-select--in-modal');

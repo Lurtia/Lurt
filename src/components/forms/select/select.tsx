@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { usePositionMethod } from '../../overlays/position-method';
 import {
   sheetBackdrop,
   useKeyboardInset,
@@ -65,6 +66,8 @@ export interface SelectProps<Multiple extends boolean | undefined = false>
   className?: string;
   /** Goes on the menu. */
   popupClassName?: string;
+  /** Where the menu is portalled to. @default document.body */
+  container?: BaseSelect.Portal.Props['container'];
   /**
    * On a screen narrower than 40rem, the options come up as a sheet from the
    * bottom edge over a dimmed page.
@@ -233,6 +236,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   loadingLabel,
   className,
   popupClassName,
+  container,
   sheetOnPhones,
   ref,
   // Base UI's Select.Root.
@@ -268,7 +272,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   const busy = useFieldLoading(loadingProp, loadingLabel);
   const [query, setQuery] = useState('');
   const sheet = useSheetOnPhones(sheetOnPhones);
-  const aboveKeyboard = useKeyboardInset(sheet);
+  const { positionMethod, positionerRef } = usePositionMethod(useKeyboardInset(sheet));
   const sections = toSections(options);
   const flat = sections.flatMap((section) => section.options);
   const isMultiple = Boolean(multiple);
@@ -414,10 +418,11 @@ export function Select<Multiple extends boolean | undefined = false>({
         </BaseSelect.Icon>
         {look ? null : <LoadingLine loading={busy.loading} label={busy.loadingLabel} />}
       </BaseSelect.Trigger>
-      <BaseSelect.Portal>
+      <BaseSelect.Portal container={container}>
         {sheet ? <BaseSelect.Backdrop className={sheetBackdrop} /> : null}
         <BaseSelect.Positioner
-          ref={aboveKeyboard}
+          ref={positionerRef}
+          positionMethod={positionMethod}
           // Its field scrolled out of sight: what is left of it stays out of the way.
           className={cn(
             'z-modal data-anchor-hidden:pointer-events-none',
