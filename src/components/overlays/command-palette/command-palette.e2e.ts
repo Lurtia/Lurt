@@ -153,6 +153,18 @@ test.describe('keyboard and focus', () => {
     await expect(trigger(page)).toBeFocused();
   });
 
+  test('leaves focus where the app puts it once closed', async ({ page }) => {
+    await openStory(page, story('after-close'));
+    await openPalette(page);
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    const note = page.getByRole('textbox', { name: 'Note' });
+    await expect(note).toBeFocused();
+    // Not taken back by the trigger afterwards.
+    await settle(page);
+    await expect(note).toBeFocused();
+  });
+
   test('keeps Tab inside, between the field and the esc button', async ({ page }) => {
     await openStory(page, story('playground'));
     await openPalette(page);

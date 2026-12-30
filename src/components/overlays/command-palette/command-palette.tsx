@@ -143,6 +143,12 @@ export interface CommandPaletteProps extends Omit<
   defaultOpen?: boolean;
   /** Called when the palette should open or close. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Called once the palette has finished opening or closing, its animation over.
+   * On closing, the query and the path are on their way back to their defaults,
+   * and focus moved from here stays where you put it.
+   */
+  onOpenChangeComplete?: (open: boolean) => void;
   /** The text in the search field. */
   query?: string;
   /** The text each time the palette opens. @default '' */
@@ -514,6 +520,7 @@ export function CommandPalette({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  onOpenChangeComplete,
   query: queryProp,
   defaultQuery = '',
   onQueryChange,
@@ -728,9 +735,11 @@ export function CommandPalette({
         changeOpen(next);
       }}
       onOpenChangeComplete={(next) => {
-        if (next) return;
-        changeQuery(defaultQuery);
-        changePath(defaultPath);
+        if (!next) {
+          changeQuery(defaultQuery);
+          changePath(defaultPath);
+        }
+        onOpenChangeComplete?.(next);
       }}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}

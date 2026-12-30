@@ -336,6 +336,28 @@ describe('CommandPalette', () => {
       expect(input()).toHaveValue('new');
     });
 
+    it('says when it has finished opening and closing, however it was closed', async () => {
+      const onOpenChangeComplete = vi.fn();
+      const onQueryChange = vi.fn();
+      const { user } = await open({ onOpenChangeComplete, onQueryChange });
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(true));
+      await user.type(input(), 'inv');
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false));
+      // The palette is gone and back to where it starts by then.
+      expect(dialog()).toBeNull();
+      expect(onQueryChange).toHaveBeenLastCalledWith('');
+      expect(onOpenChangeComplete).toHaveBeenCalledTimes(2);
+    });
+
+    it('says it too when a controlled open closes it', async () => {
+      const onOpenChangeComplete = vi.fn();
+      const { rerender } = render(<Palette open onOpenChangeComplete={onOpenChangeComplete} />);
+      await screen.findByRole('dialog');
+      rerender(<Palette open={false} onOpenChangeComplete={onOpenChangeComplete} />);
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false));
+    });
+
     it('starts each time from the default query', async () => {
       const onQueryChange = vi.fn();
       const { user } = await open({ defaultQuery: 'ne', onQueryChange });

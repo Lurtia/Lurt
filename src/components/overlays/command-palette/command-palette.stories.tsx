@@ -11,7 +11,7 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '../../forms/button';
 import { TextField } from '../../forms/text-field';
@@ -348,4 +348,32 @@ const paletteSteps: CommandPaletteStep[] = [
 export const Steps: Story = {
   args: { commands: stepCommands, steps: paletteSteps },
   render: (args) => <Page {...args} />,
+};
+
+/**
+ * What the app does once the palette is gone, such as moving focus on, goes in
+ * `onOpenChangeComplete`.
+ */
+export const AfterClose: Story = {
+  render: function Render(args) {
+    const note = useRef<HTMLInputElement>(null);
+    const write = useRef(false);
+    return (
+      <div className="flex min-h-90 flex-col items-start gap-4">
+        <CommandPalette
+          {...args}
+          trigger={<Button size="md">Search</Button>}
+          commands={[
+            { value: 'write', label: 'Write a note', onSelect: () => (write.current = true) },
+          ]}
+          onOpenChangeComplete={(open) => {
+            if (open || !write.current) return;
+            write.current = false;
+            note.current?.focus();
+          }}
+        />
+        <TextField ref={note} aria-label="Note" />
+      </div>
+    );
+  },
 };
