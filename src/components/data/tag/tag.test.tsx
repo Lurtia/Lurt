@@ -39,8 +39,8 @@ describe('Tag', () => {
   it('names its X after the tag, in words that can be replaced', () => {
     render(
       <>
-        <Tag>Design</Tag>
-        <Tag removeLabel="Usuń">
+        <Tag removable>Design</Tag>
+        <Tag removable removeLabel="Usuń">
           <strong>Sales</strong>
         </Tag>
       </>,
@@ -66,10 +66,26 @@ describe('Tag', () => {
     expect(dot().style.backgroundColor).toBe('');
   });
 
-  it('has no X when it is not removable', () => {
-    render(<Tag removable={false}>Design</Tag>);
+  it('is a plain label with nothing to take it away', async () => {
+    render(
+      <>
+        <Tag>Design</Tag>
+        <Tag open>Sales</Tag>
+        <Tag onOpenChange={() => {}} removable={false}>
+          Support
+        </Tag>
+      </>,
+    );
     expect(screen.getByText('Design')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    await expectNoA11yViolations();
+  });
+
+  it('closes itself with `removable` and no handler', async () => {
+    const user = userEvent.setup();
+    render(<Tag removable>Design</Tag>);
+    await user.click(x('Design'));
+    expect(screen.queryByText('Design')).not.toBeInTheDocument();
   });
 
   it('closes itself from the keyboard and says so once', async () => {
@@ -155,7 +171,11 @@ describe('Tag', () => {
   });
 
   it('shows a decorative icon', () => {
-    render(<Tag icon={<svg data-testid="icon" />}>Design</Tag>);
+    render(
+      <Tag icon={<svg data-testid="icon" />} removable>
+        Design
+      </Tag>,
+    );
     expect(screen.getByTestId('icon').parentElement).toHaveAttribute('aria-hidden', 'true');
     expect(x('Design')).toBeInTheDocument();
   });
@@ -163,8 +183,8 @@ describe('Tag', () => {
   it('takes an empty label and 0', () => {
     render(
       <>
-        <Tag>{''}</Tag>
-        <Tag>{0}</Tag>
+        <Tag removable>{''}</Tag>
+        <Tag removable>{0}</Tag>
       </>,
     );
     expect(screen.getAllByRole('button')).toHaveLength(2);
@@ -215,7 +235,9 @@ describe('TagGroup', () => {
             Toggle
           </button>
           <TagGroup aria-label="Both">
-            <Tag key="own">Own</Tag>
+            <Tag key="own" removable>
+              Own
+            </Tag>
             <Tag key="held" open={open}>
               Held
             </Tag>

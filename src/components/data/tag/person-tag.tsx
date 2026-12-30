@@ -23,7 +23,7 @@ function initialsOf(name: string) {
   return ends.map((word) => Array.from(word)[0]!.toLocaleUpperCase()).join('');
 }
 
-/** A removable tag for a person: their avatar and name. */
+/** A tag for a person: their avatar and name. With `onOpenChange` it can be removed. */
 export function PersonTag({ className, name, initials, src, color, ...props }: PersonTagProps) {
   return (
     <TagPill
