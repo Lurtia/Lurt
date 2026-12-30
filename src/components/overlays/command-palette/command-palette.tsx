@@ -98,6 +98,12 @@ export interface CommandPaletteGroup {
   commands: readonly CommandPaletteCommand[];
 }
 
+/**
+ * How the heading of a group looks: a small muted caption, as in the design, or
+ * a darker, larger title.
+ */
+export type CommandPaletteGroupLabelVariant = 'caption' | 'title';
+
 /** Single commands, groups of them, or both. */
 export type CommandPaletteCommands = ReadonlyArray<CommandPaletteCommand | CommandPaletteGroup>;
 
@@ -127,6 +133,12 @@ export interface CommandPaletteProps extends Omit<
    * passing those of the last search until the next ones arrive.
    */
   commands: CommandPaletteCommands;
+  /** The look of the headings of groups. @default 'caption' */
+  groupLabelVariant?: CommandPaletteGroupLabelVariant;
+  /** Merged with the classes of each heading; a conflicting class wins. */
+  groupLabelClassName?: string;
+  /** Draws a line between one group and the next. @default false */
+  dividers?: boolean;
   /** The steps that commands lead to. */
   steps?: readonly CommandPaletteStep[];
   /**
@@ -441,6 +453,7 @@ type ResultsProps = Pick<
   open: boolean;
   viewport: { current: HTMLDivElement | null };
   highlight: boolean;
+  headingClassName: string;
 };
 
 /** The list of results and what stands in for it. Mounted with the dialog. */
@@ -457,6 +470,7 @@ function Results({
   loadingMessage,
   resultsMessage,
   highlight,
+  headingClassName,
 }: ResultsProps) {
   const count = sections.reduce((total, section) => total + section.options.length, 0);
   const now = view.loading ? 'loading' : 'empty';
@@ -526,7 +540,7 @@ function Results({
             key={stepKey}
             sections={sections}
             shown={() => true}
-            headingClassName={heading}
+            headingClassName={headingClassName}
             render={(option) => (
               <CommandRow
                 command={option as CommandPaletteCommand}
@@ -606,6 +620,9 @@ export function CommandPalette({
   backLabel = back,
   backHint = 'to go back',
   highlightMatches = true,
+  groupLabelVariant = 'caption',
+  groupLabelClassName,
+  dividers = false,
   container,
   sheetOnPhones,
   className,
@@ -735,6 +752,17 @@ export function CommandPalette({
   // Base UI keeps the highlight at the same place in the list, which in another
   // step is some other command. Its own Home key takes it back to the first.
   const stepKey = view.step?.value ?? '';
+  const headingClassName = cn(
+    heading,
+    groupLabelVariant === 'title' && 'text-body-sm-semibold text-text',
+    // The line is there from the start and only takes a colour, so nothing moves
+    // as the first group is filtered out.
+    dividers && [
+      'border-t border-transparent pt-3 motion-state',
+      '[[role=group]~[role=group]_&]:border-line',
+    ],
+    groupLabelClassName,
+  );
   const highlightedStep = useRef(stepKey);
   useLayoutEffect(() => {
     if (highlightedStep.current === stepKey) return;
@@ -917,6 +945,7 @@ export function CommandPalette({
           <Results
             view={view}
             sections={sections}
+            headingClassName={headingClassName}
             highlighted={highlighted}
             run={run}
             open={open}

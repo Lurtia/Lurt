@@ -70,6 +70,24 @@ afterEach(() => vi.restoreAllMocks());
 describe('CommandPalette', () => {
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
+  it('restyles the headings of groups and divides them', () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groupLabelVariant="title"
+        groupLabelClassName="italic"
+        dividers
+        commands={[
+          { label: 'Recent', commands: [{ value: 'a', label: 'Alpha' }] },
+          { label: 'Actions', commands: [{ value: 'b', label: 'Beta' }] },
+        ]}
+      />,
+    );
+    const heading = screen.getByText('Actions');
+    expect(heading).toHaveClass('text-body-sm-semibold', 'text-text', 'italic', 'border-t');
+    expect(heading).not.toHaveClass('text-text-muted');
+  });
+
   describe('semantics', () => {
     it('is a named dialog with a combobox that controls a grouped listbox', async () => {
       await open();

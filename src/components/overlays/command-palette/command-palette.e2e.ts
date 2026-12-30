@@ -40,6 +40,41 @@ async function openPalette(page: Page) {
   await settle(page);
 }
 
+test.describe('title headings with dividers', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are readable and ruled off, ${theme}`, async ({ page }) => {
+      await openStory(page, story('title-headings'), { theme });
+      await settle(page);
+      const colors = await page
+        .locator('[role=group] [aria-hidden=true]:not([data-command-message])')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => getComputedStyle(node).borderTopWidth === '1px')
+            .map((node) => getComputedStyle(node).borderTopColor),
+        );
+      // None above the first group, one above each of the others.
+      expect(colors.length).toBeGreaterThan(1);
+      expect(colors[0]).toBe('rgba(0, 0, 0, 0)');
+      for (const color of colors.slice(1)) expect(color).not.toBe('rgba(0, 0, 0, 0)');
+      await expectNoAxeViolations(page);
+    });
+  }
+
+  test('eases the line away as the group above it is filtered out', async ({ page }) => {
+    await openStory(page, story('title-headings'));
+    await settle(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { list: viewport },
+        action: async () => {
+          await input(page).fill('New project');
+          await expect(page.locator('[role=listbox] [role=group]')).toHaveCount(1);
+        },
+      }),
+    );
+  });
+});
+
 test.describe('layout', () => {
   test('is the panel of the design', async ({ page }) => {
     await page.setViewportSize({ width: 960, height: 640 });

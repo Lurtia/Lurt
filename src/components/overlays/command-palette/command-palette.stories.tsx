@@ -368,6 +368,11 @@ const issues: CommandPaletteCommands = [
 ];
 
 /** An ID before the label, such as an issue key, which the search finds too. */
+export const TitleHeadings: Story = {
+  args: { defaultOpen: true, groupLabelVariant: 'title', dividers: true },
+  render: (args) => <Page {...args} />,
+};
+
 export const Identifiers: Story = {
   args: { commands: issues },
   render: (args) => <Page {...args} />,
