@@ -344,8 +344,33 @@ describe('Calendar with a range', () => {
     await user.click(day(14));
     await user.keyboard('{Escape}');
     expect(selected()).toEqual([]);
+    // Nothing, not a range of the first of January 1970.
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument();
     expect(onEscape).not.toHaveBeenCalled();
     await user.keyboard('{Escape}');
+    expect(onEscape).toHaveBeenCalledOnce();
+  });
+
+  it('says nothing on Escape with a footer, where only Apply does', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onEscape = vi.fn();
+    render(
+      <div onKeyDown={(event) => event.key === 'Escape' && onEscape()}>
+        <Calendar
+          mode="range"
+          confirm
+          today={today}
+          value={{ start: december(14), end: null }}
+          onValueChange={onValueChange}
+        />
+      </div>,
+    );
+    day(14).focus();
+    await user.keyboard('{Escape}');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(selected()).toEqual(['14']);
     expect(onEscape).toHaveBeenCalledOnce();
   });
 
