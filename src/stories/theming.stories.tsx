@@ -115,7 +115,7 @@ export const DarkUtility: Story = {
       <p data-testid="page" className="dark:underline">
         Underlined on a dark page.
       </p>
-      <div className="light">
+      <div className="light rounded-md bg-bg p-2">
         <p data-testid="light-part" className="dark:underline">
           Never in a light part of it.
         </p>
