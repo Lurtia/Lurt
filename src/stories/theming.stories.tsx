@@ -108,6 +108,22 @@ export const Squarer: Story = {
   args: { radius: '14px', gap: '6px', controlRadius: '8px', markRadius: '3px' },
 };
 
+/** A project's own `dark:` utilities follow the same theme as the components. */
+export const DarkUtility: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2 text-body-sm">
+      <p data-testid="page" className="dark:underline">
+        Underlined on a dark page.
+      </p>
+      <div className="light">
+        <p data-testid="light-part" className="dark:underline">
+          Never in a light part of it.
+        </p>
+      </div>
+    </div>
+  ),
+};
+
 export const Dense: Story = {
   args: { spacing: '0.21rem', radius: '20px' },
 };

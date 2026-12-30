@@ -14,6 +14,8 @@ A page is dark when the system is, until the app picks a theme:
 
 Put the class or attribute on `<html>`, so that popups rendered on `<body>` get it too. A part of the page can take the other theme the same way. An app that is light only should say so with `data-theme="light"`.
 
+With Tailwind, `theme.css` makes your own `dark:` utilities follow the same rule, the system included.
+
 ## Primary colour
 
 ```css
