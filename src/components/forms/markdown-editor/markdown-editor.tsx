@@ -3,6 +3,7 @@
 import { Field } from '@base-ui/react/field';
 import {
   useCallback,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -26,6 +27,12 @@ import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
+import {
+  SelectionToolbar,
+  selectionRect,
+  useSelectionToolbar,
+  type TextRange,
+} from '../editor/selection-toolbar';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
@@ -140,8 +147,15 @@ export interface MarkdownEditorProps
   /** @default 'write' */
   defaultMode?: MarkdownEditorMode;
   onModeChange?: (mode: MarkdownEditorMode) => void;
-  /** Shows the formatting buttons. The keys and `/` work without them. @default true */
-  toolbar?: boolean;
+  /**
+   * The formatting buttons: `true` keeps them in a row above the text,
+   * `'selection'` shows them beside selected text only, where Alt+F10 goes to
+   * them and Escape comes back. Those to mention and to attach are then left
+   * out: `@`, `/`, pasting and dropping do both, or add buttons of your own with
+   * `actions`. The keys and `/` work without any.
+   * @default true
+   */
+  toolbar?: boolean | 'selection';
   /** The height of the empty editor, in lines. @default 4 */
   minRows?: number;
   /** How many lines it grows to before it scrolls. @default 16 */
@@ -324,8 +338,14 @@ export function MarkdownEditor({
   // What the field held when it was last seen, to keep the caret with its text
   // when the value is replaced from outside.
   const seen = useRef({ text: value, start: value.length, end: value.length });
+  // The same as state, for the toolbar that stands by the selection.
+  const [range, setRange] = useState<TextRange | null>(null);
   const remember = (element: HTMLTextAreaElement) => {
-    seen.current = { text: element.value, ...selectionOf(element) };
+    const { start, end } = selectionOf(element);
+    seen.current = { text: element.value, start, end };
+    setRange((before) =>
+      before?.from === start && before.to === end ? before : { from: start, to: end },
+    );
   };
   useLayoutEffect(() => {
     const element = textarea.current;
@@ -338,6 +358,17 @@ export function MarkdownEditor({
     remember(element);
     setTrigger(null);
   }, [value]);
+
+  // React tells of no selection that a click inside it collapses.
+  useEffect(() => {
+    if (toolbar !== 'selection') return;
+    const changed = () => {
+      const element = textarea.current;
+      if (element && document.activeElement === element) remember(element);
+    };
+    document.addEventListener('selectionchange', changed);
+    return () => document.removeEventListener('selectionchange', changed);
+  }, [toolbar]);
 
   const apply = (edit: Edit) => {
     const element = textarea.current!;
@@ -565,6 +596,25 @@ export function MarkdownEditor({
   );
 
   const press = useControlPress('textarea');
+  const floating = useSelectionToolbar({
+    enabled: toolbar === 'selection' && editable && writing,
+    range,
+    focusText: () => textarea.current?.focus(),
+  });
+  const { from: selectedFrom, to: selectedTo } = floating.range;
+  const selectionBox = useCallback(
+    () => {
+      const field = textarea.current;
+      if (!field) return new DOMRect();
+      return selectionRect(
+        caretRect(field, selectedFrom),
+        caretRect(field, Math.max(selectedFrom, selectedTo - 1)),
+        field.getBoundingClientRect(),
+      );
+    },
+    // The text and its scroll move the selection; a new function moves the toolbar.
+    [selectedFrom, selectedTo, value, floating.scrolled],
+  );
 
   const block = (kind: BlockFormat): ToolbarItem => ({
     key: kind,
@@ -628,8 +678,13 @@ export function MarkdownEditor({
   const invalid = Boolean(error) || ariaInvalid === true || ariaInvalid === 'true';
 
   const write = (
-    <div className="min-w-0 cursor-text" onMouseDown={press.onMouseDown} onClick={press.onClick}>
-      {toolbar ? (
+    <div
+      {...floating.text}
+      className="min-w-0 cursor-text"
+      onMouseDown={press.onMouseDown}
+      onClick={press.onClick}
+    >
+      {toolbar === true ? (
         <EditorToolbar
           label={labels.toolbar}
           groups={groups}
@@ -665,6 +720,7 @@ export function MarkdownEditor({
                 readOnly={readOnly}
                 data-editor-text=""
                 // A textbox still, which names its list only while it has one.
+                aria-keyshortcuts={toolbar === 'selection' ? 'Alt+F10' : undefined}
                 aria-autocomplete={menu.open ? 'list' : undefined}
                 aria-controls={menu.open ? menu.id : undefined}
                 aria-activedescendant={
@@ -789,8 +845,8 @@ export function MarkdownEditor({
                 label={labels.preview}
                 style={{
                   // As high as what it takes the place of, so the switch is calm.
-                  minHeight: `calc(${linesHigh(minRows)} + ${toolbar ? '2.375rem' : '0rem'} - 0.5rem)`,
-                  maxHeight: `calc(${linesHigh(maxRows)} + ${toolbar ? '2.375rem' : '0rem'})`,
+                  minHeight: `calc(${linesHigh(minRows)} + ${toolbar === true ? '2.375rem' : '0rem'} - 0.5rem)`,
+                  maxHeight: `calc(${linesHigh(maxRows)} + ${toolbar === true ? '2.375rem' : '0rem'})`,
                 }}
               >
                 {value.trim() ? renderPreview(value) : labels.emptyPreview}
@@ -837,6 +893,17 @@ export function MarkdownEditor({
         ) : null}
       </div>
       <SuggestionMenu {...menu} rect={rect} context={textarea} />
+      {toolbar === 'selection' ? (
+        <SelectionToolbar
+          toolbar={floating}
+          rect={selectionBox}
+          context={textarea}
+          label={labels.toolbar}
+          // Without those that put something in: it would replace the selection.
+          groups={groups.slice(0, -1)}
+          controls={textId}
+        />
+      ) : null}
       <span role="status" className="sr-only">
         {suggestions.announcement}
       </span>
