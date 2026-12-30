@@ -223,6 +223,12 @@ export function DateRangePicker({
         days ? `${labels.changeDates}, ${format.formatRange(...days)}` : labels.chooseDates
       }
       dialogLabel={labels.chooseDates}
+      clearLabel={labels.clearDates}
+      onClear={() => {
+        draft.clear();
+        setPicked(null);
+        change(null);
+      }}
       popupClassName={cn(
         'gap-0 rounded-xl p-0',
         offered?.length ? 'w-128' : 'w-78',

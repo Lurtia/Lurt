@@ -3,7 +3,7 @@
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
 import type { Popover as BasePopover } from '@base-ui/react/popover';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon, X } from 'lucide-react';
 import {
   useCallback,
   useContext,
@@ -14,6 +14,7 @@ import {
   useState,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -21,13 +22,25 @@ import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { Crossfade } from '../../feedback/shared/crossfade';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
+import { IconButton } from '../button/icon-button';
 import { useFieldsetDisabled } from '../choice/use-fieldset-disabled';
+import { endButtons, mutedEndButton } from '../field/end-button';
+import type { FieldSize } from '../field/field-styles';
 import { InField } from '../field/in-field';
 import { useFieldValue } from '../field/use-field-value';
 import { TextFieldBase, type TextFieldProps } from '../text-field/text-field';
 import type { DatePickerOptions } from './picker-options';
+
+// The end of the field takes `pe-[3px]`, for the clear button. Without it, the
+// slot ends the input where the padding of the design would.
+const emptyEndSlot: Record<FieldSize, string> = {
+  sm: 'not-has-[button]:-ms-1.5 not-has-[button]:w-2',
+  md: 'not-has-[button]:-ms-2 not-has-[button]:w-3',
+  lg: 'not-has-[button]:-ms-2 not-has-[button]:w-4',
+};
 
 /** The props of a field that a date picker passes on to its text field. */
 export type DateFieldTextProps = Omit<
@@ -45,7 +58,7 @@ export type DateFieldTextProps = Omit<
 >;
 
 export interface DateFieldProps
-  extends DateFieldTextProps, Pick<DatePickerOptions, 'container' | 'sheetOnPhones'> {
+  extends DateFieldTextProps, Pick<DatePickerOptions, 'clearable' | 'container' | 'sheetOnPhones'> {
   inputRef: Ref<HTMLInputElement>;
   text: string;
   onType: (text: string) => void;
@@ -64,6 +77,9 @@ export interface DateFieldProps
   onOpenChange: (open: boolean) => void;
   triggerLabel: string;
   dialogLabel: string;
+  clearLabel: string;
+  /** Takes the date away; the text has been emptied as typing would. */
+  onClear: () => void;
   popupClassName: string;
   popup: ReactNode;
 }
@@ -87,10 +103,14 @@ export function DateField({
   onOpenChange,
   triggerLabel,
   dialogLabel,
+  clearLabel,
+  onClear,
+  clearable = true,
   popupClassName,
   popup,
   container,
   sheetOnPhones,
+  size = 'sm',
   disabled: disabledProp = false,
   readOnly = false,
   error,
@@ -109,6 +129,7 @@ export function DateField({
   const shown = open && !locked;
 
   const trigger = useRef<HTMLButtonElement>(null);
+  const clearer = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const popupId = useId();
   const entry = useRef<HTMLInputElement>(null);
@@ -154,7 +175,9 @@ export function DateField({
     if (!box) return;
     let touch = false;
     let pressed = false;
-    const ours = (event: Event) => !trigger.current?.contains(event.target as Node);
+    // The buttons of the field do what they say, and no more.
+    const ours = (event: Event) =>
+      ![trigger, clearer].some((button) => button.current?.contains(event.target as Node));
     const onPointerDown = (event: PointerEvent) => {
       touch = event.pointerType === 'touch';
       // Not the click that a label sends on to its input.
@@ -237,6 +260,22 @@ export function DateField({
     }
   };
 
+  const clear = (event: ReactMouseEvent) => {
+    const element = input.current!;
+    // As typing would, so that a Field and every handler hear of it. Not
+    // `element.value = ''`, which React takes for its own doing and ignores.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, '');
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+    onClear();
+    // Not into the input after a tap: that would bring up the keyboard.
+    const tapped = event.detail !== 0 && finger.current;
+    if (element.ownerDocument.activeElement === element) return;
+    (tapped ? trigger.current : element)?.focus();
+  };
+
+  const clearShown = clearable && text !== '' && !locked;
+  const button = endButtons[size];
+
   return (
     <Popover open={shown} onOpenChange={handleOpenChange} modal={entered ? 'trap-focus' : false}>
       <TextFieldBase
@@ -244,6 +283,7 @@ export function DateField({
         {...props}
         ref={setInput}
         type="text"
+        size={size}
         value={text}
         onValueChange={onType}
         disabled={disabledProp}
@@ -279,6 +319,35 @@ export function DateField({
             <CalendarIcon />
           </PopoverTrigger>
         }
+        {...(clearable && {
+          controlClassName: 'pe-[calc(--spacing(1)-1px)]',
+          end: (
+            <span data-date-end="" className={cn('flex shrink-0', emptyEndSlot[size])}>
+              <Crossfade
+                swapKey={clearShown ? 'clear' : 'none'}
+                className="*:flex *:items-center *:justify-end"
+              >
+                {clearShown ? (
+                  <IconButton
+                    ref={clearer}
+                    aria-label={clearLabel}
+                    variant="ghost"
+                    size={button.size}
+                    className={cn(mutedEndButton, button.className)}
+                    onPointerDown={(event) => {
+                      finger.current = event.pointerType === 'touch';
+                    }}
+                    // Focus in the input stays there, and a phone keeps its keyboard up.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={clear}
+                  >
+                    <X />
+                  </IconButton>
+                ) : null}
+              </Crossfade>
+            </span>
+          ),
+        })}
         renderInput={(inputProps) => (
           <Input
             {...inputProps}

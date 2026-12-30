@@ -45,6 +45,7 @@ const meta = {
     readOnly: { control: 'boolean' },
     loading: { control: 'boolean' },
     required: { control: 'boolean' },
+    clearable: { control: 'boolean' },
   },
   decorators: [
     (Story) => (
@@ -482,6 +483,32 @@ export const Sheet: Story = {
       <SheetOnPhonesProvider>
         <DatePicker label="Return" today={today} sheetOnPhones={false} />
       </SheetOnPhonesProvider>
+    </div>
+  ),
+};
+
+/** A filled field has a button that empties it, in each size. */
+export const Clearable: Story = {
+  render: () => (
+    <div className="flex w-78 max-w-full flex-col gap-4">
+      {sizes.map((size) => (
+        <DatePicker
+          key={size}
+          size={size}
+          label={`Due date, ${size}`}
+          defaultValue={december(31)}
+          today={today}
+        />
+      ))}
+      <DateRangePicker label="Holiday" size="md" defaultValue={holiday} today={today} />
+      <DatePicker label="Empty" size="md" today={today} />
+      <DatePicker
+        label="Not clearable"
+        size="md"
+        clearable={false}
+        defaultValue={december(31)}
+        today={today}
+      />
     </div>
   ),
 };

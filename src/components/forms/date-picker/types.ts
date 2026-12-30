@@ -29,6 +29,10 @@ export interface DatePickerLabels {
   changeDate: string;
   /** The same for a range. @default 'Change dates' */
   changeDates: string;
+  /** Names the button that empties the field of a date. @default 'Clear date' */
+  clearDate: string;
+  /** The same for a range. @default 'Clear dates' */
+  clearDates: string;
   /** Said after the first day of a range. @default 'start of range' */
   rangeStart: string;
   /** Said after the last day of a range. @default 'end of range' */
