@@ -2,9 +2,7 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
-## [Unreleased]
-
-The next release, 0.3.0.
+## [0.3.0](https://github.com/Lurtia/Lurt/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 ### ⚠ Changes to check when updating
 
