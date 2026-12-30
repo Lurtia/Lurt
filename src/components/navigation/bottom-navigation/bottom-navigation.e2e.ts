@@ -758,3 +758,13 @@ test.describe('safe area', () => {
     await expect.poll(async () => (await measure()).height).toBe(80);
   });
 });
+
+test('the icons of tiles stay in a line where a label takes two', async ({ page }) => {
+  await openStory(page, 'navigation-bottomnavigation--long-content');
+  const tops = await page
+    .getByRole('navigation', { name: 'Long labels, tiles' })
+    .locator('li [data-content] > span:first-child')
+    .evaluateAll((icons) => icons.map((icon) => icon.getBoundingClientRect().top));
+  expect(tops.length).toBeGreaterThan(3);
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.5);
+});
