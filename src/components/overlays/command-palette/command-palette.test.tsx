@@ -500,6 +500,23 @@ describe('CommandPalette', () => {
     });
   });
 
+  describe('rows', () => {
+    it('closes with an X, named without the key, on a touch screen', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(pointer: coarse)',
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      const { user } = await open();
+      const close = screen.getByRole('button', { name: 'Close' });
+      expect(close).not.toHaveTextContent('esc');
+      expect(close.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+      await user.click(close);
+      await waitFor(() => expect(dialog()).toBeNull());
+      vi.unstubAllGlobals();
+    });
+  });
+
   it('takes strings in another language', async () => {
     const { user } = await open({
       label: 'Paleta poleceń',

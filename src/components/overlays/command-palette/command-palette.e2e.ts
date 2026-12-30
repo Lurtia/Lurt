@@ -586,7 +586,22 @@ test.describe('touch', () => {
     await expect(dialog(page)).toBeHidden();
     await expect(page.getByTestId('ran')).toHaveText('Ran: Invite people');
     await trigger(page).tap();
-    await page.getByRole('button', { name: 'Close, esc' }).tap();
+    await page.getByRole('button', { name: 'Close', exact: true }).tap();
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test('closes with an X where there is no key to press', async ({ page }) => {
+    await openStory(page, story('playground'));
+    await trigger(page).tap();
+    await dialog(page).waitFor();
+    await settle(page);
+    const close = page.getByRole('button', { name: 'Close', exact: true });
+    await expect(close.locator('svg')).toBeVisible();
+    await expect(close).not.toContainText('esc');
+    const shown = await box(close);
+    expect([shown.width, shown.height]).toEqual([28, 28]);
+    // 44px to the finger, past what is drawn.
+    await page.touchscreen.tap(shown.x + shown.width / 2, shown.y - 7);
     await expect(dialog(page)).toBeHidden();
   });
 });

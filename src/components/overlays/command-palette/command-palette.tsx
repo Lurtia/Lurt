@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -193,7 +194,10 @@ export interface CommandPaletteProps extends Omit<
    * @default (count) => `${count} results`, or '1 result'
    */
   resultsMessage?: (count: number) => string;
-  /** The name of the `esc` button, followed by its key. @default 'Close' */
+  /**
+   * The name of the close button, followed by its key. On a touch screen the
+   * button is an X and this is its whole name. @default 'Close'
+   */
   closeLabel?: string;
   /** The key that closes, as written on the button and in the footer. @default 'esc' */
   escapeKey?: string;
@@ -221,6 +225,22 @@ const defaultEmptyTitle = (query: string) => (query ? `No results for “${query
 const results = (count: number) => (count === 1 ? '1 result' : `${count} results`);
 const back = (step: string) => `${step}, back`;
 const noPath: readonly string[] = [];
+
+const coarse = '(pointer: coarse)';
+
+function watchPointer(changed: () => void) {
+  const query = window.matchMedia?.(coarse);
+  query?.addEventListener('change', changed);
+  return () => query?.removeEventListener('change', changed);
+}
+
+/** Whether the screen is touched, as on a phone: there is no Escape to press. */
+const useTouchScreen = () =>
+  useSyncExternalStore(
+    watchPointer,
+    () => window.matchMedia?.(coarse).matches ?? false,
+    () => false,
+  );
 
 const row = cn(
   optionRow,
@@ -576,6 +596,7 @@ export function CommandPalette({
   const highlighted = useRef<string | undefined>(undefined);
 
   const sheet = useSheetOnPhones(sheetOnPhones);
+  const touch = useTouchScreen();
   const popupRef = useCallback(
     (element: HTMLDivElement | null) => {
       popup.current = element;
@@ -837,15 +858,18 @@ export function CommandPalette({
                 className="h-full w-0 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ellipsis text-text outline-none field-text-motion"
               />
               <BaseDialog.Close
-                aria-label={`${closeLabel}, ${escapeKey}`}
+                aria-label={touch ? closeLabel : `${closeLabel}, ${escapeKey}`}
                 className={cn(
-                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key px-2.5 touch-target',
+                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key touch-target',
+                  touch ? 'px-1.5' : 'px-2.5',
                   'text-label-xs text-text-muted outline-hidden motion-state',
                   'hover:text-text focus-visible:shadow-focus-accent',
                   'forced-colors:border forced-colors:border-[CanvasText]',
                 )}
               >
-                <bdi>{escapeKey}</bdi>
+                <Crossfade swapKey={touch ? 'mark' : 'key'}>
+                  {touch ? <X aria-hidden className="size-4" /> : <bdi>{escapeKey}</bdi>}
+                </Crossfade>
               </BaseDialog.Close>
               <LoadingLine loading={loading} label={loadingLabel} />
             </div>
