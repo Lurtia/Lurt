@@ -144,6 +144,12 @@ export interface PickerProps<Multiple extends boolean | undefined = false> exten
   /** A line under the list, such as why every option is unavailable. */
   footnote?: ReactNode;
   /**
+   * Names the button that closes the popup. It is not seen: it is there for
+   * screen readers on touch screens, where there is no Escape key.
+   * @default 'Close'
+   */
+  closeLabel?: string;
+  /**
    * The side of the trigger the popup opens on, the other one if it does not fit
    * there.
    * @default 'bottom'
@@ -452,6 +458,7 @@ function Results({
  * A searchable list that opens from any element: a button in a table cell, an
  * icon button, or nothing at all, with `open` and `anchor`. Focus stays in the
  * search field: the arrows move the highlight, Enter picks and Escape closes.
+ * It is a dialog that keeps the focus, so Tab does not leave it.
  *
  * For a field of a form use `Select` or `Combobox`.
  */
@@ -481,6 +488,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   createLabel = creation,
   createUnavailable,
   footnote,
+  closeLabel = 'Close',
   placement = 'bottom',
   align = 'start',
   sideOffset = 8,
@@ -622,7 +630,8 @@ export function Picker<Multiple extends boolean | undefined = false>({
   return (
     <BasePopover.Root
       open={open}
-      // Focus stays inside until Escape, a pick or a press elsewhere.
+      // Focus stays inside until Escape, a pick or a press elsewhere. Base UI
+      // keeps it there only while the popup holds a `Popover.Close`.
       modal="trap-focus"
       onOpenChange={(next) => changeOpen(next)}
       onOpenChangeComplete={(next) => {
@@ -745,6 +754,10 @@ export function Picker<Multiple extends boolean | undefined = false>({
                 </div>
               </div>
             </Presence>
+            {/* Out of the Tab order: focus would be on something that is not seen. */}
+            <BasePopover.Close className="sr-only" tabIndex={-1}>
+              {closeLabel}
+            </BasePopover.Close>
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

@@ -68,6 +68,26 @@ describe('Picker', () => {
     await gone();
   });
 
+  it('keeps the focus in its dialog through Tab and Shift+Tab', async () => {
+    render(<Example footnote="Guests cannot be assigned." />);
+    await open();
+    await userEvent.tab();
+    expect(input()).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(input()).toHaveFocus();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('closes from a button that Tab passes over, under the name it is given', async () => {
+    render(<Example closeLabel="Zamknij" />);
+    await open();
+    const close = screen.getByRole('button', { name: 'Zamknij' });
+    expect(close).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(close);
+    await gone();
+    await waitFor(() => expect(trigger()).toHaveFocus());
+  });
+
   it('describes a row and says why one is blocked', async () => {
     const onValueChange = vi.fn();
     const onOpenChange = vi.fn();
