@@ -69,7 +69,7 @@ describe('Avatar', () => {
   });
 
   it('is an image with a name, and says the status', () => {
-    render(<Avatar alt="Anna Kowalska" initials="AK" status />);
+    render(<Avatar alt="Anna Kowalska" initials="AK" status="online" />);
     expect(screen.getByRole('img', { name: 'Anna Kowalska, Online' })).toBeInTheDocument();
     expect(screen.getByText('AK').closest('[aria-hidden]')).not.toBeNull();
   });
@@ -207,13 +207,34 @@ describe('Avatar', () => {
     expect(screen.getByText('AK').parentElement).toHaveClass('opacity-0');
   });
 
+  it.each([
+    ['online', 'Online'],
+    ['away', 'Away'],
+    ['busy', 'Busy'],
+    ['offline', 'Offline'],
+  ] as const)('shows and says the status %s', (status, label) => {
+    render(<Avatar alt="Anna Kowalska" initials="AK" status={status} />);
+    const avatar = screen.getByRole('img', { name: `Anna Kowalska, ${label}` });
+    const dot = avatar.querySelector('[data-slot=avatar-status]');
+    expect(dot).toHaveAttribute('data-status', status);
+  });
+
+  it('takes its own words for a status, and follows the status', () => {
+    const { rerender } = render(
+      <Avatar alt="Anna" status="busy" statusLabel="W spotkaniu" initials="AK" />,
+    );
+    expect(screen.getByRole('img', { name: 'Anna, W spotkaniu' })).toBeInTheDocument();
+    rerender(<Avatar alt="Anna" status="offline" initials="AK" />);
+    expect(screen.getByRole('img', { name: 'Anna, Offline' })).toBeInTheDocument();
+  });
+
   it('says the status without a name too', () => {
-    render(<Avatar initials="AK" status statusLabel="Away" />);
+    render(<Avatar initials="AK" status="online" statusLabel="Away" />);
     expect(screen.getByText('Away')).toHaveClass('sr-only');
   });
 
   it('removes the status dot when the status ends', async () => {
-    const { rerender } = render(<Avatar initials="AK" status />);
+    const { rerender } = render(<Avatar initials="AK" status="online" />);
     rerender(<Avatar initials="AK" />);
     await waitFor(() => expect(screen.queryByText('Online')).not.toBeInTheDocument());
   });

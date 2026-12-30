@@ -77,6 +77,20 @@ test('draws the rows in view, and others as it scrolls', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// The list is far longer than the page: nothing in it may count towards the
+// page's height, such as the table's `sr-only` status after the rows.
+test('a long table scrolls in its box, and not the page', async ({ page }) => {
+  await open(page, 'table-rows');
+  const heights = await page.evaluate(() => {
+    const root = document.documentElement;
+    return { page: root.scrollHeight, view: root.clientHeight };
+  });
+  expect(await page.locator(viewport).evaluate((each) => each.scrollHeight)).toBeGreaterThan(
+    100_000,
+  );
+  expect(heights.page).toBeLessThanOrEqual(heights.view);
+});
+
 test('the keys move the focus and keep it in view', async ({ page }) => {
   await open(page, 'playground');
   const first = page.locator(row('WEB-1'));

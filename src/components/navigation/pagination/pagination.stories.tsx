@@ -100,3 +100,32 @@ function MotionDemo() {
 export const Motion: Story = {
   render: () => <MotionDemo />,
 };
+
+function LinksDemo() {
+  const [page, setPage] = useState(1);
+  const getPageHref = (number: number) => `#page-${number}`;
+
+  return (
+    <div className="flex w-max max-w-full flex-col gap-5 p-2">
+      <Pagination count={12} getPageHref={getPageHref} aria-label="Pagination, plain links" />
+      <Pagination
+        count={12}
+        page={page}
+        onPageChange={(next, event) => {
+          event.preventDefault();
+          setPage(next);
+        }}
+        getPageHref={getPageHref}
+        // A router's link goes here: (props) => <Link {...props} to={props.href!} />
+        renderLink={(props) => <a {...props} data-router="" />}
+        aria-label="Pagination, router"
+      />
+    </div>
+  );
+}
+
+/**
+ * With `getPageHref` the items are links. Above, the browser follows them;
+ * below, the app takes the click, as a router's link would.
+ */
+export const Links: Story = { render: () => <LinksDemo /> };

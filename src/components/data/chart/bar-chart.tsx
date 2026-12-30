@@ -93,12 +93,18 @@ export function BarChart({
   const scale = axis(ends);
   const zero = along(0, scale);
 
+  const fill = heightProp === 'fill';
+  const fixed = heightProp === 'fill' ? undefined : heightProp;
   const thickness = beside > 1 ? 12 : 20;
+  // The room a horizontal bar, or a group of them, asks for.
+  const natural = Math.max(36, beside * (thickness + 2) + 14);
+  const height = fixed ?? (horizontal && count ? count * natural + bottom : 240);
+  // What the plot measures, once it has, where it follows its container.
+  const drawnHeight = (fill && size.height) || height;
   const rowHeight =
-    horizontal && heightProp !== undefined
-      ? (heightProp - bottom) / Math.max(1, count)
-      : Math.max(36, beside * (thickness + 2) + 14);
-  const height = heightProp ?? (horizontal && count ? count * rowHeight + bottom : 240);
+    horizontal && (fill || fixed !== undefined)
+      ? (drawnHeight - bottom) / Math.max(1, count)
+      : natural;
   const gutter = horizontal ? categoryWidth : gutterFor(scale, formatTick);
   const span = Math.max(0, size.width - gutter - (horizontal ? end : 0));
 
@@ -176,7 +182,7 @@ export function BarChart({
       placement: selectable && stacked && !horizontal ? 'side' : 'above',
       inverse: single,
       x: horizontal ? gutter + at * span : gutter + ((index + 0.5) / count) * span,
-      y: horizontal ? index * rowHeight + 4 : top + (1 - at) * (height - top - bottom),
+      y: horizontal ? index * rowHeight + 4 : top + (1 - at) * (drawnHeight - top - bottom),
       content: single ? (
         <TooltipValue title={titleOf(picked)} value={rows[0]!.text} />
       ) : (
@@ -215,10 +221,13 @@ export function BarChart({
             '--chart-from-end': percent(1 - zero),
             insetInlineStart: percent(low),
             insetInlineEnd: percent(1 - high),
-            top:
-              index * rowHeight +
-              (rowHeight - beside * thickness - (beside - 1) * 2) / 2 +
-              slot * (thickness + 2),
+            // Filling, the rows are shares of the height, so that a change of
+            // the container moves the bars at once and not on a glide.
+            top: fill
+              ? `calc(${percent((index + 0.5) / count)} + ${(slot - beside / 2) * (thickness + 2) + 1}px)`
+              : index * rowHeight +
+                (rowHeight - beside * thickness - (beside - 1) * 2) / 2 +
+                slot * (thickness + 2),
             height: thickness,
             marginInlineStart: inner && !down ? 2 : 0,
             marginInlineEnd: inner && down ? 2 : 0,
@@ -269,6 +278,9 @@ export function BarChart({
     <ChartFrame
       {...props}
       height={height}
+      fill={fill}
+      // Bars that lie are not squeezed into one another.
+      minHeight={horizontal && count ? height : undefined}
       empty={empty}
       emptyLabel={emptyLabel}
       legend={painted.map((each) => ({ ...each, shape: 'dot' }))}
@@ -301,18 +313,24 @@ export function BarChart({
               >
                 <ValueAxis vertical axis={empty ? null : scale} format={formatTick} gutter={0} />
               </div>
-              <Marks>
-                {(empty ? [] : data).map((each, index) => (
-                  <span
-                    key={keyOf(each)}
-                    title={titleOf(each)}
-                    className="chart-glide absolute start-0 flex items-center pe-3 text-body-xs text-text-muted"
-                    style={{ top: index * rowHeight, height: rowHeight, width: gutter }}
-                  >
-                    <span className="truncate">{each.label}</span>
-                  </span>
-                ))}
-              </Marks>
+              <div className="absolute inset-x-0 top-0" style={{ bottom }}>
+                <Marks>
+                  {(empty ? [] : data).map((each, index) => (
+                    <span
+                      key={keyOf(each)}
+                      title={titleOf(each)}
+                      className="chart-glide absolute start-0 flex items-center pe-3 text-body-xs text-text-muted"
+                      style={{
+                        top: fill ? percent(index / count) : index * rowHeight,
+                        height: fill ? percent(1 / count) : rowHeight,
+                        width: gutter,
+                      }}
+                    >
+                      <span className="truncate">{each.label}</span>
+                    </span>
+                  ))}
+                </Marks>
+              </div>
               <div
                 className="absolute top-0"
                 style={{ insetInlineStart: gutter, insetInlineEnd: end, bottom }}

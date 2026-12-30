@@ -1,11 +1,16 @@
+import type { Editor } from '@tiptap/core';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { expectStoriesAccessible } from '../../../test/a11y';
 import type { EditorUpload } from '../editor/types';
-import { RichTextEditor, type RichTextEditorProps } from './rich-text-editor';
+import {
+  RichTextEditor,
+  type RichTextEditorActions,
+  type RichTextEditorProps,
+} from './rich-text-editor';
 import * as stories from './rich-text-editor.stories';
 
 // jsdom lays nothing out, and ProseMirror asks where the caret is to scroll to it.
@@ -130,5 +135,153 @@ describe('RichTextEditor', () => {
     expect(submitted().indexOf('a.png')).toBeLessThan(submitted().indexOf('b.pdf'));
   });
 
+  it('opens the picker and takes files from outside through actionsRef', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async (file) => ({ url: `https://f.dev/${file.name}` }));
+    const { submitted, container } = await draw({ actionsRef: actions, onUpload });
+    const click = vi.spyOn(container.querySelector<HTMLInputElement>('input[type=file]')!, 'click');
+    actions.current!.openFilePicker();
+    expect(click).toHaveBeenCalledOnce();
+    act(() => actions.current!.addFiles([new File(['x'], 'a.png', { type: 'image/png' })]));
+    await waitFor(() => expect(submitted()).toContain('![a.png](https://f.dev/a.png)'));
+  });
+
+  it('puts a file after the text of an editor nobody has been in', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload: EditorUpload = async (file) => ({ url: `https://f.dev/${file.name}` });
+    const { submitted } = await draw({ actionsRef: actions, onUpload, defaultValue: 'Hi' });
+    act(() =>
+      actions.current!.addFiles([
+        new File(['x'], 'a.pdf', { type: 'application/pdf' }),
+        new File(['x'], 'b.pdf', { type: 'application/pdf' }),
+      ]),
+    );
+    await waitFor(() =>
+      expect(submitted()).toBe(
+        'Hi\n\n[a.pdf](https://f.dev/a.pdf)\n\n[b.pdf](https://f.dev/b.pdf)',
+      ),
+    );
+  });
+
+  it('takes no files through actionsRef while read only', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async () => null);
+    await draw({ actionsRef: actions, onUpload, readOnly: true });
+    act(() => actions.current!.addFiles([new File(['x'], 'a.txt')]));
+    expect(onUpload).not.toHaveBeenCalled();
+  });
+
+  // Tiptap focuses at once there, in the middle of the command of the first tap.
+  describe('on Android, before anybody has been in the text', () => {
+    const android = () =>
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    afterEach(() => vi.restoreAllMocks());
+
+    it('ticks a task of a document that ends with a list', async () => {
+      android();
+      const { submitted } = await draw({ defaultValue: '- [ ] Ship it' });
+      act(() => screen.getByRole('checkbox', { name: 'Ship it' }).click());
+      await waitFor(() => expect(submitted()).toBe('- [x] Ship it'));
+    });
+
+    it.each([
+      ['list', '- Ship it', '## Ship it'],
+      ['table', '| a |\n| --- |\n| b |', '##'],
+    ])('formats a document that ends with a %s', async (_, defaultValue, heading) => {
+      android();
+      const { user, submitted } = await draw({ defaultValue });
+      await user.click(screen.getByRole('button', { name: 'Heading' }));
+      await waitFor(() => expect(submitted()).toContain(heading));
+    });
+  });
+
+  it('says nothing about a value until it is edited', async () => {
+    const onValueChange = vi.fn();
+    const { submitted } = await draw({ defaultValue: '* [ ] Ship it', onValueChange });
+    act(() => text().focus());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(submitted()).toBe('* [ ] Ship it');
+  });
+
+  describe('a document with a block and nothing typed in it', () => {
+    const blocks = [
+      ['Bulleted list', '-'],
+      ['Numbered list', '1.'],
+      ['Task list', '- [ ] '],
+      ['Quote', '>'],
+      ['Code block', '```\n\n```'],
+    ] as const;
+
+    it.each(blocks)('is not empty: %s', async (name, markdown) => {
+      const onValueChange = vi.fn();
+      const { user, submitted, container } = await draw({ placeholder: 'Say', onValueChange });
+      expect(container.querySelector('[data-placeholder]')).not.toBeNull();
+      await user.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(submitted()).toBe(markdown));
+      expect(onValueChange).toHaveBeenLastCalledWith(markdown);
+      expect(container.querySelector('[data-placeholder]')).toBeNull();
+      // Taken off again, the text is empty.
+      await user.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(submitted()).toBe(''));
+      expect(container.querySelector('[data-placeholder]')).not.toBeNull();
+    });
+
+    it.each([
+      ...blocks.map(([, markdown]) => markdown),
+      '|     |     |\n| --- | --- |\n|     |     |',
+      '- [ ] a\n- [ ] ',
+    ])('is read back as it was written: %j', async (markdown) => {
+      const onValueChange = vi.fn();
+      const { submitted, container } = await draw({
+        defaultValue: markdown,
+        placeholder: 'Say',
+        onValueChange,
+      });
+      expect(container.querySelector('[data-placeholder]')).toBeNull();
+      const { editor } = text() as unknown as { editor: Editor };
+      expect(() => editor.state.doc.check()).not.toThrow();
+      // An edit and its undoing write the document anew.
+      act(() => {
+        editor.commands.insertContentAt(editor.state.doc.content.size, 'x');
+      });
+      await waitFor(() => expect(submitted()).not.toBe(markdown));
+      act(() => {
+        editor.commands.undo();
+      });
+      await waitFor(() => expect(submitted()).toBe(markdown));
+    });
+  });
+
+  it('holds the buttons of the app inside the field', async () => {
+    const { container } = await draw({ actions: <button type="button">Send</button> });
+    expect(container.querySelector('[data-rich-text-editor]')).toContainElement(
+      screen.getByRole('button', { name: 'Send' }),
+    );
+  });
+
   it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
+});
+
+describe('RichTextEditor toolbar="selection"', () => {
+  const toolbar = () => screen.queryByRole('toolbar', { name: 'Formatting' });
+
+  it('is there for selected text only, and formats it', async () => {
+    const { user, submitted } = await draw({
+      toolbar: 'selection',
+      defaultValue: 'Some words',
+      onUpload: async () => null,
+    });
+    expect(text()).toHaveAttribute('aria-keyshortcuts', 'Alt+F10');
+    expect(toolbar()).toBeNull();
+    // Not a click: ProseMirror asks jsdom where the pointer landed.
+    act(() => text().focus());
+    await user.keyboard('{Control>}a{/Control}');
+    await screen.findByRole('toolbar', { name: 'Formatting' });
+    expect(screen.queryByRole('button', { name: 'Attach file' })).toBeNull();
+    await user.click(bold());
+    await waitFor(() => expect(submitted()).toBe('**Some words**'));
+    expect(toolbar()).not.toBeNull();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(toolbar()).toBeNull());
+  });
 });

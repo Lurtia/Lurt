@@ -35,6 +35,7 @@ const meta = {
     size: { control: 'inline-radio', options: sizes },
     menu: { control: false },
     menuProps: { control: false },
+    groupProps: { control: false },
     leftIcon: { control: false },
     rightIcon: { control: false },
   },
@@ -59,7 +60,7 @@ const strategies = {
 
 /** Choosing from the menu changes the main action: its label eases to the new width. */
 export const Merge: Story = {
-  args: { menuLabel: 'More merge options' },
+  args: { menuLabel: 'More merge options', groupProps: { 'aria-label': 'Merging' } },
   render: function Render(args) {
     const [strategy, setStrategy] = useState<keyof typeof strategies>('merge');
     return (

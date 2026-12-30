@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -29,6 +30,7 @@ import { DialogSurface } from '../modal/dialog-surface';
 import { useSheetOnPhones } from '../sheet/sheet-on-phones';
 import { RowDetail } from '../row-detail';
 import { HighlightedText } from './highlighted-text';
+import { keyShortcutsOf } from './key-shortcuts';
 import { matchRanges, type CommandPaletteMatch } from './match-ranges';
 import { useHotkey } from './use-hotkey';
 import { useListHeight } from './use-list-height';
@@ -40,6 +42,11 @@ export interface CommandPaletteCommand {
   value: string;
   /** The text of the row, which the search looks through. */
   label: string;
+  /**
+   * A short ID before the label, such as an issue key: `WEB-42`. The search
+   * looks through it too.
+   */
+  identifier?: string;
   /** A 16px icon before the label. */
   icon?: ReactNode;
   /**
@@ -47,6 +54,12 @@ export interface CommandPaletteCommand {
    * the keys yourself. The highlighted row shows `↵` in its place.
    */
   shortcut?: ReactNode;
+  /**
+   * The keys of `shortcut` for screen readers, as `aria-keyshortcuts` takes
+   * them, such as `Meta+N`.
+   * @default what `shortcut` says, when it is modifiers and one key: `⌘N`, `Ctrl+K`, `C`
+   */
+  keyShortcuts?: string;
   /** More words the search finds the command by. */
   keywords?: readonly string[];
   /** A second line under the label. The search does not look through it. */
@@ -85,6 +98,12 @@ export interface CommandPaletteGroup {
   commands: readonly CommandPaletteCommand[];
 }
 
+/**
+ * How the heading of a group looks: a small muted caption, as in the design, or
+ * a darker, larger title.
+ */
+export type CommandPaletteGroupLabelVariant = 'caption' | 'title';
+
 /** Single commands, groups of them, or both. */
 export type CommandPaletteCommands = ReadonlyArray<CommandPaletteCommand | CommandPaletteGroup>;
 
@@ -114,6 +133,12 @@ export interface CommandPaletteProps extends Omit<
    * passing those of the last search until the next ones arrive.
    */
   commands: CommandPaletteCommands;
+  /** The look of the headings of groups. @default 'caption' */
+  groupLabelVariant?: CommandPaletteGroupLabelVariant;
+  /** Merged with the classes of each heading; a conflicting class wins. */
+  groupLabelClassName?: string;
+  /** Draws a line between one group and the next. @default false */
+  dividers?: boolean;
   /** The steps that commands lead to. */
   steps?: readonly CommandPaletteStep[];
   /**
@@ -143,6 +168,12 @@ export interface CommandPaletteProps extends Omit<
   defaultOpen?: boolean;
   /** Called when the palette should open or close. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Called once the palette has finished opening or closing, its animation over.
+   * On closing, the query and the path are on their way back to their defaults,
+   * and focus moved from here stays where you put it.
+   */
+  onOpenChangeComplete?: (open: boolean) => void;
   /** The text in the search field. */
   query?: string;
   /** The text each time the palette opens. @default '' */
@@ -163,9 +194,10 @@ export interface CommandPaletteProps extends Omit<
   /** An element that opens the palette, such as a `Button`. */
   trigger?: ReactElement;
   /**
-   * Whether the typed text keeps a command. By default its label or one of its
-   * keywords contains the text, whatever the case and accents. Pass `null` where
-   * `commands` already are the results of a search, such as one on a server.
+   * Whether the typed text keeps a command. By default its label, its
+   * identifier or one of its keywords contains the text, whatever the case and
+   * accents. Pass `null` where `commands` already are the results of a search,
+   * such as one on a server.
    */
   filter?: ((command: CommandPaletteCommand, query: string) => boolean) | null;
   /** Results are on the way: a line runs along the search field. @default false */
@@ -187,7 +219,10 @@ export interface CommandPaletteProps extends Omit<
    * @default (count) => `${count} results`, or '1 result'
    */
   resultsMessage?: (count: number) => string;
-  /** The name of the `esc` button, followed by its key. @default 'Close' */
+  /**
+   * The name of the close button, followed by its key. On a touch screen the
+   * button is an X and this is its whole name. @default 'Close'
+   */
   closeLabel?: string;
   /** The key that closes, as written on the button and in the footer. @default 'esc' */
   escapeKey?: string;
@@ -215,6 +250,22 @@ const defaultEmptyTitle = (query: string) => (query ? `No results for “${query
 const results = (count: number) => (count === 1 ? '1 result' : `${count} results`);
 const back = (step: string) => `${step}, back`;
 const noPath: readonly string[] = [];
+
+const coarse = '(pointer: coarse)';
+
+function watchPointer(changed: () => void) {
+  const query = window.matchMedia?.(coarse);
+  query?.addEventListener('change', changed);
+  return () => query?.removeEventListener('change', changed);
+}
+
+/** Whether the screen is touched, as on a phone: there is no Escape to press. */
+const useTouchScreen = () =>
+  useSyncExternalStore(
+    watchPointer,
+    () => window.matchMedia?.(coarse).matches ?? false,
+    () => false,
+  );
 
 const row = cn(
   optionRow,
@@ -258,7 +309,8 @@ function CommandContent({
   /** Missing on the picture of a row that leaves. */
   detailId?: string | undefined;
 }) {
-  const { icon, shortcut, label, description, unavailable, step } = command;
+  const { icon, identifier, shortcut, label, description, unavailable, step } = command;
+  const keys = keysOf(command);
   const marked = (text: string, ranges: readonly CommandPaletteMatch[] | undefined) => (
     <HighlightedText text={text} ranges={highlight ? (ranges ?? matchRanges(text, query)) : []} />
   );
@@ -268,6 +320,22 @@ function CommandContent({
         <span aria-hidden className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">
           {icon}
         </span>
+      ) : null}
+      {identifier ? (
+        <>
+          {/* A key keeps its own order: `WEB-42` must not turn around. */}
+          <bdi
+            dir="ltr"
+            data-identifier=""
+            className={cn(
+              'max-w-32 shrink-0 font-mono text-code-sm wrap-anywhere text-text-muted',
+              'group-data-disabled/command:text-disabled-text',
+              'forced-colors:group-data-disabled/command:text-[GrayText]',
+            )}
+          >
+            {marked(identifier, undefined)}
+          </bdi>{' '}
+        </>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="wrap-anywhere">{marked(label, command.labelMatches)}</span>
@@ -291,6 +359,8 @@ function CommandContent({
           <span
             dir="auto"
             data-shortcut=""
+            // Said as the keys of the option instead, not as part of its name.
+            aria-hidden={keys ? true : undefined}
             className={cn(
               'col-start-1 row-start-1 motion-fade',
               'group-data-highlighted/command:not-group-data-disabled/command:opacity-0',
@@ -326,6 +396,12 @@ function CommandContent({
   );
 }
 
+/** What `aria-keyshortcuts` says for the shortcut a row shows. */
+function keysOf({ shortcut, keyShortcuts }: CommandPaletteCommand) {
+  if (!shortcut) return undefined;
+  return keyShortcuts ?? (typeof shortcut === 'string' ? keyShortcutsOf(shortcut) : undefined);
+}
+
 /** One command. Its own component, for the id of its second line. */
 function CommandRow({
   command,
@@ -348,6 +424,7 @@ function CommandRow({
       disabled={blocked ? false : disabled}
       {...(blocked && { 'aria-disabled': true, 'data-disabled': '', 'data-unavailable': '' })}
       aria-describedby={unavailable || description ? detailId : undefined}
+      aria-keyshortcuts={keysOf(command)}
       onClick={() => run(command)}
       className={row}
     >
@@ -376,6 +453,7 @@ type ResultsProps = Pick<
   open: boolean;
   viewport: { current: HTMLDivElement | null };
   highlight: boolean;
+  headingClassName: string;
 };
 
 /** The list of results and what stands in for it. Mounted with the dialog. */
@@ -392,6 +470,7 @@ function Results({
   loadingMessage,
   resultsMessage,
   highlight,
+  headingClassName,
 }: ResultsProps) {
   const count = sections.reduce((total, section) => total + section.options.length, 0);
   const now = view.loading ? 'loading' : 'empty';
@@ -461,7 +540,7 @@ function Results({
             key={stepKey}
             sections={sections}
             shown={() => true}
-            headingClassName={heading}
+            headingClassName={headingClassName}
             render={(option) => (
               <CommandRow
                 command={option as CommandPaletteCommand}
@@ -514,6 +593,7 @@ export function CommandPalette({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  onOpenChangeComplete,
   query: queryProp,
   defaultQuery = '',
   onQueryChange,
@@ -540,6 +620,9 @@ export function CommandPalette({
   backLabel = back,
   backHint = 'to go back',
   highlightMatches = true,
+  groupLabelVariant = 'caption',
+  groupLabelClassName,
+  dividers = false,
   container,
   sheetOnPhones,
   className,
@@ -569,6 +652,7 @@ export function CommandPalette({
   const highlighted = useRef<string | undefined>(undefined);
 
   const sheet = useSheetOnPhones(sheetOnPhones);
+  const touch = useTouchScreen();
   const popupRef = useCallback(
     (element: HTMLDivElement | null) => {
       popup.current = element;
@@ -639,7 +723,8 @@ export function CommandPalette({
     const command = option as CommandPaletteCommand;
     if (view.query === '' || search === null) return true;
     if (search) return search(command, view.query);
-    return [command.label, ...(command.keywords ?? [])].some((text) => contains(text, view.query));
+    const { label, identifier = '', keywords = [] } = command;
+    return [label, identifier, ...keywords].some((text) => contains(text, view.query));
   };
   const found = toCommandSections(view.commands)
     .map((section) => ({ ...section, options: section.options.filter(matches) }))
@@ -663,6 +748,29 @@ export function CommandPalette({
   // The same list between renders: Base UI takes another one for new results.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const items = useMemo(() => values, [signature]);
+
+  // Base UI keeps the highlight at the same place in the list, which in another
+  // step is some other command. Its own Home key takes it back to the first.
+  const stepKey = view.step?.value ?? '';
+  const headingClassName = cn(
+    heading,
+    groupLabelVariant === 'title' && 'text-body-sm-semibold text-text',
+    // The line is there from the start and only takes a colour, so nothing moves
+    // as the first group is filtered out.
+    dividers && [
+      'border-t border-transparent pt-3 motion-state',
+      '[[role=group]~[role=group]_&]:border-line',
+    ],
+    groupLabelClassName,
+  );
+  const highlightedStep = useRef(stepKey);
+  useLayoutEffect(() => {
+    if (highlightedStep.current === stepKey) return;
+    highlightedStep.current = stepKey;
+    // A step with nothing to show yet highlights the first that arrives.
+    if (!open || values.length === 0) return;
+    input.current?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+  });
 
   const run = (command: CommandPaletteCommand) => {
     if (command.unavailable) return;
@@ -716,9 +824,11 @@ export function CommandPalette({
         changeOpen(next);
       }}
       onOpenChangeComplete={(next) => {
-        if (next) return;
-        changeQuery(defaultQuery);
-        changePath(defaultPath);
+        if (!next) {
+          changeQuery(defaultQuery);
+          changePath(defaultPath);
+        }
+        onOpenChangeComplete?.(next);
       }}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
@@ -816,15 +926,18 @@ export function CommandPalette({
                 className="h-full w-0 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ellipsis text-text outline-none field-text-motion"
               />
               <BaseDialog.Close
-                aria-label={`${closeLabel}, ${escapeKey}`}
+                aria-label={touch ? closeLabel : `${closeLabel}, ${escapeKey}`}
                 className={cn(
-                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key px-2.5 touch-target',
+                  'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key touch-target',
+                  touch ? 'px-1.5' : 'px-2.5',
                   'text-label-xs text-text-muted outline-hidden motion-state',
                   'hover:text-text focus-visible:shadow-focus-accent',
                   'forced-colors:border forced-colors:border-[CanvasText]',
                 )}
               >
-                <bdi>{escapeKey}</bdi>
+                <Crossfade swapKey={touch ? 'mark' : 'key'}>
+                  {touch ? <X aria-hidden className="size-4" /> : <bdi>{escapeKey}</bdi>}
+                </Crossfade>
               </BaseDialog.Close>
               <LoadingLine loading={loading} label={loadingLabel} />
             </div>
@@ -832,6 +945,7 @@ export function CommandPalette({
           <Results
             view={view}
             sections={sections}
+            headingClassName={headingClassName}
             highlighted={highlighted}
             run={run}
             open={open}

@@ -38,9 +38,9 @@ export interface ToggleProps extends Omit<BaseToggle.Props<string>, 'className' 
   ref?: Ref<HTMLButtonElement>;
   /** Merged with the toggle's classes; a conflicting class wins over the built-in one. */
   className?: string;
-  /** In a `ToggleGroup` the group's `type` decides. @default 'ghost' */
+  /** In a `ToggleGroup` the group's `type` decides, and this is ignored. @default 'ghost' */
   variant?: ToggleVariant;
-  /** In a `ToggleGroup` the group's `size` decides. @default 'xs' */
+  /** In a `ToggleGroup` the group's `size` decides, and this is ignored. @default 'xs' */
   size?: ToggleSize;
   /**
    * Icon before the label, which is on the right in right-to-left text. Another
@@ -58,8 +58,8 @@ export function Toggle({ className, variant, size, icon, children, ...props }: T
   const group = useContext(ToggleGroupContext);
   const listKey = useListKey();
   const look = {
-    variant: variant ?? group?.variant ?? 'ghost',
-    size: size ?? group?.size ?? 'xs',
+    variant: group?.variant ?? variant ?? 'ghost',
+    size: group?.size ?? size ?? 'xs',
     joined: group?.joined ?? false,
   };
 

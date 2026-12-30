@@ -1396,3 +1396,248 @@ test.describe('unavailable items', () => {
     });
   }
 });
+
+test.describe('groups, headings and dividers', () => {
+  const sections = 'navigation-sidebar--sections';
+  const section = (id: string) => `[data-sidebar-section]:has([data-testid=${id}])`;
+  const parts: Record<string, string> = {
+    pinned: section('pinned'),
+    workspace: section('workspace'),
+    manage: section('manage'),
+    drafts: '[data-testid=drafts]',
+    draftsLabel: inItem('drafts', '.motion-rail-label'),
+    standIn: inItem('drafts', '[data-sidebar-stand-in]'),
+    home: '[data-testid=home]',
+  };
+  const pinned = (page: Page) => page.getByRole('button', { name: 'Toggle pinned group' });
+  const dividers = (page: Page) => page.getByRole('button', { name: 'Toggle dividers' });
+  const left = async (locator: Locator) => (await locator.boundingBox())!.x;
+  const line = (page: Page, id: string) =>
+    page.locator(section(id)).evaluate((element) => {
+      const style = getComputedStyle(element, '::before');
+      const box = element.getBoundingClientRect();
+      const previous = element.previousElementSibling!.getBoundingClientRect();
+      return {
+        opacity: Number(style.opacity),
+        // From the middle of the space above the group.
+        off: box.top + parseFloat(style.top) + 0.5 - (previous.bottom + box.top) / 2,
+      };
+    });
+
+  test('start the label of an item with no icon where the icons are', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, sections, { dir });
+      const start = async (locator: Locator) => {
+        const box = (await locator.boundingBox())!;
+        return dir === 'ltr' ? box.x : box.x + box.width;
+      };
+      const icon = await start(page.getByTestId('home').locator('svg'));
+      const label = await start(page.getByTestId('drafts').getByText('Drafts'));
+      // The label box of a clipped span is as wide as its text.
+      expect(Math.abs(label - icon)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('show its initials in the rail, and give them up smoothly', async ({ page }) => {
+    await openStory(page, sections);
+    await expectSmoothAction(page, () => trigger(page).click(), {}, parts);
+    const initials = page.getByTestId('drafts').locator('[data-sidebar-initials]');
+    await expect(initials).toBeVisible();
+    await settle(page);
+    const mark = (await initials.boundingBox())!;
+    const row = (await page.getByTestId('drafts').boundingBox())!;
+    expect(mark.x + mark.width / 2).toBeCloseTo(row.x + row.width / 2, 0);
+    await trigger(page).focus();
+    await expectSmoothAction(page, () => page.keyboard.press('Enter'), {}, parts);
+  });
+
+  test('draw a line in the middle of the space between groups', async ({ page }) => {
+    await openStory(page, sections);
+    for (const id of ['workspace', 'manage']) {
+      const drawn = await line(page, id);
+      expect(drawn.opacity).toBe(1);
+      expect(Math.abs(drawn.off)).toBeLessThanOrEqual(1);
+    }
+    // None over the first group: nothing but the pill lies before it.
+    await expect
+      .poll(() =>
+        page
+          .locator(section('pinned'))
+          .evaluate((element) => getComputedStyle(element, '::before').opacity),
+      )
+      .toBe('0');
+  });
+
+  test('fade the line of the group that becomes the first one', async ({ page }) => {
+    await openStory(page, sections);
+    const workspace = page.locator(section('workspace'));
+    await expectSmoothAction(page, () => pinned(page).click(), {}, parts);
+    await settle(page);
+    await expect.poll(() => line(page, 'manage').then((drawn) => drawn.opacity)).toBe(1);
+    await expect(workspace).toHaveCount(1);
+    expect(
+      await workspace.evaluate((element) => getComputedStyle(element, '::before').opacity),
+    ).toBe('0');
+    // It comes back by a transition, not at once.
+    await pinned(page).click();
+    const fading = await workspace.evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .some(
+          (animation) =>
+            'transitionProperty' in animation &&
+            animation.transitionProperty === 'opacity' &&
+            (animation.effect as KeyframeEffect).pseudoElement === '::before',
+        ),
+    );
+    expect(fading).toBe(true);
+    await settle(page);
+    expect((await line(page, 'workspace')).opacity).toBe(1);
+  });
+
+  test('take the lines away and bring them back without moving anything', async ({ page }) => {
+    await openStory(page, sections);
+    const before = await left(page.getByTestId('home'));
+    const top = (await page.getByTestId('home').boundingBox())!.y;
+    await dividers(page).click();
+    await expect.poll(() => line(page, 'manage').then((drawn) => drawn.opacity)).toBe(0);
+    expect(await left(page.getByTestId('home'))).toBe(before);
+    expect((await page.getByTestId('home').boundingBox())!.y).toBe(top);
+    await dividers(page).click();
+    await expect.poll(() => line(page, 'manage').then((drawn) => drawn.opacity)).toBe(1);
+  });
+
+  test('give a restyled heading the room it needs', async ({ page }) => {
+    await openStory(page, sections);
+    const heading = page.getByText('Workspace', { exact: true });
+    await expect(heading).toHaveCSS('text-transform', 'none');
+    await expect(heading).toHaveCSS('font-size', '13px');
+    await expect(page.getByText('Pinned', { exact: true })).toHaveCSS('font-size', '11px');
+    const clipped = await heading.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    );
+    expect(clipped).toBe(false);
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+
+    test('keep the lines', async ({ page }) => {
+      await openStory(page, sections);
+      const style = await page.locator(section('manage')).evaluate((element) => {
+        const { borderTopStyle, borderTopColor, opacity } = getComputedStyle(element, '::before');
+        return { borderTopStyle, borderTopColor, opacity };
+      });
+      expect(style).toMatchObject({ borderTopStyle: 'solid', opacity: '1' });
+      expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+    });
+  });
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+
+    test('moves nothing as groups and the rail change', async ({ page }) => {
+      await openStory(page, sections);
+      await expectSmoothAction(page, () => pinned(page).click(), { reducedMotion: true }, parts);
+      await settle(page);
+      await expectSmoothAction(page, () => trigger(page).click(), { reducedMotion: true }, parts);
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible (${theme})`, async ({ page }) => {
+      await openStory(page, sections, { theme });
+      await expectNoAxeViolations(page);
+    });
+  }
+});
+
+// A part with no colour of its own must not ease it: the value it inherits
+// changes on every frame of the parent's transition, which would start its own
+// over each time and leave it behind.
+test.describe('parts that inherit their colour', () => {
+  /** Slows the transitions, so that there are frames to look at. */
+  const slow = (page: Page) =>
+    page.evaluate(() => {
+      for (const name of ['quick', 'base']) {
+        document.documentElement.style.setProperty(`--lurt-duration-${name}`, '600ms');
+      }
+    });
+
+  /**
+   * The colour of a control and of what `parts` finds in it, on every frame of
+   * the change `action` makes.
+   */
+  async function colours(control: Locator, parts: string, action: () => Promise<unknown>) {
+    const frames = control.evaluate(
+      (element, selector) =>
+        new Promise<{ control: string; parts: string[] }[]>((resolve) => {
+          const found = [...element.querySelectorAll(selector)];
+          const seen: { control: string; parts: string[] }[] = [];
+          const start = performance.now();
+          const tick = () => {
+            seen.push({
+              control: getComputedStyle(element).color,
+              parts: found.map((part) => getComputedStyle(part).color),
+            });
+            if (performance.now() - start < 1500) requestAnimationFrame(tick);
+            else resolve(seen);
+          };
+          requestAnimationFrame(tick);
+        }),
+      parts,
+    );
+    await action();
+    return frames;
+  }
+
+  async function expectToFollow(
+    control: Locator,
+    parts: string,
+    action: () => Promise<unknown> = () => control.hover(),
+  ) {
+    await settle(control.page());
+    const frames = await colours(control, parts, action);
+    // The control did ease, and every part was found.
+    expect(new Set(frames.map((frame) => frame.control)).size).toBeGreaterThan(5);
+    expect(frames[0]!.parts.length).toBeGreaterThan(0);
+    const behind = frames.filter((frame) => frame.parts.some((colour) => colour !== frame.control));
+    expect(behind.slice(0, 3), `${behind.length} of ${frames.length} frames differ`).toEqual([]);
+  }
+
+  // The icon box, its svg and the label of an item.
+  const inside = ':scope > span, :scope > span svg, .motion-sidebar-text > span';
+
+  test('the icon and label of an item follow it, pointed at and chosen', async ({ page }) => {
+    await openStory(page, playground);
+    await slow(page);
+    await expectToFollow(item(page, 'Projects'), inside);
+    await expectToFollow(item(page, 'Calendar'), inside, () => item(page, 'Calendar').click());
+  });
+
+  test('the label of the search pill follows it', async ({ page }) => {
+    await openStory(page, playground);
+    await slow(page);
+    await expectToFollow(aside(page).getByRole('button', { name: 'Search' }), 'span, svg');
+  });
+
+  test('the chevron of the trigger follows it', async ({ page }) => {
+    // Its trigger has the colours of the library.
+    await openStory(page, motion);
+    await slow(page);
+    await expectToFollow(trigger(page), 'span, svg');
+  });
+
+  test('the chevron of the button beside a link follows it', async ({ page }) => {
+    await openStory(page, 'navigation-sidebar--tree');
+    await slow(page);
+    await expectToFollow(toggle(page, 'Web'), 'span, svg');
+  });
+
+  test('the chevron of a row that opens and closes follows it', async ({ page }) => {
+    await openStory(page, 'navigation-sidebar--tree');
+    await slow(page);
+    await expectToFollow(item(page, 'Design'), inside);
+  });
+});

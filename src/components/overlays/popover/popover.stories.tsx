@@ -6,7 +6,9 @@ import { Avatar } from '../../data/avatar';
 import { Button } from '../../forms/button';
 import { Switch } from '../../forms/switch';
 import { TextField } from '../../forms/text-field';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
+import { Picker } from '../picker';
 import type { OverlayPlacement } from '../types';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
@@ -377,4 +379,51 @@ export const InModal: Story = {
       </ModalContent>
     </Modal>
   ),
+};
+
+/**
+ * Popups portalled into an element of your own, here a positioned one far below
+ * their triggers: opening them leaves the page where it is.
+ */
+export const InContainer: Story = {
+  render: function Render() {
+    const [container, setContainer] = useState<HTMLElement | null>(null);
+    return (
+      <div className="flex flex-col items-center">
+        <div className="h-[900px]" />
+        <div className="flex gap-2">
+          <Popover>
+            <PopoverTrigger render={button}>Open</PopoverTrigger>
+            <PopoverContent container={container} placement="bottom" title="Popover title">
+              {/* With no container of its own, it goes where the one around it is. */}
+              <Popover>
+                <PopoverTrigger render={<Button className="self-start" />}>More</PopoverTrigger>
+                <PopoverContent placement="bottom" title="More of it">
+                  <PopoverClose render={<Button className="self-start" />}>Done</PopoverClose>
+                </PopoverContent>
+              </Popover>
+            </PopoverContent>
+          </Popover>
+          <Menu>
+            <MenuTrigger render={button}>Actions</MenuTrigger>
+            <MenuContent container={container}>
+              <MenuItem>Rename</MenuItem>
+            </MenuContent>
+          </Menu>
+          <Picker
+            label="Assignee"
+            trigger={
+              <Button variant="secondary" size="md">
+                Assign
+              </Button>
+            }
+            options={[{ value: 'ada', label: 'Ada' }]}
+            container={container}
+          />
+        </div>
+        <div className="h-[900px]" />
+        <div ref={setContainer} className="relative" />
+      </div>
+    );
+  },
 };

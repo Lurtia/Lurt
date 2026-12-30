@@ -103,6 +103,8 @@ function focusTitle(panel: HTMLElement) {
 const itemStyles: Record<AccordionVariant, string> = {
   tiles: cn(
     'motion-tile rounded-xs bg-row first:rounded-t-lg last:rounded-b-lg',
+    // Its edge, where the fill is that of what it lies on.
+    'shadow-[inset_0_0_0_1px_var(--lurt-row-edge)]',
     // Forced colours drop the fill that sets one tile apart from the next.
     'forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid',
     // Not on touch screens, where a tap would leave the tile hovered.

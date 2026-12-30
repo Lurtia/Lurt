@@ -557,6 +557,40 @@ test('closes before the dialog around it, on a layer above it', async ({ page })
   await expect(modal).toHaveCount(0);
 });
 
+// A popup portalled into a positioned element was first placed far from its
+// trigger, and focusing something in it scrolled the page there.
+for (const [how, opens] of [
+  ['a press', (target: Locator) => target.click()],
+  ['a key', (target: Locator) => target.press('Enter')],
+] as const) {
+  for (const [name, path, focused] of [
+    ['a popover, and one inside it', ['Open', 'More'], 'Done'],
+    ['a menu', ['Actions'], null],
+    ['a picker', ['Assign'], null],
+  ] as const) {
+    test(`leaves the page where it is as ${how} opens ${name} in a container`, async ({ page }) => {
+      await openStory(page, 'overlays-popover--in-container');
+      await button(page, path[0]).evaluate((element) =>
+        element.scrollIntoView({ block: 'center' }),
+      );
+      const scrolled = () => page.evaluate(() => window.scrollY);
+      const before = await scrolled();
+      expect(before).toBeGreaterThan(0);
+
+      for (const label of path) {
+        await opens(button(page, label));
+        // Focus has moved in: what would scroll has happened.
+        await expect
+          .poll(() => page.evaluate(() => !!document.activeElement?.closest('.z-modal')))
+          .toBe(true);
+        await settle(page);
+        expect(await scrolled()).toBe(before);
+      }
+      if (focused) await expect(button(page, focused)).toBeFocused();
+    });
+  }
+}
+
 for (const [name, named] of [
   ['Title only', 'Saved'],
   ['Text only', 'Text only'],

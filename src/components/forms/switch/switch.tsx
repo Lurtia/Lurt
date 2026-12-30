@@ -85,7 +85,10 @@ export interface SwitchProps
   id?: string;
 }
 
-/** Turns a setting on or off at once. */
+/**
+ * Turns a setting on or off at once. It looks invalid in an invalid `Field`, or
+ * with `aria-invalid`.
+ */
 export function Switch({
   className,
   size = 'sm',
@@ -116,7 +119,7 @@ export function Switch({
             if (!details.isCanceled) setOwn(next);
           }}
           inputRef={resettableRef}
-          className={cn(track, sizes[size].track)}
+          className={cn(track, 'switch-invalid', sizes[size].track)}
         >
           <BaseSwitch.Thumb className={cn(thumb, sizes[size].thumb)} />
         </BaseSwitch.Root>

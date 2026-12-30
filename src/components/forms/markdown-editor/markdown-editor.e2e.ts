@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   emulate,
@@ -177,6 +177,20 @@ test('dropped files are uploaded, and the card says it takes them', async ({ pag
   await expect(text(page)).toHaveValue('![drop.png](https://files.example.com/drop.png)\n');
 });
 
+test('files dropped elsewhere go in through actionsRef, after the text', async ({ page }) => {
+  await openStory(page, 'forms-markdowneditor--drop-elsewhere');
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['x'], 'drop.png', { type: 'image/png' }));
+    return transfer;
+  });
+  await page.getByTestId('drop-zone').dispatchEvent('drop', { dataTransfer: data });
+  await expect(page.getByRole('list', { name: 'Uploads' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    'The logs are below.\n\n![drop.png](https://files.example.com/drop.png)\n',
+  );
+});
+
 test('Cmd+Z takes a format back', async ({ page }) => {
   // With text nobody typed: WebKit takes typing back together with the format.
   await openStory(page, 'forms-markdowneditor--filled');
@@ -323,4 +337,250 @@ test('a button outside opens the file picker', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue(
     /\[notes\.txt\]\(https:\/\/files\.example\.com\/notes\.txt\)/,
   );
+});
+
+test.describe('buttons inside the field', () => {
+  const field = '[data-markdown-editor]';
+  const send = (page: Page) => page.getByRole('button', { name: 'Send' });
+
+  async function openActions(
+    page: Page,
+    story = 'actions-while-writing',
+    options?: Parameters<typeof openStory>[2],
+  ) {
+    await openStory(page, `forms-markdowneditor--${story}`, options);
+    await page.getByRole('textbox').click();
+    await settle(page);
+  }
+
+  test('come and go smoothly, under the text and at its end', async ({ page }) => {
+    await openActions(page);
+    const editor = page.locator(field);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { field, send: '[data-editor-actions]' },
+        action: async () => {
+          await page.keyboard.type('a');
+          await send(page).waitFor();
+        },
+      }),
+    );
+    await settle(page);
+    const [card, button, text] = await Promise.all([
+      editor.boundingBox(),
+      send(page).boundingBox(),
+      page.getByRole('textbox').boundingBox(),
+    ]);
+    expect(button!.y).toBeGreaterThanOrEqual(text!.y + text!.height);
+    // 8px in, and the 1px border.
+    expect(card!.x + card!.width - button!.x - button!.width).toBe(9);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { field },
+        action: async () => {
+          await page.keyboard.press('Backspace');
+          await send(page).waitFor({ state: 'detached' });
+        },
+      }),
+    );
+  });
+
+  test('show their focus, and send', async ({ page }) => {
+    await openActions(page, 'actions');
+    await page.keyboard.type('Ship it');
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).last();
+    await pressTab(page);
+    await expectFocusVisible(attach);
+    await pressTab(page);
+    await expectFocusVisible(send(page));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('sent')).toHaveText('Sent: Ship it');
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible in ${theme}, from the right and narrow`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 600 });
+      await openActions(page, 'actions', { theme, dir: 'rtl' });
+      await page.keyboard.type('Ship it');
+      await send(page).waitFor();
+      await settle(page);
+      await expectNoAxeViolations(page);
+      await expectNoHorizontalScroll(page);
+    });
+  }
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+    test('only fade', async ({ page }) => {
+      await openActions(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { send: '[data-editor-actions]' },
+          action: async () => {
+            await page.keyboard.type('a');
+            await send(page).waitFor();
+          },
+        }),
+        { reducedMotion: true },
+      );
+    });
+  });
+});
+
+test.describe('toolbar="selection"', () => {
+  const story = 'forms-markdowneditor--toolbar-on-selection';
+  const bubble = '[data-editor-bubble]';
+  const field = (page: Page) => page.getByRole('textbox', { name: 'Description' });
+  const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Formatting' });
+
+  /** The first `count` characters, by the keys. */
+  async function select(page: Page, count: number) {
+    await field(page).evaluate((el: HTMLTextAreaElement) => {
+      el.focus();
+      el.setSelectionRange(0, 0);
+    });
+    for (let step = 0; step < count; step++) await page.keyboard.press('Shift+ArrowRight');
+  }
+
+  /** Focused by the keys: the ring shows. Blurring it, to compare, would close the toolbar. */
+  async function expectRing(button: Locator) {
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+    await expect(button).not.toHaveCSS('box-shadow', 'none');
+  }
+
+  async function openSelection(page: Page, options?: Parameters<typeof openStory>[2]) {
+    await openStory(page, story, options);
+    await field(page).click();
+    await settle(page);
+  }
+
+  test('comes and goes smoothly, above what is selected', async ({ page }) => {
+    await openSelection(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { bubble },
+        action: async () => {
+          await select(page, 6);
+          await toolbar(page).waitFor();
+        },
+      }),
+    );
+    await settle(page);
+    const [tools, text] = await Promise.all([
+      page.locator(bubble).boundingBox(),
+      field(page).boundingBox(),
+    ]);
+    // The first line is 10px into the field, and the toolbar 8px above it.
+    expect(Math.round(text!.y + 10 - tools!.y - tools!.height)).toBeGreaterThanOrEqual(6);
+    expect(tools!.height).toBe(40);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { bubble },
+        action: async () => {
+          await page.keyboard.press('ArrowRight');
+          await toolbar(page).waitFor({ state: 'detached' });
+        },
+      }),
+    );
+  });
+
+  test('waits for a drag to end, and goes with a click', async ({ page }) => {
+    await openSelection(page);
+    const text = (await field(page).boundingBox())!;
+    await page.mouse.move(text.x + 16, text.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(text.x + 130, text.y + 20, { steps: 5 });
+    await settle(page);
+    await expect(toolbar(page)).toHaveCount(0);
+    await page.mouse.up();
+    await expect(toolbar(page)).toBeVisible();
+    // Inside the selection, which only collapses once the pointer is up.
+    await page.mouse.click(text.x + 60, text.y + 20);
+    await expect(toolbar(page)).toHaveCount(0);
+  });
+
+  test('formats by the pointer and by the keys', async ({ page }) => {
+    await openSelection(page);
+    await select(page, 6);
+    await toolbar(page).getByRole('button', { name: 'Bold' }).click();
+    await expect(field(page)).toHaveValue(/^\*\*Select\*\* a few/);
+    await expect(field(page)).toBeFocused();
+    await expect(toolbar(page)).toBeVisible();
+    await page.keyboard.press('Alt+F10');
+    const heading = toolbar(page).getByRole('button', { name: 'Heading', exact: true });
+    await expectRing(heading);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(toolbar(page).getByRole('button', { name: 'Italic' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field(page)).toHaveValue(/^\*\*_Select_\*\* a few/);
+    await expect(field(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toolbar(page)).toHaveCount(0);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`is accessible in ${theme}, and fits a narrow screen from the right`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 600 });
+      await openSelection(page, { theme, dir: 'rtl' });
+      // Not by the arrows: which way they go depends on the direction.
+      await page.keyboard.press('ControlOrMeta+a');
+      await toolbar(page).waitFor();
+      await settle(page);
+      await expectNoAxeViolations(page);
+      await expectNoHorizontalScroll(page);
+      const tools = (await page.locator(bubble).boundingBox())!;
+      expect(tools.x).toBeGreaterThanOrEqual(0);
+      expect(tools.x + tools.width).toBeLessThanOrEqual(320);
+      await expectTargetSize(toolbar(page).getByRole('button'));
+    });
+  }
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+    test('only fades', async ({ page }) => {
+      await openSelection(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { bubble },
+          action: async () => {
+            await select(page, 6);
+            await toolbar(page).waitFor();
+          },
+        }),
+        { reducedMotion: true },
+      );
+    });
+  });
+
+  test.describe('forced colours', () => {
+    test.use(emulate.forcedColors);
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+    test('has an outline', async ({ page }) => {
+      await openSelection(page);
+      await select(page, 6);
+      await expect(page.locator(bubble)).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Alt+F10');
+      const heading = toolbar(page).getByRole('button', { name: 'Heading', exact: true });
+      await expect(heading).toBeFocused();
+      await expect(heading).toHaveCSS('outline-style', 'solid');
+    });
+  });
+
+  test.describe('touch', () => {
+    test.use(emulate.touch);
+    test('stands below the selection, clear of the menu of the system', async ({ page }) => {
+      await openStory(page, story);
+      await field(page).tap();
+      await select(page, 6);
+      await toolbar(page).waitFor();
+      await settle(page);
+      const [tools, text] = await Promise.all([
+        page.locator(bubble).boundingBox(),
+        field(page).boundingBox(),
+      ]);
+      expect(tools!.y).toBeGreaterThan(text!.y + 30);
+    });
+  });
 });

@@ -3,6 +3,7 @@
 import { Field } from '@base-ui/react/field';
 import {
   useCallback,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -22,13 +23,26 @@ import { cn } from '../../../lib/cn';
 import { useScrollTabStop } from '../../overlays/drawer/use-scroll-tab-stop';
 import { pastedFiles } from '../../data/chat-composer/files';
 import { Tab, Tabs, TabsList, TabsPanel } from '../../navigation/tabs';
+import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
+import {
+  SelectionToolbar,
+  selectionRect,
+  useSelectionToolbar,
+  type TextRange,
+} from '../editor/selection-toolbar';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
-import type { EditorCommand, EditorMention, EditorTrigger, EditorUpload } from '../editor/types';
+import type {
+  EditorActions,
+  EditorCommand,
+  EditorMention,
+  EditorTrigger,
+  EditorUpload,
+} from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { AutoHeight } from '../field/auto-height';
@@ -55,14 +69,7 @@ import {
 export type MarkdownEditorMode = 'write' | 'preview';
 
 /** What the editor can be told to do from outside, through `actionsRef`. */
-export interface MarkdownEditorActions {
-  /**
-   * Opens the file picker, as the attach button does. Call it from a click or a
-   * key press, or the browser refuses. Does nothing without `onUpload`, or while
-   * the editor is disabled or read only.
-   */
-  openFilePicker: () => void;
-}
+export type MarkdownEditorActions = EditorActions;
 
 /**
  * Besides these, takes every prop of a `<textarea>` but `rows` and `cols`, and
@@ -113,6 +120,12 @@ export interface MarkdownEditorProps
    * emoji.
    */
   triggers?: readonly EditorTrigger[];
+  /**
+   * Buttons of your own inside the field, such as Attach and Send: a row under
+   * the text, aligned to the end, where `me-auto` on one pushes the rest away.
+   * They are yours to disable, and they stay while previewing.
+   */
+  actions?: ReactNode;
   /** To act on the editor from outside, such as with an attach button of your own. */
   actionsRef?: Ref<MarkdownEditorActions>;
   /**
@@ -134,8 +147,15 @@ export interface MarkdownEditorProps
   /** @default 'write' */
   defaultMode?: MarkdownEditorMode;
   onModeChange?: (mode: MarkdownEditorMode) => void;
-  /** Shows the formatting buttons. The keys and `/` work without them. @default true */
-  toolbar?: boolean;
+  /**
+   * The formatting buttons: `true` keeps them in a row above the text,
+   * `'selection'` shows them beside selected text only, where Alt+F10 goes to
+   * them and Escape comes back. Those to mention and to attach are then left
+   * out: `@`, `/`, pasting and dropping do both, or add buttons of your own with
+   * `actions`. The keys and `/` work without any.
+   * @default true
+   */
+  toolbar?: boolean | 'selection';
   /** The height of the empty editor, in lines. @default 4 */
   minRows?: number;
   /** How many lines it grows to before it scrolls. @default 16 */
@@ -151,7 +171,8 @@ const noCommands: readonly EditorCommand[] = [];
 const linesHigh = (rows: number) => `${rows * 1.25 + 1.25}rem`;
 
 /** Text set the way the textarea sets it, so that it wraps in the same places. */
-const textLook = 'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
+const textLook =
+  'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
 
 const wrappers: Record<string, string> = { b: '**', i: '_', e: '`' };
 
@@ -236,6 +257,7 @@ export function MarkdownEditor({
   mentionsLoading = false,
   commands: commandsProp = noCommands,
   triggers,
+  actions,
   actionsRef,
   onUpload,
   accept,
@@ -257,6 +279,7 @@ export function MarkdownEditor({
   onKeyDown,
   onPaste,
   onSelect,
+  onFocus,
   onBlur,
   onCompositionStart,
   onCompositionEnd,
@@ -315,8 +338,14 @@ export function MarkdownEditor({
   // What the field held when it was last seen, to keep the caret with its text
   // when the value is replaced from outside.
   const seen = useRef({ text: value, start: value.length, end: value.length });
+  // The same as state, for the toolbar that stands by the selection.
+  const [range, setRange] = useState<TextRange | null>(null);
   const remember = (element: HTMLTextAreaElement) => {
-    seen.current = { text: element.value, ...selectionOf(element) };
+    const { start, end } = selectionOf(element);
+    seen.current = { text: element.value, start, end };
+    setRange((before) =>
+      before?.from === start && before.to === end ? before : { from: start, to: end },
+    );
   };
   useLayoutEffect(() => {
     const element = textarea.current;
@@ -329,6 +358,17 @@ export function MarkdownEditor({
     remember(element);
     setTrigger(null);
   }, [value]);
+
+  // React tells of no selection that a click inside it collapses.
+  useEffect(() => {
+    if (toolbar !== 'selection') return;
+    const changed = () => {
+      const element = textarea.current;
+      if (element && document.activeElement === element) remember(element);
+    };
+    document.addEventListener('selectionchange', changed);
+    return () => document.removeEventListener('selectionchange', changed);
+  }, [toolbar]);
 
   const apply = (edit: Edit) => {
     const element = textarea.current!;
@@ -344,6 +384,7 @@ export function MarkdownEditor({
     if (made) apply(made);
   };
 
+  const visited = useRef(false);
   const uploads = useUploads({
     onUpload: editable ? onUpload : undefined,
     accept,
@@ -351,7 +392,10 @@ export function MarkdownEditor({
     onUploaded: (result, file) => {
       const element = textarea.current;
       if (!element) return;
-      const edit = insertParagraph(element.value, element.selectionEnd, fileMarkdown(result, file));
+      // A field nobody has been in has its caret at the start, a place nobody
+      // chose: a file added to it goes after the text.
+      const at = visited.current ? element.selectionEnd : element.value.length;
+      const edit = insertParagraph(element.value, at, fileMarkdown(result, file));
       // Someone typing on keeps their place; elsewhere the focus is left alone.
       if (document.activeElement === element) {
         const { start, end } = selectionOf(element);
@@ -369,6 +413,7 @@ export function MarkdownEditor({
   });
 
   const picker = useRef<HTMLInputElement>(null);
+  const { add: addFiles } = uploads;
   const takesFiles = Boolean(onUpload) && editable;
   useImperativeHandle(
     actionsRef,
@@ -376,8 +421,11 @@ export function MarkdownEditor({
       openFilePicker: () => {
         if (takesFiles) picker.current?.click();
       },
+      addFiles: (files) => {
+        if (takesFiles) addFiles(Array.from(files));
+      },
     }),
-    [takesFiles],
+    [takesFiles, addFiles],
   );
 
   /** Types a character that opens a list, apart from the word before it. */
@@ -548,6 +596,25 @@ export function MarkdownEditor({
   );
 
   const press = useControlPress('textarea');
+  const floating = useSelectionToolbar({
+    enabled: toolbar === 'selection' && editable && writing,
+    range,
+    focusText: () => textarea.current?.focus(),
+  });
+  const { from: selectedFrom, to: selectedTo } = floating.range;
+  const selectionBox = useCallback(
+    () => {
+      const field = textarea.current;
+      if (!field) return new DOMRect();
+      return selectionRect(
+        caretRect(field, selectedFrom),
+        caretRect(field, Math.max(selectedFrom, selectedTo - 1)),
+        field.getBoundingClientRect(),
+      );
+    },
+    // The text and its scroll move the selection; a new function moves the toolbar.
+    [selectedFrom, selectedTo, value, floating.scrolled],
+  );
 
   const block = (kind: BlockFormat): ToolbarItem => ({
     key: kind,
@@ -611,8 +678,13 @@ export function MarkdownEditor({
   const invalid = Boolean(error) || ariaInvalid === true || ariaInvalid === 'true';
 
   const write = (
-    <div className="min-w-0 cursor-text" onMouseDown={press.onMouseDown} onClick={press.onClick}>
-      {toolbar ? (
+    <div
+      {...floating.text}
+      className="min-w-0 cursor-text"
+      onMouseDown={press.onMouseDown}
+      onClick={press.onClick}
+    >
+      {toolbar === true ? (
         <EditorToolbar
           label={labels.toolbar}
           groups={groups}
@@ -648,6 +720,7 @@ export function MarkdownEditor({
                 readOnly={readOnly}
                 data-editor-text=""
                 // A textbox still, which names its list only while it has one.
+                aria-keyshortcuts={toolbar === 'selection' ? 'Alt+F10' : undefined}
                 aria-autocomplete={menu.open ? 'list' : undefined}
                 aria-controls={menu.open ? menu.id : undefined}
                 aria-activedescendant={
@@ -662,6 +735,10 @@ export function MarkdownEditor({
                   onSelect?.(event);
                   remember(event.currentTarget);
                   refresh(event.currentTarget, false);
+                }}
+                onFocus={(event) => {
+                  onFocus?.(event);
+                  visited.current = true;
                 }}
                 onBlur={(event) => {
                   onBlur?.(event);
@@ -768,8 +845,8 @@ export function MarkdownEditor({
                 label={labels.preview}
                 style={{
                   // As high as what it takes the place of, so the switch is calm.
-                  minHeight: `calc(${linesHigh(minRows)} + ${toolbar ? '2.375rem' : '0rem'} - 0.5rem)`,
-                  maxHeight: `calc(${linesHigh(maxRows)} + ${toolbar ? '2.375rem' : '0rem'})`,
+                  minHeight: `calc(${linesHigh(minRows)} + ${toolbar === true ? '2.375rem' : '0rem'} - 0.5rem)`,
+                  maxHeight: `calc(${linesHigh(maxRows)} + ${toolbar === true ? '2.375rem' : '0rem'})`,
                 }}
               >
                 {value.trim() ? renderPreview(value) : labels.emptyPreview}
@@ -791,6 +868,7 @@ export function MarkdownEditor({
             />
           </div>
         ) : null}
+        <ActionsRow>{actions}</ActionsRow>
         {onUpload ? (
           <input
             ref={picker}
@@ -803,13 +881,29 @@ export function MarkdownEditor({
               const files = Array.from(event.currentTarget.files ?? []);
               // The same file can be chosen again.
               event.currentTarget.value = '';
+              const element = textarea.current!;
+              if (!visited.current) {
+                element.setSelectionRange(element.value.length, element.value.length);
+              }
+              // Before the upload, which may end at once and needs the caret.
+              element.focus();
               uploads.add(files);
-              textarea.current?.focus();
             }}
           />
         ) : null}
       </div>
       <SuggestionMenu {...menu} rect={rect} context={textarea} />
+      {toolbar === 'selection' ? (
+        <SelectionToolbar
+          toolbar={floating}
+          rect={selectionBox}
+          context={textarea}
+          label={labels.toolbar}
+          // Without those that put something in: it would replace the selection.
+          groups={groups.slice(0, -1)}
+          controls={textId}
+        />
+      ) : null}
       <span role="status" className="sr-only">
         {suggestions.announcement}
       </span>

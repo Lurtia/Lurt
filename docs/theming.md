@@ -68,6 +68,26 @@ Every colour is a token, `--lurt-<name>`, named in [theme.json](design/tokens/th
 
 Check text contrast (4.5:1) after changing surfaces or text.
 
+## Fonts
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `--lurt-font` | Inter | everything that is not code |
+| `--lurt-font-mono` | JetBrains Mono | code blocks, inline code and `font-mono` |
+
+Each takes a whole `font-family` list, so end it with a generic family:
+
+```css
+:root {
+  --lurt-font: 'Geist', system-ui, sans-serif;
+  --lurt-font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+```
+
+Set them on `:root`: the page takes its font there, and everything inherits it. Load the fonts yourself. A variable that another tool puts on `<body>`, as `next/font` can with its class there, is not seen from `:root`: put that class on `<html>`.
+
+`styles.css` brings Inter and JetBrains Mono with it, and a browser downloads neither if nothing uses it. With Tailwind, leave out `@import '@lurtia/lurt/fonts.css'` once you have set both. Overriding `--font-sans` in your own `@theme` still works.
+
 ## Corners and spacing
 
 | Variable | Default | What it sets |

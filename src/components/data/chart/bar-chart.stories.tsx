@@ -222,3 +222,47 @@ function Picking() {
     </div>
   );
 }
+
+/**
+ * With `height="fill"` a chart takes the room its card has left, and follows the
+ * card as that changes.
+ */
+export const FillingACard: Story = {
+  render: () => <Filling />,
+};
+
+function Filling() {
+  const [tall, setTall] = useState(true);
+  const [both, setBoth] = useState(false);
+  return (
+    <div className="flex w-272 max-w-full flex-col gap-3">
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={() => setTall(!tall)}>
+          Height
+        </Button>
+        <Button variant="secondary" onClick={() => setBoth(!both)}>
+          Series
+        </Button>
+      </div>
+      <div data-testid="cards" className={`grid grid-cols-2 gap-4 ${tall ? 'h-120' : 'h-80'}`}>
+        <ChartCard title="Columns" className="w-full">
+          <BarChart
+            aria-label="Columns"
+            height="fill"
+            data={traffic}
+            series={devices.slice(0, both ? 2 : 1)}
+          />
+        </ChartCard>
+        <ChartCard title="Bars" className="w-full">
+          <BarChart
+            aria-label="Bars"
+            height="fill"
+            orientation="horizontal"
+            data={traffic}
+            series={devices.slice(0, 1)}
+          />
+        </ChartCard>
+      </div>
+    </div>
+  );
+}

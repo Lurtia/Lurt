@@ -76,6 +76,7 @@
   --color-chart-3: var(--lurt-chart-3);
   --color-rating: var(--lurt-rating);
   --color-knob: var(--lurt-knob);
+  --color-row-edge: var(--lurt-row-edge);
   --color-accent-soft-hover: var(--lurt-accent-soft-hover);
   --color-accent-soft-pressed: var(--lurt-accent-soft-pressed);
   --color-accent-text: var(--lurt-accent-text);
@@ -147,8 +148,8 @@
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--lurt-font, 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--lurt-font-mono, 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace);
 
   --color-swatch-blue: #2F52D6;
   --color-swatch-violet: #7A4FD0;

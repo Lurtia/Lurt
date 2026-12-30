@@ -7,24 +7,28 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
   type DragEvent,
+  type ReactNode,
   type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { pastedFiles } from '../../data/chat-composer/files';
+import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { uploadedFile } from '../editor/markdown-syntax';
+import { SelectionToolbar, selectionRect, useSelectionToolbar } from '../editor/selection-toolbar';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
-import type { EditorCommand, EditorMention, EditorUpload } from '../editor/types';
+import type { EditorActions, EditorCommand, EditorMention, EditorUpload } from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { AutoHeight } from '../field/auto-height';
@@ -32,6 +36,9 @@ import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel } from '../field/field-styles';
 import { editorExtensions } from './extensions';
 import { LinkPopover } from './link-popover';
+
+/** What the editor can be told to do from outside, through `actionsRef`. */
+export type RichTextEditorActions = EditorActions;
 
 /**
  * Besides these, takes every prop of a `<div>`, and they go on the outermost
@@ -78,6 +85,14 @@ export interface RichTextEditorProps
    */
   commands?: readonly EditorCommand[] | false;
   /**
+   * Buttons of your own inside the field, such as Attach and Send: a row under
+   * the text, aligned to the end, where `me-auto` on one pushes the rest away.
+   * They are yours to disable.
+   */
+  actions?: ReactNode;
+  /** To act on the editor from outside, such as with an attach button of your own. */
+  actionsRef?: Ref<RichTextEditorActions>;
+  /**
    * Sends a file. With it files can be picked, pasted and dropped; without it
    * the editor takes none.
    */
@@ -86,8 +101,15 @@ export interface RichTextEditorProps
   accept?: string;
   /** Called as the first upload starts and as the last one ends. */
   onUploadingChange?: (uploading: boolean) => void;
-  /** Shows the formatting buttons. The keys and `/` work without them. @default true */
-  toolbar?: boolean;
+  /**
+   * The formatting buttons: `true` keeps them in a row above the text,
+   * `'selection'` shows them beside selected text only, where Alt+F10 goes to
+   * them and Escape comes back. Those to mention and to attach are then left
+   * out: `@`, `/`, pasting and dropping do both, or add buttons of your own with
+   * `actions`. The keys and `/` work without any.
+   * @default true
+   */
+  toolbar?: boolean | 'selection';
   /** The height of the empty editor, in lines. @default 4 */
   minRows?: number;
   /** How many lines it grows to before it scrolls. @default 16 */
@@ -123,9 +145,27 @@ function findTrigger(
   return found && { ...found, start: $from.start() + found.start };
 }
 
+/**
+ * Nothing but empty lines. A list, a table or a code block with nothing typed in
+ * it is something, which `editor.isEmpty` does not count.
+ */
+function blank({ state: { doc } }: Editor) {
+  for (let index = 0; index < doc.childCount; index++) {
+    const node = doc.child(index);
+    if (node.type.name !== 'paragraph' || node.childCount > 0) return false;
+  }
+  return true;
+}
+
 /** The document as Markdown, without the empty lines Tiptap keeps at its end. */
 const read = (editor: Editor) =>
-  editor.isEmpty ? '' : editor.getMarkdown().replace(/(?:\s|&nbsp;)+$/, '');
+  blank(editor)
+    ? ''
+    : editor
+        .getMarkdown()
+        .replace(/(?:\s|&nbsp;)+$/, '')
+        // The space after an empty task is what makes it one.
+        .replace(/([-+*] \[[ xX]\])$/, '$1 ');
 
 /** Puts a finished upload in a paragraph, with an empty one after it to type on. */
 function insertFile(editor: Editor, file: ReturnType<typeof uploadedFile>, focused: boolean) {
@@ -176,6 +216,8 @@ export function RichTextEditor({
   filterMentions = true,
   mentionsLoading = false,
   commands: commandsProp = noCommands,
+  actions,
+  actionsRef,
   onUpload,
   accept,
   onUploadingChange,
@@ -239,6 +281,15 @@ export function RichTextEditor({
     // The server has no document to put it in.
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
+    // The empty line kept after a list, a table or a code block comes with the
+    // first transaction. Left to the first use, that is on iOS and Android the
+    // focus in the middle of a command, such as a tap on a checkbox, which then
+    // no longer fits the document and is lost.
+    onMount: ({ editor }) => {
+      editor.view.dispatch(
+        editor.state.tr.setMeta('preventUpdate', true).setMeta('addToHistory', false),
+      );
+    },
     editorProps: {
       attributes: () => live.current.attributes,
       handleKeyDown: (_view, event) => live.current.keydown(event),
@@ -247,7 +298,10 @@ export function RichTextEditor({
       handleDrop: (view, event) => {
         if (!event.dataTransfer?.types.includes('Files')) return false;
         const found = view.posAtCoords({ left: event.clientX, top: event.clientY });
-        if (found) editor?.commands.setTextSelection(found.pos);
+        if (found) {
+          editor?.commands.setTextSelection(found.pos);
+          setVisited(true);
+        }
         return true;
       },
       handleDOMEvents: {
@@ -297,7 +351,12 @@ export function RichTextEditor({
     editor,
     selector: ({ editor }) =>
       editor && {
-        empty: editor.isEmpty,
+        empty: blank(editor),
+        from: editor.state.selection.from,
+        // A picture or a divider picked whole has no text to format.
+        to: 'node' in editor.state.selection
+          ? editor.state.selection.from
+          : editor.state.selection.to,
         heading2: editor.isActive('heading', { level: 2 }),
         bold: editor.isActive('bold'),
         italic: editor.isActive('italic'),
@@ -317,11 +376,27 @@ export function RichTextEditor({
     accept,
     onUploadingChange,
     onUploaded: (result, file) => {
-      if (editor) insertFile(editor, uploadedFile(result, file), editor.isFocused);
+      if (!editor) return;
+      // Nobody has been in the text: its start is no place anybody chose.
+      if (!visited) editor.commands.setTextSelection(editor.state.doc.content.size);
+      insertFile(editor, uploadedFile(result, file), editor.isFocused);
     },
   });
   const picker = useRef<HTMLInputElement>(null);
+  const { add: addFiles } = uploads;
   const takesFiles = Boolean(onUpload) && editable;
+  useImperativeHandle(
+    actionsRef,
+    () => ({
+      openFilePicker: () => {
+        if (takesFiles) picker.current?.click();
+      },
+      addFiles: (files) => {
+        if (takesFiles) addFiles(Array.from(files));
+      },
+    }),
+    [takesFiles, addFiles],
+  );
 
   const format = (kind: BlockFormat) => {
     if (!editor) return;
@@ -435,6 +510,28 @@ export function RichTextEditor({
   }, [editor, at]);
   const text = useRef<HTMLElement | null>(null);
 
+  const floating = useSelectionToolbar({
+    enabled: toolbar === 'selection' && editable && !linking,
+    range: state ? { from: state.from, to: state.to } : null,
+    focusText: () => editor?.commands.focus(),
+  });
+  const { from: selectedFrom, to: selectedTo } = floating.range;
+  const selectionBox = useCallback(
+    () => {
+      const scroll = floating.text.ref.current;
+      if (!editor || editor.isDestroyed || !scroll) return new DOMRect();
+      const end = editor.state.doc.content.size;
+      return selectionRect(
+        editor.view.coordsAtPos(Math.min(selectedFrom, end)),
+        // The side before it: the end of a line, not the start of the next.
+        editor.view.coordsAtPos(Math.min(selectedTo, end), -1),
+        scroll.getBoundingClientRect(),
+      );
+    },
+    // The text and its scroll move the selection; a new function moves the toolbar.
+    [editor, selectedFrom, selectedTo, current, floating.scrolled],
+  );
+
   const keydown = (event: KeyboardEvent) => {
     leaving.current = false;
     if (event.isComposing || event.keyCode === 229) return false;
@@ -496,6 +593,7 @@ export function RichTextEditor({
     ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
     ...(described ? { 'aria-describedby': described } : {}),
     ...(invalid ? { 'aria-invalid': 'true', 'data-invalid': '' } : {}),
+    ...(toolbar === 'selection' ? { 'aria-keyshortcuts': 'Alt+F10' } : {}),
     ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
     ...(readOnly ? { 'aria-readonly': 'true', tabindex: '0' } : {}),
     ...(disabled ? { 'aria-disabled': 'true' } : {}),
@@ -680,7 +778,7 @@ export function RichTextEditor({
           uploads.add(Array.from(event.dataTransfer.files));
         }}
       >
-        {toolbar ? (
+        {toolbar === true ? (
           <EditorToolbar
             label={labels.toolbar}
             groups={groups}
@@ -692,6 +790,7 @@ export function RichTextEditor({
         {/* Clipped, not hidden: a hidden box would scroll to the caret as it grows. */}
         <AutoHeight className="overflow-clip!">
           <div
+            {...floating.text}
             className="relative cursor-text overflow-y-auto rounded-[inherit] [scrollbar-width:thin]"
             style={{ maxHeight: linesHigh(maxRows) }}
           >
@@ -727,6 +826,7 @@ export function RichTextEditor({
             />
           </div>
         ) : null}
+        <ActionsRow>{actions}</ActionsRow>
         {onUpload ? (
           <input
             ref={picker}
@@ -739,7 +839,7 @@ export function RichTextEditor({
               const files = Array.from(event.currentTarget.files ?? []);
               // The same file can be chosen again.
               event.currentTarget.value = '';
-              editor?.commands.focus();
+              editor?.commands.focus(visited ? null : 'end');
               uploads.add(files);
             }}
           />
@@ -747,6 +847,17 @@ export function RichTextEditor({
         <input ref={hidden} type="hidden" name={name} value={current} disabled={disabled} />
       </div>
       <SuggestionMenu {...menu} rect={rect} context={text} />
+      {toolbar === 'selection' ? (
+        <SelectionToolbar
+          toolbar={floating}
+          rect={selectionBox}
+          context={text}
+          label={labels.toolbar}
+          // Without those that put something in: it would replace the selection.
+          groups={groups.slice(0, -1)}
+          controls={textId}
+        />
+      ) : null}
       <span role="status" className="sr-only">
         {suggestions.announcement}
       </span>

@@ -64,6 +64,16 @@ describe('ScatterChart', () => {
     expect(within(table).getByRole('row', { name: /^A/ })).toHaveTextContent('A18Feature');
   });
 
+  it('takes the headers of its table from the app', () => {
+    render(<Example series={series} pointLabel="Punkt" seriesLabel="Seria" />);
+    const table = screen.getByRole('table', { name: 'Times' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Punkt', 'Day', 'Days', 'Seria']);
+  });
+
   it('leaves out what it cannot place', () => {
     render(<Example />);
     expect(document.querySelectorAll('[data-chart-point]')).toHaveLength(3);
@@ -72,5 +82,29 @@ describe('ScatterChart', () => {
   it('is empty without points', () => {
     render(<Example points={[]} />);
     expect(screen.getByText('No data')).toBeInTheDocument();
+  });
+
+  it('ends the x axis at zero when the last tick is zero', () => {
+    render(
+      <ScatterChart
+        aria-label="Lead"
+        points={[
+          { key: 'a', label: 'A', x: -10, y: 1 },
+          { key: 'b', label: 'B', x: 0, y: 2 },
+        ]}
+        xTicks={[-10, -5, 0]}
+      />,
+    );
+    const left = (key: string) =>
+      document.querySelector<HTMLElement>(`[data-chart-point="${key}"]`)!.style.insetInlineStart;
+    expect(left('a')).toBe('0%');
+    expect(left('b')).toBe('100%');
+  });
+
+  it('leaves the height to its container with height="fill"', () => {
+    render(<Example height="fill" />);
+    const plot = slider().parentElement!;
+    expect(plot.style.height).toBe('');
+    expect(plot.parentElement!.style.flexBasis).toBe('240px');
   });
 });

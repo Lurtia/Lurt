@@ -133,6 +133,7 @@
   --lurt-knob: #ffffff;
   --lurt-shadow-focus-accent: var(--lurt-from-shadow-focus-accent, #496de8);
   --lurt-shadow-focus-danger: var(--lurt-from-shadow-focus-danger, #da503d);
+  --lurt-row-edge: #00000000;
   --lurt-accent-soft-hover: var(--lurt-from-accent-soft-hover, #dbe3fb);
   --lurt-accent-soft-pressed: var(--lurt-from-accent-soft-pressed, #c8d3f7);
   --lurt-accent-text: var(--lurt-from-accent-text, #2f52d6);
@@ -260,6 +261,7 @@
   --lurt-knob: #ffffff;
   --lurt-shadow-focus-accent: var(--lurt-from-shadow-focus-accent, #6388fb);
   --lurt-shadow-focus-danger: var(--lurt-from-shadow-focus-danger, #f26d5b);
+  --lurt-row-edge: #1a1d24;
   --lurt-accent-soft-hover: var(--lurt-from-accent-soft-hover, #1a244a);
   --lurt-accent-soft-pressed: var(--lurt-from-accent-soft-pressed, #212d5a);
   --lurt-accent-text: var(--lurt-from-accent-text, #7292f5);
@@ -388,6 +390,7 @@
     --lurt-knob: #ffffff;
     --lurt-shadow-focus-accent: var(--lurt-from-shadow-focus-accent, #6388fb);
     --lurt-shadow-focus-danger: var(--lurt-from-shadow-focus-danger, #f26d5b);
+    --lurt-row-edge: #1a1d24;
     --lurt-accent-soft-hover: var(--lurt-from-accent-soft-hover, #1a244a);
     --lurt-accent-soft-pressed: var(--lurt-from-accent-soft-pressed, #212d5a);
     --lurt-accent-text: var(--lurt-from-accent-text, #7292f5);

@@ -169,7 +169,10 @@ export function ScrollArea({
         onScroll={onScroll}
         {...viewportProps}
         className={cn(
-          'motion-state isolate min-h-0 flex-auto rounded-[inherit]',
+          // Positioned, so that what is placed absolutely in the content, such as
+          // `sr-only` text, is clipped and scrolls with it. Left to the root, it
+          // would escape the box and stretch the page.
+          'motion-state relative isolate min-h-0 flex-auto rounded-[inherit]',
           'outline-hidden focus-visible:shadow-focus-accent',
           viewportProps?.className,
         )}

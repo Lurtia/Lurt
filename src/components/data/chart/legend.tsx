@@ -22,7 +22,7 @@ const shapes: Record<LegendShape, string> = {
 export function ChartLegend({ items, label }: { items: LegendItem[]; label: string }) {
   const open = items.length > 1;
   return (
-    <div className="chart-reveal" data-open={open ? '' : undefined} inert={!open}>
+    <div className="chart-reveal shrink-0" data-open={open ? '' : undefined} inert={!open}>
       <div className="min-h-0 overflow-clip">
         <ul aria-label={label} className="flex flex-wrap gap-y-1 pb-4">
           <Marks>

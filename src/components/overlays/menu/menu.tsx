@@ -18,6 +18,7 @@ import { cn } from '../../../lib/cn';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { FocusRescue } from '../modal/focus-rescue';
 import { RowDetail } from '../row-detail';
+import { usePositionMethod } from '../position-method';
 import type { OverlayPlacement } from '../types';
 import { foldRows } from './fold-rows';
 import { ContextRequestContext, MenuKindContext } from './menu-context';
@@ -213,6 +214,7 @@ export function MenuContent({
   // would otherwise jump back to the side it first had no room on.
   const [held, setHeld] = useState<Place>();
   const positioner = useRef<HTMLDivElement>(null);
+  const { positionMethod, positionerRef } = usePositionMethod(positioner);
   // Nothing to fall back on: the rescue reads what had focus as the menu opened.
   const opener = useRef<Element>(null);
   // Base UI drops the offsets of a menu at the pointer once it is told a side,
@@ -244,7 +246,8 @@ export function MenuContent({
     <BaseMenu.Portal container={container}>
       {sheet ? <BaseMenu.Backdrop className={sheetBackdrop} /> : null}
       <BaseMenu.Positioner
-        ref={positioner}
+        ref={positionerRef}
+        positionMethod={positionMethod}
         // Held in place, it must follow its own size frame by frame.
         className={cn(
           // Its anchor scrolled out of sight: what is left of it stays out of the way.

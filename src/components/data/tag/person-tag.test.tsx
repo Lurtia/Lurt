@@ -11,7 +11,7 @@ describe('PersonTag', () => {
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
   it('shows the name, and initials that are not read', () => {
-    render(<PersonTag name="Anna Maria Kowalska" data-testid="tag" />);
+    render(<PersonTag name="Anna Maria Kowalska" data-testid="tag" removable />);
     expect(screen.getByRole('button', { name: 'Remove Anna Maria Kowalska' })).toBeVisible();
     expect(screen.getByText('AK').closest('[aria-hidden]')).not.toBeNull();
   });

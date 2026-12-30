@@ -181,8 +181,12 @@ describe('EditableTitle', () => {
     await user.type(field(), 'x');
     await user.keyboard('{Escape}');
     expect(field()).toHaveValue('Release notes');
-    // Nothing to leave: Escape goes on to whatever is around.
-    expect(onKeyDown).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'Escape' }));
+    // Left for the heading as any title is, and the key goes on to whatever is
+    // around: there is no edit of its own for it to take back.
+    expect(heading()).toHaveFocus();
+    expect(onKeyDown).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: 'Escape', defaultPrevented: false }),
+    );
 
     rerender(<EditableTitle disabled defaultValue="Release notes" onValueChange={onValueChange} />);
     expect(field()).toBeDisabled();

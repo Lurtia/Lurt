@@ -112,3 +112,22 @@ function Changing() {
     </div>
   );
 }
+
+/** With `height="fill"` the chart takes the room its card has left. */
+export const FillingACard: Story = {
+  render: () => <Filling />,
+};
+
+function Filling() {
+  const [tall, setTall] = useState(true);
+  return (
+    <div className="flex w-134 max-w-full flex-col gap-3">
+      <Button variant="secondary" className="self-start" onClick={() => setTall(!tall)}>
+        Height
+      </Button>
+      <ChartCard title="Sign-ups" className={tall ? 'h-120 w-full' : 'h-80 w-full'}>
+        <LineChart aria-label="Sign-ups" height="fill" data={signUps} series={withArea} />
+      </ChartCard>
+    </div>
+  );
+}

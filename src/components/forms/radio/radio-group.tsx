@@ -48,7 +48,8 @@ function pickEnd(event: KeyboardEvent<HTMLDivElement>) {
 
 /**
  * Holds the value of its radios. Name it with `aria-label` or `aria-labelledby`.
- * A `value` of `null` picks none.
+ * A `value` of `null` picks none. To mark it invalid, put it in a `Field` with
+ * the message, or set `aria-invalid`.
  */
 export function RadioGroup<Value = string>({
   className,

@@ -32,6 +32,27 @@ describe('SplitButton', () => {
     expect(more()).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('names its group through groupProps, and leaves the buttons their names', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const { rerender } = render(
+      <Publish groupProps={{ 'aria-label': 'Publishing', ref }} className="mine" />,
+    );
+    const group = screen.getByRole('group', { name: 'Publishing' });
+    expect(ref.current).toBe(group);
+    expect(group).toHaveClass('button-group', 'mine');
+    expect(main()).not.toHaveAttribute('aria-label');
+    expect(more()).toBeVisible();
+    await expectNoA11yViolations();
+
+    rerender(
+      <>
+        <h2 id="heading">Report</h2>
+        <Publish groupProps={{ 'aria-labelledby': 'heading' }} />
+      </>,
+    );
+    expect(screen.getByRole('group', { name: 'Report' })).toContainElement(main());
+  });
+
   it('runs the action without opening the menu', async () => {
     const onClick = vi.fn();
     render(<Publish onClick={onClick} />);

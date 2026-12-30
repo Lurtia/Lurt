@@ -290,4 +290,24 @@ describe('BarChart', () => {
     fireEvent.keyDown(slider(), { key: 'ArrowRight' });
     await expectNoA11yViolations();
   });
+
+  it('leaves the height to its container with height="fill"', () => {
+    const { container } = render(<Example height="fill" />);
+    const chart = container.querySelector('[data-slot=chart]')!;
+    expect(chart).toHaveClass('h-full');
+    expect(slider().parentElement!.style.height).toBe('');
+    // The wrapper asks for the default height and never gets less than 120px.
+    const room = slider().parentElement!.parentElement!;
+    expect(room.style.flexBasis).toBe('240px');
+    expect(room.style.minHeight).toBe('120px');
+  });
+
+  it('places filling horizontal bars as shares of the height', () => {
+    render(<Example orientation="horizontal" height="fill" />);
+    const room = slider().parentElement!.parentElement!;
+    // Three rows of 36px and the 24px axis, which the bars are not squeezed under.
+    expect(room.style.flexBasis).toBe('132px');
+    expect(room.style.minHeight).toBe('132px');
+    expect((bars()[0] as HTMLElement).style.top).toMatch(/^calc\(16\.66/);
+  });
 });

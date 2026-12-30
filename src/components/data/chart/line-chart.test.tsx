@@ -112,4 +112,11 @@ describe('LineChart', () => {
     expect(slider()).toHaveAttribute('aria-valuemax', '0');
     expect(path('done').getAttribute('d')).toMatch(/^M 50 /);
   });
+
+  it('leaves the height to its container with height="fill"', () => {
+    render(<Example height="fill" />);
+    const plot = slider().parentElement!;
+    expect(plot.style.height).toBe('');
+    expect(plot.parentElement!.style.flexBasis).toBe('240px');
+  });
 });

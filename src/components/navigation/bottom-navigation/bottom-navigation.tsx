@@ -50,7 +50,12 @@ const BottomNavigationContext = createContext<BottomNavigationContextValue>({
  * give each a `key`.
  */
 export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defaultValue'> {
-  /** A row of tiles, a compact dock of icons, or a quiet line. @default 'tiles' */
+  /**
+   * A row of tiles, a compact dock of icons, or a quiet line. The line is made
+   * for the bottom edge of the screen and keeps clear of the safe area there
+   * (with `viewport-fit=cover`); the other two float, and you place them.
+   * @default 'tiles'
+   */
   variant?: BottomNavigationVariant;
   /** The outer corners of the tile bar and its action. @default 'rounded' */
   shape?: BottomNavigationShape;
@@ -67,7 +72,13 @@ export interface BottomNavigationProps extends Omit<ComponentProps<'nav'>, 'defa
 const bar: Record<BottomNavigationVariant, string> = {
   tiles: 'shadow-soft-5',
   dock: 'rounded-control bg-surface-raised p-1.5 shadow-soft-5',
-  line: 'flex min-h-20 w-full items-center bg-surface-raised px-2 pb-2 shadow-soft-5',
+  // It lies on the bottom edge, so its padding covers the safe area there, and
+  // it grows by what that takes over the 8px of the design.
+  line: cn(
+    'flex w-full items-center bg-surface-raised px-2 shadow-soft-5',
+    '[--line-bottom:max(--spacing(2),env(safe-area-inset-bottom,0px))]',
+    'min-h-[calc(--spacing(18)+var(--line-bottom))] pb-(--line-bottom)',
+  ),
 };
 
 const list: Record<BottomNavigationVariant, string> = {

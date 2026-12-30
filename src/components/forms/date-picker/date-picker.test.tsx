@@ -937,7 +937,7 @@ describe('DatePicker', () => {
 });
 
 describe('DateRangePicker', () => {
-  const trigger = () => screen.getByRole('button', { name: /dates/ });
+  const trigger = () => screen.getByRole('button', { name: /^(Choose|Change) dates/ });
 
   it('takes a range on Apply', async () => {
     const user = userEvent.setup();
@@ -1349,5 +1349,155 @@ describe('when a date changes without typing', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(onFormSubmit.mock.lastCall![0]).toEqual({ day: '2026-12-09', due: '2026-12-03' });
+  });
+});
+
+describe('the popup of a picker', () => {
+  it.each([
+    ['DatePicker', DatePicker],
+    ['DateRangePicker', DateRangePicker],
+  ])('portals into the container of a %s', async (_, Picker) => {
+    const container = document.body.appendChild(document.createElement('div'));
+    render(<Picker aria-label="When" today={today} container={container} defaultOpen />);
+    expect(container).toContainElement(await screen.findByRole('dialog'));
+    container.remove();
+  });
+});
+
+describe('the clear button of a picker', () => {
+  const clear = (name = 'Clear date') => screen.queryByRole('button', { name });
+  const click = async (name?: string) => {
+    await userEvent.click(clear(name)!);
+  };
+
+  it('is there while the field has something in it', async () => {
+    render(<DatePicker aria-label="Date" today={today} />);
+    expect(clear()).not.toBeInTheDocument();
+    await userEvent.type(field(), 'tomorrow');
+    expect(clear()).toBeInTheDocument();
+    await userEvent.clear(field());
+    await waitFor(() => expect(clear()).not.toBeInTheDocument());
+  });
+
+  it('empties the field, says so, and leaves focus in it', async () => {
+    const onValueChange = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <form aria-label="Booking">
+        <DatePicker
+          aria-label="Date"
+          name="day"
+          defaultValue={december(3)}
+          today={today}
+          onValueChange={onValueChange}
+          onOpenChange={onOpenChange}
+        />
+      </form>,
+    );
+    await click();
+    expect(field()).toHaveValue('');
+    expect(field()).toHaveFocus();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(popup()).not.toBeInTheDocument();
+    const data = new FormData(screen.getByRole<HTMLFormElement>('form'));
+    expect(data.get('day')).toBe('');
+    await waitFor(() => expect(clear()).not.toBeInTheDocument());
+  });
+
+  it('takes the keyboard: the next Tab stop after the input', async () => {
+    render(<DatePicker aria-label="Date" defaultValue={december(3)} today={today} />);
+    await userEvent.tab();
+    expect(field()).toHaveFocus();
+    await userEvent.tab();
+    expect(clear()).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(field()).toHaveValue('');
+    expect(field()).toHaveFocus();
+  });
+
+  it('takes away text that is no date, and its error', async () => {
+    render(<DatePicker label="Day" today={today} />);
+    await userEvent.type(field(), 'soonish');
+    await userEvent.tab();
+    expect(screen.getByText('Enter a valid date')).toBeInTheDocument();
+    await click();
+    expect(field()).toHaveValue('');
+    await waitFor(() => expect(screen.queryByText('Enter a valid date')).not.toBeInTheDocument());
+    expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(field()).toBeValid();
+  });
+
+  it('has a Field judge the emptied value', async () => {
+    render(
+      <Field label="Day" validationMode="onChange" validate={(value) => (value ? null : 'Pick one.')}>
+        <DatePicker defaultValue={december(3)} today={today} />
+      </Field>,
+    );
+    await click();
+    expect(await screen.findByText('Pick one.')).toBeInTheDocument();
+  });
+
+  it('empties a range, what is not applied with it', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        aria-label="Stay"
+        name="stay"
+        defaultValue={holiday}
+        today={today}
+        onValueChange={onValueChange}
+      />,
+    );
+    await click('Clear dates');
+    expect(field()).toHaveValue('');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose dates' }));
+    expect(screen.getByText('Select a start date')).toBeInTheDocument();
+  });
+
+  it('keeps a value the parent does not let go', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <DatePicker
+        aria-label="Date"
+        value={december(3)}
+        today={today}
+        onValueChange={onValueChange}
+      />,
+    );
+    await click();
+    expect(onValueChange).toHaveBeenCalledWith(null);
+    expect(field()).toHaveValue('3 December 2026');
+  });
+
+  it.each([
+    ['disabled', { disabled: true }],
+    ['read only', { readOnly: true }],
+    ['told not to be clearable', { clearable: false }],
+  ])('is not there on a field that is %s', (_, props) => {
+    render(<DatePicker aria-label="Date" defaultValue={december(3)} today={today} {...props} />);
+    expect(clear()).not.toBeInTheDocument();
+  });
+
+  it('is not there in a disabled fieldset', async () => {
+    render(
+      <fieldset disabled>
+        <DatePicker aria-label="Date" defaultValue={december(3)} today={today} />
+      </fieldset>,
+    );
+    await waitFor(() => expect(clear()).not.toBeInTheDocument());
+  });
+
+  it('takes its name from the labels', () => {
+    render(
+      <DatePicker
+        aria-label="Data"
+        defaultValue={december(3)}
+        today={today}
+        labels={{ clearDate: 'Wyczyść datę' }}
+      />,
+    );
+    expect(clear('Wyczyść datę')).toBeInTheDocument();
   });
 });

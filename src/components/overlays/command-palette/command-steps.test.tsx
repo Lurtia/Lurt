@@ -46,6 +46,39 @@ const open = async () => {
 };
 
 describe('CommandPalette steps', () => {
+  it('highlights the first command of every list it comes to', async () => {
+    render(
+      <Example
+        commands={[
+          { value: 'new', label: 'New issue' },
+          { value: 'assign', label: 'Assign to…', step: 'people' },
+        ]}
+      />,
+    );
+    await open();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Anna Kowalska'));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Yes, assign'));
+    // Back by each of the three ways.
+    await userEvent.keyboard('{Backspace}');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Anna Kowalska'));
+    await userEvent.keyboard('{ArrowDown}{Escape}');
+    await waitFor(() => expect(highlighted()).toHaveTextContent('New issue'));
+    await userEvent.keyboard('{ArrowDown}{Enter}{ArrowDown}');
+    await userEvent.click(chip()!);
+    await waitFor(() => expect(highlighted()).toHaveTextContent('New issue'));
+    expect(input()).toHaveAttribute('aria-activedescendant', highlighted()!.id);
+  });
+
+  it('highlights the first of a step the app moves to', async () => {
+    const { rerender } = render(<Example path={[]} />);
+    await open();
+    await userEvent.keyboard('{ArrowDown}');
+    rerender(<Example path={['people']} />);
+    await waitFor(() => expect(highlighted()).toHaveTextContent('Anna Kowalska'));
+  });
+
   it('goes to a step and back with Backspace and Escape', async () => {
     const onPathChange = vi.fn();
     const onOpenChange = vi.fn();

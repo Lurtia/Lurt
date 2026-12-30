@@ -104,6 +104,42 @@ test.describe('design', () => {
     expect(sizes).toBe('600');
   });
 
+  // With AM or PM, or "a. m.", a time is longer than the 64px pill was drawn for.
+  for (const locale of ['en-US', 'es-ES']) {
+    test(`keeps the preset times of a 12-hour clock off their ends, ${locale}`, async ({
+      page,
+    }) => {
+      await openStory(page, 'forms-timepicker--playground', {
+        args: { type: 'typed', hourCycle: 'h12', locale },
+      });
+      const presets = page.getByRole('group', { name: 'Suggested times' }).getByRole('button');
+      await expect(presets).toHaveCount(3);
+      const panel = (await page.locator('[data-time-picker]').boundingBox())!;
+      for (const preset of await presets.all()) {
+        const room = await preset.evaluate((button) => {
+          const text = button.querySelector('bdi')!.getBoundingClientRect();
+          const around = button.getBoundingClientRect();
+          return Math.min(text.left - around.left, around.right - text.right);
+        });
+        expect(room).toBeGreaterThanOrEqual(9.5);
+        const box = (await preset.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(panel.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+      }
+    });
+  }
+
+  test('keeps the preset times of a 24-hour clock in one row', async ({ page }) => {
+    await openStory(page, 'forms-timepicker--playground', {
+      args: { type: 'typed', locale: 'en-US' },
+    });
+    const presets = page.getByRole('group', { name: 'Suggested times' }).getByRole('button');
+    await expect(presets).toHaveCount(3);
+    for (const preset of await presets.all()) {
+      expect(await boxOf(preset)).toMatchObject({ width: 64, height: 40 });
+    }
+  });
+
   test('has fields of three heights with a 16px or 20px clock', async ({ page }) => {
     await openStory(page, 'forms-timepicker--field-states');
     for (const [size, height, icon] of [

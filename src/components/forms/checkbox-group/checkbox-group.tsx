@@ -16,6 +16,7 @@ import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { AutoHeight } from '../field/auto-height';
+import { ResetField } from '../field/reset-field';
 import { GroupMessage } from './group-message';
 import { present } from './present';
 
@@ -153,6 +154,7 @@ export function CheckboxGroup({
       disabled={disabled ?? false}
       invalid={present(error) || undefined}
     >
+      <ResetField />
       <BaseCheckboxGroup
         {...props}
         ref={root}
@@ -171,8 +173,6 @@ export function CheckboxGroup({
           // Anywhere, or a word too long for the line widens the page.
           // Full width, like a field, so that a longer message does not widen it.
           'flex w-full min-w-0 flex-col wrap-anywhere',
-          // The boxes of an invalid group.
-          '[&_[role=checkbox][data-invalid][data-unchecked]:not([data-disabled])]:border-danger',
           className,
         )}
       >

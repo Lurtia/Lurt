@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../button';
 import { Field } from '../field';
 import { Modal, ModalContent, ModalTrigger } from '../../overlays/modal';
+import { SheetOnPhonesProvider } from '../../overlays/sheet';
 import { Calendar } from './calendar';
 import { DatePicker } from './date-picker';
 import { DatePresets } from './date-presets';
@@ -44,6 +45,7 @@ const meta = {
     readOnly: { control: 'boolean' },
     loading: { control: 'boolean' },
     required: { control: 'boolean' },
+    clearable: { control: 'boolean' },
   },
   decorators: [
     (Story) => (
@@ -452,6 +454,62 @@ export const InModal: Story = {
         </div>
       </ModalContent>
     </Modal>
+  ),
+};
+
+/** The calendar portalled into an element of your own, here one far below the fields. */
+export const InContainer: Story = {
+  render: function Render() {
+    const [container, setContainer] = useState<HTMLElement | null>(null);
+    return (
+      <div className="flex w-78 max-w-full flex-col gap-4">
+        <div className="h-[900px]" />
+        <DatePicker label="Departure" today={today} container={container} />
+        <DateRangePicker label="Stay" today={today} container={container} />
+        <div className="h-[900px]" />
+        <div ref={setContainer} data-testid="container" className="relative" />
+      </div>
+    );
+  },
+};
+
+/** On a phone the calendar comes up as a sheet from the bottom edge. */
+export const Sheet: Story = {
+  render: () => (
+    <div className="flex w-78 max-w-full flex-col gap-4">
+      <DatePicker label="Departure" today={today} sheetOnPhones />
+      <DateRangePicker label="Stay" today={today} presets={datePresets} sheetOnPhones />
+      {/* Its own word goes before the provider's. */}
+      <SheetOnPhonesProvider>
+        <DatePicker label="Return" today={today} sheetOnPhones={false} />
+      </SheetOnPhonesProvider>
+    </div>
+  ),
+};
+
+/** A filled field has a button that empties it, in each size. */
+export const Clearable: Story = {
+  render: () => (
+    <div className="flex w-78 max-w-full flex-col gap-4">
+      {sizes.map((size) => (
+        <DatePicker
+          key={size}
+          size={size}
+          label={`Due date, ${size}`}
+          defaultValue={december(31)}
+          today={today}
+        />
+      ))}
+      <DateRangePicker label="Holiday" size="md" defaultValue={holiday} today={today} />
+      <DatePicker label="Empty" size="md" today={today} />
+      <DatePicker
+        label="Not clearable"
+        size="md"
+        clearable={false}
+        defaultValue={december(31)}
+        today={today}
+      />
+    </div>
   ),
 };
 

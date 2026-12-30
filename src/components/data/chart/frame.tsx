@@ -9,8 +9,16 @@ import { ChartTable, type ChartTableProps } from './table';
 import { ChartTooltip, type TooltipPoint } from './tooltip';
 import type { ChartCursor } from './use-chart-cursor';
 
+/** The least a plot that fills its container gets, in px. */
+const floor = 120;
+
 export interface ChartFrameProps extends Omit<ComponentProps<'div'>, 'children'> {
+  /** The height of the plot, or what it asks for where it fills its container. */
   height: number;
+  /** The chart takes the height of its container. */
+  fill: boolean;
+  /** The least a filling plot gets. @default 120 */
+  minHeight?: number | undefined;
   empty: boolean;
   emptyLabel: ReactNode;
   legendLabel: string;
@@ -32,6 +40,8 @@ export interface ChartFrameProps extends Omit<ComponentProps<'div'>, 'children'>
  */
 export function ChartFrame({
   height,
+  fill,
+  minHeight = floor,
   empty,
   emptyLabel,
   legendLabel,
@@ -55,11 +65,24 @@ export function ChartFrame({
   };
   const { ref, ...slider } = cursor.props;
   return (
-    <div data-slot="chart" {...props} className={cn('flex w-full min-w-0 flex-col', className)}>
+    <div
+      data-slot="chart"
+      {...props}
+      className={cn('flex w-full min-w-0 flex-col', fill && 'h-full min-h-0', className)}
+    >
       <ChartLegend items={legend} label={legendLabel} />
-      <div className="relative">
-        {/* The size is read off this box, the slider fills it. */}
-        <div ref={plotRef} className="chart-size relative w-full" style={{ height }}>
+      <div
+        className={cn('relative', fill && 'flex-auto')}
+        // What is in it is out of the flow, so its size never follows the drawing.
+        style={fill ? { flexBasis: height, minHeight } : undefined}
+      >
+        {/* The size is read off this box, the slider fills it. A height that
+            follows the container is not eased: it would trail behind. */}
+        <div
+          ref={plotRef}
+          className={fill ? 'absolute inset-0' : 'chart-size relative w-full'}
+          style={fill ? undefined : { height }}
+        >
           <div
             ref={ref}
             data-slot="chart-plot"

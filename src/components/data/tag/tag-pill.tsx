@@ -23,7 +23,10 @@ import { useCollapse } from './use-collapse';
 export type TagSize = 'sm' | 'md' | 'lg';
 
 export interface TagBaseProps extends Omit<ComponentProps<'span'>, 'children'> {
-  /** Shows the X that removes the tag. @default true */
+  /**
+   * Shows the X that removes the tag. Without it the tag is a plain label.
+   * @default true with `onOpenChange`, false without it
+   */
   removable?: boolean;
   /** Turns the X off and greys the tag. */
   disabled?: boolean;
@@ -34,7 +37,7 @@ export interface TagBaseProps extends Omit<ComponentProps<'span'>, 'children'> {
   open?: boolean;
   /** Whether it is shown at first, when `open` is not set. @default true */
   defaultOpen?: boolean;
-  /** Called with `false` when the X is pressed. */
+  /** Called with `false` when the X is pressed. Giving it makes the tag removable. */
   onOpenChange?: (open: boolean) => void;
   /**
    * What the X does, said before the tag's text in its accessible name, such as
@@ -61,11 +64,11 @@ export function TagPill({
   size,
   leading,
   renderLabel,
-  removable = true,
   disabled = false,
   open,
   defaultOpen = true,
   onOpenChange,
+  removable = onOpenChange !== undefined,
   removeLabel = 'Remove',
   ref,
   ...props

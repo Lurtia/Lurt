@@ -40,6 +40,41 @@ async function openPalette(page: Page) {
   await settle(page);
 }
 
+test.describe('title headings with dividers', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are readable and ruled off, ${theme}`, async ({ page }) => {
+      await openStory(page, story('title-headings'), { theme });
+      await settle(page);
+      const colors = await page
+        .locator('[role=group] [aria-hidden=true]:not([data-command-message])')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => getComputedStyle(node).borderTopWidth === '1px')
+            .map((node) => getComputedStyle(node).borderTopColor),
+        );
+      // None above the first group, one above each of the others.
+      expect(colors.length).toBeGreaterThan(1);
+      expect(colors[0]).toBe('rgba(0, 0, 0, 0)');
+      for (const color of colors.slice(1)) expect(color).not.toBe('rgba(0, 0, 0, 0)');
+      await expectNoAxeViolations(page);
+    });
+  }
+
+  test('eases the line away as the group above it is filtered out', async ({ page }) => {
+    await openStory(page, story('title-headings'));
+    await settle(page);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { list: viewport },
+        action: async () => {
+          await input(page).fill('New project');
+          await expect(page.locator('[role=listbox] [role=group]')).toHaveCount(1);
+        },
+      }),
+    );
+  });
+});
+
 test.describe('layout', () => {
   test('is the panel of the design', async ({ page }) => {
     await page.setViewportSize({ width: 960, height: 640 });
@@ -151,6 +186,18 @@ test.describe('keyboard and focus', () => {
     await expect(input(page)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger(page)).toBeFocused();
+  });
+
+  test('leaves focus where the app puts it once closed', async ({ page }) => {
+    await openStory(page, story('after-close'));
+    await openPalette(page);
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    const note = page.getByRole('textbox', { name: 'Note' });
+    await expect(note).toBeFocused();
+    // Not taken back by the trigger afterwards.
+    await settle(page);
+    await expect(note).toBeFocused();
   });
 
   test('keeps Tab inside, between the field and the esc button', async ({ page }) => {
@@ -514,6 +561,44 @@ test.describe('right to left', () => {
   });
 });
 
+test.describe('identifiers', () => {
+  test('stand before the label and keep their order in right to left', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await openStory(page, story('identifiers'), { dir });
+      await openPalette(page);
+      const item = option(page, /Export to CSV/);
+      const key = await box(item.locator('[data-identifier]'));
+      const label = await box(item.getByText('Export to CSV'));
+      if (dir === 'ltr') expect(key.x + key.width).toBeLessThan(label.x);
+      else expect(label.x + label.width).toBeLessThan(key.x);
+      await expect(item.locator('[data-identifier]')).toHaveCSS('direction', 'ltr');
+      await expect(item).toHaveAccessibleName('WEB-7 Export to CSV');
+    }
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible in ${theme}`, async ({ page }) => {
+      await openStory(page, story('identifiers'), { theme });
+      await openPalette(page);
+      await page.keyboard.type('web');
+      await settle(page);
+      await expectNoAxeViolations(page);
+    });
+  }
+
+  test.describe('narrow', () => {
+    test.use(emulate.reflow);
+    test('fit beside a long label', async ({ page }) => {
+      await openStory(page, story('identifiers'));
+      await openPalette(page);
+      await expectNoHorizontalScroll(page);
+      expect(await page.locator(viewport).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+        true,
+      );
+    });
+  });
+});
+
 test.describe('forced colours', () => {
   test.use(emulate.forcedColors);
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
@@ -574,7 +659,22 @@ test.describe('touch', () => {
     await expect(dialog(page)).toBeHidden();
     await expect(page.getByTestId('ran')).toHaveText('Ran: Invite people');
     await trigger(page).tap();
-    await page.getByRole('button', { name: 'Close, esc' }).tap();
+    await page.getByRole('button', { name: 'Close', exact: true }).tap();
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test('closes with an X where there is no key to press', async ({ page }) => {
+    await openStory(page, story('playground'));
+    await trigger(page).tap();
+    await dialog(page).waitFor();
+    await settle(page);
+    const close = page.getByRole('button', { name: 'Close', exact: true });
+    await expect(close.locator('svg')).toBeVisible();
+    await expect(close).not.toContainText('esc');
+    const shown = await box(close);
+    expect([shown.width, shown.height]).toEqual([28, 28]);
+    // 44px to the finger, past what is drawn.
+    await page.touchscreen.tap(shown.x + shown.width / 2, shown.y - 7);
     await expect(dialog(page)).toBeHidden();
   });
 });
@@ -618,6 +718,27 @@ test.describe('steps and details', () => {
       { ignore: ['missing'] },
     );
   }
+
+  test('highlights the first command of each list, from its top', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 320 });
+    await openSteps(page);
+    const list = page.locator(viewport);
+    // The last but one leads nowhere: the second is the one that does.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await option(page, /Road trip/).waitFor();
+    await expect(highlighted(page)).toHaveAccessibleName('Roadmap 2027');
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Escape');
+    await option(page, /New issue/).waitFor();
+    await expect(highlighted(page)).toHaveAccessibleName(/Assign to/);
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
+    await expect(input(page)).toHaveAttribute(
+      'aria-activedescendant',
+      (await highlighted(page).getAttribute('id'))!,
+    );
+  });
 
   test('goes on to a step and back smoothly', async ({ page }) => {
     await openSteps(page);

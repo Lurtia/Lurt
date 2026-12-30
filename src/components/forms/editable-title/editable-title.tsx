@@ -171,11 +171,12 @@ export function EditableTitle({
               // While an input method composes, its keys are its own.
               if (event.defaultPrevented || event.nativeEvent.isComposing) return;
               if (event.key !== 'Enter' && event.key !== 'Escape') return;
-              // A read-only title has nothing to leave, so Escape goes on to
-              // close what the title is in.
-              if (event.key === 'Escape' && readOnly) return;
-              event.preventDefault();
-              event.stopPropagation();
+              // A read-only title has no edit to take back: Escape leaves it as
+              // in any other, and goes on to close what the title is in.
+              if (!(event.key === 'Escape' && readOnly)) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
               if (event.key === 'Escape') edit(null);
               else commit();
               setLeft(true);

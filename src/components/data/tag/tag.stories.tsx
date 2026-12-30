@@ -39,7 +39,7 @@ export const States: Story = {
           rows={tones}
           states={['default', 'hover', 'focus', 'disabled']}
           render={(tone, state) => (
-            <Tag tone={tone} size={size} disabled={state === 'disabled'}>
+            <Tag tone={tone} size={size} disabled={state === 'disabled'} removable>
               Design
             </Tag>
           )}
@@ -53,17 +53,12 @@ export const Examples: Story = {
   render: () => (
     <div className="flex w-160 max-w-full flex-col gap-4 rounded-xl bg-surface p-6">
       <div className="flex flex-wrap gap-1.5">
-        <Tag removable={false} tone="info">
-          Frontend
-        </Tag>
-        <Tag removable={false}>Menu</Tag>
-        <Tag removable={false} tone="success">
-          Ready
-        </Tag>
-        <Tag removable={false}>v2.4</Tag>
-        <Tag removable={false} tone="danger">
-          Bug
-        </Tag>
+        {/* Nothing takes them away, so they are plain labels. */}
+        <Tag tone="info">Frontend</Tag>
+        <Tag>Menu</Tag>
+        <Tag tone="success">Ready</Tag>
+        <Tag>v2.4</Tag>
+        <Tag tone="danger">Bug</Tag>
       </div>
       <Filters />
     </div>
@@ -152,13 +147,11 @@ export const Standalone: Story = {
           Toggle the tag
         </Button>
         <div className="flex h-8 items-center gap-2">
-          <Tag removable={false}>Before</Tag>
+          <Tag>Before</Tag>
           <Tag data-testid="tag" tone="accent" open={open} onOpenChange={setOpen}>
             Standalone tag
           </Tag>
-          <Tag data-testid="after" removable={false}>
-            After
-          </Tag>
+          <Tag data-testid="after">After</Tag>
         </div>
       </div>
     );
@@ -212,14 +205,19 @@ export const CustomDot: Story = {
         </Button>
         <div className="flex gap-1.5">
           {labels.map(({ name, color }) => (
-            <Tag key={name} data-testid={name} {...(shown ? { dotColor: color } : {})}>
+            <Tag key={name} data-testid={name} removable {...(shown ? { dotColor: color } : {})}>
               {name}
             </Tag>
           ))}
-          <Tag data-testid="disabled" disabled {...(shown ? { dotColor: '#d946ef' } : {})}>
+          <Tag
+            data-testid="disabled"
+            disabled
+            removable
+            {...(shown ? { dotColor: '#d946ef' } : {})}
+          >
             Archived
           </Tag>
-          <Tag removable={false} tone="success" dot>
+          <Tag tone="success" dot>
             Shipped
           </Tag>
         </div>
@@ -233,21 +231,25 @@ const long = 'A very long label that does not fit into the narrow column it was 
 export const Content: Story = {
   render: () => (
     <div className="flex w-70 max-w-full flex-col items-start gap-3 rounded-xl bg-surface p-6">
-      <Tag data-testid="long">{long}</Tag>
-      <Tag data-testid="word" removable={false}>
-        Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung
+      <Tag data-testid="long" removable>
+        {long}
       </Tag>
-      <Tag data-testid="empty">{''}</Tag>
-      <Tag data-testid="letter">A</Tag>
-      <Tag data-testid="icon" size="lg" icon={<TagIcon />}>
+      <Tag data-testid="word">Donaudampfschifffahrtsgesellschaftskapitaensmuetzenhalterung</Tag>
+      <Tag data-testid="empty" removable>
+        {''}
+      </Tag>
+      <Tag data-testid="letter" removable>
+        A
+      </Tag>
+      <Tag data-testid="icon" size="lg" icon={<TagIcon />} removable>
         With an icon
       </Tag>
       <p className="text-body-sm text-text">
-        In a line of text <Tag removable={false}>Draft</Tag> it sits in the middle.
+        In a line of text <Tag>Draft</Tag> it sits in the middle.
       </p>
       <TagGroup aria-label="Numbers">
         {Array.from({ length: 100 }, (_, index) => (
-          <Tag key={index} removeLabel="Remove number">
+          <Tag key={index} removable removeLabel="Remove number">
             {index + 1}
           </Tag>
         ))}
