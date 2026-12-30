@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-/** One set of values: a colour, a name in the legend and a column of the table. */
+/** One set of values: a colour, a label in the legend and a column of the table. */
 export interface ChartSeries {
   /** Finds the series' values in the data. */
   key: string;
-  /** Shown in the legend, the tooltip and the table. */
-  name: string;
+  /** The name of the series, shown in the legend, the tooltip and the table. */
+  label: string;
   /**
    * Any CSS colour. Without one the first three series take `chart-1` to
    * `chart-3` and any further one is grey: colours are never repeated. A series

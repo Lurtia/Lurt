@@ -122,7 +122,7 @@ export function TooltipValue({ title, value }: { title: ReactNode; value: ReactN
 
 export interface TooltipRow {
   key: string;
-  name: ReactNode;
+  label: ReactNode;
   value: ReactNode;
   style?: React.CSSProperties;
   /** The one that is meant, of several. */
@@ -148,7 +148,7 @@ export function TooltipRows({ title, rows }: { title: ReactNode; rows: TooltipRo
           {row.style ? (
             <span className="chart-mark size-2 shrink-0 rounded-full" style={row.style} />
           ) : null}
-          <span className="text-text-muted">{row.name}</span>
+          <span className="text-text-muted">{row.label}</span>
           <bdi className="text-body-xs-semibold text-text">{row.value}</bdi>
         </span>
       ))}

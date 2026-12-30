@@ -81,7 +81,7 @@ export function ScatterChart({
   onSelect,
   ...props
 }: ScatterChartProps) {
-  const painted = useSeriesColors(series ?? [{ key: '', name: yLabel }]);
+  const painted = useSeriesColors(series ?? [{ key: '', label: yLabel }]);
   const [plotRef, size, plot] = useSize<HTMLDivElement>();
   const many = painted.length > 1;
   const fill = heightProp === 'fill';
@@ -153,7 +153,7 @@ export function ScatterChart({
     [
       `${xLabel} ${formatX(point.x)}`,
       `${yLabel} ${formatValue(point.y)}`,
-      ...(many ? [seriesOf(point).name] : []),
+      ...(many ? [seriesOf(point).label] : []),
     ].join(', ');
   const current = drawn[cursor.current];
   const valueText = current ? `${current.label}: ${describe(current)}` : '';
@@ -170,13 +170,13 @@ export function ScatterChart({
           <TooltipRows
             title={picked.label}
             rows={[
-              { key: 'x', name: xLabel, value: formatX(picked.x) },
-              { key: 'y', name: yLabel, value: formatValue(picked.y) },
+              { key: 'x', label: xLabel, value: formatX(picked.x) },
+              { key: 'y', label: yLabel, value: formatValue(picked.y) },
               ...(many
                 ? [
                     {
                       key: 'series',
-                      name: seriesOf(picked).name,
+                      label: seriesOf(picked).label,
                       value: '',
                       style: seriesOf(picked).style,
                     },
@@ -211,7 +211,7 @@ export function ScatterChart({
             point.label,
             formatX(point.x),
             formatValue(point.y),
-            ...(many ? [seriesOf(point).name] : []),
+            ...(many ? [seriesOf(point).label] : []),
           ],
         })),
       }}

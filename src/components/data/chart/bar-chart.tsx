@@ -165,7 +165,7 @@ export function BarChart({
   const valueText = datum
     ? `${titleOf(datum)}: ${read(cursor.current)
         .filter((each) => marked === null || each.key === marked)
-        .map((each) => (single ? each.text : `${each.name} ${each.text}`))
+        .map((each) => (single ? each.text : `${each.label} ${each.text}`))
         .join(', ')}`
     : '';
 
@@ -177,7 +177,7 @@ export function BarChart({
     const reach = Math.max(0, ...spans[index]!.map((each) => each?.to ?? 0));
     const at = along(reach, scale);
     tooltip = {
-      id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.name}${row.text}`)}`,
+      id: `${keyOf(picked)}|${titleOf(picked)}|${rows.map((row) => `${row.label}${row.text}`)}`,
       // Over a tall stack it would hide the segments there are to pick from.
       placement: selectable && stacked && !horizontal ? 'side' : 'above',
       inverse: single,
@@ -291,7 +291,7 @@ export function BarChart({
       plot={plot}
       plotRef={plotRef}
       table={{
-        columns: [categoryLabel, ...series.map((each) => each.name)],
+        columns: [categoryLabel, ...series.map((each) => each.label)],
         rows: data.map((each, index) => ({
           key: keyOf(each),
           cells: [titleOf(each), ...read(index).map((row) => row.text)],

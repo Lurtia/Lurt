@@ -13,8 +13,8 @@ const points = [
   { key: 'broken', label: 'Broken', x: Number.NaN, y: 1 },
 ];
 const series = [
-  { key: 'feature', name: 'Feature' },
-  { key: 'bug', name: 'Bug' },
+  { key: 'feature', label: 'Feature' },
+  { key: 'bug', label: 'Bug' },
 ];
 
 const Example = (props: Partial<ScatterChartProps>) => (
