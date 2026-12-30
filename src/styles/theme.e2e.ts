@@ -139,3 +139,21 @@ test('the native table follows the spacing unit', async ({ page }) => {
   await page.evaluate(() => document.documentElement.style.setProperty('--lurt-spacing', '3px'));
   await expect(page.getByRole('cell').first()).toHaveCSS('padding-left', '12px');
 });
+
+test('draws the components and code in a project’s own fonts', async ({ page }) => {
+  await openStory(page, 'foundations-theming--default');
+  const save = page.getByRole('button', { name: 'Save' });
+  await expect(save).toHaveCSS('font-family', /^"Inter Variable"/);
+
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--lurt-font', 'Georgia, serif');
+    root.style.setProperty('--lurt-font-mono', 'Courier, monospace');
+  });
+  await expect(save).toHaveCSS('font-family', 'Georgia, serif');
+  const code = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('code'));
+    return getComputedStyle(probe).fontFamily;
+  });
+  expect(code).toBe('Courier, monospace');
+});

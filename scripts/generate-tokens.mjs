@@ -360,8 +360,9 @@ const inlineLines = [
 ];
 
 const plainLines = [
-  "--font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;",
-  "--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;",
+  // A project names a family of its own with these, without Tailwind too.
+  "--font-sans: var(--lurt-font, 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif);",
+  "--font-mono: var(--lurt-font-mono, 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace);",
   '',
   ...swatches.map((n) => `--color-${slug(n)}: ${palette[n]['Mode 1'] ?? Object.values(palette[n])[0]};`),
   '',
