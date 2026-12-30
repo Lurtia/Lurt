@@ -231,6 +231,9 @@ export function DateRangePicker({
       }}
       popupClassName={cn(
         'gap-0 rounded-xl p-0',
+        // On a short screen the calendar scrolls under its footer, which stays
+        // in sight; a day that takes focus is kept clear of it.
+        '*:scroll-pb-20',
         offered?.length ? 'w-128' : 'w-78',
         popupClassName,
       )}
@@ -290,6 +293,7 @@ export function DateRangePicker({
               readOnly={false}
             />
             <RangeFooter
+              className="sticky bottom-0 z-10 -mt-3 -mb-4 bg-surface-raised pt-3 pb-4"
               start={start}
               end={end}
               labels={labels}
