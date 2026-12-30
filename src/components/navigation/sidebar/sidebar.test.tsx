@@ -961,3 +961,36 @@ describe('Sidebar modes and the docked variant', () => {
     await expectNoA11yViolations();
   });
 });
+
+describe('an item with no icon', () => {
+  const standIn = (name: string) =>
+    screen.getByRole('button', { name }).querySelector('[data-sidebar-stand-in]');
+  const Items = (props: SidebarProps) => (
+    <Sidebar aria-label="Workspace" {...props}>
+      <SidebarNav>
+        <SidebarGroup>
+          <SidebarItem icon={<House />}>Home</SidebarItem>
+          <SidebarItem>Drafts</SidebarItem>
+          <SidebarItem icon={false}>Archive</SidebarItem>
+        </SidebarGroup>
+      </SidebarNav>
+    </Sidebar>
+  );
+
+  it('gives the room of the icon to its label', () => {
+    render(<Items />);
+    expect(standIn('Drafts')).toHaveAttribute('data-collapsed');
+    expect(standIn('Archive')).toHaveAttribute('data-collapsed');
+    expect(standIn('Home')).toBeNull();
+  });
+
+  it('shows its initials in the rail', () => {
+    render(<Items collapsed />);
+    expect(standIn('Drafts')).not.toHaveAttribute('data-collapsed');
+    expect(standIn('Drafts')!.querySelector('[data-sidebar-initials]')).toHaveAttribute(
+      'data-sidebar-initials',
+      'Dr',
+    );
+    expect(screen.getByRole('button', { name: 'Drafts' })).toHaveTextContent(/^Drafts$/);
+  });
+});

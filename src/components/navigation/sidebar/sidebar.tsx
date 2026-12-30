@@ -648,7 +648,8 @@ export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'c
   className?: string;
   /**
    * A 20px icon, or a mark of up to three letters, such as `"IOS"`. It is all a
-   * rail shows; without one, the rail shows the initials of the label.
+   * rail shows. Without one the label starts where the icon would be, and the
+   * rail shows the initials of the label.
    */
   icon?: ReactNode;
   /** A badge after the label, shown in the rail while the item is hovered or focused. */
@@ -802,6 +803,7 @@ export function SidebarItem({
     }
   };
 
+  const hasIcon = icon !== undefined && icon !== null && icon !== false && icon !== '';
   const hasAction = action !== undefined && action !== null && action !== false;
   const actionsShown = hasAction && !collapsed;
   // The box of the actions stays once there was one, for it to fade out of.
@@ -925,23 +927,16 @@ export function SidebarItem({
         children: (
           <>
             {depth > 0 ? <SidebarGuides depth={depth} hidden={filled || collapsed} /> : null}
-            {depth === 0 || icon ? (
+            {hasIcon ? (
               <span aria-hidden className={cn(iconBox, onFill)}>
-                {typeof icon === 'string' ? (
-                  <span className={shortMark}>{icon}</span>
-                ) : (
-                  (icon ?? (
-                    // Stands for an item with no icon in the rail.
-                    <span
-                      className={cn(shortMark, 'motion-state', !collapsed && 'opacity-0')}
-                      data-sidebar-initials={initials(children)}
-                    />
-                  ))
-                )}
+                {typeof icon === 'string' ? <span className={shortMark}>{icon}</span> : icon}
               </span>
-            ) : docked ? (
+            ) : depth === 0 || docked ? (
+              // Takes no room beside the label. In the rail, which shows no
+              // label, it stands for the item with its initials.
               <span
                 aria-hidden
+                data-sidebar-stand-in=""
                 className={cn(
                   'shrink-0 motion-item',
                   compact ? '[--collapse-gap:--spacing(2)]' : '[--collapse-gap:--spacing(3)]',
