@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/a11y';
 import { Field } from '../field/field';
 import { Form } from '../field/form';
+import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
 import { TimeField } from './time-field';
 
 const input = (name = 'Start') => screen.getByRole<HTMLInputElement>('textbox', { name });
@@ -465,6 +466,20 @@ describe('TimeField', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
       expect(input()).toHaveValue('');
     });
+  });
+});
+
+describe('TimeField on a phone', () => {
+  it.each([true, false])('takes sheetOnPhones={%s} over the provider around it', async (own) => {
+    render(
+      <SheetOnPhonesProvider enabled={!own}>
+        <TimeField label="Start" sheetOnPhones={own} />
+      </SheetOnPhonesProvider>,
+    );
+    await act(async () => fireEvent.click(clock()));
+    const popup = await screen.findByRole('dialog');
+    // The look of the sheet is CSS, below 40rem.
+    expect(popup.classList.contains('sheet-popup')).toBe(own);
   });
 });
 
