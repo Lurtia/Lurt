@@ -205,6 +205,61 @@ describe('MarkdownEditor', () => {
     expect(signals[1]!.aborted).toBe(true);
   });
 
+  it('offers no retry while it cannot be changed', async () => {
+    const onUploadingChange = vi.fn();
+    const onUpload: EditorUpload = async () => {
+      throw new Error('no');
+    };
+    const props = { label: 'Text', onUpload, onUploadingChange };
+    const { container, rerender } = render(<MarkdownEditor {...props} />);
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await userEvent.upload(input, new File(['x'], 'r.pdf', { type: 'application/pdf' }));
+    await screen.findByRole('button', { name: 'Retry r.pdf' });
+    rerender(<MarkdownEditor {...props} readOnly />);
+    expect(screen.queryByRole('button', { name: 'Retry r.pdf' })).not.toBeInTheDocument();
+    // It can still be taken away.
+    expect(screen.getByRole('button', { name: 'Remove r.pdf' })).toBeEnabled();
+    expect(onUploadingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('says that nothing is uploading any more when it goes away', async () => {
+    const onUploadingChange = vi.fn();
+    const onUpload: EditorUpload = () => new Promise(() => {});
+    const { user, container, unmount } = draw({ onUpload, onUploadingChange });
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await user.upload(input, new File(['x'], 'a.txt'));
+    expect(onUploadingChange.mock.calls).toEqual([[true]]);
+    unmount();
+    expect(onUploadingChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each(['disabled', 'readOnly'] as const)(
+    'holds a file that arrives while it is %s until it can be changed',
+    async (state) => {
+      let finish = () => {};
+      const gate = new Promise<void>((resolve) => (finish = resolve));
+      const onUpload: EditorUpload = async (file) => {
+        await gate;
+        return { url: `/${file.name}` };
+      };
+      const onValueChange = vi.fn();
+      const onUploadingChange = vi.fn();
+      const props = { label: 'Text', onUpload, onValueChange, onUploadingChange };
+      const { container, rerender } = render(<MarkdownEditor {...props} defaultValue="Hi" />);
+      const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+      await userEvent.upload(input, new File(['x'], 'a.txt'));
+      rerender(<MarkdownEditor {...props} {...{ [state]: true }} />);
+      await act(async () => finish());
+      expect(text()).toHaveValue('Hi');
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(onUploadingChange).toHaveBeenLastCalledWith(true);
+      rerender(<MarkdownEditor {...props} />);
+      await waitFor(() => expect(text().value).toContain('[a.txt](/a.txt)'));
+      expect(onValueChange).toHaveBeenCalledOnce();
+      expect(onUploadingChange).toHaveBeenLastCalledWith(false);
+    },
+  );
+
   it('switches to a preview and back', async () => {
     const { user } = draw({ defaultValue: 'x', renderPreview: (value) => <b>{value}!</b> });
     await user.click(screen.getByRole('tab', { name: 'Preview' }));

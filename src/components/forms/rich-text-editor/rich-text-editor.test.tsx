@@ -163,6 +163,26 @@ describe('RichTextEditor', () => {
     );
   });
 
+  it('holds a file that arrives while it cannot be changed', async () => {
+    let finish = () => {};
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const onUpload: EditorUpload = async (file) => {
+      await gate;
+      return { url: `https://f.dev/${file.name}` };
+    };
+    const onValueChange = vi.fn();
+    const props = { label: 'Text', name: 'body', onUpload, onValueChange };
+    const { container, submitted, rerender } = await draw(props);
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await userEvent.upload(input, new File(['x'], 'b.pdf', { type: 'application/pdf' }));
+    rerender(<RichTextEditor {...props} readOnly />);
+    await act(async () => finish());
+    expect(submitted()).toBe('');
+    expect(onValueChange).not.toHaveBeenCalled();
+    rerender(<RichTextEditor {...props} />);
+    await waitFor(() => expect(submitted()).toContain('[b.pdf](https://f.dev/b.pdf)'));
+  });
+
   it('takes no files through actionsRef while read only', async () => {
     const actions = createRef<RichTextEditorActions>();
     const onUpload = vi.fn<EditorUpload>(async () => null);
