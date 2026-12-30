@@ -211,6 +211,26 @@ test('sends the file with a form, stops without one and comes back empty', async
   expect(await input(page).evaluate((element: HTMLInputElement) => element.files!.length)).toBe(0);
 });
 
+test('says why it is unavailable, and takes it back smoothly', async ({ page }) => {
+  await openStory(page, 'forms-picturefield--unavailable');
+  await tabTo(page, pick(page));
+  await expectFocusVisible(pick(page));
+  const hint = page.locator('[data-unavailable-hint]');
+  await expect(hint).toHaveText('Needs a connection');
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(hint).toHaveCount(0);
+
+  await settle(page);
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { picture: '[data-picture]', pick: targets.pick },
+      action: () => page.getByRole('button', { name: 'Go online' }).click(),
+    }),
+  );
+  await expect(picture(page)).toHaveCSS('opacity', '1');
+});
+
 test('has no violations in the dark', async ({ page }) => {
   await openStory(page, 'forms-picturefield--all-states', { theme: 'dark' });
   await expectNoAxeViolations(page);

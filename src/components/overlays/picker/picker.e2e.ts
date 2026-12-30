@@ -10,6 +10,7 @@ import {
   expectSmooth,
   expectTargetSize,
   openStory,
+  pressTab,
   recordMotion,
   settle,
   tabTo,
@@ -53,6 +54,20 @@ test('is opened, walked and closed with the keyboard', async ({ page }) => {
   await expect(picked).toBeFocused();
 });
 
+test('keeps the focus through Tab and Shift+Tab', async ({ page }) => {
+  await openStory(page, story('groups'));
+  await openPicker(page, 'Assign');
+  // More than once round, so that the guards at both ends have been met.
+  for (const shift of [false, false, true, true]) {
+    await pressTab(page, { shift });
+    await expect(input(page)).toBeFocused();
+    await expect(dialog(page)).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Assign' })).toBeFocused();
+});
+
 test('closes on a press outside', async ({ page }) => {
   await openStory(page, story('playground'));
   await openPicker(page, 'To do');
@@ -62,7 +77,11 @@ test('closes on a press outside', async ({ page }) => {
 
 test('stands by its anchor and returns focus to what opened it', async ({ page }) => {
   await openStory(page, story('anchored'));
-  const button = page.getByRole('button', { name: 'Status of Fix the login' });
+  // Found behind the open dialog too, which hides the page from screen readers.
+  const button = page.getByRole('button', {
+    name: 'Status of Fix the login',
+    includeHidden: true,
+  });
   await button.focus();
   await page.keyboard.press('Enter');
   await expect(input(page)).toBeFocused();

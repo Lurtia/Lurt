@@ -32,7 +32,7 @@ export function SidebarGuides({ depth, hidden }: { depth: number; hidden: boolea
       // Under the middle of the icon of the item at that level.
       style={{ '--sidebar-guide': level } as CSSProperties}
       className={cn(
-        'pointer-events-none absolute w-0.5 rounded-full bg-neutral-soft motion-sidebar-part',
+        'pointer-events-none absolute w-0.5 rounded-full bg-neutral-soft motion-inherited',
         'start-[calc(var(--sidebar-pad)+var(--sidebar-icon)/2-1px+var(--sidebar-guide)*var(--sidebar-indent))]',
         'top-2 h-[calc(var(--sidebar-row)-1rem)]',
         hidden && 'opacity-0',

@@ -141,9 +141,12 @@ export function TableRow({
 /** The least a column gets, on average: enough for a word or a badge. */
 const columnFloor = '8rem';
 
+// The edge of a fill, where that fill is the one of what it lies on.
+const edge = 'shadow-[inset_0_0_0_1px_var(--lurt-row-edge)]';
+
 const headerRow = {
   tiled: 'min-h-11',
-  simple: 'min-h-10 rounded-lg bg-table-header',
+  simple: ['min-h-10 rounded-lg bg-table-header', edge],
 };
 
 const bodyRowHeight = {
@@ -172,6 +175,9 @@ const bodyRow = [
 const bodyRowVariant = {
   tiled: [
     'bg-row first:rounded-t-lg last:rounded-b-lg',
+    edge,
+    // The fill of a selected row stands out by itself.
+    'data-selected:[--lurt-row-edge:transparent]',
     // The tile's edge, where its fill is dropped.
     'forced-colors:[outline:1px_solid_CanvasText] forced-colors:[outline-offset:-1px]',
   ],

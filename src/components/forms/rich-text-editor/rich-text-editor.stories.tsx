@@ -42,7 +42,7 @@ const meta = {
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    toolbar: { control: 'boolean' },
+    toolbar: { control: 'inline-radio', options: [true, false, 'selection'] },
     minRows: { control: 'number' },
     maxRows: { control: 'number' },
     defaultValue: { control: false },
@@ -101,4 +101,27 @@ export const AllStates: Story = {
       <RichTextEditor label="Disabled" defaultValue="Not now." disabled />
     </div>
   ),
+};
+
+/**
+ * No row of buttons: they come to the selected text. Alt+F10 goes to them from
+ * the keyboard, and Escape back.
+ */
+export const ToolbarOnSelection: Story = {
+  args: {
+    toolbar: 'selection',
+    helper: 'Select some text to format it.',
+    defaultValue: 'Select a few of these words.\n\nThen pick how they look.',
+  },
+};
+
+/** A document that ends where no line of text follows: with a list or a table. */
+export const EndsWithList: Story = {
+  args: { defaultValue: '- [ ] Write it\n- [ ] Ship it' },
+  render: (args) => <WithSource {...args} />,
+};
+
+export const EndsWithTable: Story = {
+  args: { defaultValue: '| Package | Size |\n| --- | --- |\n| lurt | small |' },
+  render: (args) => <WithSource {...args} />,
 };

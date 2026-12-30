@@ -13,6 +13,7 @@ import { Layers } from './layers';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 export type AvatarColor = 'blue' | 'violet' | 'pink' | 'green' | 'amber' | 'cyan';
+export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
 const iconSize: Record<AvatarSize, string> = {
   xs: '[&_svg]:size-[11px]',
@@ -30,6 +31,14 @@ const dotSize: Record<AvatarSize, string> = {
   lg: 'size-[11px] border-2',
   xl: 'size-4 border-2',
   '2xl': 'size-5 border-[3px]',
+};
+
+const statuses: Record<AvatarStatus, { label: string; color: string }> = {
+  online: { label: 'Online', color: 'bg-success' },
+  away: { label: 'Away', color: 'bg-warning' },
+  busy: { label: 'Busy', color: 'bg-danger' },
+  // A ring rather than a disc, so that it is told apart without its colour.
+  offline: { label: 'Offline', color: 'bg-text-muted after:opacity-100' },
 };
 
 /** Tells one icon from another, so that a new one fades over the old. */
@@ -65,10 +74,16 @@ export interface AvatarProps extends Omit<
   initials?: string | undefined;
   /** Shown when there are no initials. @default <User /> */
   icon?: ReactNode;
-  /** Shows the status dot. */
-  status?: boolean;
-  /** What the dot says to a screen reader. @default 'Online' */
-  statusLabel?: string;
+  /**
+   * Shows the status dot: `'online'` green, `'away'` amber, `'busy'` red,
+   * `'offline'` a grey ring. None without it.
+   */
+  status?: AvatarStatus | undefined;
+  /**
+   * What the dot says to a screen reader, such as a translation or "In a
+   * meeting". @default 'Online', 'Away', 'Busy' or 'Offline', after `status`
+   */
+  statusLabel?: string | undefined;
   /** For `crossOrigin`, `referrerPolicy`, `onLoadingStatusChange` and the like. */
   imageProps?: Omit<BaseAvatar.Image.Props, 'className' | 'src' | 'alt'>;
 }
@@ -81,8 +96,8 @@ export function Avatar({
   alt,
   initials,
   icon,
-  status = false,
-  statusLabel = 'Online',
+  status,
+  statusLabel,
   imageProps,
   ...props
 }: AvatarProps) {
@@ -97,6 +112,11 @@ export function Avatar({
   // Read once: a name already says who this is, here or written next to it. In a
   // group without one they stay read, also under a picture, which has no name.
   const unread = alt !== undefined || !group || !initials;
+  // A dot on its way out keeps the look it had.
+  const [lastStatus, setLastStatus] = useState(status);
+  if (status && status !== lastStatus) setLastStatus(status);
+  const dot = statuses[status ?? lastStatus ?? 'online'];
+  const said = statusLabel ?? dot.label;
   const content = initials || (icon ? iconId(icon) : picture ? ':picture' : ':user');
   // The grey circle of an avatar without a colour. It has to stand out on a table
   // row, which is as dark as the surface greys, and there muted initials would be
@@ -106,7 +126,7 @@ export function Avatar({
     <BaseAvatar.Root
       data-list-key={listKey}
       role={alt ? 'img' : undefined}
-      aria-label={alt ? (status ? `${alt}, ${statusLabel}` : alt) : undefined}
+      aria-label={alt ? (status ? `${alt}, ${said}` : alt) : undefined}
       {...props}
       className={cn(
         avatarVariants({ size }),
@@ -158,16 +178,28 @@ export function Avatar({
           }}
         />
       </Layers>
-      <Presence present={status}>
+      <Presence present={Boolean(status)}>
         <span
+          data-slot="avatar-status"
+          data-status={status ?? lastStatus}
           className={cn(
-            'motion-fade absolute end-0 bottom-0 z-10 rounded-full border-surface bg-success',
+            'motion-fade absolute end-0 bottom-0 z-10 rounded-full border-surface',
             // Background colours are dropped there.
-            'forced-colors:border-[Canvas] forced-colors:bg-[CanvasText]',
+            'forced-colors:border-[Canvas]',
             dotSize[size],
           )}
         >
-          {alt ? null : <span className="sr-only">{statusLabel}</span>}
+          {/* Its own box, so that the colour eases while the dot fades by itself. */}
+          <span
+            className={cn(
+              'absolute inset-0 rounded-full motion-state',
+              // The hole of the ring.
+              'after:absolute after:inset-1/4 after:rounded-full after:bg-surface after:opacity-0 after:motion-state',
+              dot.color,
+              'forced-colors:bg-[CanvasText] forced-colors:after:bg-[Canvas]',
+            )}
+          />
+          {alt ? null : <span className="sr-only">{said}</span>}
         </span>
       </Presence>
     </BaseAvatar.Root>

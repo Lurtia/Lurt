@@ -70,6 +70,24 @@ afterEach(() => vi.restoreAllMocks());
 describe('CommandPalette', () => {
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
+  it('restyles the headings of groups and divides them', () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        groupLabelVariant="title"
+        groupLabelClassName="italic"
+        dividers
+        commands={[
+          { label: 'Recent', commands: [{ value: 'a', label: 'Alpha' }] },
+          { label: 'Actions', commands: [{ value: 'b', label: 'Beta' }] },
+        ]}
+      />,
+    );
+    const heading = screen.getByText('Actions');
+    expect(heading).toHaveClass('text-body-sm-semibold', 'text-text', 'italic', 'border-t');
+    expect(heading).not.toHaveClass('text-text-muted');
+  });
+
   describe('semantics', () => {
     it('is a named dialog with a combobox that controls a grouped listbox', async () => {
       await open();
@@ -87,8 +105,11 @@ describe('CommandPalette', () => {
         'Delete workspace↵',
         'Zürich café↵',
       ]);
-      // ↵ is a picture; the shortcut is part of the name.
-      expect(screen.getByRole('option', { name: /^New project ?⌘N$/ })).toBeInTheDocument();
+      // ↵ is a picture; the shortcut is said as the keys of the option.
+      expect(screen.getByRole('option', { name: 'New project' })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Meta+N',
+      );
       expect(screen.getByRole('option', { name: 'Delete workspace' })).toHaveAttribute(
         'aria-disabled',
         'true',
@@ -336,6 +357,28 @@ describe('CommandPalette', () => {
       expect(input()).toHaveValue('new');
     });
 
+    it('says when it has finished opening and closing, however it was closed', async () => {
+      const onOpenChangeComplete = vi.fn();
+      const onQueryChange = vi.fn();
+      const { user } = await open({ onOpenChangeComplete, onQueryChange });
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(true));
+      await user.type(input(), 'inv');
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false));
+      // The palette is gone and back to where it starts by then.
+      expect(dialog()).toBeNull();
+      expect(onQueryChange).toHaveBeenLastCalledWith('');
+      expect(onOpenChangeComplete).toHaveBeenCalledTimes(2);
+    });
+
+    it('says it too when a controlled open closes it', async () => {
+      const onOpenChangeComplete = vi.fn();
+      const { rerender } = render(<Palette open onOpenChangeComplete={onOpenChangeComplete} />);
+      await screen.findByRole('dialog');
+      rerender(<Palette open={false} onOpenChangeComplete={onOpenChangeComplete} />);
+      await waitFor(() => expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false));
+    });
+
     it('starts each time from the default query', async () => {
       const onQueryChange = vi.fn();
       const { user } = await open({ defaultQuery: 'ne', onQueryChange });
@@ -475,6 +518,65 @@ describe('CommandPalette', () => {
       press();
       expect(onOpenChange).toHaveBeenCalledTimes(1);
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
+  });
+
+  describe('rows', () => {
+    it('keeps icons out of what screen readers hear', async () => {
+      await open({
+        commands: [{ value: 'new', label: 'New', icon: <svg aria-label="a picture" /> }],
+      });
+      expect(screen.getByRole('option', { name: 'New' })).toBeInTheDocument();
+    });
+
+    it('shows an identifier before the label, and finds the command by it', async () => {
+      const { user } = await open({
+        commands: [
+          { value: 'login', label: 'Fix the login', identifier: 'WEB-42' },
+          { value: 'send', label: 'Send a toast', identifier: 'API-7' },
+        ],
+      });
+      expect(options()).toEqual(['WEB-42 Fix the login↵', 'API-7 Send a toast↵']);
+      expect(screen.getByRole('option', { name: /^WEB-42 ?Fix the login$/ })).toBeInTheDocument();
+      await user.type(input(), 'web-4');
+      await waitFor(() => expect(options()).toEqual(['WEB-42 Fix the login↵']));
+      expect(document.querySelector('[data-identifier] mark')).toHaveTextContent('WEB-4');
+    });
+
+    it('takes the keys of a hint it cannot read, and leaves the rest in the name', async () => {
+      await open({
+        commands: [
+          { value: 'a', label: 'Alpha', shortcut: <b>⌘A</b>, keyShortcuts: 'Meta+A' },
+          { value: 'b', label: 'Beta', shortcut: 'G B' },
+          { value: 'c', label: 'Gamma', keyShortcuts: 'Meta+G' },
+        ],
+      });
+      expect(screen.getByRole('option', { name: 'Alpha' })).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Meta+A',
+      );
+      expect(screen.getByRole('option', { name: /^Beta ?G B$/ })).not.toHaveAttribute(
+        'aria-keyshortcuts',
+      );
+      // Nothing is shown, so nothing is promised.
+      expect(screen.getByRole('option', { name: 'Gamma' })).not.toHaveAttribute(
+        'aria-keyshortcuts',
+      );
+    });
+
+    it('closes with an X, named without the key, on a touch screen', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(pointer: coarse)',
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      const { user } = await open();
+      const close = screen.getByRole('button', { name: 'Close' });
+      expect(close).not.toHaveTextContent('esc');
+      expect(close.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+      await user.click(close);
+      await waitFor(() => expect(dialog()).toBeNull());
+      vi.unstubAllGlobals();
     });
   });
 

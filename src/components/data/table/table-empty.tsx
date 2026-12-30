@@ -31,7 +31,10 @@ export function TableEmpty({
   ...props
 }: TableEmptyProps) {
   return (
-    <div role="row" {...props} className={cn('rounded-lg bg-row', className)}>
+    <div role="row" {...props} className={cn(
+        'rounded-lg bg-row shadow-[inset_0_0_0_1px_var(--lurt-row-edge)]',
+        className,
+      )}>
       <div
         role="cell"
         className="flex min-w-0 flex-col items-center gap-2 px-4 py-10 text-center wrap-anywhere"

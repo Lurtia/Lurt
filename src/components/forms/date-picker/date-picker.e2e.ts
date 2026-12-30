@@ -113,6 +113,8 @@ test('opens by a press with the focus left in the input', async ({ page }) => {
   await pressTab(page);
   await expect(popup(page)).toBeHidden();
   await expect(field(page)).toHaveValue('3 April 2027');
+  await expect(page.getByRole('button', { name: 'Clear date' })).toBeFocused();
+  await pressTab(page);
   await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
 
   await page.locator('label').filter({ hasText: 'Due date' }).click();
@@ -493,6 +495,232 @@ test.describe('on a touch screen', () => {
     await openStory(page, 'forms-datepicker--single-calendar');
     await expectTargetSize(page.locator('[role=gridcell]'), 40);
     await expectTargetSize(page.getByRole('button'), 24);
+  });
+});
+
+test.describe('in a container', () => {
+  for (const name of ['Departure', 'Stay']) {
+    test(`${name} opens there, by its field, and the page stays`, async ({ page }) => {
+      await openStory(page, 'forms-datepicker--in-container');
+      const input = page.getByRole('combobox', { name });
+      await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      const scrolled = () => page.evaluate(() => window.scrollY);
+      const before = await scrolled();
+      expect(before).toBeGreaterThan(0);
+
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await input.press('ArrowDown');
+            await popup(page).waitFor();
+          },
+        }),
+      );
+      await expect(page.getByTestId('container').getByRole('dialog')).toBeVisible();
+      await expect(day(page, '27 December 2026')).toBeFocused();
+      expect(await scrolled()).toBe(before);
+
+      await page.keyboard.press('Escape');
+      await expect(popup(page)).toHaveCount(0);
+      await expect(input).toBeFocused();
+      expect(await scrolled()).toBe(before);
+    });
+  }
+});
+
+test.describe('as a sheet on a phone', () => {
+  test.use(emulate.touch);
+  test.skip(({ browserName }) => browserName === 'firefox', 'no touch emulation');
+
+  /** Flush with the bottom edge and as wide as the screen. */
+  async function expectSheet(page: Page) {
+    await settle(page);
+    const box = await boxOf(popup(page));
+    const screen = page.viewportSize()!;
+    expect(Math.round(box.x)).toBe(0);
+    expect(Math.round(box.width)).toBe(screen.width);
+    expect(Math.round(box.y + box.height)).toBe(screen.height);
+  }
+
+  for (const name of ['Departure', 'Stay']) {
+    test(`${name} slides up and down, and fits`, async ({ page }) => {
+      await openStory(page, 'forms-datepicker--sheet');
+      const input = page.getByRole('combobox', { name });
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await input.tap();
+            await popup(page).waitFor();
+          },
+        }),
+      );
+      await expectSheet(page);
+      await expectNoHorizontalScroll(page);
+      await expectNoAxeViolations(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { popup: '[role=dialog]' },
+          action: async () => {
+            await page.keyboard.press('Escape');
+            await popup(page).waitFor({ state: 'hidden' });
+          },
+        }),
+      );
+    });
+  }
+
+  test('a picker that says no stays by its field, under a provider too', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--sheet');
+    await page.getByRole('combobox', { name: 'Return' }).tap();
+    await settle(page);
+    expect((await boxOf(popup(page))).width).toBeLessThan(page.viewportSize()!.width);
+  });
+});
+
+test.describe('the clear button', () => {
+  const clear = (page: Page, name = 'Due date') =>
+    page
+      .locator('[data-field-control]')
+      .filter({ has: page.getByRole('combobox', { name }) })
+      .getByRole('button', { name: /^Clear dates?$/ });
+  const combobox = (page: Page, name: string) => page.getByRole('combobox', { name });
+  const targets = { clear: '[data-date-end] button' };
+
+  for (const reducedMotion of [false, true]) {
+    test(`comes and goes smoothly${reducedMotion ? ' under reduced motion' : ''}`, async ({
+      page,
+    }) => {
+      await openStory(page, 'forms-datepicker--playground', { reducedMotion });
+      await field(page).focus();
+      await settle(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets,
+          action: async () => {
+            await field(page).fill('31/12/2026');
+            await page.locator(targets.clear).waitFor();
+          },
+        }),
+        { reducedMotion },
+      );
+      await page.keyboard.press('Escape');
+      await settle(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets,
+          action: async () => {
+            await clear(page).click();
+            await page.locator(targets.clear).waitFor({ state: 'detached' });
+          },
+        }),
+        { reducedMotion },
+      );
+    });
+  }
+
+  test('keeps the focus in the open calendar on Tab', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    const name = 'Due date, md';
+    await tabTo(page, combobox(page, name));
+    await page.keyboard.press('ArrowDown');
+    await expect(popup(page)).toBeVisible();
+    // Round the whole calendar and then some, both ways.
+    for (const shift of [false, true]) {
+      for (let step = 0; step < 8; step++) {
+        await pressTab(page, { shift });
+        await expect(popup(page).locator(':focus')).toHaveCount(1);
+      }
+    }
+  });
+
+  test('is the Tab stop after the input, and hands focus back to it', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    const name = 'Due date, md';
+    await tabTo(page, combobox(page, name));
+    await pressTab(page);
+    await expect(clear(page, name)).toBeFocused();
+    await expectFocusVisible(clear(page, name));
+    await page.keyboard.press('Enter');
+    await expect(combobox(page, name)).toHaveValue('');
+    await expect(combobox(page, name)).toBeFocused();
+    await expect(popup(page)).toHaveCount(0);
+  });
+
+  test('empties the field on a press, without opening the calendar', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    await clear(page, 'Holiday').click();
+    await expect(combobox(page, 'Holiday')).toHaveValue('');
+    await expect(combobox(page, 'Holiday')).toBeFocused();
+    await settle(page);
+    await expect(popup(page)).toHaveCount(0);
+  });
+
+  test('empties the field with the calendar open, which stays', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    const name = 'Due date, md';
+    await combobox(page, name).click();
+    await expect(popup(page)).toBeVisible();
+    await settle(page);
+    // The calendar is under the field, and leaves the button in reach.
+    await clear(page, name).click();
+    await expect(combobox(page, name)).toHaveValue('');
+    await expect(combobox(page, name)).toBeFocused();
+    await settle(page);
+    await expect(popup(page)).toBeVisible();
+    await expect(popup(page).locator('[data-selected]')).toHaveCount(0);
+  });
+
+  test('keeps the measures of an empty field, and fits its own', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable');
+    // From the end of the input to that of the pill: the padding of the design.
+    const inset = async (name: string) => {
+      const input = await boxOf(combobox(page, name));
+      const pill = await boxOf(
+        page.locator('[data-field-control]').filter({ has: combobox(page, name) }),
+      );
+      return Math.round(pill.x + pill.width - input.x - input.width);
+    };
+    expect(await inset('Empty')).toBe(16);
+    for (const [name, size] of [
+      ['Due date, sm', 24],
+      ['Due date, md', 32],
+      ['Due date, lg', 40],
+    ] as const) {
+      const box = await boxOf(clear(page, name));
+      expect([box.width, box.height]).toEqual([size, size]);
+    }
+    await expectTargetSize(page.getByRole('button', { name: /^Clear/ }));
+    await expectNoAxeViolations(page);
+  });
+
+  test('sits at the start of a right to left field', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--clearable', { dir: 'rtl' });
+    const button = await boxOf(clear(page, 'Due date, md'));
+    const input = await boxOf(combobox(page, 'Due date, md'));
+    expect(button.x + button.width).toBeLessThanOrEqual(input.x);
+  });
+
+  test.describe('on a touch screen', () => {
+    test.use(emulate.touch);
+    test.skip(({ browserName }) => browserName === 'firefox', 'no touch emulation');
+
+    test('empties the field by a tap, without bringing up the keyboard', async ({ page }) => {
+      await openStory(page, 'forms-datepicker--clearable');
+      const name = 'Due date, md';
+      await clear(page, name).tap();
+      await expect(combobox(page, name)).toHaveValue('');
+      await expect(combobox(page, name)).not.toBeFocused();
+      await expect(
+        page
+          .locator('[data-field-control]')
+          .filter({ has: combobox(page, name) })
+          .getByRole('button', { name: 'Choose date' }),
+      ).toBeFocused();
+      await settle(page);
+      await expect(popup(page)).toHaveCount(0);
+    });
   });
 });
 

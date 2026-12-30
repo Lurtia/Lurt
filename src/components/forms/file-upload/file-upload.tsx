@@ -45,13 +45,20 @@ export interface FileUploadProps extends Omit<DropzoneProps, 'ref'>, FileMessage
 
 const none: readonly File[] = [];
 
-// A file has nothing to tell two of one name apart, so each object gets a number.
-const numbers = new WeakMap<File, number>();
-let last = 0;
-function numberOf(file: File) {
-  let number = numbers.get(file);
-  if (number === undefined) numbers.set(file, (number = ++last));
-  return number;
+/**
+ * A file has nothing to tell two of one name apart, so each object gets a
+ * number. The numbers are this upload's own and follow the order of its files:
+ * the rows carry them in the markup, which the server and the browser have to
+ * write the same.
+ */
+function fileNumbers() {
+  const numbers = new WeakMap<File, number>();
+  let last = 0;
+  return (file: File) => {
+    let number = numbers.get(file);
+    if (number === undefined) numbers.set(file, (number = ++last));
+    return number;
+  };
 }
 
 /**
@@ -81,6 +88,7 @@ export function FileUpload({
 }: FileUploadProps) {
   const [own, setOwn] = useState<readonly File[]>(defaultValue ?? none);
   const files = valueProp ?? own;
+  const [numberOf] = useState(fileNumbers);
   // A disabled Field turns the rows off too; a <fieldset> does that by itself.
   const off = Boolean(useContext(InField)?.disabled) || disabled;
 

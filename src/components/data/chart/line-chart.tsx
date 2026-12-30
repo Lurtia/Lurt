@@ -90,7 +90,7 @@ export function LineChart({
   references = [],
   zero = true,
   categoryLabel = 'Category',
-  height = 240,
+  height: heightProp = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
   emptyLabel = 'No data',
@@ -105,6 +105,8 @@ export function LineChart({
   const [plotRef, size, plot] = useSize<HTMLDivElement>();
   const mounted = useHasMounted();
   const count = data.length;
+  const fill = heightProp === 'fill';
+  const height = fill ? 240 : heightProp;
   const single = series.length === 1;
 
   const values = data.flatMap((datum) => series.map((each) => datum.values[each.key]));
@@ -205,6 +207,7 @@ export function LineChart({
     <ChartFrame
       {...props}
       height={height}
+      fill={fill}
       empty={empty}
       emptyLabel={emptyLabel}
       legend={painted.map((each) => ({ ...each, shape: each.dashed ? 'dashed' : 'line' }))}

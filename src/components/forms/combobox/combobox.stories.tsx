@@ -137,7 +137,13 @@ export const ChipStates: Story = {
       {(['default', 'hover', 'focus', 'disabled'] as const).map((state) => (
         <div key={state} data-state-cell={state} className="flex flex-col items-start gap-3">
           <span className="text-body-xs-semibold text-text-muted capitalize">{state}</span>
-          <Tag tone="accent" size="md" disabled={state === 'disabled'} removeLabel="Remove">
+          <Tag
+            tone="accent"
+            size="md"
+            disabled={state === 'disabled'}
+            removable
+            removeLabel="Remove"
+          >
             Design
           </Tag>
         </div>

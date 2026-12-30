@@ -4,6 +4,7 @@ import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Field, Form } from '../field';
 import { Radio } from './radio';
 import { RadioGroup } from './radio-group';
 import * as stories from './radio.stories';
@@ -50,8 +51,18 @@ describe('Radio', () => {
     render(
       <>
         <RadioGroup aria-label="Plan">
-          <Radio value="pro" label="Pro" description="Unlimited projects." aria-describedby="hint" />
-          <Radio value="free" label="Free" description="One project." aria-describedby={undefined} />
+          <Radio
+            value="pro"
+            label="Pro"
+            description="Unlimited projects."
+            aria-describedby="hint"
+          />
+          <Radio
+            value="free"
+            label="Free"
+            description="One project."
+            aria-describedby={undefined}
+          />
         </RadioGroup>
         <p id="hint">Billed yearly.</p>
       </>,
@@ -172,5 +183,54 @@ describe('Radio', () => {
       </RadioGroup>,
     );
     expect(screen.getByRole('radio').firstChild).toHaveClass('forced-colors:bg-[Highlight]');
+  });
+});
+
+describe('invalid', () => {
+  const group = (props: Partial<Parameters<typeof RadioGroup>[0]> = {}) => (
+    <RadioGroup aria-label="Plan" {...props}>
+      <Radio value="free" label="Free" />
+      <Radio value="pro" label="Pro" />
+    </RadioGroup>
+  );
+
+  it('marks every radio of a group in an invalid Field', () => {
+    const { rerender } = render(
+      <Field state="invalid" message="Pick a plan.">
+        {group()}
+      </Field>,
+    );
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('data-invalid');
+      expect(radio).toHaveClass('choice-invalid');
+    }
+    rerender(<Field>{group()}</Field>);
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).not.toHaveAttribute('data-invalid');
+    }
+  });
+
+  it('marks them after a Form is sent without a required choice', async () => {
+    const user = userEvent.setup();
+    const onFormSubmit = vi.fn();
+    render(
+      <Form onFormSubmit={onFormSubmit}>
+        <Field name="plan" label="Plan">
+          {group({ required: true })}
+        </Field>
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('data-invalid');
+    }
+  });
+
+  it('keeps an aria-invalid of the group on the group, where the styles read it', async () => {
+    const { container } = render(group({ 'aria-invalid': true }));
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true');
+    await expectNoA11yViolations(container);
   });
 });

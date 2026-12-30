@@ -1,6 +1,8 @@
 'use client';
 
 import { Button as BaseButton } from '@base-ui/react/button';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   useEffect,
@@ -9,6 +11,9 @@ import {
   useState,
   type ComponentProps,
   type CSSProperties,
+  type MouseEvent,
+  type ReactElement,
+  type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -19,8 +24,20 @@ import { paginationRange } from './pagination-range';
 /** What a pager item is: a page number or one of the arrows. */
 export type PaginationItemType = 'number' | 'previous' | 'next';
 
-export interface PaginationItemProps extends Omit<BaseButton.Props, 'className' | 'type'> {
-  /** Extra classes on the button. */
+/**
+ * An element to draw a link with, such as a router's link, or a function that
+ * takes the props of the link and returns one.
+ */
+export type PaginationRender<State = { disabled: boolean }> =
+  ReactElement | ((props: ComponentProps<'a'>, state: State) => ReactElement);
+
+export interface PaginationItemProps extends Omit<
+  BaseButton.Props,
+  'className' | 'type' | 'render' | 'ref'
+> {
+  /** The `<button>`, or the link. */
+  ref?: Ref<HTMLElement>;
+  /** Extra classes on the button or link. */
   className?: string;
   /**
    * The Figma `Type` property. The arrows have an icon and are named
@@ -30,6 +47,18 @@ export interface PaginationItemProps extends Omit<BaseButton.Props, 'className' 
   type?: PaginationItemType;
   /** Marks the page being shown, with `aria-current="page"`. @default false */
   current?: boolean;
+  /**
+   * Makes the item a link to this address. A disabled link leads nowhere, and is
+   * marked with `aria-disabled`.
+   */
+  href?: string;
+  /**
+   * Another element or component in place of the `<button>`, or with `href` in
+   * place of the `<a>`, such as a router's link. A disabled link drawn with it
+   * keeps its `href`, which a router's link cannot do without, and cancels its
+   * own clicks.
+   */
+  render?: PaginationRender;
 }
 
 const arrows = {
@@ -37,44 +66,98 @@ const arrows = {
   next: { label: 'Next page', icon: <ChevronRight className="size-4 rtl:rotate-180" /> },
 };
 
+const itemClasses = (current: boolean) =>
+  cn(
+    'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-control select-none touch-target',
+    'text-label-md text-text no-underline motion-indicated',
+    rowFocusRing,
+    'before:absolute before:inset-0 before:-z-10 before:rounded-control before:motion-state',
+    'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
+    'forced-colors:data-disabled:text-[GrayText]',
+    current
+      ? [
+          'bg-accent text-on-accent data-disabled:bg-disabled-bg',
+          // Forced colours paint over backgrounds; without these the current
+          // page would look like any other.
+          'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+          'forced-colors:forced-color-adjust-none forced-colors:data-disabled:bg-[GrayText]',
+          'forced-colors:data-disabled:text-[HighlightText]',
+        ]
+      : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
+  );
+
 /** One round item of a pager: a page number or an arrow. */
 export function PaginationItem({
   className,
   type = 'number',
   current = false,
+  href,
+  render,
   children,
   ...props
 }: PaginationItemProps) {
   const arrow = type === 'number' ? undefined : arrows[type];
+  const look = {
+    className: cn(itemClasses(current), className),
+    children: children ?? arrow?.icon,
+  };
+  const named = {
+    'aria-label': arrow?.label,
+    'aria-current': current ? ('page' as const) : undefined,
+  };
+
+  if (href !== undefined) {
+    return <ItemLink {...named} {...props} {...look} href={href} render={render} />;
+  }
   return (
     <BaseButton
-      aria-label={arrow?.label}
-      aria-current={current ? 'page' : undefined}
+      {...named}
       focusableWhenDisabled
       {...props}
-      className={cn(
-        'relative isolate grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-control select-none touch-target',
-        'text-label-md text-text motion-indicated',
-        rowFocusRing,
-        'before:absolute before:inset-0 before:-z-10 before:rounded-control before:motion-state',
-        'data-disabled:cursor-not-allowed data-disabled:text-disabled-text',
-        'forced-colors:data-disabled:text-[GrayText]',
-        current
-          ? [
-              'bg-accent text-on-accent data-disabled:bg-disabled-bg',
-              // Forced colours paint over backgrounds; without these the current
-              // page would look like any other.
-              'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
-              'forced-colors:forced-color-adjust-none forced-colors:data-disabled:bg-[GrayText]',
-              'forced-colors:data-disabled:text-[HighlightText]',
-            ]
-          : 'not-data-disabled:hover:before:bg-surface-hover not-data-disabled:active:before:bg-surface-pressed',
-        className,
-      )}
-    >
-      {children ?? arrow?.icon}
-    </BaseButton>
+      {...look}
+      render={render as BaseButton.Props['render']}
+    />
   );
+}
+
+/**
+ * The item as a link. It stays an `a`, or what `render` gives, while it is
+ * disabled: another element would start the labels of the pager over.
+ */
+function ItemLink({
+  href,
+  render,
+  ref,
+  disabled = false,
+  focusableWhenDisabled = true,
+  nativeButton: _,
+  style,
+  onClick,
+  ...props
+}: Omit<PaginationItemProps, 'type' | 'current'> & { href: string }) {
+  return useRender({
+    defaultTagName: 'a',
+    render: render as useRender.RenderProp<{ disabled: boolean }> | undefined,
+    ref,
+    state: { disabled },
+    props: mergeProps<'a'>(
+      disabled
+        ? {
+            // Without an address it is no link to a browser or a crawler.
+            ...(render ? { href } : { role: 'link' }),
+            'aria-disabled': true,
+            tabIndex: focusableWhenDisabled ? 0 : -1,
+          }
+        : { href },
+      {
+        ...(props as ComponentProps<'a'>),
+        style: typeof style === 'function' ? style({ disabled }) : style,
+        onClick: disabled
+          ? (event: MouseEvent) => event.preventDefault()
+          : (onClick as ComponentProps<'a'>['onClick']),
+      },
+    ),
+  });
 }
 
 /**
@@ -222,6 +305,15 @@ const slotItem = cn(
   'motion-safe:data-ending-style:[transition-duration:var(--lurt-duration-quick),var(--lurt-duration-quick),var(--lurt-duration-instant),var(--lurt-duration-quick)]',
 );
 
+/** What a function given as `renderLink` knows about the link it draws. */
+export interface PaginationLinkState {
+  /** The page the link leads to. */
+  page: number;
+  type: PaginationItemType;
+  current: boolean;
+  disabled: boolean;
+}
+
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'> {
   /** How many pages there are. Below 1 the pager shows a single page. */
   count: number;
@@ -229,8 +321,24 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
   page?: number;
   /** The page first shown, when uncontrolled. @default 1 */
   defaultPage?: number;
-  /** Called with the page the user picks. */
-  onPageChange?: (page: number) => void;
+  /**
+   * Called with the page the user picks, and the click that picked it. With
+   * links, `event.preventDefault()` keeps the browser or the router from
+   * following the link. A link opened in another tab or window picks nothing.
+   */
+  onPageChange?: (page: number, event: MouseEvent<HTMLElement>) => void;
+  /**
+   * The address of a page. With it the items are links, so that pages can be
+   * crawled, bookmarked and opened in a new tab. In a controlled pager `page`
+   * comes from that address.
+   */
+  getPageHref?: (page: number) => string;
+  /**
+   * Draws the links of `getPageHref` in place of an `<a>`, for a router's link:
+   * an element, or a function, which also gets the page of the link, such as
+   * `(props) => <Link {...props} to={props.href!} />`.
+   */
+  renderLink?: PaginationRender<PaginationLinkState>;
   /** Pages shown on each side of the current one. @default 1 */
   siblingCount?: number;
   /** Disables every item. They stay focusable. @default false */
@@ -256,6 +364,8 @@ export function Pagination({
   page,
   defaultPage = 1,
   onPageChange,
+  getPageHref,
+  renderLink,
   siblingCount = 1,
   disabled = false,
   previousLabel = arrows.previous.label,
@@ -269,11 +379,31 @@ export function Pagination({
   const current = Math.min(total, Math.max(1, whole(page ?? uncontrolled, 1)));
   const items = paginationRange(current, total, Math.max(0, whole(siblingCount, 1)));
 
-  const go = (next: number) => {
-    if (next === current) return;
+  const go = (next: number, event: MouseEvent<HTMLElement>) => {
+    // Opened in another tab or window, this one stays on its page.
+    const elsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (next === current || (getPageHref && elsewhere)) return;
     if (page === undefined) setUncontrolled(next);
-    onPageChange?.(next);
+    onPageChange?.(next, event);
   };
+
+  // What makes an item a link to `to`.
+  const link = (to: number, type: PaginationItemType, off: boolean) =>
+    getPageHref && {
+      href: getPageHref(to),
+      render:
+        typeof renderLink === 'function'
+          ? (props: ComponentProps<'a'>) =>
+              renderLink(props, {
+                page: to,
+                type,
+                current: type === 'number' && to === current,
+                disabled: off,
+              })
+          : renderLink,
+    };
+  const atStart = disabled || current === 1;
+  const atEnd = disabled || current === total;
 
   // What the slots showed before the last change, to step from.
   const [trail, setTrail] = useState({
@@ -356,8 +486,10 @@ export function Pagination({
             type="previous"
             aria-label={previousLabel}
             className={layered}
-            disabled={disabled || current === 1}
-            onClick={() => go(current - 1)}
+            disabled={atStart}
+            {...link(Math.max(1, current - 1), 'previous', atStart)}
+            {...(getPageHref && { rel: 'prev' })}
+            onClick={(event) => go(current - 1, event)}
           />
         </li>
         {/* The slots are keyed by their place: their content changes, and they
@@ -374,6 +506,8 @@ export function Pagination({
                 current={value === current}
                 disabled={disabled || gap}
                 focusableWhenDisabled={!gap}
+                // A gap has no page of its own; a router's link wants one.
+                {...link(gap ? current : value, 'number', disabled || gap)}
                 className={cn(
                   layered,
                   'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
@@ -384,11 +518,13 @@ export function Pagination({
                   // region around the pager inert.
                   '[li[inert]>&]:overflow-clip [li[inert]>&]:text-text',
                   gap && 'data-disabled:cursor-default',
+                  // Nothing to open in a new tab.
+                  gap && getPageHref && 'pointer-events-none',
                   gap &&
                     !disabled &&
                     'data-disabled:text-text forced-colors:data-disabled:text-[CanvasText]',
                 )}
-                onClick={gap ? undefined : () => go(value)}
+                onClick={gap ? undefined : (event) => go(value, event)}
               >
                 <SlotLabel
                   slot={slot}
@@ -405,8 +541,10 @@ export function Pagination({
             type="next"
             aria-label={nextLabel}
             className={layered}
-            disabled={disabled || current === total}
-            onClick={() => go(current + 1)}
+            disabled={atEnd}
+            {...link(Math.min(total, current + 1), 'next', atEnd)}
+            {...(getPageHref && { rel: 'next' })}
+            onClick={(event) => go(current + 1, event)}
           />
         </li>
       </ul>

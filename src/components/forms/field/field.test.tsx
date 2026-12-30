@@ -1,11 +1,12 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode, useState } from 'react';
+import { createRef, StrictMode, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
+import { CheckboxGroup } from '../checkbox-group';
 import { PasswordInput } from '../password-input';
 import { Radio, RadioGroup } from '../radio';
 import { Select } from '../select';
@@ -384,6 +385,123 @@ describe('Form', () => {
     await user.type(screen.getByRole('textbox'), 'abc');
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByRole('textbox')).toHaveValue('');
+  });
+
+  describe('a reset after a submit', () => {
+    const settled = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    const errors = () =>
+      [...document.querySelectorAll('[data-field-error]:not([data-leaving])')]
+        .map((error) => error.textContent)
+        .filter(Boolean);
+    const invalid = () => document.querySelectorAll('[aria-invalid=true], [data-invalid]');
+
+    function Required({
+      validationMode,
+      resetOnSubmit,
+      serverError,
+    }: {
+      validationMode?: 'onChange';
+      resetOnSubmit?: boolean;
+      serverError?: boolean;
+    }) {
+      const [errors, setErrors] = useState<Record<string, string>>({});
+      const form = useRef<HTMLFormElement>(null);
+      return (
+        <Form
+          ref={form}
+          aria-label="Account"
+          errors={errors}
+          onFormSubmit={() => {
+            if (resetOnSubmit) form.current!.reset();
+            if (serverError) setErrors({ name: 'That name is taken.' });
+          }}
+        >
+          <Field name="name" label="Name" {...(validationMode && { validationMode })}>
+            <TextField required />
+          </Field>
+          <Select label="Plan" name="plan" options={options} required />
+          <Field name="terms" label="Terms" {...(validationMode && { validationMode })}>
+            <Checkbox label="Accept" required />
+          </Field>
+          <Switch label="News" name="news" required />
+          <CheckboxGroup label="Days" name="days">
+            <Checkbox value="mon" label="Monday" required />
+          </CheckboxGroup>
+          <Button type="submit">Create</Button>
+          <Button type="reset">Reset</Button>
+        </Form>
+      );
+    }
+
+    async function fill(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(screen.getByRole('textbox'), 'lurt');
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByRole('option', { name: 'Poland' }));
+      for (const name of ['Accept', 'News', 'Monday']) await user.click(screen.getByText(name));
+    }
+
+    const create = () => screen.getByRole('button', { name: 'Create' });
+    const reset = () => screen.getByRole('button', { name: 'Reset' });
+
+    it('takes the errors away, until the next submit', async () => {
+      const user = userEvent.setup();
+      render(<Required />);
+      await user.click(create());
+      await waitFor(() => expect(errors()).not.toHaveLength(0));
+      await user.click(reset());
+      await waitFor(() => expect(errors()).toHaveLength(0));
+      expect(invalid()).toHaveLength(0);
+      expect(document.querySelectorAll('[data-dirty], [data-touched]')).toHaveLength(0);
+
+      await user.click(create());
+      await waitFor(() => expect(errors()).not.toHaveLength(0));
+      await user.type(screen.getByRole('textbox'), 'a');
+      await waitFor(() => expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid'));
+    });
+
+    it.each([
+      ['by its button', {}],
+      ['by the submit handler', { resetOnSubmit: true }],
+      ['of fields that judge as they change', { validationMode: 'onChange' as const }],
+    ])('does not judge the empty fields %s', async (_, props) => {
+      const user = userEvent.setup();
+      render(<Required {...props} />);
+      await fill(user);
+      await user.click(create());
+      if (!('resetOnSubmit' in props)) await user.click(reset());
+      await settled();
+      expect(screen.getByRole('textbox')).toHaveValue('');
+      expect(errors()).toHaveLength(0);
+      expect(invalid()).toHaveLength(0);
+    });
+
+    it('takes back what a server said', async () => {
+      const user = userEvent.setup();
+      render(<Required serverError />);
+      await fill(user);
+      await user.click(create());
+      expect(await screen.findByText('That name is taken.')).toBeVisible();
+      await user.click(reset());
+      await waitFor(() => expect(screen.queryByText('That name is taken.')).toBeNull());
+      expect(invalid()).toHaveLength(0);
+    });
+
+    it('is left out where the reset is called off', async () => {
+      const user = userEvent.setup();
+      render(
+        <Form onReset={(event) => event.preventDefault()}>
+          <Field name="name" label="Name">
+            <TextField required />
+          </Field>
+          <Button type="submit">Create</Button>
+          <Button type="reset">Reset</Button>
+        </Form>,
+      );
+      await user.click(create());
+      await user.click(reset());
+      await settled();
+      expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+    });
   });
 
   it('gives an error of your own precedence over the browser’s', async () => {

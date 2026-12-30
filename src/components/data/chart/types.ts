@@ -38,8 +38,17 @@ export interface ChartBaseProps extends Omit<
   ComponentProps<'div'>,
   'children' | 'onSelect' | 'title'
 > {
-  /** The height of the plot in px, the x axis included. @default 240 */
-  height?: number;
+  /**
+   * The height of the plot in px, the x axis included.
+   *
+   * With `'fill'` the chart, its legend included, takes the height of its
+   * container and follows it at once. Put it in a flex column or in a box with a
+   * height, such as a card stretched by a grid row. The plot is never lower than
+   * 120px, and is 240px where the container has no height of its own;
+   * horizontal bars are never lower than their rows need.
+   * @default 240
+   */
+  height?: number | 'fill';
   /** Writes a value in the tooltip and the table. Defaults to English digits: "12,480". */
   formatValue?: (value: number) => string;
   /** Writes a value on the value axis. @default formatValue */

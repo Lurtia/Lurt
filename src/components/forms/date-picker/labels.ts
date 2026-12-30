@@ -7,6 +7,8 @@ const defaults: DatePickerLabels = {
   chooseDates: 'Choose dates',
   changeDate: 'Change date',
   changeDates: 'Change dates',
+  clearDate: 'Clear date',
+  clearDates: 'Clear dates',
   rangeStart: 'start of range',
   rangeEnd: 'end of range',
   selectStart: 'Select a start date',

@@ -4,6 +4,7 @@ import {
   emulate,
   expect,
   expectFocusVisible,
+  expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectOneEdge,
   expectSmooth,
@@ -552,5 +553,58 @@ test.describe('touch', () => {
       await page.touchscreen.tap(box.x + box.width / 2, middle + 11);
       await expect(element).toBeChecked({ checked: !checked });
     }
+  });
+});
+
+test.describe('invalid', () => {
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Toggle invalid' });
+  const ring = (element: Locator) =>
+    element.evaluate((node) => getComputedStyle(node, '::before').borderTopColor);
+
+  for (const theme of themes) {
+    test(`draws a red ring gradually and moves nothing, off and on, ${theme}`, async ({ page }) => {
+      await openStory(page, 'forms-switch--invalid', { theme });
+      const element = page.getByRole('switch');
+      for (const on of [false, true]) {
+        await expect(element).toBeChecked({ checked: on });
+        await settle(page);
+        const place = await room(element);
+        const before = await ring(element);
+        await slowColors(page);
+        const colours = await valuesOf(
+          element,
+          'border-top-color',
+          () => toggle(page).click(),
+          '::before',
+        );
+        expect(colours.length, 'the ring eases in').toBeGreaterThan(3);
+        await settle(page);
+        expect(await ring(element)).not.toBe(before);
+        expect(await room(element)).toEqual(place);
+        await expectNoAxeViolations(page);
+        await toggle(page).click();
+        await settle(page);
+        expect(await ring(element)).toBe(before);
+        await page.getByRole('button', { name: 'Flip' }).click();
+      }
+    });
+  }
+
+  test.describe('forced colours', () => {
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+    test.use(emulate.forcedColors);
+
+    test('has a heavier edge, with the thumb in its place', async ({ page }) => {
+      await openStory(page, 'forms-switch--invalid', { forcedColors: true });
+      const element = page.getByRole('switch');
+      const edge = () => element.evaluate((node) => getComputedStyle(node).borderTopWidth);
+      await settle(page);
+      const place = await room(element);
+      expect(await edge()).toBe('1px');
+      await toggle(page).click();
+      await settle(page);
+      expect(await edge()).toBe('2px');
+      expect(await room(element)).toEqual(place);
+    });
   });
 });

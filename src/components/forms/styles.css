@@ -320,6 +320,151 @@
   }
 }
 
+/* The error look of a checkbox or radio (06, 68): a danger edge while it is
+   off, a danger fill while it is on. A control in an invalid Field or
+   CheckboxGroup has data-invalid; aria-invalid of your own, on it or on the
+   group of radios around it, does the same. The class is repeated to outweigh
+   the hover and checked colours of the control. */
+@utility choice-invalid {
+  &&&:is([data-invalid], [aria-invalid='true']):not([data-disabled]),
+  [role='radiogroup'][aria-invalid='true'] &&&:not([data-disabled]) {
+    border-color: var(--lurt-danger);
+
+    &:is([data-checked], [data-indeterminate]) {
+      background-color: var(--lurt-danger);
+      color: var(--lurt-on-danger);
+    }
+
+    @media (hover: hover) {
+      &:is(.group\/choice:hover *):is([data-checked], [data-indeterminate]) {
+        border-color: var(--lurt-danger-hover);
+        background-color: var(--lurt-danger-hover);
+      }
+    }
+
+    /* Forced colours paint the red over, so an error is a heavier edge. */
+    @media (forced-colors: active) {
+      border-width: 3px;
+    }
+  }
+}
+
+/* The error look of a switch, which has no border to turn red: a ring is drawn
+   over the track, on a layer of its own so that nothing shifts. Off, it is a
+   pale track with a red thumb; on, a red one. */
+@utility switch-invalid {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid transparent;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color var(--lurt-duration-quick) var(--lurt-ease-standard);
+  }
+
+  &&&:is([data-invalid], [aria-invalid='true']):not([data-disabled]) {
+    &::before {
+      border-color: var(--lurt-danger);
+    }
+
+    &[data-unchecked] {
+      background-color: var(--lurt-danger-field);
+
+      > * {
+        --switch-knob: var(--lurt-danger);
+      }
+    }
+
+    &[data-checked] {
+      background-color: var(--lurt-danger);
+
+      > * {
+        --switch-knob: var(--lurt-on-danger);
+      }
+    }
+
+    @media (hover: hover) {
+      &:is(.group\/choice:hover *)[data-unchecked] {
+        background-color: color-mix(in srgb, var(--lurt-danger-field), var(--lurt-danger) 8%);
+      }
+
+      &:is(.group\/choice:hover *)[data-checked] {
+        background-color: var(--lurt-danger-hover);
+      }
+    }
+  }
+
+  /* Forced colours would paint even the ring that is not there. An error is a
+     heavier edge, in the room the padding leaves it. */
+  @media (forced-colors: active) {
+    &::before {
+      display: none;
+    }
+
+    &&&:is([data-invalid], [aria-invalid='true']):not([data-disabled]) {
+      padding: 0;
+      border-width: 2px;
+    }
+  }
+}
+
+/* The ring of a swatch (57): 2px in the text colour just outside the circle of
+   the picked one, and in the danger colour round every circle of an invalid
+   picker, as radios take a danger edge. An outline, so that nothing shifts, and
+   outside the focus ring's way, which is a shadow. A nested rule list, because
+   the order decides: picked < invalid. Pair it with motion-state. */
+@utility swatch-ring {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+
+  @media (hover: hover) {
+    &:hover:not([data-disabled], [data-readonly]) {
+      box-shadow: var(--shadow-float-label);
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-focus-accent);
+  }
+
+  &[data-checked] {
+    outline-color: var(--lurt-text);
+  }
+
+  &:is([data-invalid], [aria-invalid='true']):not([data-disabled]),
+  [role='radiogroup'][aria-invalid='true'] &:not([data-disabled]) {
+    outline-color: var(--lurt-danger);
+  }
+
+  /* Forced colours paint every outline, so at rest it takes the page's colour
+     and the focus ring's place. The picked one has a ring and its check, an
+     invalid picker a ring round every circle, the picked one's heavier, and
+     focus takes the highlight colour. */
+  @media (forced-colors: active) {
+    outline: 4px solid Canvas;
+    /* System colours cannot be blended. */
+    transition: none;
+
+    &[data-checked] {
+      outline: 2px solid CanvasText;
+    }
+
+    &:is([data-invalid], [aria-invalid='true']):not([data-disabled]),
+    [role='radiogroup'][aria-invalid='true'] &:not([data-disabled]) {
+      outline: 1px solid CanvasText;
+
+      &[data-checked] {
+        outline-width: 3px;
+      }
+    }
+
+    &:focus-visible {
+      outline: 4px solid Highlight;
+    }
+  }
+}
+
 /* The thumb of a switch (13). While the switch or its text is pressed it
    stretches into a pill toward the other side, as on iOS, and turns round again
    where it lands. The switch sets --switch-size, --switch-travel,
@@ -457,7 +602,7 @@
       }
     }
 
-    &:has([role='checkbox'][data-unchecked][data-invalid]) {
+    &:has([role='checkbox'][data-unchecked]:is([data-invalid], [aria-invalid='true'])) {
       background-color: var(--lurt-danger-field);
 
       /* The design has no hover for it: a step towards the red. */

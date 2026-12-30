@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode } from 'react';
+import { createRef, StrictMode, type ComponentProps } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -82,7 +83,7 @@ describe('Pagination', () => {
     await userEvent.click(page(3));
     await userEvent.click(next());
     await userEvent.click(previous());
-    expect(onPageChange.mock.calls).toEqual([[3], [4], [3]]);
+    expect(onPageChange.mock.calls.map(([picked]) => picked)).toEqual([3, 4, 3]);
     expect(page(3)).toHaveAttribute('aria-current', 'page');
   });
 
@@ -183,7 +184,7 @@ describe('keyboard', () => {
     next().focus();
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard(' ');
-    expect(onPageChange.mock.calls).toEqual([[2], [3]]);
+    expect(onPageChange.mock.calls.map(([picked]) => picked)).toEqual([2, 3]);
     expect(next()).toHaveFocus();
   });
 
@@ -398,5 +399,127 @@ describe('PaginationItem', () => {
     );
     expect(previous()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '7' })).toHaveClass('bg-accent', 'text-on-accent');
+  });
+});
+
+describe('links', () => {
+  const href = (number: number) => `/posts?page=${number}`;
+  const link = (name: string) => screen.getByRole('link', { name });
+
+  it('gives every page and arrow its address, on the server too', () => {
+    const html = renderToString(<Pagination count={12} page={6} getPageHref={href} />);
+    for (const number of [1, 5, 6, 7, 12]) expect(html).toContain(`href="/posts?page=${number}"`);
+    render(<Pagination count={12} page={6} getPageHref={href} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(link('Page 7')).toHaveAttribute('href', '/posts?page=7');
+    expect(link('Page 6')).toHaveAttribute('aria-current', 'page');
+    expect(link('Previous page')).toHaveAttribute('href', '/posts?page=5');
+    expect(link('Previous page')).toHaveAttribute('rel', 'prev');
+    expect(link('Next page')).toHaveAttribute('href', '/posts?page=7');
+    expect(link('Next page')).toHaveAttribute('rel', 'next');
+  });
+
+  it('gives a disabled arrow and a gap no address', async () => {
+    const onPageChange = vi.fn();
+    const { container } = render(
+      <Pagination count={12} getPageHref={href} onPageChange={onPageChange} />,
+    );
+    const previousLink = link('Previous page');
+    expect(previousLink).not.toHaveAttribute('href');
+    expect(previousLink).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.tab();
+    expect(previousLink).toHaveFocus();
+    await userEvent.click(previousLink);
+    expect(onPageChange).not.toHaveBeenCalled();
+    const gap = container.querySelector('[data-slot][aria-hidden]')!;
+    expect(gap.tagName).toBe('A');
+    expect(gap).not.toHaveAttribute('href');
+  });
+
+  it('picks the page of a plain click and leaves the rest to the browser', () => {
+    const picked: [number, boolean][] = [];
+    render(
+      <Pagination
+        count={12}
+        getPageHref={href}
+        onPageChange={(number, event) => {
+          event.preventDefault();
+          picked.push([number, event.defaultPrevented]);
+        }}
+      />,
+    );
+    for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true });
+      fireEvent(link('Page 3'), click);
+      expect(click.defaultPrevented).toBe(false);
+    }
+    expect(picked).toEqual([]);
+    expect(link('Page 1')).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(link('Page 3'));
+    expect(picked).toEqual([[3, true]]);
+    expect(link('Page 3')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('draws them with the link of a router, which keeps them while disabled', () => {
+    const states: unknown[] = [];
+    const RouterLink = ({ to, ...props }: ComponentProps<'a'> & { to: string }) => {
+      // Like a router's link, it cannot do without an address.
+      if (!to) throw new Error('no address');
+      return <a {...props} data-router="" href={to} />;
+    };
+    const { container, rerender } = render(
+      <Pagination
+        count={12}
+        page={1}
+        getPageHref={href}
+        renderLink={(props, state) => {
+          states.push(state);
+          return <RouterLink {...props} to={props.href!} />;
+        }}
+      />,
+    );
+    const slots = () => Array.from(container.querySelectorAll('[data-slot]'));
+    expect(container.querySelectorAll('a[data-router]')).toHaveLength(9);
+    expect(states).toContainEqual({ page: 2, type: 'number', current: false, disabled: false });
+    expect(states).toContainEqual({ page: 1, type: 'previous', current: false, disabled: true });
+    expect(link('Previous page')).toHaveAttribute('aria-disabled', 'true');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(link('Previous page'), click);
+    expect(click.defaultPrevented).toBe(true);
+    // A slot that turns from a gap into a number stays the same element.
+    const before = slots();
+    rerender(
+      <Pagination
+        count={12}
+        page={12}
+        getPageHref={href}
+        renderLink={(props) => <RouterLink {...props} to={props.href!} />}
+      />,
+    );
+    expect(slots()).toEqual(before);
+  });
+
+  it('takes an element for a link', () => {
+    render(<Pagination count={3} getPageHref={href} renderLink={<a data-router="" />} />);
+    expect(link('Page 2')).toHaveAttribute('data-router');
+    expect(link('Page 2')).toHaveAttribute('href', '/posts?page=2');
+  });
+
+  it('turns a single item into a link', () => {
+    const ref = createRef<HTMLElement>();
+    render(
+      <PaginationItem ref={ref} href="#three" className="mt-2">
+        3
+      </PaginationItem>,
+    );
+    const item = screen.getByRole('link', { name: '3' });
+    expect(ref.current).toBe(item);
+    expect(item).toHaveAttribute('href', '#three');
+    expect(item).toHaveClass('mt-2');
+  });
+
+  it('is accessible', async () => {
+    render(<Pagination count={12} getPageHref={href} />);
+    await expectNoA11yViolations();
   });
 });

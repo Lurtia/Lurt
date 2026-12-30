@@ -5,7 +5,7 @@ import { RadioGroup } from './radio-group';
 
 const sizes = ['sm', 'md'] as const;
 const values = ['off', 'on'] as const;
-const states = ['default', 'hover', 'focus', 'disabled'] as const;
+const states = ['default', 'hover', 'focus', 'disabled', 'invalid'] as const;
 
 const meta = {
   title: 'Forms/Radio',
@@ -46,7 +46,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div className="grid grid-cols-[120px_repeat(4,150px)] items-center gap-x-10 gap-y-6">
+    <div className="grid grid-cols-[120px_repeat(5,150px)] items-center gap-x-10 gap-y-6">
       <span />
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
@@ -60,7 +60,11 @@ export const AllStates: Story = {
           </span>,
           ...states.map((state) => (
             <div key={`${size}-${value}-${state}`} data-state-cell={state} className="flex">
-              <RadioGroup aria-label={`${size} ${value} ${state}`} value={value}>
+              <RadioGroup
+                aria-label={`${size} ${value} ${state}`}
+                value={value}
+                aria-invalid={state === 'invalid' || undefined}
+              >
                 <Radio size={size} value="on" label="Radio label" disabled={state === 'disabled'} />
               </RadioGroup>
             </div>

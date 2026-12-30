@@ -237,6 +237,51 @@ function MotionExample(props: SidebarProps) {
 /** Items, groups, the badge and the account action join and leave; the trigger makes the rail. */
 export const Motion: Story = { render: (args) => <MotionExample {...args} /> };
 
+function SectionsExample(props: SidebarProps) {
+  const [pinned, setPinned] = useState(true);
+  const [dividers, setDividers] = useState(true);
+
+  return (
+    <div className="flex w-max items-start gap-40">
+      <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
+        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarNav dividers={dividers}>
+          {pinned ? (
+            <SidebarGroup data-testid="pinned" label="Pinned">
+              <SidebarItem data-testid="roadmap">Roadmap</SidebarItem>
+              <SidebarItem>Release notes</SidebarItem>
+            </SidebarGroup>
+          ) : null}
+          <SidebarGroup data-testid="workspace" label="Workspace" labelVariant="title">
+            <SidebarItem data-testid="home" icon={<House />}>
+              Home
+            </SidebarItem>
+            <SidebarItem data-testid="drafts">Drafts</SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup data-testid="manage" label="Manage" labelClassName="text-accent">
+            <SidebarItem icon={<Users />}>Team</SidebarItem>
+            <SidebarItem icon={<Settings />}>Settings</SidebarItem>
+          </SidebarGroup>
+        </SidebarNav>
+      </Sidebar>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setPinned((value) => !value)}>
+          Toggle pinned group
+        </Button>
+        <Button variant="outline" onClick={() => setDividers((value) => !value)}>
+          Toggle dividers
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Lines between the groups, headings as an overline, as a title and recoloured,
+ * and items with no icon.
+ */
+export const Sections: Story = { render: (args) => <SectionsExample {...args} /> };
+
 /** Text that does not fit is clipped, not truncated, and a rail label stops at 240px. */
 export const LongContent: Story = {
   render: (args) => (

@@ -13,6 +13,7 @@ import {
   expect,
   expectOutlineOnFocusAlone,
   expectFocusVisible,
+  expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectSmooth,
   expectTargetSize,
@@ -470,4 +471,77 @@ test.describe('reduced motion', () => {
     await expect(page.locator(`${pager} ul`)).toHaveCSS('transition-property', 'none');
     await expectPillOnCurrent(page);
   });
+});
+
+test.describe('links', () => {
+  const links = 'navigation-pagination--links';
+  const plain = (page: Page) => page.getByRole('navigation', { name: 'Pagination, plain links' });
+  const routed = (page: Page) => page.getByRole('navigation', { name: 'Pagination, router' });
+  const link = (nav: Locator, name: string) => nav.getByRole('link', { name, exact: true });
+  const router = '[aria-label="Pagination, router"]';
+  const parts = {
+    pill: `${router} li:first-child > span`,
+    nav: router,
+    stays: `${router} li:nth-child(4) [data-slot]`,
+    label3: `${router} li:nth-child(5) [data-slot] > [data-label="3"]`,
+    label6: `${router} li:nth-child(5) [data-slot] > [data-label="6"]`,
+  };
+
+  test('look like the buttons, and are followed by the browser', async ({ page }) => {
+    await openStory(page, links);
+    const third = link(plain(page), 'Page 3');
+    await expect(third).toHaveCSS('text-decoration-line', 'none');
+    const box = (await third.boundingBox())!;
+    expect([box.width, box.height]).toEqual([36, 36]);
+    await third.click();
+    await expect.poll(() => page.url()).toContain('#page-3');
+    await expect(third).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('open in a new tab and leave this page where it is', async ({ page, context }) => {
+    await openStory(page, links);
+    const third = link(plain(page), 'Page 3');
+    const [opened] = await Promise.all([
+      context.waitForEvent('page'),
+      third.click({ modifiers: ['ControlOrMeta'] }),
+    ]);
+    await opened.close();
+    await expect(link(plain(page), 'Page 1')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('slide the pill as an app takes the click', async ({ page }) => {
+    await openStory(page, links);
+    const url = page.url();
+    for (const name of ['Page 4', 'Next page', 'Page 12', 'Previous page']) {
+      const recording = await recordMotion(page, {
+        targets: parts,
+        action: () => link(routed(page), name).click(),
+      });
+      await expectSmooth(recording, { ignore: ['missing'] });
+      await settle(page);
+    }
+    expect(page.url()).toBe(url);
+    await expect(link(routed(page), 'Page 11')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('are walked with Tab, a disabled arrow too, and followed with Enter', async ({ page }) => {
+    await openStory(page, links);
+    const previous = link(plain(page), 'Previous page');
+    await tabTo(page, previous);
+    await expectFocusVisible(previous);
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await pressTab(page);
+    await expect(link(plain(page), 'Page 1')).toBeFocused();
+    await pressTab(page);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.url()).toContain('#page-2');
+    await expect(link(plain(page), 'Page 2')).toBeFocused();
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible (${theme})`, async ({ page }) => {
+      await openStory(page, links, { theme });
+      await expectNoAxeViolations(page);
+    });
+  }
 });

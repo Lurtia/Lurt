@@ -2,6 +2,52 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## [Unreleased]
+
+The next release, 0.3.0.
+
+### ⚠ Changes to check when updating
+
+* **Tag and PersonTag** show a remove button only where something handles it: with `onOpenChange`, or with `removable`. Add `removable` to keep a tag that closes by itself.
+* **Avatar** `status` is no longer a boolean. Write `status="online"`, `"away"`, `"busy"` or `"offline"`.
+* **DatePicker and DateRangePicker** show a clear button once filled, which adds a Tab stop. `clearable={false}` turns it off; `labels.clearDate` and `labels.clearDates` translate it.
+* **Popups in a positioned `container`** are now placed with `position: fixed`, so a container with `overflow: hidden` no longer clips them.
+* **AvatarGroup** overlaps less, by an amount that follows the size.
+* **CommandPalette:** a shortcut read as `aria-keyshortcuts` is no longer part of the name of its command.
+* **Toggle** in a ToggleGroup takes the `variant` and `size` of the group; its own are ignored.
+* **ScrollArea:** content placed with `position: absolute` inside is now placed against the box that scrolls, not the root.
+
+### Features
+
+* **New components:** Link, SearchButton and SwatchPicker.
+* **Forms:** Checkbox, Radio, RadioGroup and Switch show an invalid state. PictureField takes `color` for its initials and `unavailable` with a reason. Select, DatePicker and DateRangePicker take `container`, and both pickers `sheetOnPhones` and a clear button.
+* **Editors:** MarkdownEditor and RichTextEditor take buttons of your own (`actions`) and can show the toolbar only over a selection (`toolbar="selection"`). Files from elsewhere go in through `actionsRef`.
+* **CommandPalette:** `identifier` before a label, `onOpenChangeComplete`, `keyShortcuts`, and headings as titles with lines between groups (`groupLabelVariant`, `dividers`).
+* **Navigation:** Pagination renders real links with `getPageHref` or `renderLink`. SidebarGroup takes `labelVariant` and `labelClassName`, and SidebarNav `dividers`.
+* **Charts:** `height="fill"` takes the height of the container. ScatterChart takes `pointLabel` and `seriesLabel` for its table.
+* **Theme:** `--lurt-font`, `--lurt-font-mono` and `--lurt-row-edge`.
+* **SplitButton** takes `groupProps`, to name its group, and **Picker** `closeLabel`.
+
+### Bug Fixes
+
+* **avatar:** keep grouped avatars off the initials under them
+* **bottom-navigation:** keep the line variant clear of the safe area
+* **chart:** keep a scatter x axis that ends at zero
+* **command-palette:** highlight the first command of each step, and close with an X on touch screens
+* **date-picker, picker:** Tab goes round inside the open popup instead of leaving and closing it
+* **editable-title:** Escape on a read-only title moves focus to its heading
+* **file-upload:** a server-rendered list of files hydrates
+* **form:** a reset leaves no errors behind
+* **overlays:** a popover, menu or picker opened in a positioned container no longer scrolls the page
+* **picture-field:** announce the error of a failed submit
+* **presence:** content brought back just as it finished leaving no longer stays empty
+* **rich-text-editor:** keep the first tap on a phone when the text ends with a list or table, and count an empty list, quote, code block or table as content
+* **scroll-area:** a long Table in a VirtualList no longer stretches the page
+* **search-button, sidebar:** icons, labels and chevrons change colour together with their row
+* **sidebar:** give the label of an item without an icon the icon's room
+* **table, segmented-control, accordion:** stay visible on `surface-inset` in the dark theme
+* **time-picker:** long preset times keep off the ends of their buttons
+
 ## [0.2.0](https://github.com/Lurtia/Lurt/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 ### ⚠ Changes to check when updating

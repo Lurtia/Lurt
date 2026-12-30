@@ -81,6 +81,23 @@ async function openPlayground(page: Page, orientation: string, surface = true) {
   await settle(page);
 }
 
+// Such as `sr-only` text at the end of a long list: the box that scrolls holds
+// it, so that it does not stick out below and stretch the page.
+test('keeps what is placed absolutely in it inside', async ({ page }) => {
+  await openPlayground(page, 'vertical');
+  const heights = await page.locator(viewport).evaluate((element) => {
+    const filler = document.createElement('div');
+    filler.style.height = '5000px';
+    const hidden = document.createElement('span');
+    hidden.style.position = 'absolute';
+    hidden.textContent = 'Out of sight';
+    element.firstElementChild!.append(filler, hidden);
+    const root = document.documentElement;
+    return { page: root.scrollHeight, view: root.clientHeight };
+  });
+  expect(heights.page).toBeLessThanOrEqual(heights.view);
+});
+
 test.describe('the Figma frames', () => {
   test('vertical', async ({ page }) => {
     await openPlayground(page, 'vertical');

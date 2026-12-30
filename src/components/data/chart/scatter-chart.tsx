@@ -36,6 +36,10 @@ export interface ScatterChartProps extends ChartBaseProps {
   xLabel?: string;
   /** What y is. @default 'Y' */
   yLabel?: string;
+  /** Names the column of the points in the table. @default 'Point' */
+  pointLabel?: string;
+  /** Names the column of the series in the table, shown with two or more. @default 'Series' */
+  seriesLabel?: string;
   /** Writes an x value, such as a date from a timestamp. */
   formatX?: (value: number) => string;
   /** The x values to name under the plot, instead of round ones. */
@@ -61,10 +65,12 @@ export function ScatterChart({
   references = [],
   xLabel = 'X',
   yLabel = 'Y',
+  pointLabel = 'Point',
+  seriesLabel = 'Series',
   formatX = formatNumber,
   xTicks,
   zero = true,
-  height = 240,
+  height: heightProp = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
   emptyLabel = 'No data',
@@ -78,6 +84,10 @@ export function ScatterChart({
   const painted = useSeriesColors(series ?? [{ key: '', name: yLabel }]);
   const [plotRef, size, plot] = useSize<HTMLDivElement>();
   const many = painted.length > 1;
+  const fill = heightProp === 'fill';
+  const height = fill ? 240 : heightProp;
+  // What the plot measures, once it has, where it follows its container.
+  const drawnHeight = (fill && size.height) || height;
 
   // By place in `points`, those that can be drawn, from left to right.
   const order = points
@@ -92,7 +102,7 @@ export function ScatterChart({
   const xRound = axis(xs, { zero: false });
   // Given ticks span the axis as they are.
   const xScale = xTicks?.length
-    ? { min: Math.min(...xs), max: Math.max(...xs) || 1, ticks: [...xTicks] }
+    ? { min: Math.min(...xs), max: Math.max(...xs), ticks: [...xTicks] }
     : xRound;
   const scale = axis(
     empty ? [] : [...drawn, ...references].map((each) => ('y' in each ? each.y : each.value)),
@@ -151,7 +161,7 @@ export function ScatterChart({
         placement: 'above',
         inverse: false,
         x: start + across(picked.x) * span,
-        y: top + (1 - along(picked.y, scale)) * (height - top - bottom) - 4,
+        y: top + (1 - along(picked.y, scale)) * (drawnHeight - top - bottom) - 4,
         content: (
           <TooltipRows
             title={picked.label}
@@ -178,6 +188,7 @@ export function ScatterChart({
     <ChartFrame
       {...props}
       height={height}
+      fill={fill}
       empty={empty}
       emptyLabel={emptyLabel}
       legend={series ? painted.map((each) => ({ ...each, shape: 'dot' })) : []}
@@ -189,7 +200,7 @@ export function ScatterChart({
       plotRef={plotRef}
       table={{
         note: references.map((each) => `${each.label}: ${formatValue(each.value)}`).join(', '),
-        columns: ['Point', xLabel, yLabel, ...(many ? ['Series'] : [])],
+        columns: [pointLabel, xLabel, yLabel, ...(many ? [seriesLabel] : [])],
         rows: drawn.map((point) => ({
           key: point.key,
           cells: [

@@ -364,3 +364,80 @@ test.describe('picking a series', () => {
     if (browserName !== 'webkit') await expect(segment).toHaveCSS('outline-style', 'solid');
   });
 });
+
+test.describe('filling a card', () => {
+  /** How far the plot's and the chart's bottom are from the inside of the card. */
+  const gaps = (page: Page, name: string) =>
+    page.getByRole('slider', { name }).evaluate((plot) => {
+      const chart = plot.closest('[data-slot=chart]')!;
+      const card = chart.parentElement!;
+      const inner =
+        card.getBoundingClientRect().bottom - parseFloat(getComputedStyle(card).paddingBottom);
+      return {
+        plot: inner - plot.getBoundingClientRect().bottom,
+        chart: inner - chart.getBoundingClientRect().bottom,
+        height: plot.getBoundingClientRect().height,
+      };
+    });
+
+  /** Where the drawing is: every bar and the plot around it. */
+  const drawing = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-chart-bar], [data-slot=chart-plot]')].map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x, y, width, height].map(Math.round).join(' ');
+      }),
+    );
+
+  test('takes the height that is left and follows it at once', async ({ page }) => {
+    await openStory(page, 'data-barchart--filling-a-card');
+    await settle(page);
+    for (const name of ['Columns', 'Bars']) {
+      const tall = await gaps(page, name);
+      expect(tall.plot).toBeCloseTo(0, 0);
+      expect(tall.chart).toBeCloseTo(0, 0);
+      expect(tall.height).toBeGreaterThan(320);
+    }
+    // Two frames after the cards get lower, the drawing is where it stays:
+    // nothing eases after them.
+    const early = await page.evaluate(async () => {
+      const button = [...document.querySelectorAll('button')].find(
+        (each) => each.textContent === 'Height',
+      )!;
+      button.click();
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      await frame();
+      await frame();
+      return [...document.querySelectorAll('[data-chart-bar], [data-slot=chart-plot]')].map(
+        (element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round).join(' ');
+        },
+      );
+    });
+    await page.waitForTimeout(400);
+    await settle(page);
+    expect(await drawing(page)).toEqual(early);
+    for (const name of ['Columns', 'Bars']) {
+      const short = await gaps(page, name);
+      expect(short.plot).toBeCloseTo(0, 0);
+      expect(short.height).toBeLessThan(260);
+    }
+  });
+
+  test('gives room to the legend smoothly', async ({ page }) => {
+    await openStory(page, 'data-barchart--filling-a-card');
+    await settle(page);
+    const targets = {
+      plot: '[data-slot=chart-plot][aria-label=Columns]',
+      bar: '[data-chart-bar="Sep|desktop"]',
+      legend: '.chart-reveal',
+    };
+    const series = page.getByRole('button', { name: 'Series' });
+    await expectSmooth(await recordMotion(page, { targets, action: () => series.click() }));
+    expect((await gaps(page, 'Columns')).plot).toBeCloseTo(0, 0);
+    await settle(page);
+    await expectSmooth(await recordMotion(page, { targets, action: () => series.click() }));
+    expect((await gaps(page, 'Columns')).plot).toBeCloseTo(0, 0);
+  });
+});

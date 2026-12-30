@@ -5,6 +5,7 @@ import {
   emulate,
   expect,
   expectFocusVisible,
+  expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectSmooth,
   openStory,
@@ -178,7 +179,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
       const items = await row(page);
       expect(items.every((item) => !item.exiting)).toBe(true);
       const steps = items.slice(1).map((item, index) => Math.abs(item.x - items[index]!.x));
-      expect(steps).toEqual([32, 32]);
+      expect(steps).toEqual([34, 34]);
       await expect(page.locator('[data-testid=group]')).not.toHaveAttribute('style');
     });
   });
@@ -189,7 +190,7 @@ test('a picture and its status dot fade in and out', async ({ page }) => {
   const person = page.getByTestId('person');
   const targets = {
     picture: '[data-testid=person] img',
-    dot: '[data-testid=person] .bg-success',
+    dot: '[data-testid=person] [data-slot=avatar-status]',
   };
   await record(page, targets, async () => {
     await press(page, 'Toggle picture and status');
@@ -235,7 +236,7 @@ test('a picture and its dot turn back halfway', async ({ page }) => {
   const person = page.getByTestId('person');
   const targets = {
     picture: '[data-testid=person] img',
-    dot: '[data-testid=person] .bg-success',
+    dot: '[data-testid=person] [data-slot=avatar-status]',
   };
   const twice = async () => {
     await press(page, 'Toggle picture and status');
@@ -376,7 +377,7 @@ test.describe('reduced motion', () => {
     await openMotion(page);
     const targets = {
       picture: '[data-testid=person] img',
-      dot: '[data-testid=person] .bg-success',
+      dot: '[data-testid=person] [data-slot=avatar-status]',
     };
     await record(
       page,
@@ -395,7 +396,7 @@ test('the dot sits at the end, on either side', async ({ page }) => {
     await openStory(page, 'data-avatar--examples', { dir });
     const avatar = page.getByRole('img', { name: 'Anna Kowalska, Online' });
     const box = (await avatar.boundingBox())!;
-    const dot = (await avatar.locator('.bg-success').boundingBox())!;
+    const dot = (await avatar.locator('[data-slot=avatar-status]').boundingBox())!;
     if (dir === 'ltr') expect(dot.x + dot.width).toBeCloseTo(box.x + box.width, 0);
     else expect(dot.x).toBeCloseTo(box.x, 0);
   }
@@ -447,4 +448,60 @@ test.describe('touch', () => {
     await button(page, 'Add').tap();
     await expect(page.locator('[data-testid=group] > *')).toHaveCount(4);
   });
+});
+
+test('a status eases into the next one, and offline opens into a ring', async ({ page }) => {
+  await openStory(page, 'data-avatar--statuses');
+  await settle(page);
+  const avatar = page.getByTestId('changing');
+  const dot = avatar.locator('[data-slot=avatar-status] > span').first();
+  const look = () =>
+    dot.evaluate((element) => ({
+      fill: getComputedStyle(element).backgroundColor,
+      hole: getComputedStyle(element, '::after').opacity,
+    }));
+  const seen = [(await look()).fill];
+  for (const name of ['Away', 'Busy', 'Offline']) {
+    await page.getByRole('button', { name: 'Change status' }).click();
+    await expect(avatar).toHaveAccessibleName(`Marek Nowak, ${name}`);
+    // It is on its way there, not there at once.
+    const running = await dot.evaluate((element) =>
+      element
+        .getAnimations({ subtree: true })
+        .map((animation) => (animation as CSSTransition).transitionProperty),
+    );
+    expect(running).toContain('background-color');
+    await settle(page);
+    seen.push((await look()).fill);
+    expect((await look()).hole).toBe(name === 'Offline' ? '1' : '0');
+  }
+  expect(new Set(seen).size).toBe(4);
+});
+
+test('the statuses are accessible in the dark', async ({ page }) => {
+  await openStory(page, 'data-avatar--statuses', { theme: 'dark' });
+  await expectNoAxeViolations(page);
+});
+
+test('no avatar of a group covers the initials under it', async ({ page }) => {
+  for (const dir of ['ltr', 'rtl'] as const) {
+    await openStory(page, 'data-avatar--groups', { dir });
+    await settle(page);
+    const covered = await page.evaluate((rtl) => {
+      return [...document.querySelectorAll('[role=group]')].flatMap((group) => {
+        const avatars = [...group.querySelectorAll('[data-list-key]')];
+        return avatars.slice(0, -1).flatMap((avatar, index) => {
+          const range = document.createRange();
+          range.selectNodeContents(avatar.querySelector('[data-layer]')!);
+          const text = range.getBoundingClientRect();
+          const next = avatars[index + 1]!.getBoundingClientRect();
+          // How far the next one reaches over the letters.
+          const over = rtl ? next.right - text.left : text.right - next.left;
+          const name = `${group.ariaLabel} ${avatar.textContent}`;
+          return over > 0.5 ? [`${name} ${over.toFixed(1)}px`] : [];
+        });
+      });
+    }, dir === 'rtl');
+    expect(covered).toEqual([]);
+  }
 });

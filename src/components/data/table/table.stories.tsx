@@ -8,14 +8,17 @@ import { Checkbox } from '../../forms/checkbox';
 import { TextField } from '../../forms/text-field';
 import { Skeleton } from '../../feedback/skeleton';
 import { Pagination } from '../../navigation/pagination';
+import { Segment, SegmentedControl } from '../../navigation/segmented-control';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu';
 import { Modal, ModalClose, ModalContent } from '../../overlays/modal';
+import { Accordion, AccordionItem } from '../accordion';
 import { Avatar, type AvatarColor } from '../avatar/avatar';
 import { Badge, type BadgeTone } from '../badge/badge';
 import { Table, TableBody, TableHeader } from './table';
 import { TableCell, TableHead, TablePerson } from './table-cell';
 import { TableContainer, TableFooter, TableToolbar } from './table-container';
 import type { TableDensity, TableSort, TableVariant } from './table-context';
+import { NativeTable, NativeTableBody, NativeTableHead } from './native-table';
 import { TableEmpty } from './table-empty';
 import { TableRow } from './table-row';
 import type { TableCheckboxProps } from './table-selection';
@@ -819,5 +822,64 @@ export const ManyRows: Story = {
         </TableBody>
       </Table>
     </TableContainer>
+  ),
+};
+
+/**
+ * A segmented control, an accordion and tables put straight on
+ * `surface-inset`. In the dark their fill is that colour: the `row-edge` token
+ * keeps them apart from it.
+ */
+export const OnSurfaceInset: Story = {
+  render: () => (
+    <div data-testid="inset" className="flex w-160 max-w-full flex-col gap-6 bg-surface-inset p-6">
+      <SegmentedControl aria-label="Period" defaultValue="week">
+        <Segment value="day">Day</Segment>
+        <Segment value="week">Week</Segment>
+        <Segment value="month">Month</Segment>
+      </SegmentedControl>
+      <Accordion aria-label="Questions" defaultValue={['seats']}>
+        <AccordionItem value="seats" title="How are seats counted?">
+          Every member with access counts as one.
+        </AccordionItem>
+        <AccordionItem value="plan" title="Can I change my plan?">
+          At any time.
+        </AccordionItem>
+      </Accordion>
+      {(['tiled', 'simple'] as const).map((variant) => (
+        <Table key={variant} aria-label={`Seats, ${variant}`} variant={variant} density="compact">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Role</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {members.slice(0, 3).map((member, index) => (
+              <TableRow key={member.id} selected={index === 1}>
+                <TableCell>{member.name}</TableCell>
+                <TableCell>{member.role}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+      <NativeTable aria-label="Seats, native" density="compact">
+        <thead>
+          <tr>
+            <NativeTableHead>Name</NativeTableHead>
+            <NativeTableHead>Role</NativeTableHead>
+          </tr>
+        </thead>
+        <NativeTableBody>
+          {members.slice(0, 3).map((member) => (
+            <tr key={member.id}>
+              <th scope="row">{member.name}</th>
+              <td>{member.role}</td>
+            </tr>
+          ))}
+        </NativeTableBody>
+      </NativeTable>
+    </div>
   ),
 };

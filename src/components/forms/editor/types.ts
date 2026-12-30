@@ -29,6 +29,23 @@ export interface EditorCommand {
   onSelect?: () => void;
 }
 
+/** What an editor can be told to do from outside, through `actionsRef`. */
+export interface EditorActions {
+  /**
+   * Opens the file picker, as the attach button does. Call it from a click or a
+   * key press, or the browser refuses. Does nothing without `onUpload`, or while
+   * the editor is disabled or read only.
+   */
+  openFilePicker: () => void;
+  /**
+   * Takes files that came another way, such as from a drop zone of your own:
+   * they are sent and put into the text as pasted ones are, and `accept` holds
+   * for them too. Does nothing without `onUpload`, or while the editor is
+   * disabled or read only.
+   */
+  addFiles: (files: ArrayLike<File>) => void;
+}
+
 /** What an upload ends with. */
 export interface EditorUploadResult {
   /** Where the file is now. It goes into the text. */

@@ -12,6 +12,7 @@ export {
   type SidebarMode,
   type SidebarVariant,
   type SidebarAccountProps,
+  type SidebarGroupLabelVariant,
   type SidebarGroupProps,
   type SidebarHeaderProps,
   type SidebarItemProps,

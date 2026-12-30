@@ -397,5 +397,184 @@ describe('MarkdownEditor actionsRef', () => {
     const actions = createRef<MarkdownEditorActions>();
     draw({ actionsRef: actions });
     expect(() => actions.current!.openFilePicker()).not.toThrow();
+    expect(() => actions.current!.addFiles([new File(['x'], 'a.txt')])).not.toThrow();
+  });
+
+  it('takes files from outside as it takes pasted ones, `accept` included', async () => {
+    const actions = createRef<MarkdownEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async (file) => ({ url: `/${file.name}` }));
+    draw({ actionsRef: actions, onUpload, accept: 'image/*', defaultValue: 'Hi' });
+    act(() =>
+      actions.current!.addFiles([
+        new File(['x'], 'a.png', { type: 'image/png' }),
+        new File(['x'], 'b.pdf', { type: 'application/pdf' }),
+      ]),
+    );
+    // After the text, though nobody has been in the field.
+    await waitFor(() => expect(text().value.trimEnd()).toBe('Hi\n\n![a.png](/a.png)'));
+    expect(onUpload).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ disabled: true }, { readOnly: true }])('takes no files while %o', (props) => {
+    const actions = createRef<MarkdownEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async () => null);
+    draw({ actionsRef: actions, onUpload, ...props });
+    act(() => actions.current!.addFiles([new File(['x'], 'a.txt')]));
+    expect(onUpload).not.toHaveBeenCalled();
+  });
+});
+
+describe('MarkdownEditor actions', () => {
+  const row = () => document.querySelector('[data-editor-actions]');
+
+  it('holds the buttons of the app inside the field, after the text', async () => {
+    const send = vi.fn();
+    const { user, container } = draw({ actions: <button onClick={send}>Send</button> });
+    const button = screen.getByRole('button', { name: 'Send' });
+    expect(container.querySelector('[data-markdown-editor]')).toContainElement(button);
+    expect(text().compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await user.click(button);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it.each([undefined, null, false, ''])('makes no row for %o', (actions) => {
+    draw({ actions });
+    expect(row()).toBeNull();
+  });
+
+  it('keeps them while previewing', async () => {
+    const { user } = draw({
+      actions: <button>Send</button>,
+      renderPreview: (value) => <p>{value}</p>,
+    });
+    await user.click(screen.getByRole('tab', { name: 'Preview' }));
+    expect(screen.getByRole('button', { name: 'Send' })).toBeVisible();
+  });
+
+  it('removes the row with the last of them', async () => {
+    const view = render(<MarkdownEditor aria-label="Text" actions={<button>Send</button>} />);
+    view.rerender(<MarkdownEditor aria-label="Text" actions={null} />);
+    await waitFor(() => expect(row()).toBeNull());
+  });
+});
+
+describe('MarkdownEditor toolbar="selection"', () => {
+  const toolbar = () => screen.queryByRole('toolbar', { name: 'Formatting' });
+  const field = () => text();
+
+  /** Selects as a user would: jsdom has no pointer selection of its own. */
+  function select(start: number, end: number) {
+    const element = field();
+    act(() => element.focus());
+    element.setSelectionRange(start, end);
+    fireEvent.select(element);
+  }
+
+  const selection = (props: Partial<MarkdownEditorProps> = {}) =>
+    draw({ toolbar: 'selection', defaultValue: 'Some words here', ...props });
+
+  it('is there for selected text only', async () => {
+    selection();
+    expect(toolbar()).toBeNull();
+    select(2, 2);
+    expect(toolbar()).toBeNull();
+    select(0, 4);
+    expect(await screen.findByRole('toolbar', { name: 'Formatting' })).toHaveAttribute(
+      'aria-controls',
+      field().id,
+    );
+    expect(field()).toHaveFocus();
+    select(4, 4);
+    await waitFor(() => expect(toolbar()).toBeNull());
+  });
+
+  it('formats the selection and leaves it selected', async () => {
+    const onValueChange = vi.fn();
+    const { user } = selection({ onValueChange });
+    select(0, 4);
+    await user.click(await screen.findByRole('button', { name: 'Bold' }));
+    expect(onValueChange).toHaveBeenLastCalledWith('**Some** words here');
+    expect(field()).toHaveFocus();
+    expect(toolbar()).not.toBeNull();
+  });
+
+  it('leaves out what would take the place of the selection', async () => {
+    selection({ mentions: [{ id: 'ada', label: 'Ada' }], onUpload: async () => null });
+    select(0, 4);
+    await screen.findByRole('toolbar');
+    expect(screen.queryByRole('button', { name: 'Attach file' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mention a person' })).toBeNull();
+  });
+
+  it('is reached with Alt+F10 and left with Escape, which then puts it away', async () => {
+    const outside = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <div onKeyDown={outside}>
+        <MarkdownEditor aria-label="Text" toolbar="selection" defaultValue="Some words here" />
+      </div>,
+    );
+    expect(field()).toHaveAttribute('aria-keyshortcuts', 'Alt+F10');
+    select(0, 4);
+    await screen.findByRole('toolbar');
+    await user.keyboard('{Alt>}{F10}{/Alt}');
+    expect(screen.getByRole('button', { name: 'Heading' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('button', { name: 'Bold' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(field()).toHaveFocus();
+    expect(toolbar()).not.toBeNull();
+
+    outside.mockClear();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(toolbar()).toBeNull());
+    // Not the dialog around it as well.
+    expect(outside).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(outside).toHaveBeenCalled();
+    // Alt+F10 asks for it again.
+    await user.keyboard('{Alt>}{F10}{/Alt}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Heading' })).toHaveFocus());
+  });
+
+  it('goes back to the text on Tab, and away when focus leaves the editor', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <MarkdownEditor aria-label="Text" toolbar="selection" defaultValue="Some words here" />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+    select(0, 4);
+    await screen.findByRole('toolbar');
+    await user.keyboard('{Alt>}{F10}{/Alt}');
+    await user.tab();
+    expect(field()).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
+    await waitFor(() => expect(toolbar()).toBeNull());
+  });
+
+  it('keeps out of the way while the pointer is down', async () => {
+    selection();
+    select(0, 4);
+    await screen.findByRole('toolbar');
+    fireEvent.pointerDown(field(), { button: 0 });
+    await waitFor(() => expect(toolbar()).toBeNull());
+    fireEvent.pointerUp(window);
+    expect(await screen.findByRole('toolbar')).toBeInTheDocument();
+  });
+
+  it.each([{ readOnly: true }, { disabled: true }])('is not there while %o', async (props) => {
+    selection(props);
+    fireEvent.focus(field());
+    fireEvent.select(field(), { target: { selectionStart: 0, selectionEnd: 4 } });
+    expect(toolbar()).toBeNull();
+  });
+
+  it('is accessible while it is there', async () => {
+    selection();
+    select(0, 4);
+    await screen.findByRole('toolbar');
+    await expectNoA11yViolations();
   });
 });

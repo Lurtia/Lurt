@@ -52,7 +52,10 @@ export interface RadioProps<Value = string>
   size?: RadioSize;
 }
 
-/** One choice out of several. Put it in a `RadioGroup`. */
+/**
+ * One choice out of several. Put it in a `RadioGroup`. It looks invalid in an
+ * invalid `Field`, or with `aria-invalid` on it or on its group.
+ */
 export function Radio<Value = string>({
   className,
   size = 'sm',
@@ -68,7 +71,7 @@ export function Radio<Value = string>({
           {...props}
           {...choiceAria(aria, props)}
           disabled={props.disabled || inFieldset}
-          className={cn(circle, sizes[size].control)}
+          className={cn(circle, 'choice-invalid', sizes[size].control)}
         >
           <BaseRadio.Indicator className={cn(dot, sizes[size].dot)} />
         </BaseRadio.Root>

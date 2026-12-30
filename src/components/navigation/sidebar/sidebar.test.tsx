@@ -961,3 +961,83 @@ describe('Sidebar modes and the docked variant', () => {
     await expectNoA11yViolations();
   });
 });
+
+describe('an item with no icon', () => {
+  const standIn = (name: string) =>
+    screen.getByRole('button', { name }).querySelector('[data-sidebar-stand-in]');
+  const Items = (props: SidebarProps) => (
+    <Sidebar aria-label="Workspace" {...props}>
+      <SidebarNav>
+        <SidebarGroup>
+          <SidebarItem icon={<House />}>Home</SidebarItem>
+          <SidebarItem>Drafts</SidebarItem>
+          <SidebarItem icon={false}>Archive</SidebarItem>
+        </SidebarGroup>
+      </SidebarNav>
+    </Sidebar>
+  );
+
+  it('gives the room of the icon to its label', () => {
+    render(<Items />);
+    expect(standIn('Drafts')).toHaveAttribute('data-collapsed');
+    expect(standIn('Archive')).toHaveAttribute('data-collapsed');
+    expect(standIn('Home')).toBeNull();
+  });
+
+  it('shows its initials in the rail', () => {
+    render(<Items collapsed />);
+    expect(standIn('Drafts')).not.toHaveAttribute('data-collapsed');
+    expect(standIn('Drafts')!.querySelector('[data-sidebar-initials]')).toHaveAttribute(
+      'data-sidebar-initials',
+      'Dr',
+    );
+    expect(screen.getByRole('button', { name: 'Drafts' })).toHaveTextContent(/^Drafts$/);
+  });
+});
+
+describe('group headings and dividers', () => {
+  const Groups = ({ dividers, ...props }: SidebarProps & { dividers?: boolean }) => (
+    <Sidebar aria-label="Workspace" {...props}>
+      <SidebarNav dividers={dividers}>
+        <SidebarGroup label="Pinned">
+          <SidebarItem>Roadmap</SidebarItem>
+        </SidebarGroup>
+        <SidebarGroup label="Manage" labelVariant="title" labelClassName="text-accent">
+          <SidebarItem>Team</SidebarItem>
+        </SidebarGroup>
+      </SidebarNav>
+    </Sidebar>
+  );
+  const heading = (text: string) => screen.getByText(text);
+  const sections = () => document.querySelectorAll('[data-sidebar-section]');
+
+  it('is an overline by default, or a title, and takes classes of its own', () => {
+    render(<Groups />);
+    expect(heading('Pinned')).toHaveClass('text-overline-sm', 'uppercase', 'text-text-subtle');
+    expect(heading('Manage')).toHaveClass('text-body-sm-semibold', 'text-accent');
+    expect(heading('Manage')).not.toHaveClass('uppercase', 'text-text');
+    // Either way it names its list.
+    expect(screen.getByRole('list', { name: 'Manage' })).toBeInTheDocument();
+  });
+
+  it('draws lines only when asked', () => {
+    const { rerender } = render(<Groups />);
+    for (const section of sections()) expect(section).not.toHaveAttribute('data-divided');
+    rerender(<Groups dividers />);
+    expect(sections()).toHaveLength(2);
+    for (const section of sections()) expect(section).toHaveAttribute('data-divided');
+  });
+
+  it('leaves the short lines of a docked rail out beside dividers', () => {
+    const { rerender } = render(<Groups variant="docked" collapsed />);
+    const marks = () => document.querySelectorAll('[data-sidebar-group-mark]');
+    expect(marks()).toHaveLength(2);
+    rerender(<Groups variant="docked" collapsed dividers />);
+    expect(marks()).toHaveLength(0);
+  });
+
+  it('is accessible', async () => {
+    render(<Groups dividers />);
+    await expectNoA11yViolations();
+  });
+});

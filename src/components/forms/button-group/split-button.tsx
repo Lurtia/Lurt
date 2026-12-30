@@ -2,7 +2,7 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { ChevronDown } from 'lucide-react';
-import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import type { ComponentProps, ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { CrossFade } from '../../data/internal/cross-fade';
@@ -34,8 +34,9 @@ const openStyles: Record<ButtonGroupVariant, string> = {
 const longWord = /\S{20,}/;
 
 /**
- * Besides these, takes every prop of `Button` for the main action. `className`
- * and `style` go to the group around the two buttons.
+ * Besides these, takes every prop of `Button` for the main action, `aria-label`
+ * among them. `className`, `style` and `groupProps` go to the group around the
+ * two buttons.
  */
 export interface SplitButtonProps
   extends
@@ -48,6 +49,11 @@ export interface SplitButtonProps
   className?: string;
   /** Styles of the group. */
   style?: CSSProperties;
+  /**
+   * Other props of the group, such as the `aria-label` or `aria-labelledby`
+   * that names it.
+   */
+  groupProps?: Omit<ComponentPropsWithRef<'div'>, 'children' | 'className' | 'style'>;
   /** The other actions: `MenuItem`s and the other parts of a `Menu`. */
   menu: ReactNode;
   /**
@@ -68,6 +74,7 @@ export function SplitButton({
   size = 'sm',
   className,
   style,
+  groupProps,
   menu,
   menuLabel = 'More options',
   menuProps,
@@ -85,6 +92,7 @@ export function SplitButton({
   return (
     <Menu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <ButtonGroup
+        {...groupProps}
         variant={variant}
         size={size}
         disabled={disabled ?? false}

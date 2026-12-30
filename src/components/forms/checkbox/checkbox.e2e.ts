@@ -45,7 +45,10 @@ async function film(
   { selector = box, targets = {} as Record<string, string> } = {},
 ) {
   const read = (element: string) =>
-    page.evaluate((css) => (window as unknown as { __paint(css: string): Paint }).__paint(css), element);
+    page.evaluate(
+      (css) => (window as unknown as { __paint(css: string): Paint }).__paint(css),
+      element,
+    );
 
   await page.evaluate(() => {
     const numbers = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
@@ -689,5 +692,77 @@ test.describe('touch', () => {
       await page.touchscreen.tap(center.x + 11, center.y);
       await expect(control).not.toHaveAttribute('aria-checked', before!);
     }
+  });
+});
+
+test.describe('invalid', () => {
+  const danger = (page: Page) =>
+    page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.style.color = 'var(--lurt-danger)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Toggle invalid' });
+
+  for (const theme of themes) {
+    test(`turns red and back gradually, off and on, ${theme}`, async ({ page }) => {
+      await openStory(page, 'forms-checkbox--invalid', { theme, args: { size: 'md' } });
+      const control = page.getByRole('checkbox');
+      const red = await danger(page);
+      for (const on of [false, true]) {
+        await expect(control).toBeChecked({ checked: on });
+        // The colours of the theme are still arriving as the page does.
+        await settle(page);
+        const rest = await control.evaluate((node) => getComputedStyle(node).borderTopColor);
+        expectGradual(await film(page, () => toggle(page).click()));
+        await expect(control).toHaveCSS('border-top-color', red);
+        // Off it is an edge; on it is the whole box.
+        if (on) await expect(control).toHaveCSS('background-color', red);
+        else await expect(control).not.toHaveCSS('background-color', red);
+        await expectNoAxeViolations(page);
+        await control.hover();
+        await settle(page);
+        await expect(control).not.toHaveCSS('border-top-color', rest);
+        await page.mouse.move(600, 500);
+        await settle(page);
+        expectGradual(await film(page, () => toggle(page).click()));
+        await expect(control).toHaveCSS('border-top-color', rest);
+        await page.getByRole('button', { name: 'Flip' }).click();
+        await settle(page);
+      }
+    });
+  }
+
+  test('is red after a form is sent without it, and not once it is checked', async ({ page }) => {
+    await openStory(page, 'forms-checkbox--required');
+    const control = page.getByRole('checkbox');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(control).toHaveCSS('border-top-color', await danger(page));
+    await control.click();
+    await expect(control).not.toHaveAttribute('aria-invalid');
+  });
+
+  test.describe('forced colours', () => {
+    test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
+    test.use(emulate.forcedColors);
+
+    test('has a heavier edge, off and on', async ({ page }) => {
+      await openStory(page, 'forms-checkbox--invalid', { forcedColors: true });
+      const control = page.getByRole('checkbox');
+      for (const on of [false, true]) {
+        await expect(control).toBeChecked({ checked: on });
+        await settle(page);
+        const width = () =>
+          control.evaluate((node) => parseFloat(getComputedStyle(node).borderTopWidth));
+        const rest = await width();
+        await toggle(page).click();
+        await expect.poll(width).toBeGreaterThan(rest + 1);
+        await toggle(page).click();
+        await expect.poll(width).toBe(rest);
+        await page.getByRole('button', { name: 'Flip' }).click();
+      }
+    });
   });
 });

@@ -513,3 +513,15 @@ test.describe('dots of their own colour', () => {
     }
   });
 });
+
+test('a tag that nothing takes away is a plain label', async ({ page }) => {
+  await openStory(page, 'data-tag--examples');
+  const plain = page.locator('[data-slot=tag]', { hasText: 'Frontend' });
+  await expect(plain).toBeVisible();
+  await expect(plain.getByRole('button')).toHaveCount(0);
+  // And it does not answer the pointer as a removable one does.
+  const rest = await plain.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await plain.hover();
+  await settle(page);
+  await expect(plain).toHaveCSS('background-color', rest);
+});

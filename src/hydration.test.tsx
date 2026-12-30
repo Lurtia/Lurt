@@ -16,15 +16,17 @@ describe('hydration', () => {
   const exports = [Lurt, MarkdownEntry, RichTextEditorEntry].flatMap(Object.keys);
 
   it.each(exports.sort())('%s', async (name) => {
-    const element = <>{allFixtures[name]?.()}</>;
+    // Called once for each side, as the server and the browser each make their
+    // own objects: files, dates and lists handed to a component are not the same.
+    const element = () => <>{allFixtures[name]?.()}</>;
     const container = document.body.appendChild(document.createElement('div'));
-    container.innerHTML = renderToString(element);
+    container.innerHTML = renderToString(element());
 
     const recovered: unknown[] = [];
     const error = vi.spyOn(console, 'error');
     let root!: ReturnType<typeof hydrateRoot>;
     await act(async () => {
-      root = hydrateRoot(container, element, {
+      root = hydrateRoot(container, element(), {
         onRecoverableError: (reason) => recovered.push(reason),
       });
     });

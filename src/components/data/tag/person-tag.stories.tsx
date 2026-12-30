@@ -27,7 +27,9 @@ export const States: Story = {
         title="Person tag"
         rows={['lg']}
         states={['default', 'hover', 'focus', 'disabled']}
-        render={(_, state) => <PersonTag name="Anna Kowalska" disabled={state === 'disabled'} />}
+        render={(_, state) => (
+          <PersonTag name="Anna Kowalska" disabled={state === 'disabled'} removable />
+        )}
       />
     </div>
   ),
@@ -63,10 +65,11 @@ export const Content: Story = {
       <PersonTag
         data-testid="long"
         name="Maria Konstantynopolitańczykowianka-Brzęczyszczykiewicz"
+        removable
       />
-      <PersonTag name="Cher" color="violet" />
-      <PersonTag name="Read only" removable={false} />
-      <PersonTag name="" initials="?" />
+      <PersonTag name="Cher" color="violet" removable />
+      <PersonTag name="Read only" />
+      <PersonTag name="" initials="?" removable />
     </div>
   ),
 };
