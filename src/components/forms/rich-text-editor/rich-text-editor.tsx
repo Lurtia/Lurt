@@ -24,6 +24,7 @@ import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { uploadedFile } from '../editor/markdown-syntax';
+import { SelectionToolbar, selectionRect, useSelectionToolbar } from '../editor/selection-toolbar';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
@@ -100,8 +101,15 @@ export interface RichTextEditorProps
   accept?: string;
   /** Called as the first upload starts and as the last one ends. */
   onUploadingChange?: (uploading: boolean) => void;
-  /** Shows the formatting buttons. The keys and `/` work without them. @default true */
-  toolbar?: boolean;
+  /**
+   * The formatting buttons: `true` keeps them in a row above the text,
+   * `'selection'` shows them beside selected text only, where Alt+F10 goes to
+   * them and Escape comes back. Those to mention and to attach are then left
+   * out: `@`, `/`, pasting and dropping do both, or add buttons of your own with
+   * `actions`. The keys and `/` work without any.
+   * @default true
+   */
+  toolbar?: boolean | 'selection';
   /** The height of the empty editor, in lines. @default 4 */
   minRows?: number;
   /** How many lines it grows to before it scrolls. @default 16 */
@@ -317,6 +325,11 @@ export function RichTextEditor({
     selector: ({ editor }) =>
       editor && {
         empty: editor.isEmpty,
+        from: editor.state.selection.from,
+        // A picture or a divider picked whole has no text to format.
+        to: 'node' in editor.state.selection
+          ? editor.state.selection.from
+          : editor.state.selection.to,
         heading2: editor.isActive('heading', { level: 2 }),
         bold: editor.isActive('bold'),
         italic: editor.isActive('italic'),
@@ -470,6 +483,28 @@ export function RichTextEditor({
   }, [editor, at]);
   const text = useRef<HTMLElement | null>(null);
 
+  const floating = useSelectionToolbar({
+    enabled: toolbar === 'selection' && editable && !linking,
+    range: state ? { from: state.from, to: state.to } : null,
+    focusText: () => editor?.commands.focus(),
+  });
+  const { from: selectedFrom, to: selectedTo } = floating.range;
+  const selectionBox = useCallback(
+    () => {
+      const scroll = floating.text.ref.current;
+      if (!editor || editor.isDestroyed || !scroll) return new DOMRect();
+      const end = editor.state.doc.content.size;
+      return selectionRect(
+        editor.view.coordsAtPos(Math.min(selectedFrom, end)),
+        // The side before it: the end of a line, not the start of the next.
+        editor.view.coordsAtPos(Math.min(selectedTo, end), -1),
+        scroll.getBoundingClientRect(),
+      );
+    },
+    // The text and its scroll move the selection; a new function moves the toolbar.
+    [editor, selectedFrom, selectedTo, current, floating.scrolled],
+  );
+
   const keydown = (event: KeyboardEvent) => {
     leaving.current = false;
     if (event.isComposing || event.keyCode === 229) return false;
@@ -531,6 +566,7 @@ export function RichTextEditor({
     ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
     ...(described ? { 'aria-describedby': described } : {}),
     ...(invalid ? { 'aria-invalid': 'true', 'data-invalid': '' } : {}),
+    ...(toolbar === 'selection' ? { 'aria-keyshortcuts': 'Alt+F10' } : {}),
     ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
     ...(readOnly ? { 'aria-readonly': 'true', tabindex: '0' } : {}),
     ...(disabled ? { 'aria-disabled': 'true' } : {}),
@@ -715,7 +751,7 @@ export function RichTextEditor({
           uploads.add(Array.from(event.dataTransfer.files));
         }}
       >
-        {toolbar ? (
+        {toolbar === true ? (
           <EditorToolbar
             label={labels.toolbar}
             groups={groups}
@@ -727,6 +763,7 @@ export function RichTextEditor({
         {/* Clipped, not hidden: a hidden box would scroll to the caret as it grows. */}
         <AutoHeight className="overflow-clip!">
           <div
+            {...floating.text}
             className="relative cursor-text overflow-y-auto rounded-[inherit] [scrollbar-width:thin]"
             style={{ maxHeight: linesHigh(maxRows) }}
           >
@@ -783,6 +820,17 @@ export function RichTextEditor({
         <input ref={hidden} type="hidden" name={name} value={current} disabled={disabled} />
       </div>
       <SuggestionMenu {...menu} rect={rect} context={text} />
+      {toolbar === 'selection' ? (
+        <SelectionToolbar
+          toolbar={floating}
+          rect={selectionBox}
+          context={text}
+          label={labels.toolbar}
+          // Without those that put something in: it would replace the selection.
+          groups={groups.slice(0, -1)}
+          controls={textId}
+        />
+      ) : null}
       <span role="status" className="sr-only">
         {suggestions.announcement}
       </span>

@@ -288,3 +288,37 @@ test.describe('touch', () => {
     await expect(text(page)).toBeFocused();
   });
 });
+
+test('toolbar="selection" comes to selected text smoothly, and Escape puts it away', async ({
+  page,
+}) => {
+  await openStory(page, 'forms-richtexteditor--toolbar-on-selection');
+  const field = page.getByRole('textbox');
+  const bubble = page.locator('[data-editor-bubble]');
+  await field.click();
+  await settle(page);
+  await expect(bubble).toHaveCount(0);
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { bubble: '[data-editor-bubble]' },
+      action: async () => {
+        await page.keyboard.press('ControlOrMeta+a');
+        await bubble.waitFor();
+      },
+    }),
+  );
+  await page.getByRole('button', { name: 'Bold' }).click();
+  await expect(field.locator('strong').first()).toBeVisible();
+  await expect(field).toBeFocused();
+  await settle(page);
+  await expectNoAxeViolations(page);
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { bubble: '[data-editor-bubble]' },
+      action: async () => {
+        await page.keyboard.press('Escape');
+        await bubble.waitFor({ state: 'detached' });
+      },
+    }),
+  );
+});

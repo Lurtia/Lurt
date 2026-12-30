@@ -179,3 +179,27 @@ describe('RichTextEditor', () => {
 
   it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
 });
+
+describe('RichTextEditor toolbar="selection"', () => {
+  const toolbar = () => screen.queryByRole('toolbar', { name: 'Formatting' });
+
+  it('is there for selected text only, and formats it', async () => {
+    const { user, submitted } = await draw({
+      toolbar: 'selection',
+      defaultValue: 'Some words',
+      onUpload: async () => null,
+    });
+    expect(text()).toHaveAttribute('aria-keyshortcuts', 'Alt+F10');
+    expect(toolbar()).toBeNull();
+    // Not a click: ProseMirror asks jsdom where the pointer landed.
+    act(() => text().focus());
+    await user.keyboard('{Control>}a{/Control}');
+    await screen.findByRole('toolbar', { name: 'Formatting' });
+    expect(screen.queryByRole('button', { name: 'Attach file' })).toBeNull();
+    await user.click(bold());
+    await waitFor(() => expect(submitted()).toBe('**Some words**'));
+    expect(toolbar()).not.toBeNull();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(toolbar()).toBeNull());
+  });
+});
