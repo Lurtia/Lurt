@@ -59,7 +59,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Dropzone, FileUpload, FileRow, FileRowList | a [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) for the native file input; the files a list, each upload a `progressbar`, changes a `status` |
 | ChatComposer | native textarea and buttons; the attached files a list, changes a `status` |
 | Checkbox | [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/) |
-| Radio, SegmentedControl | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
+| Radio, SegmentedControl, SwatchPicker | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
 | Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |

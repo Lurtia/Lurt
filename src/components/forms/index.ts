@@ -17,6 +17,7 @@ export * from './input-group';
 export * from './otp-input';
 export * from './number-input';
 export * from './slider';
+export * from './swatch-picker';
 export * from './picture-field';
 export * from './combobox';
 export * from './date-picker';

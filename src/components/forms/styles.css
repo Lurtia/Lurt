@@ -409,6 +409,62 @@
   }
 }
 
+/* The ring of a swatch (57): 2px in the text colour just outside the circle of
+   the picked one, and in the danger colour round every circle of an invalid
+   picker, as radios take a danger edge. An outline, so that nothing shifts, and
+   outside the focus ring's way, which is a shadow. A nested rule list, because
+   the order decides: picked < invalid. Pair it with motion-state. */
+@utility swatch-ring {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+
+  @media (hover: hover) {
+    &:hover:not([data-disabled], [data-readonly]) {
+      box-shadow: var(--shadow-float-label);
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-focus-accent);
+  }
+
+  &[data-checked] {
+    outline-color: var(--lurt-text);
+  }
+
+  &:is([data-invalid], [aria-invalid='true']):not([data-disabled]),
+  [role='radiogroup'][aria-invalid='true'] &:not([data-disabled]) {
+    outline-color: var(--lurt-danger);
+  }
+
+  /* Forced colours paint every outline, so at rest it takes the page's colour
+     and the focus ring's place. The picked one has a ring and its check, an
+     invalid picker a ring round every circle, the picked one's heavier, and
+     focus takes the highlight colour. */
+  @media (forced-colors: active) {
+    outline: 4px solid Canvas;
+    /* System colours cannot be blended. */
+    transition: none;
+
+    &[data-checked] {
+      outline: 2px solid CanvasText;
+    }
+
+    &:is([data-invalid], [aria-invalid='true']):not([data-disabled]),
+    [role='radiogroup'][aria-invalid='true'] &:not([data-disabled]) {
+      outline: 1px solid CanvasText;
+
+      &[data-checked] {
+        outline-width: 3px;
+      }
+    }
+
+    &:focus-visible {
+      outline: 4px solid Highlight;
+    }
+  }
+}
+
 /* The thumb of a switch (13). While the switch or its text is pressed it
    stretches into a pill toward the other side, as on iOS, and turns round again
    where it lands. The switch sets --switch-size, --switch-travel,
