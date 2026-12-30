@@ -426,6 +426,11 @@ export const fixtures: Fixtures = {
       <div />
     </Lurt.CSPProvider>
   ),
+  DirectionProvider: () => (
+    <Lurt.DirectionProvider direction="rtl">
+      <div />
+    </Lurt.DirectionProvider>
+  ),
   cn: () => <div className={Lurt.cn('p-2', 'p-4')} />,
   createToastManager: () => (
     <ToastProvider toastManager={Lurt.createToastManager()}>App</ToastProvider>
