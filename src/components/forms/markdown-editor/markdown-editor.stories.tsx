@@ -144,3 +144,31 @@ function OutsideAttach() {
 }
 
 export const AttachFromOutside: Story = { render: () => <OutsideAttach /> };
+
+function OutsideDrop() {
+  const actions = useRef<MarkdownEditorActions>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <div
+        data-testid="drop-zone"
+        className="rounded-lg border-2 border-dashed border-line-input p-6 text-center text-body-sm text-text-muted"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          actions.current?.addFiles(event.dataTransfer.files);
+        }}
+      >
+        Drop files here, anywhere in your own layout
+      </div>
+      <MarkdownEditor
+        label="Comment"
+        defaultValue="The logs are below."
+        actionsRef={actions}
+        onUpload={upload}
+      />
+    </div>
+  );
+}
+
+/** Files that come another way go to `actionsRef.addFiles`. */
+export const DropElsewhere: Story = { render: () => <OutsideDrop /> };

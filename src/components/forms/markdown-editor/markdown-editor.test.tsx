@@ -397,5 +397,29 @@ describe('MarkdownEditor actionsRef', () => {
     const actions = createRef<MarkdownEditorActions>();
     draw({ actionsRef: actions });
     expect(() => actions.current!.openFilePicker()).not.toThrow();
+    expect(() => actions.current!.addFiles([new File(['x'], 'a.txt')])).not.toThrow();
+  });
+
+  it('takes files from outside as it takes pasted ones, `accept` included', async () => {
+    const actions = createRef<MarkdownEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async (file) => ({ url: `/${file.name}` }));
+    draw({ actionsRef: actions, onUpload, accept: 'image/*', defaultValue: 'Hi' });
+    act(() =>
+      actions.current!.addFiles([
+        new File(['x'], 'a.png', { type: 'image/png' }),
+        new File(['x'], 'b.pdf', { type: 'application/pdf' }),
+      ]),
+    );
+    // After the text, though nobody has been in the field.
+    await waitFor(() => expect(text().value.trimEnd()).toBe('Hi\n\n![a.png](/a.png)'));
+    expect(onUpload).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ disabled: true }, { readOnly: true }])('takes no files while %o', (props) => {
+    const actions = createRef<MarkdownEditorActions>();
+    const onUpload = vi.fn<EditorUpload>(async () => null);
+    draw({ actionsRef: actions, onUpload, ...props });
+    act(() => actions.current!.addFiles([new File(['x'], 'a.txt')]));
+    expect(onUpload).not.toHaveBeenCalled();
   });
 });

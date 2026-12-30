@@ -28,7 +28,13 @@ import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
 import { SuggestionMenu, suggestionId } from '../editor/suggestion-menu';
 import { EditorToolbar, type ToolbarItem } from '../editor/toolbar';
 import { triggerAt, type Trigger } from '../editor/triggers';
-import type { EditorCommand, EditorMention, EditorTrigger, EditorUpload } from '../editor/types';
+import type {
+  EditorActions,
+  EditorCommand,
+  EditorMention,
+  EditorTrigger,
+  EditorUpload,
+} from '../editor/types';
 import { useSuggestions } from '../editor/use-suggestions';
 import { UploadList, useUploads } from '../editor/use-uploads';
 import { AutoHeight } from '../field/auto-height';
@@ -55,14 +61,7 @@ import {
 export type MarkdownEditorMode = 'write' | 'preview';
 
 /** What the editor can be told to do from outside, through `actionsRef`. */
-export interface MarkdownEditorActions {
-  /**
-   * Opens the file picker, as the attach button does. Call it from a click or a
-   * key press, or the browser refuses. Does nothing without `onUpload`, or while
-   * the editor is disabled or read only.
-   */
-  openFilePicker: () => void;
-}
+export type MarkdownEditorActions = EditorActions;
 
 /**
  * Besides these, takes every prop of a `<textarea>` but `rows` and `cols`, and
@@ -151,7 +150,8 @@ const noCommands: readonly EditorCommand[] = [];
 const linesHigh = (rows: number) => `${rows * 1.25 + 1.25}rem`;
 
 /** Text set the way the textarea sets it, so that it wraps in the same places. */
-const textLook = 'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
+const textLook =
+  'px-[calc(--spacing(4)-1px)] py-2.5 text-body-md whitespace-pre-wrap wrap-break-word';
 
 const wrappers: Record<string, string> = { b: '**', i: '_', e: '`' };
 
@@ -257,6 +257,7 @@ export function MarkdownEditor({
   onKeyDown,
   onPaste,
   onSelect,
+  onFocus,
   onBlur,
   onCompositionStart,
   onCompositionEnd,
@@ -344,6 +345,7 @@ export function MarkdownEditor({
     if (made) apply(made);
   };
 
+  const visited = useRef(false);
   const uploads = useUploads({
     onUpload: editable ? onUpload : undefined,
     accept,
@@ -351,7 +353,10 @@ export function MarkdownEditor({
     onUploaded: (result, file) => {
       const element = textarea.current;
       if (!element) return;
-      const edit = insertParagraph(element.value, element.selectionEnd, fileMarkdown(result, file));
+      // A field nobody has been in has its caret at the start, a place nobody
+      // chose: a file added to it goes after the text.
+      const at = visited.current ? element.selectionEnd : element.value.length;
+      const edit = insertParagraph(element.value, at, fileMarkdown(result, file));
       // Someone typing on keeps their place; elsewhere the focus is left alone.
       if (document.activeElement === element) {
         const { start, end } = selectionOf(element);
@@ -369,6 +374,7 @@ export function MarkdownEditor({
   });
 
   const picker = useRef<HTMLInputElement>(null);
+  const { add: addFiles } = uploads;
   const takesFiles = Boolean(onUpload) && editable;
   useImperativeHandle(
     actionsRef,
@@ -376,8 +382,11 @@ export function MarkdownEditor({
       openFilePicker: () => {
         if (takesFiles) picker.current?.click();
       },
+      addFiles: (files) => {
+        if (takesFiles) addFiles(Array.from(files));
+      },
     }),
-    [takesFiles],
+    [takesFiles, addFiles],
   );
 
   /** Types a character that opens a list, apart from the word before it. */
@@ -663,6 +672,10 @@ export function MarkdownEditor({
                   remember(event.currentTarget);
                   refresh(event.currentTarget, false);
                 }}
+                onFocus={(event) => {
+                  onFocus?.(event);
+                  visited.current = true;
+                }}
                 onBlur={(event) => {
                   onBlur?.(event);
                   setTrigger(null);
@@ -803,8 +816,13 @@ export function MarkdownEditor({
               const files = Array.from(event.currentTarget.files ?? []);
               // The same file can be chosen again.
               event.currentTarget.value = '';
+              const element = textarea.current!;
+              if (!visited.current) {
+                element.setSelectionRange(element.value.length, element.value.length);
+              }
+              // Before the upload, which may end at once and needs the caret.
+              element.focus();
               uploads.add(files);
-              textarea.current?.focus();
             }}
           />
         ) : null}

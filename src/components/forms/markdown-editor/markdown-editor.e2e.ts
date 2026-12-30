@@ -177,6 +177,20 @@ test('dropped files are uploaded, and the card says it takes them', async ({ pag
   await expect(text(page)).toHaveValue('![drop.png](https://files.example.com/drop.png)\n');
 });
 
+test('files dropped elsewhere go in through actionsRef, after the text', async ({ page }) => {
+  await openStory(page, 'forms-markdowneditor--drop-elsewhere');
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['x'], 'drop.png', { type: 'image/png' }));
+    return transfer;
+  });
+  await page.getByTestId('drop-zone').dispatchEvent('drop', { dataTransfer: data });
+  await expect(page.getByRole('list', { name: 'Uploads' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    'The logs are below.\n\n![drop.png](https://files.example.com/drop.png)\n',
+  );
+});
+
 test('Cmd+Z takes a format back', async ({ page }) => {
   // With text nobody typed: WebKit takes typing back together with the format.
   await openStory(page, 'forms-markdowneditor--filled');
