@@ -23,6 +23,9 @@ const theme = {
   'focus-ring': { ...figma['focus-ring'], Light: accentRing.Light },
   'shadow-focus/accent': accentRing,
   'shadow-focus/danger': dangerRing,
+  // The edge of a row or a track. In the dark their fill is the one of
+  // surface-inset, where they would be lost without it.
+  'row-edge': { Light: '#00000000', Dark: figma.line.Dark },
   // The fills of a soft accent control under the pointer.
   'accent-soft-hover': { Light: '#DBE3FB', Dark: '#1A244A' },
   'accent-soft-pressed': { Light: '#C8D3F7', Dark: '#212D5A' },

@@ -76,6 +76,7 @@
   --color-chart-3: var(--lurt-chart-3);
   --color-rating: var(--lurt-rating);
   --color-knob: var(--lurt-knob);
+  --color-row-edge: var(--lurt-row-edge);
   --color-accent-soft-hover: var(--lurt-accent-soft-hover);
   --color-accent-soft-pressed: var(--lurt-accent-soft-pressed);
   --color-accent-text: var(--lurt-accent-text);
