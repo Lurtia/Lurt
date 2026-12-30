@@ -92,7 +92,7 @@ export function ScatterChart({
   const xRound = axis(xs, { zero: false });
   // Given ticks span the axis as they are.
   const xScale = xTicks?.length
-    ? { min: Math.min(...xs), max: Math.max(...xs) || 1, ticks: [...xTicks] }
+    ? { min: Math.min(...xs), max: Math.max(...xs), ticks: [...xTicks] }
     : xRound;
   const scale = axis(
     empty ? [] : [...drawn, ...references].map((each) => ('y' in each ? each.y : each.value)),

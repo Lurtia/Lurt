@@ -73,4 +73,21 @@ describe('ScatterChart', () => {
     render(<Example points={[]} />);
     expect(screen.getByText('No data')).toBeInTheDocument();
   });
+
+  it('ends the x axis at zero when the last tick is zero', () => {
+    render(
+      <ScatterChart
+        aria-label="Lead"
+        points={[
+          { key: 'a', label: 'A', x: -10, y: 1 },
+          { key: 'b', label: 'B', x: 0, y: 2 },
+        ]}
+        xTicks={[-10, -5, 0]}
+      />,
+    );
+    const left = (key: string) =>
+      document.querySelector<HTMLElement>(`[data-chart-point="${key}"]`)!.style.insetInlineStart;
+    expect(left('a')).toBe('0%');
+    expect(left('b')).toBe('100%');
+  });
 });
