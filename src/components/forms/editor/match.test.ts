@@ -28,8 +28,8 @@ describe('matchMentions', () => {
 
 describe('matchCommands', () => {
   const commands = [
-    { label: 'Heading 1', keywords: 'h1 title' },
-    { label: 'Bulleted list', keywords: 'unordered' },
+    { label: 'Heading 1', keywords: ['h1', 'title'] },
+    { label: 'Bulleted list', keywords: ['unordered'] },
   ];
 
   it('matches every word to the start of a word of the label or the keywords', () => {

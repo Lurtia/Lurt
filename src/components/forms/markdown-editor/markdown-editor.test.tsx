@@ -308,7 +308,7 @@ const emoji: EditorTrigger = {
   minQuery: 1,
   items: [
     { id: 'smile', label: 'smile', icon: '😄', insert: '😄' },
-    { id: 'rocket', label: 'rocket', keywords: 'ship', insert: '🚀' },
+    { id: 'rocket', label: 'rocket', keywords: ['ship'], insert: '🚀' },
   ],
 };
 
