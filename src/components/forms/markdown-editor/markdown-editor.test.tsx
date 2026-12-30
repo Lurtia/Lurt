@@ -423,3 +423,37 @@ describe('MarkdownEditor actionsRef', () => {
     expect(onUpload).not.toHaveBeenCalled();
   });
 });
+
+describe('MarkdownEditor actions', () => {
+  const row = () => document.querySelector('[data-editor-actions]');
+
+  it('holds the buttons of the app inside the field, after the text', async () => {
+    const send = vi.fn();
+    const { user, container } = draw({ actions: <button onClick={send}>Send</button> });
+    const button = screen.getByRole('button', { name: 'Send' });
+    expect(container.querySelector('[data-markdown-editor]')).toContainElement(button);
+    expect(text().compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await user.click(button);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it.each([undefined, null, false, ''])('makes no row for %o', (actions) => {
+    draw({ actions });
+    expect(row()).toBeNull();
+  });
+
+  it('keeps them while previewing', async () => {
+    const { user } = draw({
+      actions: <button>Send</button>,
+      renderPreview: (value) => <p>{value}</p>,
+    });
+    await user.click(screen.getByRole('tab', { name: 'Preview' }));
+    expect(screen.getByRole('button', { name: 'Send' })).toBeVisible();
+  });
+
+  it('removes the row with the last of them', async () => {
+    const view = render(<MarkdownEditor aria-label="Text" actions={<button>Send</button>} />);
+    view.rerender(<MarkdownEditor aria-label="Text" actions={null} />);
+    await waitFor(() => expect(row()).toBeNull());
+  });
+});

@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Paperclip } from 'lucide-react';
-import { useRef } from 'react';
+import { Paperclip, Send } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { Markdown } from '../../typography/markdown';
 import { Button } from '../button/button';
+import { IconButton } from '../button/icon-button';
 import { commands, createTriggers, createUpload, people, useSearch } from '../editor/story-data';
 import { MarkdownEditor, type MarkdownEditorActions } from './markdown-editor';
 
@@ -172,3 +173,74 @@ function OutsideDrop() {
 
 /** Files that come another way go to `actionsRef.addFiles`. */
 export const DropElsewhere: Story = { render: () => <OutsideDrop /> };
+
+function Composer() {
+  const actions = useRef<MarkdownEditorActions>(null);
+  const [value, setValue] = useState('');
+  const [sent, setSent] = useState('');
+  const send = () => {
+    setSent(value);
+    setValue('');
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <MarkdownEditor
+        label="Comment"
+        placeholder="Write a comment…"
+        value={value}
+        onValueChange={setValue}
+        onSubmit={send}
+        toolbar={false}
+        actionsRef={actions}
+        onUpload={upload}
+        renderPreview={renderPreview}
+        actions={
+          <>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              aria-label="Attach"
+              className="me-auto"
+              onClick={() => actions.current?.openFilePicker()}
+            >
+              <Paperclip />
+            </IconButton>
+            <Button size="sm" leftIcon={<Send />} disabled={!value.trim()} onClick={send}>
+              Send
+            </Button>
+          </>
+        }
+      />
+      <p data-testid="sent" className="text-body-sm text-text-muted">
+        {sent ? `Sent: ${sent}` : 'Nothing sent yet.'}
+      </p>
+    </div>
+  );
+}
+
+/** Buttons of the app's own inside the field. */
+export const Actions: Story = { render: () => <Composer /> };
+
+function Reply() {
+  const [value, setValue] = useState('');
+  return (
+    <MarkdownEditor
+      label="Reply"
+      placeholder="Write a reply…"
+      minRows={2}
+      toolbar={false}
+      value={value}
+      onValueChange={setValue}
+      actions={
+        value.trim() ? (
+          <Button size="sm" leftIcon={<Send />} onClick={() => setValue('')}>
+            Send
+          </Button>
+        ) : null
+      }
+    />
+  );
+}
+
+/** A row that is there only once something is written: it makes room as it comes. */
+export const ActionsWhileWriting: Story = { render: () => <Reply /> };

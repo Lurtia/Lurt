@@ -338,3 +338,91 @@ test('a button outside opens the file picker', async ({ page }) => {
     /\[notes\.txt\]\(https:\/\/files\.example\.com\/notes\.txt\)/,
   );
 });
+
+test.describe('buttons inside the field', () => {
+  const field = '[data-markdown-editor]';
+  const send = (page: Page) => page.getByRole('button', { name: 'Send' });
+
+  async function openActions(
+    page: Page,
+    story = 'actions-while-writing',
+    options?: Parameters<typeof openStory>[2],
+  ) {
+    await openStory(page, `forms-markdowneditor--${story}`, options);
+    await page.getByRole('textbox').click();
+    await settle(page);
+  }
+
+  test('come and go smoothly, under the text and at its end', async ({ page }) => {
+    await openActions(page);
+    const editor = page.locator(field);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { field, send: '[data-editor-actions]' },
+        action: async () => {
+          await page.keyboard.type('a');
+          await send(page).waitFor();
+        },
+      }),
+    );
+    await settle(page);
+    const [card, button, text] = await Promise.all([
+      editor.boundingBox(),
+      send(page).boundingBox(),
+      page.getByRole('textbox').boundingBox(),
+    ]);
+    expect(button!.y).toBeGreaterThanOrEqual(text!.y + text!.height);
+    // 8px in, and the 1px border.
+    expect(card!.x + card!.width - button!.x - button!.width).toBe(9);
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { field },
+        action: async () => {
+          await page.keyboard.press('Backspace');
+          await send(page).waitFor({ state: 'detached' });
+        },
+      }),
+    );
+  });
+
+  test('show their focus, and send', async ({ page }) => {
+    await openActions(page, 'actions');
+    await page.keyboard.type('Ship it');
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).last();
+    await pressTab(page);
+    await expectFocusVisible(attach);
+    await pressTab(page);
+    await expectFocusVisible(send(page));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('sent')).toHaveText('Sent: Ship it');
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`are accessible in ${theme}, from the right and narrow`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 600 });
+      await openActions(page, 'actions', { theme, dir: 'rtl' });
+      await page.keyboard.type('Ship it');
+      await send(page).waitFor();
+      await settle(page);
+      await expectNoAxeViolations(page);
+      await expectNoHorizontalScroll(page);
+    });
+  }
+
+  test.describe('reduced motion', () => {
+    test.use(emulate.reducedMotion);
+    test('only fade', async ({ page }) => {
+      await openActions(page);
+      await expectSmooth(
+        await recordMotion(page, {
+          targets: { send: '[data-editor-actions]' },
+          action: async () => {
+            await page.keyboard.type('a');
+            await send(page).waitFor();
+          },
+        }),
+        { reducedMotion: true },
+      );
+    });
+  });
+});

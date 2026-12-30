@@ -14,11 +14,13 @@ import {
   useState,
   type ComponentProps,
   type DragEvent,
+  type ReactNode,
   type Ref,
 } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { pastedFiles } from '../../data/chat-composer/files';
+import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { uploadedFile } from '../editor/markdown-syntax';
@@ -81,6 +83,12 @@ export interface RichTextEditorProps
    * the menu off, and `/` is then plain text. `insert` is read as Markdown.
    */
   commands?: readonly EditorCommand[] | false;
+  /**
+   * Buttons of your own inside the field, such as Attach and Send: a row under
+   * the text, aligned to the end, where `me-auto` on one pushes the rest away.
+   * They are yours to disable.
+   */
+  actions?: ReactNode;
   /** To act on the editor from outside, such as with an attach button of your own. */
   actionsRef?: Ref<RichTextEditorActions>;
   /**
@@ -182,6 +190,7 @@ export function RichTextEditor({
   filterMentions = true,
   mentionsLoading = false,
   commands: commandsProp = noCommands,
+  actions,
   actionsRef,
   onUpload,
   accept,
@@ -753,6 +762,7 @@ export function RichTextEditor({
             />
           </div>
         ) : null}
+        <ActionsRow>{actions}</ActionsRow>
         {onUpload ? (
           <input
             ref={picker}

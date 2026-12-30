@@ -22,6 +22,7 @@ import { cn } from '../../../lib/cn';
 import { useScrollTabStop } from '../../overlays/drawer/use-scroll-tab-stop';
 import { pastedFiles } from '../../data/chat-composer/files';
 import { Tab, Tabs, TabsList, TabsPanel } from '../../navigation/tabs';
+import { ActionsRow } from '../editor/actions-row';
 import { icons, menuCommands, type BlockFormat, type MenuCommand } from '../editor/commands';
 import { defaultEditorLabels, type EditorLabels } from '../editor/labels';
 import { fileMarkdown, mentionMarkdown } from '../editor/markdown-syntax';
@@ -112,6 +113,12 @@ export interface MarkdownEditorProps
    * emoji.
    */
   triggers?: readonly EditorTrigger[];
+  /**
+   * Buttons of your own inside the field, such as Attach and Send: a row under
+   * the text, aligned to the end, where `me-auto` on one pushes the rest away.
+   * They are yours to disable, and they stay while previewing.
+   */
+  actions?: ReactNode;
   /** To act on the editor from outside, such as with an attach button of your own. */
   actionsRef?: Ref<MarkdownEditorActions>;
   /**
@@ -236,6 +243,7 @@ export function MarkdownEditor({
   mentionsLoading = false,
   commands: commandsProp = noCommands,
   triggers,
+  actions,
   actionsRef,
   onUpload,
   accept,
@@ -804,6 +812,7 @@ export function MarkdownEditor({
             />
           </div>
         ) : null}
+        <ActionsRow>{actions}</ActionsRow>
         {onUpload ? (
           <input
             ref={picker}

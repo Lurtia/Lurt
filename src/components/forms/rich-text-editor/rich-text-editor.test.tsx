@@ -170,5 +170,12 @@ describe('RichTextEditor', () => {
     expect(onUpload).not.toHaveBeenCalled();
   });
 
+  it('holds the buttons of the app inside the field', async () => {
+    const { container } = await draw({ actions: <button type="button">Send</button> });
+    expect(container.querySelector('[data-rich-text-editor]')).toContainElement(
+      screen.getByRole('button', { name: 'Send' }),
+    );
+  });
+
   it('has accessible stories', () => expectStoriesAccessible(stories), 30_000);
 });
