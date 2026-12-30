@@ -155,6 +155,21 @@ describe('ToggleGroup', () => {
     expect(button('List')).not.toHaveClass('border');
   });
 
+  it.each(['joined', 'separate'] as const)(
+    'gives a toggle of a %s group its look, not the toggle’s own',
+    (type) => {
+      render(
+        <ToggleGroup aria-label="View" type={type} size="md">
+          <Toggle value="list">List</Toggle>
+          <Toggle value="board" variant={type === 'joined' ? 'outline' : 'ghost'} size="lg">
+            Board
+          </Toggle>
+        </ToggleGroup>,
+      );
+      expect(button('Board').className).toBe(button('List').className);
+    },
+  );
+
   it('outlines the toggles of a separate group', () => {
     render(<Views type="separate" />);
     expect(button('List')).toHaveClass('border', 'min-h-6');
