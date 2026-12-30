@@ -46,9 +46,12 @@ export function useStepMotion(stepKey: string, depth: number) {
     const picture = taken.current;
     last.current = { stepKey, depth };
     taken.current = null;
-    if (before.stepKey === stepKey || !element || typeof element.animate !== 'function') return;
-
+    if (before.stepKey === stepKey || !element) return;
     const box = element.parentElement!;
+    // A new list is read from its top.
+    box.scrollTop = 0;
+    if (typeof element.animate !== 'function') return;
+
     const timing = motionTiming(element, 'base', 'standard');
     const still = prefersReducedMotion();
     const side = (depth < before.depth ? -1 : 1) * (element.matches(':dir(rtl)') ? -1 : 1);

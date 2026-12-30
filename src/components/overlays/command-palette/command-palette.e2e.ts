@@ -619,6 +619,27 @@ test.describe('steps and details', () => {
     );
   }
 
+  test('highlights the first command of each list, from its top', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 320 });
+    await openSteps(page);
+    const list = page.locator(viewport);
+    // The last but one leads nowhere: the second is the one that does.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await option(page, /Road trip/).waitFor();
+    await expect(highlighted(page)).toHaveAccessibleName('Roadmap 2027');
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Escape');
+    await option(page, /New issue/).waitFor();
+    await expect(highlighted(page)).toHaveAccessibleName(/Assign to/);
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
+    await expect(input(page)).toHaveAttribute(
+      'aria-activedescendant',
+      (await highlighted(page).getAttribute('id'))!,
+    );
+  });
+
   test('goes on to a step and back smoothly', async ({ page }) => {
     await openSteps(page);
     await expectStep(page, async () => {

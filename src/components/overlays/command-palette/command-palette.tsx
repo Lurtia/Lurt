@@ -664,6 +664,18 @@ export function CommandPalette({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const items = useMemo(() => values, [signature]);
 
+  // Base UI keeps the highlight at the same place in the list, which in another
+  // step is some other command. Its own Home key takes it back to the first.
+  const stepKey = view.step?.value ?? '';
+  const highlightedStep = useRef(stepKey);
+  useLayoutEffect(() => {
+    if (highlightedStep.current === stepKey) return;
+    highlightedStep.current = stepKey;
+    // A step with nothing to show yet highlights the first that arrives.
+    if (!open || values.length === 0) return;
+    input.current?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+  });
+
   const run = (command: CommandPaletteCommand) => {
     if (command.unavailable) return;
     command.onSelect?.();
