@@ -48,27 +48,60 @@ jobs:
         with:
           skip-github-pull-request: true
 
-  # Publishes without a token: npm checks the OIDC identity of this workflow.
-  publish:
+  # Everything CI checks, on the very tag that is about to be published.
+  verify:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.release-please.outputs.tag_name }}
+
+  # Installs and builds without the right to publish: what the dependencies and
+  # the build run never sees the identity npm trusts.
+  pack:
+    needs: [release-please, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # Trusted publishing needs npm 11.5.1 or later, which Node 24 brings. No
-      # cache: nothing from another run goes into a release.
+      # No cache: nothing from another run goes into a release.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build && pnpm check:package
+      - run: npm pack --pack-destination "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  # Publishes without a token: npm checks the OIDC identity of this workflow.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      # Trusted publishing needs npm 11.5.1 or later, which Node 24 brings.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - run: pnpm install --frozen-lockfile
-      # prepublishOnly type-checks, tests, builds and checks the package first.
-      - run: npm publish
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+      - run: npm publish ./package/*.tgz
