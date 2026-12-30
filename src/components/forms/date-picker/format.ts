@@ -60,8 +60,12 @@ const sample = dayOf(2006, 10, 22);
 const fold = (text: string, locale: string | undefined) =>
   text
     .toLocaleLowerCase(locale)
-    .replace(/[\u200e\u200f\u061c.'’׳॰]/g, '')
+    // Joiners too: Malayalam writes one inside the name of October.
+    .replace(/[\u200c-\u200f\u061c.'’׳॰]/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
+
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const words = (text: string) => text.match(/[\p{L}\p{M}]+|\d+/gu) ?? [];
 const letters = (text: string) => text.match(/[\p{L}\p{M}]+/gu) ?? [];
@@ -88,7 +92,16 @@ function createFormat(
   function gather() {
     const months = new Map<string, number>();
     const fullMonths = new Map<string, number>();
+    // Names of several words, such as "de novembre" or "арван нэгдүгээр сар",
+    // and, without a month, a day of the week such as "Dydd Mawrth".
+    const phrases = new Map<string, number | null>();
     const skipped = new Set<string>();
+    const named = (name: string, index: number, long: boolean) => {
+      const joined = name.replace(/ /g, '');
+      months.set(joined, index);
+      if (long) fullMonths.set(joined, index);
+      if (name !== joined) phrases.set(name, index);
+    };
     const formats: Intl.DateTimeFormatOptions[] = [
       options,
       { day: 'numeric', month: 'long', year: 'numeric' },
@@ -104,8 +117,7 @@ function createFormat(
         for (const part of formatter.formatToParts(instantOf(dayOf(2006, index, 22)))) {
           const value = fold(part.value, locale);
           if (part.type === 'month' && !/\d/.test(value) && value) {
-            months.set(value.replace(/\s/g, ''), index);
-            if (format.month === 'long') fullMonths.set(value.replace(/\s/g, ''), index);
+            named(value, index, format.month === 'long');
           } else if (part.type !== 'day' && part.type !== 'year') {
             // "de", "г", "年", and the 月 of a month that is a number.
             for (const word of letters(value)) skipped.add(word);
@@ -115,8 +127,23 @@ function createFormat(
     }
     for (let index = 0; index < 7; index++) {
       for (const formatter of [short, long]) {
-        for (const word of letters(fold(formatter.format(instantOf(sunday + index)), locale))) {
-          skipped.add(word);
+        const name = fold(formatter.format(instantOf(sunday + index)), locale);
+        if (name.includes(' ')) phrases.set(name, null);
+        for (const word of letters(name)) skipped.add(word);
+      }
+    }
+
+    // A range may name months in a way of its own, as Mongolian does with "XII".
+    for (let index = 0; index < 12; index++) {
+      // Within a month and over into the next, which are written differently.
+      for (const end of [dayOf(2006, index, 23), dayOf(2006, index + 1, 3)]) {
+        const last = instantOf(end).getUTCMonth();
+        const parts = field.formatRangeToParts(instantOf(dayOf(2006, index, 22)), instantOf(end));
+        for (const part of parts) {
+          const value = fold(part.value, locale);
+          if (part.type === 'month' && value && !/\\d/.test(value)) {
+            named(value, part.source === 'endRange' ? last : index, false);
+          }
         }
       }
     }
@@ -135,9 +162,7 @@ function createFormat(
       [
         '\\s*[–—~～〜至]\\s*',
         '\\s+-\\s+',
-        ...['to', ...separators].map(
-          (word) => `\\s+${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+`,
-        ),
+        ...['to', ...separators].map((word) => `\\s+${escaped(word)}\\s+`),
       ].join('|'),
       'i',
     );
@@ -148,7 +173,14 @@ function createFormat(
         part.type === 'day' || part.type === 'month' || part.type === 'year' ? [part.type] : [],
       );
 
-    return { months, fullMonths, skipped, digits, order, separator };
+    const spelled = [...phrases]
+      .sort(([a], [b]) => b.length - a.length)
+      .map(
+        ([name, index]) =>
+          [new RegExp(`(?<![\\p{L}\\p{M}])${escaped(name)}([\\p{L}\\p{M}]*)`, 'gu'), index] as const,
+      );
+
+    return { months, fullMonths, phrases: spelled, skipped, digits, order, separator };
   }
 
   function monthNamed(word: string): number | null {
@@ -160,6 +192,10 @@ function createFormat(
       const matches = new Set<number>();
       for (const [name, index] of fullMonths) if (name.startsWith(word)) matches.add(index);
       if (matches.size === 1) return [...matches][0]!;
+    }
+    // An ending written onto the name, as Basque writes "of".
+    for (const [name, index] of fullMonths) {
+      if (word.startsWith(name) && isFiller(word.slice(name.length))) return index;
     }
     // A word written onto the name, as Hebrew writes "in".
     for (const prefix of skipped) {
@@ -196,7 +232,22 @@ function createFormat(
 
     const numbers: string[] = [];
     let named: number | undefined;
-    const all = words(plain);
+    let twice = false;
+    // Names of several words are taken out whole, the longest first.
+    let left = plain;
+    for (const [pattern, index] of known.phrases) {
+      left = left.replace(pattern, (found: string, ending: string) => {
+        // An ending may be written onto the last word, as Mongolian does.
+        if (!isFiller(ending)) return found;
+        if (index !== null) {
+          twice ||= named !== undefined;
+          named = index;
+        }
+        return ' ';
+      });
+    }
+    if (twice) return null;
+    const all = words(left);
     for (let index = 0; index < all.length; index++) {
       const word = all[index]!;
       if (/^\d+$/.test(word)) {
