@@ -834,3 +834,56 @@ test.describe('compact rows with reduced motion', () => {
     await expect(row).toHaveCSS('height', '68px');
   });
 });
+
+test.describe('on surface-inset', () => {
+  /** The fill and the edge of everything that shares the colour of the surface in the dark. */
+  const looks = (page: Page) =>
+    page.getByTestId('inset').evaluate((inset) => {
+      const look = (selector: string) => {
+        const style = getComputedStyle(inset.querySelector(selector)!);
+        return { fill: style.backgroundColor, edge: style.boxShadow };
+      };
+      return {
+        surface: getComputedStyle(inset).backgroundColor,
+        parts: {
+          track: look('[role=radiogroup]'),
+          accordion: look('[data-list-key]'),
+          row: look('[data-variant=tiled] [data-slot=table-row][data-list-key]'),
+          header: look('[data-variant=simple] [role=row]'),
+          cell: look('table tbody td'),
+        },
+      };
+    });
+
+  test('tracks and rows keep an edge in the dark, and have none in the light', async ({ page }) => {
+    await openStory(page, 'data-table--on-surface-inset', { theme: 'dark' });
+    await settle(page);
+    const dark = await looks(page);
+    for (const [part, { fill, edge }] of Object.entries(dark.parts)) {
+      // The fill is the surface's own colour: the edge is what shows the part.
+      expect(fill, part).toBe(dark.surface);
+      expect(edge, part).toContain('rgb(26, 29, 36)');
+    }
+    await expectNoAxeViolations(page);
+
+    await openStory(page, 'data-table--on-surface-inset', { theme: 'light' });
+    await settle(page);
+    const light = await looks(page);
+    for (const [part, { fill, edge }] of Object.entries(light.parts)) {
+      expect(fill, part).not.toBe(light.surface);
+      expect(edge, part).not.toMatch(/rgb\(/);
+    }
+    await expectNoAxeViolations(page);
+  });
+
+  test('a selected row needs no edge, and the focus ring takes its place', async ({ page }) => {
+    await openStory(page, 'data-table--on-surface-inset', { theme: 'dark' });
+    const selected = page.getByTestId('inset').locator('[data-variant=tiled] [data-selected]');
+    await expect(selected).not.toHaveCSS('box-shadow', /26, 29, 36/);
+    const tile = page.locator('[data-list-key]').filter({ hasText: 'Can I change my plan?' });
+    await tabTo(page, tile.getByRole('button'));
+    await settle(page);
+    await expect(tile).toHaveCSS('box-shadow', /2px inset/);
+    await expect(tile).not.toHaveCSS('box-shadow', /26, 29, 36/);
+  });
+});

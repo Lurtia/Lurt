@@ -645,6 +645,39 @@
     color: var(--lurt-text);
   }
 
+  /* The edge of a row, for where its fill is the one of what it lies on. A row
+     is its cells: each draws its top and bottom, the outer two the ends too. */
+  :where(&[data-variant='tiled'] tbody > tr > *) {
+    --edge-start: 0px;
+    --edge-end: 0px;
+    box-shadow:
+      inset 0 1px var(--lurt-row-edge),
+      inset 0 -1px var(--lurt-row-edge),
+      inset var(--edge-start) 0 var(--lurt-row-edge),
+      inset var(--edge-end) 0 var(--lurt-row-edge);
+  }
+
+  :where(&[data-variant='tiled'] tbody > tr > :first-child) {
+    --edge-start: 1px;
+  }
+
+  :where(&[data-variant='tiled'] tbody > tr > :last-child) {
+    --edge-end: -1px;
+  }
+
+  :where(&[data-variant='tiled']:dir(rtl) tbody > tr > :first-child) {
+    --edge-start: -1px;
+  }
+
+  :where(&[data-variant='tiled']:dir(rtl) tbody > tr > :last-child) {
+    --edge-end: 1px;
+  }
+
+  /* The fill of a selected row stands out by itself. */
+  :where(& tbody > tr:is([data-selected], [aria-selected='true'])) {
+    --lurt-row-edge: transparent;
+  }
+
   :where(& tfoot > tr > *) {
     @apply text-body-md-semibold;
     height: --spacing(12);
@@ -685,8 +718,31 @@
   }
 
   :where(&[data-variant='simple'] thead > tr > *) {
+    --edge-start: 0px;
+    --edge-end: 0px;
     height: --spacing(10);
     background-color: var(--lurt-table-header);
+    box-shadow:
+      inset 0 1px var(--lurt-row-edge),
+      inset 0 -1px var(--lurt-row-edge),
+      inset var(--edge-start) 0 var(--lurt-row-edge),
+      inset var(--edge-end) 0 var(--lurt-row-edge);
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :first-child) {
+    --edge-start: 1px;
+  }
+
+  :where(&[data-variant='simple'] thead > tr > :last-child) {
+    --edge-end: -1px;
+  }
+
+  :where(&[data-variant='simple']:dir(rtl) thead > tr > :first-child) {
+    --edge-start: -1px;
+  }
+
+  :where(&[data-variant='simple']:dir(rtl) thead > tr > :last-child) {
+    --edge-end: 1px;
   }
 
   :where(&[data-variant='simple'] thead > tr > :first-child) {

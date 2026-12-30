@@ -153,6 +153,8 @@ export function SegmentedControl({
           // The indicator sits between the hover fills and the labels. 24px is a
           // pill around one row, and stays a shape when the segments wrap.
           'relative isolate flex min-w-0 flex-wrap gap-0.5 rounded-control-lg bg-row p-1 empty:hidden',
+          // Its edge, where the fill is that of what it lies on.
+          'shadow-[inset_0_0_0_1px_var(--lurt-row-edge)]',
           // The browser points its "required" bubble at a hidden input: from the
           // bottom edge it opens under the control, not over the choices.
           '[&>input]:bottom-0',
