@@ -184,7 +184,9 @@ export function EditableTitle({
             }}
             onBlur={(event) => {
               onBlur?.(event);
-              commit();
+              // Another window: the edit goes on when the page gets the focus back.
+              const element = event.currentTarget;
+              if (element.ownerDocument.activeElement !== element) commit();
             }}
             className={cn(
               text,

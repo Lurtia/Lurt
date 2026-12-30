@@ -249,7 +249,9 @@ export function TimeField({
       value={text}
       onValueChange={onText}
       onBlur={(event) => {
-        commit();
+        // Another window: the input still has focus when the page gets it back.
+        const element = event.currentTarget;
+        if (element.ownerDocument.activeElement !== element) commit();
         onBlur?.(event);
       }}
       onClick={(event) => {

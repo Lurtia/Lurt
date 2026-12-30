@@ -217,6 +217,18 @@ describe('TimePicker', () => {
   });
 
   describe('typed', () => {
+    it('keeps a digit on its way while another window has the focus', async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      await user.click(hour());
+      await user.keyboard('1');
+      fireEvent.blur(hour());
+      expect(onValueChange).not.toHaveBeenCalled();
+      await user.keyboard('2');
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12:30');
+    });
+
     it('is two spinbuttons to type into, and shortcuts', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();

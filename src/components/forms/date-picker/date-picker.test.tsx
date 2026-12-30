@@ -734,6 +734,20 @@ describe('DatePicker', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(null);
   });
 
+  it('finishes what is typed only where the focus really leaves', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<DatePicker label="Due date" today={today} onValueChange={onValueChange} />);
+    await user.type(field(), '3 De');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(field());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+    await user.type(field(), 'c 2026');
+    await user.tab();
+    expect(iso(onValueChange.mock.lastCall![0])).toBe('2026-12-03');
+  });
+
   it('shows the month of a date as it is typed', async () => {
     const user = userEvent.setup();
     render(<DatePicker label="Due date" today={today} />);

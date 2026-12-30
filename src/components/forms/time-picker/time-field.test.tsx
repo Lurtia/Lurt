@@ -15,6 +15,19 @@ const spin = (name: string) => screen.getByRole('spinbutton', { name });
 const submitted = () => new FormData(document.querySelector('form')!).getAll('time');
 
 describe('TimeField', () => {
+  it('finishes what is typed only where the focus really leaves', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<TimeField label="Start" onValueChange={onValueChange} />);
+    await user.type(input(), '1:');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(input()).toHaveValue('1:');
+    await user.tab();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('01:00');
+  });
+
   it('is a text field with a clock button that opens a picker', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
