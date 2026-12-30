@@ -19,21 +19,22 @@ export type TransitionStatus = 'starting' | 'ending' | undefined;
  * `data-ending-style` from `status`.
  */
 export function usePresence(present: boolean, { appear = false } = {}) {
-  const [mounted, setMounted] = useState(present);
+  // Whether the exit has run to its end, which counts only while not `present`.
+  // React can finish a transition that brings the element back before it takes
+  // that update, which must then remove nothing.
+  const [gone, setGone] = useState(!present);
   const [status, setStatus] = useState<TransitionStatus>(present && appear ? 'starting' : undefined);
   const [previous, setPrevious] = useState(present);
   const ref = useRef<HTMLElement | null>(null);
 
   if (present !== previous) {
     setPrevious(present);
-    if (present) {
-      // Coming back mid-exit reverses from where it is.
-      setStatus(mounted ? undefined : 'starting');
-      setMounted(true);
-    } else {
-      setStatus('ending');
-    }
+    // Coming back mid-exit reverses from where it is.
+    if (present) setStatus(gone ? 'starting' : undefined);
+    else setStatus('ending');
+    setGone(false);
   }
+  const mounted = present || !gone;
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -49,7 +50,7 @@ export function usePresence(present: boolean, { appear = false } = {}) {
     let cancelled = false;
     const unmount = () => {
       if (cancelled) return;
-      setMounted(false);
+      setGone(true);
       setStatus(undefined);
     };
     const running = (element?.getAnimations?.() ?? []).filter(

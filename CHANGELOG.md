@@ -40,6 +40,7 @@ The next release, 0.3.0.
 * **form:** a reset leaves no errors behind
 * **overlays:** a popover, menu or picker opened in a positioned container no longer scrolls the page
 * **picture-field:** announce the error of a failed submit
+* **presence:** content brought back just as it finished leaving no longer stays empty
 * **rich-text-editor:** keep the first tap on a phone when the text ends with a list or table, and count an empty list, quote, code block or table as content
 * **scroll-area:** a long Table in a VirtualList no longer stretches the page
 * **search-button, sidebar:** icons, labels and chevrons change colour together with their row
