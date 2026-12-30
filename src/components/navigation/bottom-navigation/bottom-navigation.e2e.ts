@@ -724,3 +724,37 @@ test.describe('touch', () => {
     }
   });
 });
+
+test.describe('safe area', () => {
+  // Only Chromium can be given one: elsewhere env() stays 0.
+  test.skip(({ browserName }) => browserName !== 'chromium', 'needs the Chrome DevTools Protocol');
+
+  test('the line grows over it and keeps its destinations clear', async ({ page }) => {
+    await openStory(page, 'navigation-bottomnavigation--playground', { args: { variant: 'line' } });
+    const bar = page.locator('nav[aria-label=Main] > div:first-child');
+    const destination = bar.getByRole('link').or(bar.getByRole('button')).first();
+    const measure = async () => {
+      const outer = (await bar.boundingBox())!;
+      const inner = (await destination.boundingBox())!;
+      return {
+        height: outer.height,
+        above: inner.y - outer.y,
+        below: outer.y + outer.height - (inner.y + inner.height),
+      };
+    };
+    const without = await measure();
+    expect(without.height).toBe(80);
+
+    const session = await page.context().newCDPSession(page);
+    const inset = (bottom: number) =>
+      session.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+    await inset(34);
+    await expect.poll(async () => (await measure()).height).toBe(106);
+    const clear = await measure();
+    expect(clear.above).toBe(without.above);
+    expect(clear.below).toBe(without.below - 8 + 34);
+    // An inset smaller than the design's own padding changes nothing.
+    await inset(5);
+    await expect.poll(async () => (await measure()).height).toBe(80);
+  });
+});
