@@ -2,6 +2,20 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## [Unreleased]
+
+### ⚠ Changes to check when updating
+
+0.3.0 never reached npm, so coming from 0.2.0, read its list below too.
+
+* **DatePicker labels:** `DatePickerLabels` has two more keys since 0.3.0, `clearDate` and `clearDates`. An object typed as the whole of it needs both.
+* **Calendar with `mode="range"`:** `onValueChange` is called with `null` when Escape drops a first day and there was no range before it.
+* **Charts:** a series takes `label` in place of `name`.
+* **Editors:** `keywords` of a command or a suggestion is a list of strings.
+* **Drawer:** `DrawerContent` takes `actions` in place of `footer`.
+* **styles.css** no longer defines global classes the library does not use, such as `.container`, `.collapse` and `.visible`. An app that leaned on them has to bring its own.
+* **Theme:** with the Tailwind setup, `dark:` utilities follow the system until a theme is picked, as the tokens do.
+
 ## [0.3.0](https://github.com/Lurtia/Lurt/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 ### ⚠ Changes to check when updating
