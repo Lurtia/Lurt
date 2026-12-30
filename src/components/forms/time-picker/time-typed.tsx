@@ -340,7 +340,9 @@ export function TimeTyped({
                 data-checked={pressed || undefined}
                 data-disabled={off || undefined}
                 disabled={off}
-                className={cn(slotClass, 'min-w-16 px-0')}
+                // As wide as the Figma pill for a 24-hour time. A longer one, such
+                // as with AM or PM, keeps its distance from the ends, and the row wraps.
+                className={cn(slotClass, 'min-w-16 px-2.5')}
                 onClick={() => {
                   hold(null);
                   if (!readOnly && !pressed) emit(time);
