@@ -79,6 +79,11 @@ describe('ScatterChart', () => {
     expect(document.querySelectorAll('[data-chart-point]')).toHaveLength(3);
   });
 
+  it.each([3, 10])('lights up no dot for an index with none to show (%i)', (activeIndex) => {
+    render(<Example activeIndex={activeIndex} />);
+    expect(document.querySelector('[data-chart-point][data-active]')).toBeNull();
+  });
+
   it('is empty without points', () => {
     render(<Example points={[]} />);
     expect(screen.getByText('No data')).toBeInTheDocument();

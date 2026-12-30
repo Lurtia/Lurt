@@ -27,13 +27,26 @@ export interface Axis {
 }
 
 /**
+ * The lowest and the highest value, or zeroes for none. `Math.min(...values)`
+ * overflows the stack for a long series.
+ */
+export function extent(values: readonly number[]): { min: number; max: number } {
+  let min = values[0] ?? 0;
+  let max = min;
+  for (const value of values) {
+    if (value < min) min = value;
+    else if (value > max) max = value;
+  }
+  return { min, max };
+}
+
+/**
  * Round ticks around the values, about four steps of them. Whole values get
  * whole ticks. With `zero` the axis starts at zero, as bars and areas must.
  */
 export function axis(values: readonly number[], { zero = true } = {}): Axis {
   const finite = values.filter(isValue);
-  let min = finite.length ? Math.min(...finite) : 0;
-  let max = finite.length ? Math.max(...finite) : 0;
+  let { min, max } = extent(finite);
   if (zero) {
     min = Math.min(0, min);
     max = Math.max(0, max);

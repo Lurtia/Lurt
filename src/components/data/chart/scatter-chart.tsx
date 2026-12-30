@@ -4,7 +4,7 @@ import { cn } from '../../../lib/cn';
 import { BottomLabels, gutterFor, References, ValueAxis } from './axes';
 import { ChartFrame } from './frame';
 import { Marks } from './marks';
-import { along, axis, formatNumber, isValue, percent } from './scale';
+import { along, axis, extent, formatNumber, isValue, percent } from './scale';
 import { useSeriesColors } from './series-colors';
 import { TooltipRows, type TooltipPoint } from './tooltip';
 import type { ChartBaseProps, ChartReference, ChartSeries } from './types';
@@ -102,7 +102,7 @@ export function ScatterChart({
   const xRound = axis(xs, { zero: false });
   // Given ticks span the axis as they are.
   const xScale = xTicks?.length
-    ? { min: Math.min(...xs), max: Math.max(...xs), ticks: [...xTicks] }
+    ? { ...extent(xs), ticks: [...xTicks] }
     : xRound;
   const scale = axis(
     empty ? [] : [...drawn, ...references].map((each) => ('y' in each ? each.y : each.value)),
@@ -117,8 +117,12 @@ export function ScatterChart({
     painted.find((each) => each.key === point.series) ?? painted[0]!;
 
   // The cursor counts from left to right, the props in `points`.
-  const toPlace = (index: number | null | undefined) =>
-    index === null || index === undefined ? index : Math.max(0, order.indexOf(index));
+  const toPlace = (index: number | null | undefined) => {
+    if (index === null || index === undefined) return index;
+    // A point that is not drawn is no point to show, least of all the first one.
+    const place = order.indexOf(index);
+    return place < 0 ? null : place;
+  };
   const cursor = useChartCursor({
     count: drawn.length,
     start: 0,
