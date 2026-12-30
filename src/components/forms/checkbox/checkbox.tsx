@@ -26,7 +26,8 @@ export interface CheckboxProps
 
 /**
  * On, off or `indeterminate`, with an optional label and description that toggle
- * it. A form reset puts an uncontrolled one back on `defaultChecked`.
+ * it. A form reset puts an uncontrolled one back on `defaultChecked`. It looks
+ * invalid in an invalid `Field` or `CheckboxGroup`, or with `aria-invalid`.
  */
 export function Checkbox({
   className,
@@ -63,6 +64,7 @@ export function Checkbox({
           className={cn(
             checkboxBox,
             checkboxSizes[size],
+            'choice-invalid',
             // A 24px target around the box, for a finger and for a box alone.
             'relative after:absolute after:-inset-1.5 touch-target',
           )}

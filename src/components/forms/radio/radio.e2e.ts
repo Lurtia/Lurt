@@ -564,3 +564,33 @@ test.describe('touch', () => {
     }
   });
 });
+
+test('marks the radios of an invalid group red, and heavier in forced colours', async ({
+  page,
+  browserName,
+}) => {
+  await openStory(page, 'forms-radio--all-states');
+  const red = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--lurt-danger)';
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  const cells = page.locator("[data-state-cell='invalid'] [role=radio]");
+  const off = cells.and(page.locator('[aria-checked=false]')).first();
+  const on = cells.and(page.locator('[aria-checked=true]')).first();
+  await expect(off).toHaveCSS('border-top-color', red);
+  await expect(off).not.toHaveCSS('background-color', red);
+  await expect(on).toHaveCSS('background-color', red);
+  await on.hover();
+  await settle(page);
+  await expect(on).not.toHaveCSS('background-color', red);
+
+  if (browserName === 'webkit') return;
+  await openStory(page, 'forms-radio--all-states', { forcedColors: true });
+  const width = (locator: typeof off) =>
+    locator.evaluate((node) => parseFloat(getComputedStyle(node).borderTopWidth));
+  const plain = page.locator("[data-state-cell='default'] [role=radio]").first();
+  expect(await width(off)).toBeGreaterThan((await width(plain)) + 1);
+});

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
 import { Checkbox } from './checkbox';
+import { Field as LurtField, Form } from '../field';
 import * as stories from './checkbox.stories';
 
 const box = () => screen.getByRole('checkbox');
@@ -41,7 +42,9 @@ describe('Checkbox', () => {
   it('works controlled', async () => {
     function Controlled() {
       const [checked, setChecked] = useState(true);
-      return <Checkbox label={checked ? 'On' : 'Off'} checked={checked} onCheckedChange={setChecked} />;
+      return (
+        <Checkbox label={checked ? 'On' : 'Off'} checked={checked} onCheckedChange={setChecked} />
+      );
     }
     render(<Controlled />);
     await userEvent.click(screen.getByText('On'));
@@ -420,14 +423,20 @@ describe('Checkbox', () => {
       function Restored() {
         const [state, setState] = useState({ checked: restored, indeterminate: true });
         return (
-          <form data-testid="form" onReset={() => setState({ checked: restored, indeterminate: true })}>
+          <form
+            data-testid="form"
+            onReset={() => setState({ checked: restored, indeterminate: true })}
+          >
             <Checkbox
               label="All"
               name="all"
               {...state}
               onCheckedChange={(checked) => setState({ checked, indeterminate: false })}
             />
-            <button type="button" onClick={() => setState({ checked: !restored, indeterminate: false })}>
+            <button
+              type="button"
+              onClick={() => setState({ checked: !restored, indeterminate: false })}
+            >
               Other
             </button>
           </form>
@@ -511,3 +520,49 @@ function Controlled() {
   const [checked, setChecked] = useState(false);
   return <Checkbox label="News" name="news" checked={checked} onCheckedChange={setChecked} />;
 }
+
+describe('invalid', () => {
+  it('is invalid as the Field around it is, and not otherwise', () => {
+    const { rerender } = render(
+      <LurtField state="invalid" message="Accept the terms.">
+        <Checkbox label="I accept" />
+      </LurtField>,
+    );
+    const box = screen.getByRole('checkbox');
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(box).toHaveAttribute('data-invalid');
+    expect(box).toHaveClass('choice-invalid');
+    expect(box).toHaveAccessibleDescription('Accept the terms.');
+    rerender(
+      <LurtField>
+        <Checkbox label="I accept" />
+      </LurtField>,
+    );
+    expect(box).not.toHaveAttribute('aria-invalid');
+    expect(box).not.toHaveAttribute('data-invalid');
+  });
+
+  it('is invalid after a Form is sent without a required box', async () => {
+    const user = userEvent.setup();
+    const onFormSubmit = vi.fn();
+    render(
+      <Form onFormSubmit={onFormSubmit}>
+        <LurtField name="terms">
+          <Checkbox label="I accept" required />
+        </LurtField>
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    const box = screen.getByRole('checkbox');
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    await user.click(box);
+    await waitFor(() => expect(box).not.toHaveAttribute('aria-invalid'));
+  });
+
+  it('takes aria-invalid of its own', () => {
+    render(<Checkbox label="I accept" aria-invalid />);
+    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-invalid', 'true');
+  });
+});

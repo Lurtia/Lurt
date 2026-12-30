@@ -5,6 +5,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { Field as LurtField, Form } from '../field';
 import { Switch, type SwitchProps } from './switch';
 import * as stories from './switch.stories';
 
@@ -279,9 +280,7 @@ describe('Switch', () => {
       for (const round of [1, 2]) {
         await userEvent.click(toggle());
         await reset();
-        await waitFor(() =>
-          expect(toggle()).toHaveAttribute('aria-checked', String(initial)),
-        );
+        await waitFor(() => expect(toggle()).toHaveAttribute('aria-checked', String(initial)));
         expect(data(form())).toEqual(initial ? { sounds: 'on' } : {});
         // A reset is not the user flipping it.
         expect(onCheckedChange).toHaveBeenCalledTimes(round);
@@ -369,5 +368,41 @@ describe('Switch', () => {
       `[--switch-travel:--spacing(${step})]`,
       `[--switch-stretch:${stretch}]`,
     );
+  });
+});
+
+describe('invalid', () => {
+  it('is invalid as the Field around it is', () => {
+    const { rerender } = render(
+      <LurtField state="invalid" message="Turn it on.">
+        <Switch label="Two-step sign-in" />
+      </LurtField>,
+    );
+    expect(toggle()).toHaveAttribute('aria-invalid', 'true');
+    expect(toggle()).toHaveAttribute('data-invalid');
+    expect(toggle()).toHaveClass('switch-invalid');
+    expect(toggle()).toHaveAccessibleDescription('Turn it on.');
+    rerender(
+      <LurtField>
+        <Switch label="Two-step sign-in" />
+      </LurtField>,
+    );
+    expect(toggle()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('is invalid after a Form is sent with a required one off', async () => {
+    const user = userEvent.setup();
+    const onFormSubmit = vi.fn();
+    render(
+      <Form onFormSubmit={onFormSubmit}>
+        <LurtField name="secure">
+          <Switch label="Two-step sign-in" required />
+        </LurtField>
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(toggle()).toHaveAttribute('aria-invalid', 'true');
+    expect(onFormSubmit).not.toHaveBeenCalled();
   });
 });

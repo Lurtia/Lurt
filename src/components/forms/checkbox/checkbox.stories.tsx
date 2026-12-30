@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../button';
+import { Field, Form as LurtForm } from '../field';
 import { Checkbox } from './checkbox';
 
 const sizes = ['sm', 'md'] as const;
 const values = ['off', 'on', 'indeterminate'] as const;
-const states = ['default', 'hover', 'focus', 'disabled'] as const;
+const states = ['default', 'hover', 'focus', 'disabled', 'invalid'] as const;
 
 const meta = {
   title: 'Forms/Checkbox',
@@ -41,7 +42,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div className="grid grid-cols-[120px_repeat(4,150px)] items-center gap-x-10 gap-y-6">
+    <div className="grid grid-cols-[120px_repeat(5,150px)] items-center gap-x-10 gap-y-6">
       <span />
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
@@ -61,6 +62,7 @@ export const AllStates: Story = {
                 defaultChecked={value === 'on'}
                 indeterminate={value === 'indeterminate'}
                 disabled={state === 'disabled'}
+                aria-invalid={state === 'invalid' || undefined}
               />
             </div>
           )),
@@ -141,6 +143,51 @@ export const Motion: Story = {
   },
 };
 
+/** Invalid as the field around it is, or by `aria-invalid`, and back again. */
+export const Invalid: Story = {
+  render: function Render(args) {
+    const [invalid, setInvalid] = useState(false);
+    const [checked, setChecked] = useState(false);
+    return (
+      <div className="flex w-72 max-w-full flex-col items-start gap-4">
+        <Field
+          state={invalid ? 'invalid' : 'default'}
+          {...(invalid && { message: 'Accept the terms to go on.' })}
+        >
+          <Checkbox
+            {...args}
+            label="I accept the terms"
+            checked={checked}
+            onCheckedChange={setChecked}
+          />
+        </Field>
+        <div className="flex gap-2">
+          <Button size="sm" variant="soft" onClick={() => setInvalid((on) => !on)}>
+            Toggle invalid
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setChecked((on) => !on)}>
+            Flip
+          </Button>
+        </div>
+      </div>
+    );
+  },
+};
+
+/** A required box of a Lurt `Form` turns invalid when it is sent without it. */
+export const Required: Story = {
+  render: () => (
+    <LurtForm className="flex w-72 max-w-full flex-col items-start gap-4">
+      <Field name="terms">
+        <Checkbox label="I accept the terms" required />
+      </Field>
+      <Button type="submit" size="sm">
+        Send
+      </Button>
+    </LurtForm>
+  ),
+};
+
 /** A disabled `<fieldset>` disables the boxes in it, as it does native ones. */
 export const Fieldset: Story = {
   render: function Render() {
@@ -196,7 +243,10 @@ export const LongContent: Story = {
         label="Email me a summary of everything that happened in every project I follow, every morning"
         description="It lists new comments, changed files and finished tasks, grouped by project and by the person who made the change."
       />
-      <Checkbox size="md" label="Donaudampfschifffahrtsgesellschaftskapitaensmuetzenbandhalterung" />
+      <Checkbox
+        size="md"
+        label="Donaudampfschifffahrtsgesellschaftskapitaensmuetzenbandhalterung"
+      />
       <Checkbox
         size="md"
         label="Webhook"

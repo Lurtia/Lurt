@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Button } from '../button';
+import { Field } from '../field';
 import { Switch } from './switch';
 
 const sizes = ['sm', 'md', 'lg'] as const;
 const values = ['off', 'on'] as const;
-const states = ['default', 'hover', 'pressed', 'focus', 'disabled'] as const;
+const states = ['default', 'hover', 'pressed', 'focus', 'disabled', 'invalid'] as const;
 
 const meta = {
   title: 'Forms/Switch',
@@ -41,7 +42,7 @@ export const AllStates: Story = {
     },
   },
   render: () => (
-    <div className="grid grid-cols-[120px_repeat(5,150px)] items-center gap-x-10 gap-y-6">
+    <div className="grid grid-cols-[120px_repeat(6,150px)] items-center gap-x-10 gap-y-6">
       <span />
       {states.map((state) => (
         <span key={state} className="text-body-xs-semibold text-text-muted capitalize">
@@ -60,6 +61,7 @@ export const AllStates: Story = {
                 label="Switch label"
                 defaultChecked={value === 'on'}
                 disabled={state === 'disabled'}
+                aria-invalid={state === 'invalid' || undefined}
               />
             </div>
           )),
@@ -117,6 +119,32 @@ function Outside() {
 export const Motion: Story = {
   render: () => <Outside />,
 };
+
+function Refused() {
+  const [invalid, setInvalid] = useState(false);
+  const [checked, setChecked] = useState(false);
+  return (
+    <div className="flex w-72 max-w-full flex-col items-start gap-4">
+      <Field
+        state={invalid ? 'invalid' : 'default'}
+        {...(invalid && { message: 'Turn it on to go on.' })}
+      >
+        <Switch size="lg" label="Two-step sign-in" checked={checked} onCheckedChange={setChecked} />
+      </Field>
+      <div className="flex gap-2">
+        <Button size="sm" variant="soft" onClick={() => setInvalid((on) => !on)}>
+          Toggle invalid
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setChecked((on) => !on)}>
+          Flip
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Invalid as the field around it is, on and off. */
+export const Invalid: Story = { render: () => <Refused /> };
 
 export const LongContent: Story = {
   render: () => (
