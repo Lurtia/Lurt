@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { matchesAccept } from '../../../lib/accept';
-import { FileRow, FileRowList, type FileRowStatus } from '../file-upload';
+import { FileRow, FileRowList, formatFileSize, type FileRowStatus } from '../file-upload';
 import type { EditorLabels } from './labels';
 import type { EditorUpload, EditorUploadResult } from './types';
 
@@ -201,10 +201,13 @@ export function UploadList({
     <FileRowList
       aria-label={labels.uploads}
       finalFocus={finalFocus}
+      addedMessage={labels.filesAdded}
       removedMessage={(names) => {
         const cancelled = names.filter((name) => !finished.current.delete(name));
-        return cancelled.length ? `${cancelled.join(', ')} removed` : '';
+        return cancelled.length ? labels.filesRemoved(cancelled) : '';
       }}
+      uploadedMessage={labels.filesUploaded}
+      failedMessage={labels.filesFailed}
     >
       {uploads.map((one) => (
         <FileRow
@@ -217,7 +220,18 @@ export function UploadList({
           meta={
             one.status === 'uploading' && one.progress === undefined ? labels.uploading : undefined
           }
+          formatProgress={(percent, size) =>
+            labels.uploadProgress(
+              percent,
+              formatFileSize((size! * percent) / 100),
+              formatFileSize(size!),
+            )
+          }
           error={labels.uploadFailed}
+          cancelLabel={labels.cancelUpload}
+          removeLabel={labels.removeUpload}
+          retryLabel={labels.retryUpload}
+          doneLabel={labels.uploaded}
           disabled={disabled}
           onRemove={one.status === 'done' ? undefined : () => remove(one.id)}
           onRetry={retry && one.status === 'failed' ? () => retry(one) : undefined}

@@ -356,6 +356,52 @@ describe('MarkdownEditor', () => {
     await waitFor(() => expect(text()).toHaveValue(`Hi\n\n${links(['b.txt'])}\n`));
   });
 
+  it('says everything about its uploads with its labels', async () => {
+    const labels = {
+      uploads: 'Pliki',
+      uploading: 'Wysyłanie',
+      uploadFailed: 'Nie udało się',
+      uploadProgress: (percent: number, sent: string, total: string) =>
+        `${percent}%: ${sent} z ${total}`,
+      cancelUpload: (name: string) => `Przerwij ${name}`,
+      removeUpload: (name: string) => `Usuń ${name}`,
+      retryUpload: (name: string) => `Ponów ${name}`,
+      uploaded: 'Wysłano',
+      filesAdded: (names: string[]) => `Dodano ${names.join(', ')}`,
+      filesRemoved: (names: string[]) => `Usunięto ${names.join(', ')}`,
+      filesUploaded: (names: string[]) => `Gotowe ${names.join(', ')}`,
+      filesFailed: (names: string[]) => `Błąd ${names.join(', ')}`,
+    };
+    const sending = new Map<string, Parameters<EditorUpload>[1]>();
+    const ends = new Map<string, { done: () => void; fail: () => void }>();
+    const onUpload: EditorUpload = (file, options) =>
+      new Promise((resolve, reject) => {
+        sending.set(file.name, options);
+        ends.set(file.name, {
+          done: () => resolve({ url: `/${file.name}` }),
+          fail: () => reject(new Error('no')),
+        });
+      });
+    const { user, container } = draw({ labels, onUpload });
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    const said = () => screen.getByRole('list', { name: 'Pliki' }).nextElementSibling;
+    const files = ['a.txt', 'b.txt', 'c.txt'].map((name) => new File(['x'.repeat(100)], name));
+    await user.upload(input, files);
+    await waitFor(() => expect(said()).toHaveTextContent('Dodano a.txt, b.txt, c.txt'));
+    act(() => sending.get('a.txt')!.onProgress(50));
+    expect(await screen.findByText('50%: 50 B z 100 B')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Przerwij a.txt' }));
+    await waitFor(() => expect(said()).toHaveTextContent('Usunięto a.txt'));
+    await act(async () => ends.get('b.txt')!.fail());
+    await waitFor(() => expect(said()).toHaveTextContent('Błąd b.txt'));
+    expect(screen.getByRole('button', { name: 'Ponów b.txt' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Usuń b.txt' })).toBeInTheDocument();
+    await act(async () => ends.get('c.txt')!.done());
+    await waitFor(() => expect(said()).toHaveTextContent('Gotowe c.txt'));
+    expect(screen.getByRole('img', { name: 'Wysłano' })).toBeInTheDocument();
+  });
+
   it('switches to a preview and back', async () => {
     const { user } = draw({ defaultValue: 'x', renderPreview: (value) => <b>{value}!</b> });
     await user.click(screen.getByRole('tab', { name: 'Preview' }));
