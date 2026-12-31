@@ -70,6 +70,14 @@ const controls: [
     vertical,
   ],
   [
+    'tag remove',
+    'data-tag--playground',
+    { removable: 'true' },
+    (page) => page.getByRole('button', { name: /^Remove/ }),
+    // The tag's own edge is nearer than that at the end.
+    vertical,
+  ],
+  [
     'reaction',
     'data-reactions--playground',
     {},

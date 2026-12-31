@@ -8,7 +8,9 @@ const neutralHover = 'data-removable:not-data-disabled:hover:not-has-focus-visib
 /** The classes of a `Tag`, for another element that should look like one. */
 export const tagVariants = cva(
   [
-    'relative inline-flex max-w-full shrink-0 items-center gap-0.5 overflow-clip whitespace-nowrap rounded-control align-middle motion-state',
+    // Clipped sideways alone, as it folds shut: the X reaches above and below on a
+    // touch screen.
+    'relative inline-flex max-w-full shrink-0 items-center gap-0.5 overflow-x-clip whitespace-nowrap rounded-control align-middle motion-state',
     // Focus is on the X, and the whole pill shows it.
     'has-focus-visible:shadow-[inset_0_0_0_2px_var(--lurt-accent)]',
     'data-disabled:bg-disabled-bg data-disabled:text-disabled-text',
