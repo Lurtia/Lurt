@@ -37,7 +37,7 @@ function matches(event: KeyboardEvent, hotkey: string) {
 export function useHotkey(
   hotkey: string | false,
   own: RefObject<Element | null>,
-  toggle: () => void,
+  toggle: (event: KeyboardEvent) => void,
 ) {
   const latest = useRef(toggle);
   useEffect(() => {
@@ -56,7 +56,7 @@ export function useHotkey(
       if (dialog && !own.current?.contains(target)) return;
       // Also when held down, or the browser's own search would open.
       event.preventDefault();
-      if (!event.repeat) latest.current();
+      if (!event.repeat) latest.current(event);
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
