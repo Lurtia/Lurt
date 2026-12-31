@@ -4,7 +4,7 @@ Lurt works under a policy without `'unsafe-inline'` for scripts and `<style>` el
 
 ## Style elements
 
-`Select`, `ScrollArea` and `PasswordInput` add a small `<style>` element of their own, through [Base UI](https://base-ui.com/react/utils/csp-provider). A policy such as `style-src 'self'` refuses it. Wrap the app in `CSPProvider` and either leave them out, since Lurt's stylesheet has the same rules:
+`Select`, `ScrollArea` and `PasswordInput`, and so `InputAddonSelect` and `VirtualList`, add a small `<style>` element of their own, through [Base UI](https://base-ui.com/react/utils/csp-provider). A policy such as `style-src 'self'` refuses it. Wrap the app in `CSPProvider` and either leave them out, since Lurt's stylesheet has the same rules:
 
 ```tsx
 import { CSPProvider } from '@lurtia/lurt';
