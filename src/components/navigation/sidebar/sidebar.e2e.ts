@@ -659,6 +659,16 @@ test.describe('320px', () => {
 test.describe('touch', () => {
   test.use(emulate.touch);
 
+  test('shows in the rail the button that expands it, in place of the mark', async ({ page }) => {
+    await openStory(page, playground);
+    const mark = aside(page).getByText('L', { exact: true });
+    await expectSmoothAction(page, () => trigger(page).tap(), {}, resizing);
+    await expect(mark).toHaveCSS('opacity', '0');
+    await expect(trigger(page).locator('..')).toHaveCSS('opacity', '1');
+    await expectSmoothAction(page, () => trigger(page).tap(), {}, resizing);
+    await expect(mark).toHaveCSS('opacity', '1');
+  });
+
   test('taps select, and collapse and expand', async ({ page }) => {
     await openStory(page, playground);
     await item(page, 'Team').tap();
