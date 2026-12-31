@@ -2,7 +2,9 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
-## [Unreleased]
+## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
+
+0.3.0 and 0.3.1 never reached npm, so this is the first 0.3 release there. Coming from 0.2.0, read the lists of changes to check under 0.3.1 and 0.3.0, below, too.
 
 ### ⚠ Changes to check when updating
 
@@ -13,9 +15,25 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 * **Alert:** a dismissed alert takes the gap of its column or grid with it. `--collapse-gap` is needed only where the gap is made some other way.
 * **Touch screens:** buttons inside a text field are 44px to press, and a collapsed Sidebar rail shows its button where the logo mark was.
 
+### Bug Fixes
+
+* **markdown-editor:** keep every file held while the editor could not be changed
+* **rich-text-editor:** keep the order of files put into the middle of typing
+* **editors:** every word of an upload comes from `labels`
+* **time-picker:** the times stay in sight in Chromium while they change
+* **popover:** content that changes fades out where it was
+* **date-picker:** open at the top for a pointer on a short screen, give the focus back from a calendar in a shadow root, and take no number for the name of a month
+* **forms:** a window switch leaves typed text alone in a shadow root too
+* **combobox:** `onValueChange` and `onOpenChange` pass `eventDetails` on
+* **pagination:** the pager no longer pushes the page sideways in a grid, a table cell or a box sized by its content
+* **alert:** a dismissed alert leaves no gap behind
+* **touch screens:** emoji, the Remove of a Tag, buttons in text fields and the button of a collapsed Sidebar are easier to press, and a long press on a reaction shows who reacted
+* **styles:** the app's own tables and rich text are left alone
+* **types:** every component exports the type of its props
+
 ## [0.3.1](https://github.com/Lurtia/Lurt/compare/v0.3.0...v0.3.1) (2026-12-31)
 
-0.3.0 never reached npm. Coming from 0.2.0, read the list of changes to check under 0.3.0, below, too.
+Never published to npm: use 0.3.2.
 
 ### ⚠ Changes to check when updating
 
@@ -62,7 +80,7 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 ## [0.3.0](https://github.com/Lurtia/Lurt/compare/v0.2.0...v0.3.0) (2026-12-30)
 
-Never published to npm: use 0.3.1.
+Never published to npm: use 0.3.2.
 
 ### ⚠ Changes to check when updating
 
