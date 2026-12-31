@@ -2,13 +2,13 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
-## [Unreleased]
+## [0.3.1](https://github.com/Lurtia/Lurt/compare/v0.3.0...v0.3.1) (2026-12-31)
+
+0.3.0 never reached npm. Coming from 0.2.0, read the list of changes to check under 0.3.0, below, too.
 
 ### ⚠ Changes to check when updating
 
-0.3.0 never reached npm, so coming from 0.2.0, read its list below too.
-
-* **DatePicker labels:** `DatePickerLabels` has two more keys since 0.3.0, `clearDate` and `clearDates`. An object typed as the whole of it needs both.
+* **DatePicker labels:** `DatePickerLabels` has two new required keys, `clearDate` and `clearDates`. An object typed as the whole of it needs both.
 * **Calendar with `mode="range"`:** `onValueChange` is called with `null` when Escape drops a first day and there was no range before it.
 * **Charts:** a series takes `label` in place of `name`.
 * **Editors:** `keywords` of a command or a suggestion is a list of strings.
@@ -18,7 +18,40 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 * **styles.css** no longer defines global classes the library does not use, such as `.container`, `.collapse` and `.visible`. An app that leaned on them has to bring its own.
 * **Theme:** with the Tailwind setup, `dark:` utilities follow the system until a theme is picked, as the tokens do.
 
+### Features
+
+* export `DirectionProvider`, for right to left without adding Base UI yourself
+* **time-field:** add `sheetOnPhones`, and take any portal container
+
+### Bug Fixes
+
+* **alert-dialog:** open a dialog taller than the screen at its title
+* **bottom-navigation:** keep the icons of tiles in a line
+* **chart:** take series of any length, and light no dot for a point that is not drawn
+* **checkbox-group:** a reset brings back the current `defaultValue`
+* **command-palette:** leave out the key hints on a touch screen
+* **date-picker:** Escape on the first day of a range gives `null`, not 1 January 1970
+* **date-picker:** keep Apply and Cancel in sight on a short screen
+* **date-picker:** read back the dates it writes in more locales
+* **editors:** keep uploads in step with disabled, read-only and unmount
+* **editors:** fade out a line between toolbar groups left at the end of a row
+* **form:** `errors` returned by an `action` stay through React's own reset
+* **forms:** typed text is not finished when the window loses focus
+* **input-group:** `InputAddonButton` type-checks under `exactOptionalPropertyTypes`
+* **pagination:** show fewer siblings where long numbers would collide
+* **reactions:** a controlled parent is asked for the same change until it answers
+* **styles:** `styles.css` no longer carries stray global utilities
+* **table:** keep the selection bar's text readable on a phone
+* **theme:** `dark:` utilities follow the system where no theme is picked
+* **virtual-list:** copy rows only as they leave, and follow `estimateSize`
+
+### Performance
+
+* **table:** a long table with selection mounts much faster
+
 ## [0.3.0](https://github.com/Lurtia/Lurt/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+Never published to npm: use 0.3.1.
 
 ### ⚠ Changes to check when updating
 
