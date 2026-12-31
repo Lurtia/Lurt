@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,22 @@ describe('RichTextEditor', () => {
     await waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith('***word***'));
     expect(submitted()).toBe('***word***');
     expect(bold()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('calls the drag handlers of the caller beside its own', async () => {
+    const handlers = {
+      onDragEnter: vi.fn(),
+      onDragOver: vi.fn(),
+      onDragLeave: vi.fn(),
+      onDrop: vi.fn(),
+    };
+    const { container } = await draw(handlers);
+    const card = container.querySelector('[data-rich-text-editor]')!;
+    fireEvent.dragEnter(card);
+    fireEvent.dragOver(card);
+    fireEvent.dragLeave(card);
+    fireEvent.drop(card);
+    for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledTimes(1);
   });
 
   it('takes a new value from outside without reporting it', async () => {

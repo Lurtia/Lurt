@@ -249,6 +249,10 @@ export function RichTextEditor({
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
+  onDragEnter,
+  onDragOver,
+  onDragLeave,
+  onDrop,
   ...props
 }: RichTextEditorProps) {
   const labels = useMemo(() => ({ ...defaultEditorLabels, ...labelsProp }), [labelsProp]);
@@ -783,17 +787,21 @@ export function RichTextEditor({
           'forced-colors:data-dragging:outline-solid forced-colors:data-dragging:outline-[Highlight]',
         )}
         onDragEnter={(event) => {
+          onDragEnter?.(event);
           if (handleDrag(event)) setDragging(true);
         }}
         onDragOver={(event) => {
+          onDragOver?.(event);
           if (handleDrag(event)) setDragging(true);
         }}
         onDragLeave={(event) => {
+          onDragLeave?.(event);
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setDragging(false);
           }
         }}
         onDrop={(event) => {
+          onDrop?.(event);
           setDragging(false);
           if (!handleDrag(event)) return;
           uploads.add(Array.from(event.dataTransfer.files));
