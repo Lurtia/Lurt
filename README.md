@@ -24,6 +24,8 @@ Load the styles once, in one of two ways. With Tailwind CSS v4, so that your uti
 @import '@lurtia/lurt/fonts.css'; /* Inter and JetBrains Mono; leave out to bring your own */
 ```
 
+A Tailwind prefix, as in `@import 'tailwindcss' prefix(tw)`, is not supported with `theme.css`: the build stops with `Cannot apply unprefixed utility class`.
+
 Without Tailwind, one compiled stylesheet with the fonts:
 
 ```ts
