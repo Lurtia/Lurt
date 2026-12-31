@@ -114,7 +114,7 @@ describe('CommandPalette steps', () => {
     await waitFor(() => expect(chip()).not.toBeInTheDocument());
 
     await userEvent.keyboard('{Escape}');
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
   it('goes back by its chip and keeps focus in the field', async () => {
@@ -148,7 +148,7 @@ describe('CommandPalette steps', () => {
     await userEvent.keyboard('{Backspace}');
     expect(option('Anna Kowalska')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
   it('stays put when the parent refuses the path', async () => {
