@@ -2,6 +2,17 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## Unreleased
+
+### Features
+
+* **data-table:** `DataTable`, a table worked from `columns` and `rows`: search, filter chips, sorting, pages, selection with bulk actions, loading, error and empty states, server mode, and cards with a sort menu where it is narrow
+
+### Bug Fixes
+
+* **table:** on a new set of rows with reduced motion, the old rows no longer stand beside the new ones for a moment
+* **table:** the summary of a narrow `TableFooter` wraps above the pagination instead of breaking letter by letter
+
 ## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
 
 0.3.0 and 0.3.1 never reached npm, so this is the first 0.3 release there. Coming from 0.2.0, read the lists of changes to check under 0.3.1 and 0.3.0, below, too.
