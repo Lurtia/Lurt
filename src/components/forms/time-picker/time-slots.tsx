@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { createFade } from '../../overlays/popover/popover-fade';
 import { AutoHeight } from '../field/auto-height';
 import { useAnnounceChange } from '../password-input/use-announce-change';
@@ -72,14 +73,15 @@ export function TimeSlots({
   });
   const hadFocus = useRef(false);
   const take = () => {
-    hadFocus.current = Boolean(content.current?.contains(document.activeElement));
+    const box = content.current;
+    hadFocus.current = Boolean(box?.contains(activeElementOf(box)));
     fade.take();
   };
   const key = list.map((slot) => slot.value).join();
   // The focused slot went with the old set: on to the chosen one, or the first.
   useLayoutEffect(() => {
     const slots = content.current;
-    if (!hadFocus.current || !slots || slots.contains(document.activeElement)) return;
+    if (!hadFocus.current || !slots || slots.contains(activeElementOf(slots))) return;
     const next =
       slots.querySelector<HTMLElement>('[data-time-slot][data-checked]') ??
       slots.querySelector<HTMLElement>('[data-time-slot]:not([data-disabled])');

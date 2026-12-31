@@ -2,6 +2,8 @@
 
 import { useRef, type MouseEvent } from 'react';
 
+import { activeElementOf, hasFocus } from '../../../lib/has-focus';
+
 /** A press on the padding, an icon or a text belongs to the input. */
 function focusInput(event: MouseEvent<HTMLElement>, input: string) {
   const control = event.currentTarget;
@@ -25,14 +27,15 @@ export function useControlPress(input = 'input') {
 
   return {
     onMouseDown(event: MouseEvent<HTMLElement>) {
-      typing.current = document.activeElement === event.currentTarget.querySelector(input);
+      const own = event.currentTarget.querySelector(input);
+      typing.current = own !== null && hasFocus(own);
       focusInput(event, input);
     },
     // Safari gives a clicked button no focus and only takes the input's away: a
     // button that then leaves, such as "clear", leaves it nowhere.
     onClick(event: MouseEvent<HTMLElement>) {
       const control = event.currentTarget;
-      const focused = document.activeElement;
+      const focused = activeElementOf(control);
       // What opens a menu keeps the focus it moves there.
       const opens = (event.target as Element).closest('[aria-haspopup]');
       if (typing.current && !opens && (!focused || focused.contains(control))) {

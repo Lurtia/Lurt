@@ -4,6 +4,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Field } from '../field';
 import { SearchInput } from './search-input';
 import * as stories from './search-input.stories';
@@ -187,5 +189,17 @@ describe('SearchInput', () => {
     expect(document.querySelector('[data-field-control]')).toHaveAttribute('data-variant', 'filled');
     expect(box()).toHaveAccessibleDescription('Too short.');
     expect(box()).toBeInvalid();
+  });
+});
+
+describe('SearchInput in a shadow root', () => {
+  it('keeps the focus when its parent empties it under the clear button', () => {
+    const search = (value: string) => (
+      <SearchInput aria-label="Search" value={value} onValueChange={() => {}} />
+    );
+    const view = renderInShadow(search('brand'));
+    view.getByRole('button', { name: 'Clear search' }).focus();
+    view.rerender(search(''));
+    expect(hasFocus(view.getByRole('searchbox'))).toBe(true);
   });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { activeElementOf } from '../../../lib/has-focus';
 import { withoutCounts } from './without-counts';
 
 // A region of its own, outside the field: one that arrives with the message
@@ -64,7 +65,7 @@ export function useErrorAnnouncement() {
         // Focus that has just arrived, as on a failed submit, reads the message
         // with the field. Not on a control that says it is described only after
         // it has the focus, which would leave the message unheard.
-        const active = field.ownerDocument.activeElement;
+        const active = activeElementOf(field);
         const arrived = field.contains(active) && Date.now() - focused < 500;
         if (arrived && !active?.closest('[data-described-late]')) return;
         // A select's label is not a <label>.

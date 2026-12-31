@@ -16,6 +16,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { useListExiting } from '../../data/internal/list-motion';
 import { ProgressBar } from '../../feedback/progress/progress-bar';
@@ -178,7 +179,8 @@ export function FileRow({
   const secondSlot = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (second) return;
-    if (secondSlot.current?.contains(document.activeElement)) primaryButton.current?.focus();
+    const box = secondSlot.current;
+    if (box?.contains(activeElementOf(box))) primaryButton.current?.focus();
   }, [second]);
 
   // In a list, the list says what happened, once for all its rows.
