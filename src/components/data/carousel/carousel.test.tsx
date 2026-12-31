@@ -292,6 +292,29 @@ describe('Carousel', () => {
   });
 });
 
+describe('Carousel dragged', () => {
+  const drag = () => {
+    const at = { pointerId: 1, button: 0, buttons: 1, clientY: 0 };
+    fireEvent.pointerDown(viewport(), { ...at, clientX: 200 });
+    fireEvent.pointerMove(viewport(), { ...at, clientX: 40 });
+    fireEvent.pointerUp(viewport(), { ...at, clientX: 40 });
+  };
+
+  it('turns the page inside what takes arrow keys for itself', () => {
+    render(
+      <div role="grid">
+        <div role="row">
+          <div role="gridcell">
+            <Example />
+          </div>
+        </div>
+      </div>,
+    );
+    drag();
+    expect(current()).toContain('Two');
+  });
+});
+
 describe('Carousel in a shadow root', () => {
   it('gives focus to the slides area when a slide with focus is left', () => {
     const view = renderInShadow(<Example value={0} />);
