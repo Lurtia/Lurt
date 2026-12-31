@@ -160,6 +160,9 @@ export function AlertDialog<Payload = unknown>({
   );
 }
 
+/** The props of Base UI's `AlertDialog.Trigger`. */
+export type AlertDialogTriggerProps<Payload = unknown> = BaseAlertDialog.Trigger.Props<Payload>;
+
 /** Opens the alert dialog. Pass the button as `render`. */
 export const AlertDialogTrigger = BaseAlertDialog.Trigger;
 

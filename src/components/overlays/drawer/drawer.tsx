@@ -110,8 +110,14 @@ export function Drawer({ side = 'right', variant = 'edge', onOpenChange, ...prop
   );
 }
 
+/** The props of Base UI's `Drawer.Trigger`. */
+export type DrawerTriggerProps<Payload = unknown> = BaseDrawer.Trigger.Props<Payload>;
+
 /** Opens the drawer. Pass the button as `render`. */
 export const DrawerTrigger = BaseDrawer.Trigger;
+
+/** The props of Base UI's `Drawer.Close`. */
+export type DrawerCloseProps = BaseDrawer.Close.Props;
 
 /** Closes the drawer. Pass the button as `render`. */
 export const DrawerClose = BaseDrawer.Close;

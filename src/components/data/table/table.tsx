@@ -250,8 +250,11 @@ function useScrolls<T extends HTMLElement>(
   return { scrolls, scrollRef, measure };
 }
 
+/** The props of a `div`. */
+export type TableHeaderProps = ComponentProps<'div'>;
+
 /** Folds away while the body shows an error. */
-export function TableHeader({ className, children, ...props }: ComponentProps<'div'>) {
+export function TableHeader({ className, children, ...props }: TableHeaderProps) {
   const { status } = useContext(TableContext);
   return (
     <TableSectionContext.Provider value="header">

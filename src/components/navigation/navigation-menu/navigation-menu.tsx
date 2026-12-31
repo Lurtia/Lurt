@@ -133,6 +133,9 @@ export function NavigationMenuList({ className, ...props }: NavigationMenuListPr
   );
 }
 
+/** The props of Base UI's `NavigationMenu.Item`. */
+export type NavigationMenuItemProps = BaseNavigationMenu.Item.Props;
+
 /**
  * One place in the row: a trigger with its content, or a link. Pass `value` to
  * control which panel is open.

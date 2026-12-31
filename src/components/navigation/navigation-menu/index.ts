@@ -13,4 +13,5 @@ export {
   type NavigationMenuPanelType,
   type NavigationMenuProps,
   type NavigationMenuTriggerProps,
+  type NavigationMenuItemProps,
 } from './navigation-menu';

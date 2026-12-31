@@ -2,14 +2,23 @@ export {
   NativeTable,
   NativeTableBody,
   NativeTableHead,
+  type NativeTableBodyProps,
   type NativeTableHeadProps,
   type NativeTableProps,
 } from './native-table';
-export { Table, TableBody, TableHeader, type TableBodyProps, type TableProps } from './table';
+export {
+  Table,
+  TableBody,
+  TableHeader,
+  type TableBodyProps,
+  type TableHeaderProps,
+  type TableProps,
+} from './table';
 export {
   TableContainer,
   TableFooter,
   TableToolbar,
+  type TableContainerProps,
   type TableFooterProps,
   type TableToolbarProps,
 } from './table-container';
