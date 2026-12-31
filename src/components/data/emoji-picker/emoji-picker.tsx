@@ -134,7 +134,8 @@ export function EmojiPicker({
         value={query}
         onValueChange={setQuery}
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
+          // Safari ends a composition before its last key, which says only 229.
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === 'ArrowDown') {
             event.preventDefault();
             focusAt(event.currentTarget, active);
