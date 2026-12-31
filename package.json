@@ -64,7 +64,7 @@
     "e2e:changed": "node scripts/e2e-changed.mjs",
     "e2e:all": "playwright test",
     "test:a11y": "playwright test stories.e2e --project=chromium",
-    "build": "tsdown && node scripts/build-css.mjs",
+    "build": "tsdown && node scripts/widen-optional.mjs && node scripts/build-css.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "check:package": "node scripts/check-package.mjs",
