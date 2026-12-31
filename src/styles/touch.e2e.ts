@@ -63,6 +63,20 @@ const controls: [
     all,
   ],
   [
+    'clock of a time field',
+    'forms-timepicker--field-playground',
+    {},
+    (page) => page.getByRole('button', { name: 'Choose time' }),
+    all,
+  ],
+  [
+    'calendar button of a date field',
+    'forms-datepicker--playground',
+    {},
+    (page) => page.getByRole('button', { name: 'Choose date' }),
+    all,
+  ],
+  [
     'filter remove',
     'data-filterbar--active',
     {},
