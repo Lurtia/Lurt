@@ -714,3 +714,26 @@ describe('Select with something before its labels', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Select in a shadow root', () => {
+  it('keeps the focus in the menu when the focused option is removed', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const inside = root.appendChild(document.createElement('div'));
+    const select = (cities: string[]) => (
+      <Select
+        aria-label="City"
+        options={cities.map((city) => ({ value: city, label: city }))}
+        container={inside}
+        open
+      />
+    );
+    const view = render(select(['Berlin', 'Lima']), { container: inside });
+    const shadow = within(inside);
+    act(() => shadow.getByRole('option', { name: 'Berlin' }).focus());
+    view.rerender(select(['Lima']));
+    await waitFor(() =>
+      expect(root.activeElement).toBe(inside.querySelector('[data-select-menu]')),
+    );
+  });
+});

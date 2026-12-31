@@ -5,6 +5,7 @@ import { Input } from '@base-ui/react/input';
 import { useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { CrossFade } from '../../data/internal/cross-fade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { InField } from '../field/in-field';
@@ -64,9 +65,10 @@ function Slot({ addon, size, end }: { addon: ReactNode; size: FieldSize; end?: b
 
   // A button that leaves or is replaced with focus would drop it on <body>.
   useLayoutEffect(() => {
-    const focused = document.activeElement;
-    if (!slot.current?.contains(focused) || (present && !focused?.closest('[inert]'))) return;
-    slot.current.parentElement?.querySelector<HTMLElement>(input)?.focus();
+    const box = slot.current;
+    const focused = box && activeElementOf(box);
+    if (!box?.contains(focused) || (present && !focused?.closest('[inert]'))) return;
+    box.parentElement?.querySelector<HTMLElement>(input)?.focus();
   }, [present, swapKey]);
 
   return (

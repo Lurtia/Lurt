@@ -6,6 +6,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Field } from '../field/field';
 import { InputAddon } from './input-addon';
 import { InputAddonButton, InputAddonIconButton } from './input-addon-button';
@@ -442,5 +444,26 @@ describe('InputGroup', () => {
     );
     rerender(<InputGroup aria-label="Name" />);
     expect(() => unmount()).not.toThrow();
+  });
+});
+
+describe('InputGroup in a shadow root', () => {
+  it('moves the focus to the input when a focused button leaves', () => {
+    const group = (clear: boolean) => (
+      <InputGroup
+        aria-label="Search"
+        trailingAddon={
+          clear ? (
+            <InputAddonIconButton aria-label="Clear">
+              <X />
+            </InputAddonIconButton>
+          ) : null
+        }
+      />
+    );
+    const view = renderInShadow(group(true));
+    view.getByRole('button', { name: 'Clear' }).focus();
+    view.rerender(group(false));
+    expect(hasFocus(view.getByRole('textbox', { name: 'Search' }))).toBe(true);
   });
 });

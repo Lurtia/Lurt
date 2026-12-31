@@ -4,6 +4,7 @@ import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import type { EditorSuggestion, EditorTrigger, EditorUpload } from '../editor/types';
 import {
   MarkdownEditor,
@@ -773,5 +774,57 @@ describe('MarkdownEditor toolbar="selection"', () => {
     select(0, 4);
     await screen.findByRole('toolbar');
     await expectNoA11yViolations();
+  });
+});
+
+describe('MarkdownEditor in a shadow root', () => {
+  it('shows the toolbar by a selection made there', async () => {
+    const view = renderInShadow(
+      <MarkdownEditor aria-label="Text" toolbar="selection" defaultValue="Some words here" />,
+    );
+    const field = view.getByRole<HTMLTextAreaElement>('textbox');
+    act(() => field.focus());
+    field.setSelectionRange(0, 4);
+    act(() => void document.dispatchEvent(new Event('selectionchange')));
+    expect(await screen.findByRole('toolbar', { name: 'Formatting' })).toBeInTheDocument();
+  });
+
+  it('keeps the place of the caret when its text is replaced', async () => {
+    const editor = (value: string, onValueChange: (value: string) => void = () => {}) => (
+      <MarkdownEditor label="Text" value={value} onValueChange={onValueChange} />
+    );
+    function Held({ replaced }: { replaced?: string }) {
+      const [value, setValue] = useState('hello world');
+      return editor(replaced ?? value, setValue);
+    }
+    const view = renderInShadow(<Held />);
+    const field = view.getByRole('textbox', { name: 'Text' }) as HTMLTextAreaElement;
+    await userEvent.type(field, ',', { initialSelectionStart: 5, initialSelectionEnd: 5 });
+    expect(field).toHaveValue('hello, world');
+    view.rerender(<Held replaced="XX hello, world" />);
+    expect(field.selectionStart).toBe(9);
+  });
+
+  it('keeps the selection of someone in the text when an upload ends', async () => {
+    let finish = () => {};
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const onUpload: EditorUpload = async (file) => {
+      await gate;
+      return { url: `/${file.name}` };
+    };
+    const view = renderInShadow(
+      <MarkdownEditor label="Text" defaultValue="Hello" onUpload={onUpload} />,
+    );
+    const field = view.getByRole('textbox', { name: 'Text' }) as HTMLTextAreaElement;
+    const root = field.getRootNode() as ShadowRoot;
+    await userEvent.upload(
+      root.querySelector<HTMLInputElement>('input[type=file]')!,
+      new File(['x'], 'a.txt'),
+    );
+    act(() => field.focus());
+    field.setSelectionRange(1, 4);
+    await act(async () => finish());
+    await waitFor(() => expect(field.value).toContain('[a.txt](/a.txt)'));
+    expect(field.selectionStart).toBe(1);
   });
 });
