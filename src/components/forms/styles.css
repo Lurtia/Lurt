@@ -1239,6 +1239,12 @@
         appearance: auto;
         mask: none;
       }
+
+      /* The ring on the label is a shadow, which is dropped here. */
+      & input[type='checkbox']:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
     }
   }
 
