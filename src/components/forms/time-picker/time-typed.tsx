@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { RadioGroup } from '../radio/radio-group';
 import type { PanelProps } from './panel-context';
@@ -280,7 +281,7 @@ export function TimeTyped({
             // Not for another window: the digit on its way is finished when it comes back.
             onBlur={(event) => {
               const box = event.currentTarget;
-              if (box.ownerDocument.activeElement !== box) flush(part);
+              if (!hasFocus(box)) flush(part);
             }}
           />
         </div>

@@ -21,6 +21,7 @@ import {
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { Label } from '../../data/tag/tag';
 import { TagPill } from '../../data/tag/tag-pill';
@@ -670,7 +671,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     onBlur?.(event as Parameters<NonNullable<typeof onBlur>>[0]);
     // Another window: the input still has focus when the page gets it back.
-    if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) return;
+    if (hasFocus(event.currentTarget)) return;
     if (event.relatedTarget?.closest('[data-combobox-menu]')) return;
     if (open) changeOpen(false);
   };

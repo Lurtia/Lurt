@@ -22,6 +22,7 @@ import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { hasFocus } from '../../../lib/has-focus';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
@@ -320,7 +321,7 @@ export function DateField({
           onBlur?.(event);
           // Another window: the input still has focus when the page gets it back.
           const element = event.currentTarget;
-          if (element.ownerDocument.activeElement !== element) onCommit();
+          if (!hasFocus(element)) onCommit();
         }}
         leadingIcon={
           <PopoverTrigger

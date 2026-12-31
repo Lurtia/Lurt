@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { AlertDialog, AlertDialogContent } from '../../overlays/alert-dialog';
 import { Field, Form } from '../field';
 import { Calendar } from './calendar';
@@ -732,6 +733,20 @@ describe('DatePicker', () => {
     await user.clear(field());
     await user.tab();
     expect(onValueChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('waits for the focus to leave in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { getByRole } = renderInShadow(
+      <DatePicker label="Due date" today={today} onValueChange={onValueChange} />,
+    );
+    const input = getByRole('combobox');
+    await user.type(input, '3 December');
+    fireEvent.blur(input);
+    expect(onValueChange).not.toHaveBeenCalled();
+    act(() => input.blur());
+    expect(iso(onValueChange.mock.lastCall![0])).toBe('2026-12-03');
   });
 
   it('finishes what is typed only where the focus really leaves', async () => {

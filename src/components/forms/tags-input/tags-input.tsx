@@ -21,6 +21,7 @@ import {
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { Tag } from '../../data/tag/tag';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
 import { fieldLabel, type FieldSize } from '../field/field-styles';
@@ -429,7 +430,7 @@ export function TagsInput({
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     onBlur?.(event as Parameters<NonNullable<typeof onBlur>>[0]);
     // Another window: the input still has focus when the page gets it back.
-    if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) return;
+    if (hasFocus(event.currentTarget)) return;
     if (event.relatedTarget?.closest('[data-tags-menu]')) return;
     // Base UI leaves a controlled menu open when Tab takes focus away.
     if (open) changeOpen(false);

@@ -6,6 +6,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { Field, Form as LurtForm } from '../field';
 import { TagsInput, type TagsInputProps } from './tags-input';
 import * as stories from './tags-input.stories';
@@ -58,6 +59,22 @@ describe('TagsInput', () => {
     expect(tags()).toEqual(['Design']);
     expect(input()).toHaveValue('');
     expect(announcement()).toBe('Design added');
+  });
+
+  it('keeps what is typed while another window has the focus, in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { getByRole } = renderInShadow(
+      <TagsInput label="Topics" addOnBlur onValueChange={onValueChange} />,
+    );
+    const field = getByRole('textbox', { name: 'Topics' });
+    await user.type(field, 'hal');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(field);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field).toHaveValue('hal');
+    act(() => field.blur());
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(['hal']);
   });
 
   it('adds nothing for an empty or blank text', async () => {

@@ -1,11 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Form } from '@base-ui/react/form';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { Field, Form as LurtForm } from '../field';
 import { Combobox, type ComboboxProps } from './combobox';
 import * as stories from './combobox.stories';
@@ -39,6 +40,19 @@ function setup(props: Partial<ComboboxProps> = {}) {
 }
 
 describe('Combobox', () => {
+  it('stays open while another window has the focus, in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const { getByRole } = renderInShadow(<Combobox label="People" options={options} />);
+    const field = getByRole('combobox', { name: 'People' });
+    await user.type(field, 'o');
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(field);
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    act(() => field.blur());
+    await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+  });
+
   describe('semantics', () => {
     it('names the input, the group and the list by the label', async () => {
       const { user } = setup({ helper: 'Who can see it.' });

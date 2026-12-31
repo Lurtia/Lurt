@@ -5,6 +5,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { Field } from '../field/field';
 import { Form } from '../field/form';
 import { TimePicker } from './time-picker';
@@ -227,6 +228,21 @@ describe('TimePicker', () => {
       expect(onValueChange).not.toHaveBeenCalled();
       await user.keyboard('2');
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12:30');
+    });
+
+    it('does so in a shadow root too', async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      const { getByRole } = renderInShadow(
+        <TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />,
+      );
+      const box = getByRole('spinbutton', { name: 'Hour' });
+      await user.click(box);
+      await user.keyboard('1');
+      fireEvent.blur(box);
+      expect(onValueChange).not.toHaveBeenCalled();
+      act(() => box.blur());
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith('01:30');
     });
 
     it('is two spinbuttons to type into, and shortcuts', async () => {
