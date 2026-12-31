@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, StrictMode, useRef, useState } from 'react';
+import { createRef, StrictMode, useActionState, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -502,6 +502,44 @@ describe('Form', () => {
       await settled();
       expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
     });
+  });
+
+  describe('the reset React does after an action', () => {
+    const settled = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    function Saved({ on }: { on: 'the form' | 'the button' }) {
+      const [errors, action] = useActionState<Record<string, string>>(
+        async () => ({ name: 'That name is taken.', plan: 'That plan is full.' }),
+        {},
+      );
+      return (
+        <Form errors={errors} {...(on === 'the form' && { action })}>
+          <Field name="name" label="Name">
+            <TextField defaultValue="lurt" />
+          </Field>
+          <Select label="Plan" name="plan" options={options} defaultValue="pl" />
+          <Button type="submit" {...(on === 'the button' && { formAction: action })}>
+            Create
+          </Button>
+          <Button type="reset">Reset</Button>
+        </Form>
+      );
+    }
+
+    it.each(['the form', 'the button'] as const)(
+      'leaves what an action of %s answered',
+      async (on) => {
+        const user = userEvent.setup();
+        render(<Saved on={on} />);
+        // Typed in, so the reset has a value to put back.
+        await user.type(screen.getByRole('textbox'), 'x');
+        await user.click(screen.getByRole('button', { name: 'Create' }));
+        await settled();
+        expect(screen.getByRole('textbox')).toHaveValue('lurt');
+        expect(screen.getByText('That name is taken.')).toBeVisible();
+        expect(screen.getByText('That plan is full.')).toBeVisible();
+      },
+    );
   });
 
   it('gives an error of your own precedence over the browser’s', async () => {

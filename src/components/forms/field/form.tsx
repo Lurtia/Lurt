@@ -5,7 +5,7 @@ import { useCallback, useImperativeHandle, useRef, useState, type Ref } from 're
 
 import { cn } from '../../../lib/cn';
 import { FormValues, readFormValues, type ReadControl } from './in-field';
-import { FormResets } from './reset-field';
+import { FormResets, type Reset } from './reset-field';
 import { answer, letThrough, lurtForms } from './send-form';
 
 export interface FormProps<
@@ -28,6 +28,8 @@ export interface FormProps<
  * A column of fields, 16px apart. `errors` shows what a server said under the
  * field of that `name`, and a submit with an invalid field focuses the first. A
  * reset takes the errors away, and the fields are judged again at the next submit.
+ * With an `action` the errors stay: React resets the form after each run, and
+ * they are what the action answered.
  */
 export function Form<Values extends Record<string, unknown> = Record<string, unknown>>({
   className,
@@ -44,6 +46,7 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
   }));
   const own = useRef<HTMLFormElement>(null);
   const calledOff = useRef(false);
+  const acted = useRef(false);
   const element = useCallback(
     (form: HTMLFormElement | null) => {
       own.current = form;
@@ -54,7 +57,7 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
     [ref],
   );
   const [controls] = useState(() => new Map<string, ReadControl>());
-  const [resets] = useState(() => new Set<() => void>());
+  const [resets] = useState(() => new Set<Reset>());
   return (
     <FormValues value={controls}>
       <FormResets value={resets}>
@@ -64,10 +67,14 @@ export function Form<Values extends Record<string, unknown> = Record<string, unk
           actionsRef={actions}
           onReset={(event) => {
             onReset?.(event);
-            if (!event.defaultPrevented) resets.forEach((reset) => reset());
+            const answered = acted.current || typeof props.action === 'function';
+            if (!event.defaultPrevented) resets.forEach((reset) => reset(answered));
           }}
           // Base UI calls this for what it lets through, and only for that.
           onSubmit={(event) => {
+            // A button's own action, which React follows with a reset too.
+            const { submitter } = event.nativeEvent as SubmitEvent;
+            acted.current = submitter?.hasAttribute('formaction') ?? false;
             calledOff.current = !letThrough(event.currentTarget);
             if (calledOff.current) event.preventDefault();
             else onSubmit?.(event);

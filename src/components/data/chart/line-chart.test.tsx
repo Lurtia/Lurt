@@ -12,8 +12,8 @@ const data = [
   { label: 'Wed', values: { done: null, plan: 10 } },
 ];
 const series = [
-  { key: 'done', name: 'Done', area: true },
-  { key: 'plan', name: 'Plan', dashed: true },
+  { key: 'done', label: 'Done', area: true },
+  { key: 'plan', label: 'Plan', dashed: true },
 ];
 
 const Example = (props: Partial<LineChartProps>) => (
@@ -39,7 +39,7 @@ describe('LineChart', () => {
   });
 
   it('fills an area that is turned on after the values changed', () => {
-    const plain = [{ key: 'done', name: 'Done' }];
+    const plain = [{ key: 'done', label: 'Done' }];
     const later = [
       { label: 'Mon', values: { done: 4 } },
       { label: 'Tue', values: { done: 1 } },

@@ -8,8 +8,8 @@ const data = [
   { label: 'Feb', values: { a: 3, b: null } },
 ];
 const series = [
-  { key: 'a', name: 'A' },
-  { key: 'b', name: 'B' },
+  { key: 'a', label: 'A' },
+  { key: 'b', label: 'B' },
 ];
 
 export const fixtures: Fixtures = {

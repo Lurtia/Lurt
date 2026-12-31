@@ -62,7 +62,11 @@ export function TableSelectionBar({
                 className,
               )}
             >
-              <div aria-hidden className="flex-1 text-body-sm-semibold wrap-anywhere text-text">
+              {/* Never squeezed to a few letters: the actions wrap under it instead. */}
+              <div
+                aria-hidden
+                className="min-w-[min(10rem,100%)] flex-1 text-body-sm-semibold wrap-anywhere text-text"
+              >
                 {/* One number fades into the next. */}
                 <CrossFade id={String(shown)}>{formatCount(shown)}</CrossFade>
               </div>

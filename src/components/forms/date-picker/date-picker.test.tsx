@@ -344,8 +344,33 @@ describe('Calendar with a range', () => {
     await user.click(day(14));
     await user.keyboard('{Escape}');
     expect(selected()).toEqual([]);
+    // Nothing, not a range of the first of January 1970.
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument();
     expect(onEscape).not.toHaveBeenCalled();
     await user.keyboard('{Escape}');
+    expect(onEscape).toHaveBeenCalledOnce();
+  });
+
+  it('says nothing on Escape with a footer, where only Apply does', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onEscape = vi.fn();
+    render(
+      <div onKeyDown={(event) => event.key === 'Escape' && onEscape()}>
+        <Calendar
+          mode="range"
+          confirm
+          today={today}
+          value={{ start: december(14), end: null }}
+          onValueChange={onValueChange}
+        />
+      </div>,
+    );
+    day(14).focus();
+    await user.keyboard('{Escape}');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(selected()).toEqual(['14']);
     expect(onEscape).toHaveBeenCalledOnce();
   });
 
@@ -707,6 +732,20 @@ describe('DatePicker', () => {
     await user.clear(field());
     await user.tab();
     expect(onValueChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('finishes what is typed only where the focus really leaves', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<DatePicker label="Due date" today={today} onValueChange={onValueChange} />);
+    await user.type(field(), '3 De');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(field());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field()).not.toHaveAttribute('aria-invalid', 'true');
+    await user.type(field(), 'c 2026');
+    await user.tab();
+    expect(iso(onValueChange.mock.lastCall![0])).toBe('2026-12-03');
   });
 
   it('shows the month of a date as it is typed', async () => {

@@ -214,7 +214,9 @@ export const RangeWithFooter: Story = {
           confirm
           aria-label="Holiday"
           today={today}
-          onValueChange={({ start, end }) => setApplied(`${start.getDate()} to ${end!.getDate()}`)}
+          onValueChange={(range) =>
+            setApplied(range ? `${range.start.getDate()} to ${range.end!.getDate()}` : 'nothing')
+          }
         />
         <output className="text-body-sm text-text-muted">Applied: {applied}</output>
       </div>

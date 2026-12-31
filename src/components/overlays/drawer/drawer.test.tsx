@@ -12,7 +12,7 @@ function Example(props: Partial<DrawerProps>) {
   return (
     <Drawer {...props}>
       <DrawerTrigger>Open</DrawerTrigger>
-      <DrawerContent title="Details" footer={<DrawerClose>Cancel</DrawerClose>}>
+      <DrawerContent title="Details" actions={<DrawerClose>Cancel</DrawerClose>}>
         31 December
       </DrawerContent>
     </Drawer>
@@ -92,7 +92,7 @@ describe('Drawer', () => {
           title="Details"
           closeButton={false}
           handle={false}
-          footer={<DrawerClose>Done</DrawerClose>}
+          actions={<DrawerClose>Done</DrawerClose>}
         />
       </Drawer>,
     );
@@ -242,7 +242,7 @@ describe('Drawer', () => {
                 <DrawerTrigger>{row}</DrawerTrigger>
                 <DrawerContent
                   title={row}
-                  footer={
+                  actions={
                     <DrawerClose onClick={() => setRows(rows.filter((other) => other !== row))}>
                       Delete
                     </DrawerClose>
@@ -286,7 +286,7 @@ describe('Drawer', () => {
           <DrawerContent
             title="Invoice"
             description={editing ? 'Unsaved changes' : undefined}
-            footer={
+            actions={
               editing ? <button onClick={() => setEditing(false)}>Save</button> : undefined
             }
           >

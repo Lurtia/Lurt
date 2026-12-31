@@ -109,6 +109,10 @@ describe('Reactions', () => {
     await user.click(button(/🎉/));
     expect(button(/🎉/)).toHaveAccessibleName('🎉 1: Alan');
     expect(onValueChange).toHaveBeenCalledOnce();
+    // The parent has not answered yet: the same is asked again, not its undoing.
+    await user.click(button(/🎉/));
+    expect(onValueChange.mock.calls.map(([, change]) => change.action)).toEqual(['add', 'add']);
+    expect(onValueChange.mock.lastCall![0][1]).toMatchObject({ count: 2, reacted: true });
   });
 
   it('only shows them when read-only', async () => {

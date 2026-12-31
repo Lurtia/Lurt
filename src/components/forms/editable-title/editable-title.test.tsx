@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -68,6 +68,16 @@ describe('EditableTitle', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('Changelog');
     expect(field()).toHaveValue('Changelog');
     expect(heading()).toHaveFocus();
+  });
+
+  it('goes on with an edit while another window has the focus', async () => {
+    const { user, onValueChange } = setup();
+    await rewrite(user, 'Chang');
+    fireEvent.blur(field());
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.type(field(), 'elog');
+    await user.tab();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('Changelog');
   });
 
   it('saves when the field is left', async () => {

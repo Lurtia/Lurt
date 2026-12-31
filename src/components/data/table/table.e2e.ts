@@ -907,3 +907,15 @@ test.describe('on surface-inset', () => {
     await expect(tile).not.toHaveCSS('box-shadow', /26, 29, 36/);
   });
 });
+
+test('the selection bar keeps its text readable on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await members(page);
+  await page.getByRole('checkbox').nth(1).click({ force: true });
+  const bar = page.locator('.table-bar-contrast > [aria-hidden]');
+  await expect(bar).toContainText('1 selected on this page');
+  await settle(page);
+  // Squeezed, it broke inside its words; now the actions wrap under it.
+  expect((await bar.boundingBox())!.width).toBeGreaterThan(130);
+  await expectNoHorizontalScroll(page);
+});

@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { along, axis, formatNumber, percent } from './scale';
 
 describe('axis', () => {
+  it('takes a series too long to spread into Math.min', () => {
+    const values = Array.from({ length: 200_000 }, (_, index) => index % 1000);
+    expect(axis(values).ticks.at(-1)).toBe(1000);
+  });
+
   it('takes about four round steps from zero', () => {
     expect(axis([28, 34, 48]).ticks).toEqual([0, 15, 30, 45, 60]);
     expect(axis([220, 910, 180]).ticks).toEqual([0, 250, 500, 750, 1000]);

@@ -66,7 +66,12 @@ export interface VirtualListProps<Item> extends Omit<ComponentProps<'div'>, 'chi
    * `<div>`, without vertical margins: space rows with `gap`.
    */
   renderItem: (item: Item, row: VirtualListRowProps, state: VirtualListRowState) => ReactNode;
-  /** The height of a row until it has been drawn and measured. @default 48 */
+  /**
+   * The height of a row until it has been drawn and measured. A function is
+   * asked about every row again when it is another one: in a very long list,
+   * keep it the same with `useCallback`.
+   * @default 48
+   */
   estimateSize?: number | ((item: Item, index: number) => number);
   /** Pixels between rows. @default 2 */
   gap?: number;
@@ -161,7 +166,10 @@ export function VirtualList<Item>({
     sizes.get(keys[index]!) ??
     (typeof estimateSize === 'number' ? estimateSize : estimateSize(items[index]!, index));
   // `measured` stands for the map, which is changed in place.
-  const offsets = useMemo(() => offsetsOf(keys.length, sizeOf, gap), [keys, measured, gap]);
+  const offsets = useMemo(
+    () => offsetsOf(keys.length, sizeOf, gap),
+    [keys, measured, gap, estimateSize],
+  );
 
   const [view, setView] = useState({ start: 0, height: assumedHeight });
   const [first, last] = rangeOf(offsets, view.start, view.height, overscan);
@@ -254,7 +262,7 @@ export function VirtualList<Item>({
   };
 
   // What the observer and the effects read, as of the last commit.
-  const live = useRef({ offsets, indexes, sizeOf, look, items });
+  const live = useRef({ offsets, indexes, sizeOf, look, items, measured });
   const pending = useRef<Snapshot & { total: number }>(null);
   // How far rows measured above the view have pushed it down.
   const shift = useRef(0);
@@ -324,7 +332,7 @@ export function VirtualList<Item>({
 
   useLayoutEffect(() => {
     const previous = live.current;
-    live.current = { offsets, indexes, sizeOf, look, items: previous.items };
+    live.current = { offsets, indexes, sizeOf, look, items: previous.items, measured };
     if (activeIndex >= 0) lastActive.current = activeIndex;
     const element = viewport.current;
     if (!element) return;
@@ -356,6 +364,26 @@ export function VirtualList<Item>({
     if (!list.current) {
       live.current.items = items;
       return;
+    }
+
+    // Other estimates for the rows above, and nothing else: the row at the top of
+    // the view stays where it is. Measured heights are seen to where they are read.
+    if (
+      previous.offsets !== offsets &&
+      previous.measured === measured &&
+      previous.items === items &&
+      element.scrollTop > 0
+    ) {
+      const start = element.scrollTop - listTop();
+      const at = indexAt(previous.offsets, start);
+      const moved = offsets[at]! - previous.offsets[at]!;
+      if (moved) element.scrollTop += moved;
+    }
+
+    // Heights of rows long gone would be kept for ever. Some are, for a list that
+    // is filtered and shown again.
+    if (sizes.size > keys.length * 2 + 100) {
+      for (const each of sizes.keys()) if (!indexes.has(each)) sizes.delete(each);
     }
 
     const before = pending.current;

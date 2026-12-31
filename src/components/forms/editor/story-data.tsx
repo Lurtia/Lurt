@@ -23,7 +23,7 @@ export const commands: EditorCommand[] = [
   {
     id: 'signature',
     label: 'Signature',
-    keywords: 'sign off regards',
+    keywords: ['sign off', 'regards'],
     insert: 'Best regards,\nThe team',
     icon: <Sparkles />,
   },
@@ -81,7 +81,7 @@ const references: EditorSuggestion[] = issues.map(([number, title]) => ({
   id: String(number),
   label: title,
   hint: `#${number}`,
-  keywords: String(number),
+  keywords: [String(number)],
   insert: `[#${number}](/issues/${number})`,
 }));
 

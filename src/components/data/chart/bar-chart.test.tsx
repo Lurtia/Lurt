@@ -12,8 +12,8 @@ const data = [
   { label: 'Nov', title: 'November', values: { sales: 39, returns: null } },
   { label: 'Dec', title: 'December', values: { sales: 48, returns: 5 } },
 ];
-const sales = [{ key: 'sales', name: 'Sales' }];
-const both = [...sales, { key: 'returns', name: 'Returns' }];
+const sales = [{ key: 'sales', label: 'Sales' }];
+const both = [...sales, { key: 'returns', label: 'Returns' }];
 
 const Example = (props: Partial<BarChartProps>) => (
   <BarChart aria-label="Sales" data={data} series={sales} {...props} />

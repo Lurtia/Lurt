@@ -17,8 +17,8 @@ const issues: ScatterPoint[] = Array.from({ length: 36 }, (_, index) => ({
 }));
 
 const kinds = [
-  { key: 'feature', name: 'Feature' },
-  { key: 'bug', name: 'Bug' },
+  { key: 'feature', label: 'Feature' },
+  { key: 'bug', label: 'Bug' },
 ];
 
 const references = [

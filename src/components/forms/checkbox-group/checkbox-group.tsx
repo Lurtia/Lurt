@@ -129,9 +129,9 @@ export function CheckboxGroup({
   useImperativeHandle(ref, () => root.current!, []);
 
   // Base UI does not follow a form reset, so the uncontrolled value lives here.
-  const [initial] = useState(() => defaultValue ?? []);
-  const [own, setOwn] = useState(initial);
-  useGroupReset(root, () => setOwn(initial));
+  const [own, setOwn] = useState(() => defaultValue ?? []);
+  // Back to the default of the last render, as native checkboxes go.
+  useGroupReset(root, () => setOwn(defaultValue ?? []));
 
   const hasLabel = present(label);
   const hasDescription = present(description);

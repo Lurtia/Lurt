@@ -221,7 +221,8 @@ export interface CommandPaletteProps extends Omit<
   resultsMessage?: (count: number) => string;
   /**
    * The name of the close button, followed by its key. On a touch screen the
-   * button is an X and this is its whole name. @default 'Close'
+   * button is an X and this is its whole name, and the footer of key hints is
+   * left out. @default 'Close'
    */
   closeLabel?: string;
   /** The key that closes, as written on the button and in the footer. @default 'esc' */
@@ -958,34 +959,37 @@ export function CommandPalette({
             highlight={highlightMatches}
           />
         </Autocomplete.Root>
-        {/* Keys for those who can see them; screen readers know a combobox. */}
-        <div
-          aria-hidden
-          data-command-footer=""
-          className={cn(
-            'flex min-h-12 shrink-0 flex-wrap content-center items-center gap-x-4 gap-y-1 px-5 py-2 text-body-xs text-text-muted',
-            sheet && 'max-sm:mt-auto',
-          )}
-        >
-          <span className="flex items-center gap-1.5">
-            <kbd dir="ltr" className={hintKey}>
-              ↑↓
-            </kbd>
-            {moveHint}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <kbd className={hintKey}>↵</kbd>
-            {openHint}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <kbd className={hintKey}>
-              <bdi>{escapeKey}</bdi>
-            </kbd>
-            <Crossfade swapKey={chipShown ? 'back' : 'close'}>
-              {chipShown ? backHint : closeHint}
-            </Crossfade>
-          </span>
-        </div>
+        {/* Keys for those who can see them; screen readers know a combobox. A
+            touch screen has none to press. */}
+        <Presence present={!touch}>
+          <div
+            aria-hidden
+            data-command-footer=""
+            className={cn(
+              'flex min-h-12 shrink-0 flex-wrap content-center items-center gap-x-4 gap-y-1 px-5 py-2 text-body-xs text-text-muted motion-fade',
+              sheet && 'max-sm:mt-auto',
+            )}
+          >
+            <span className="flex items-center gap-1.5">
+              <kbd dir="ltr" className={hintKey}>
+                ↑↓
+              </kbd>
+              {moveHint}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <kbd className={hintKey}>↵</kbd>
+              {openHint}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <kbd className={hintKey}>
+                <bdi>{escapeKey}</bdi>
+              </kbd>
+              <Crossfade swapKey={chipShown ? 'back' : 'close'}>
+                {chipShown ? backHint : closeHint}
+              </Crossfade>
+            </span>
+          </div>
+        </Presence>
       </DialogSurface>
     </BaseDialog.Root>
   );

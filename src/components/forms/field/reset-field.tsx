@@ -5,8 +5,11 @@ import { useFieldRootContext } from '@base-ui/react/internals/field-root-context
 import { useFormContext } from '@base-ui/react/internals/form-context';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
+/** `answered`: the errors the `Form` was given are an action's answer, and stay. */
+export type Reset = (answered: boolean) => void;
+
 /** What a `Form` runs as it is reset: one for each of its fields. */
-export const FormResets = createContext<Set<() => void> | null>(null);
+export const FormResets = createContext<Set<Reset> | null>(null);
 
 /**
  * Goes inside a `Field.Root`, and makes it new as its `Form` is reset. Base UI
@@ -17,11 +20,11 @@ export function ResetField() {
   const resets = useContext(FormResets);
   const { submitCountRef, clearErrors } = useFormContext();
   const { name, setValidityData, setDirty, setTouched, validation } = useFieldRootContext();
-  const [count, setCount] = useState(0);
-  const clear = useRef(() => {});
+  const [last, setLast] = useState<{ answered: boolean } | null>(null);
+  const clear = useRef<Reset>(() => {});
 
   useEffect(() => {
-    clear.current = () => {
+    clear.current = (answered) => {
       // A validator still on its way would bring its error back.
       validation.change(undefined, true);
       setValidityData(({ initialValue }) => ({
@@ -33,19 +36,19 @@ export function ResetField() {
       }));
       setDirty(false);
       setTouched(false);
-      clearErrors(name);
+      if (!answered) clearErrors(name);
     };
   });
 
   useEffect(() => {
     if (!resets) return;
     let timer: ReturnType<typeof setTimeout>;
-    const reset = () => {
+    const reset: Reset = (answered) => {
       // At once: what the controls put back is judged at the next submit.
       submitCountRef.current = 0;
       // After they have, or a field that is judged as it changes stays so.
       clearTimeout(timer);
-      timer = setTimeout(() => setCount((before) => before + 1));
+      timer = setTimeout(() => setLast({ answered }));
     };
     resets.add(reset);
     return () => {
@@ -56,8 +59,8 @@ export function ResetField() {
 
   // Behind the render that has the values put back, and what judged them.
   useEffect(() => {
-    if (count > 0) clear.current();
-  }, [count]);
+    if (last) clear.current(last.answered);
+  }, [last]);
 
   return null;
 }

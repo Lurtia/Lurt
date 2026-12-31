@@ -259,6 +259,15 @@ function ignore(event: ButtonEvent<{ preventDefault: () => void }>) {
 }
 
 /** The content of the dialog, its backdrop included. */
+/** The dialog of `inside`, when it or its viewport has to scroll to show it all. */
+function tooLong(inside: HTMLElement | null) {
+  const popup = inside?.closest<HTMLElement>('[role="alertdialog"]');
+  const viewport = popup?.parentElement;
+  if (!popup || !viewport) return undefined;
+  const scrolls = (box: HTMLElement) => box.scrollHeight > box.clientHeight + 1;
+  return scrolls(viewport) || scrolls(popup) ? popup : undefined;
+}
+
 export function AlertDialogContent({
   className,
   tone = 'neutral',
@@ -447,8 +456,11 @@ export function AlertDialogContent({
         // Said again, so that it holds inside any dialog root.
         role="alertdialog"
         // The least destructive control, unless there is something to type first.
+        // One too long to be seen whole takes the focus itself: on a button at
+        // its foot it would open scrolled past its title.
         initialFocus={
-          initialFocus ?? (() => firstFieldIn(bodyRef.current) ?? cancelRef.current ?? true)
+          initialFocus ??
+          (() => firstFieldIn(bodyRef.current) ?? tooLong(cancelRef.current) ?? cancelRef.current ?? true)
         }
         {...props}
         opener={opener}

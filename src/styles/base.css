@@ -1,4 +1,30 @@
-@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
+/* A project's own `dark:` utilities have to agree with the tokens: dark where a
+   class or data-theme says so, and with the system where nothing has picked. */
+@custom-variant dark {
+  /* A dark page or part, without the light parts of it. */
+  &:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *):where(
+      :not(
+        :is(.dark, [data-theme='dark']) :is(.light, [data-theme='light']),
+        :is(.dark, [data-theme='dark']) :is(.light, [data-theme='light']) *
+      )
+    ) {
+    @slot;
+  }
+
+  /* And the dark parts of a light one. */
+  &:where(
+      :is(.light, [data-theme='light']) :is(.dark, [data-theme='dark']),
+      :is(.light, [data-theme='light']) :is(.dark, [data-theme='dark']) *
+    ) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *, [data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}
 
 @layer base {
   body,

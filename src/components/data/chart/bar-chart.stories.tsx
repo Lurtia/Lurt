@@ -6,11 +6,11 @@ import { BarChart } from './bar-chart';
 import { month, revenue } from '../../../stories/chart-data';
 import { ChartCard } from '../../../stories/chart-card';
 
-const one = [{ key: 'revenue', name: 'Revenue' }];
+const one = [{ key: 'revenue', label: 'Revenue' }];
 const devices = [
-  { key: 'desktop', name: 'Desktop' },
-  { key: 'mobile', name: 'Mobile' },
-  { key: 'tablet', name: 'Tablet' },
+  { key: 'desktop', label: 'Desktop' },
+  { key: 'mobile', label: 'Mobile' },
+  { key: 'tablet', label: 'Tablet' },
 ];
 const traffic = [
   month(8, { desktop: 58, mobile: 31, tablet: 11 }),
@@ -83,7 +83,7 @@ export const Variants: Story = {
             { label: 'Maria Wiśniewska', values: { issues: 9 } },
             { label: 'Unassigned', values: { issues: 4 } },
           ]}
-          series={[{ key: 'issues', name: 'Issues' }]}
+          series={[{ key: 'issues', label: 'Issues' }]}
         />
       </ChartCard>
       <ChartCard title="Grouped bars" description="Visits by device">
@@ -104,8 +104,8 @@ export const Variants: Story = {
             month(2, { new: 9, lost: -12 }),
           ]}
           series={[
-            { key: 'new', name: 'New' },
-            { key: 'lost', name: 'Lost', color: 'var(--lurt-chart-2)' },
+            { key: 'new', label: 'New' },
+            { key: 'lost', label: 'Lost', color: 'var(--lurt-chart-2)' },
           ]}
         />
       </ChartCard>
@@ -137,7 +137,7 @@ function Changing() {
       before: ((index * 11) % 19) + 6,
     }),
   );
-  const series = [{ key: 'now', name: '2026' }, ...(both ? [{ key: 'before', name: '2025' }] : [])];
+  const series = [{ key: 'now', label: '2026' }, ...(both ? [{ key: 'before', label: '2025' }] : [])];
   return (
     <div className="flex w-134 max-w-full flex-col gap-3">
       <div className="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ export const ManyCategories: Story = {
           label: `${index + 1} Dec`,
           values: { visits: ((index * 37) % 101) * 120 + 40 },
         }))}
-        series={[{ key: 'visits', name: 'Visits' }]}
+        series={[{ key: 'visits', label: 'Visits' }]}
       />
     </ChartCard>
   ),
@@ -194,8 +194,8 @@ export const Selectable: Story = {
 
 function Picking() {
   const [picked, setPicked] = useState('nothing yet');
-  const select = (datum: { label: string }, _: number, series: { name: string } | undefined) =>
-    setPicked(`${series?.name ?? 'all'} in ${datum.label}`);
+  const select = (datum: { label: string }, _: number, series: { label: string } | undefined) =>
+    setPicked(`${series?.label ?? 'all'} in ${datum.label}`);
   return (
     <div className="flex w-134 max-w-full flex-col gap-3">
       <ChartCard title="Stacked" description="Visits by device">

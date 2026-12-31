@@ -8,3 +8,8 @@
 @source not '../**/*.test.tsx';
 @source not '../**/*.e2e.ts';
 @source not '../**/*.ssr.tsx';
+
+/* Words in the sources that Tailwind takes for classes, and no component uses.
+   As global rules they would act on the app's own markup: `.collapse`,
+   `.container` and `.table` are Bootstrap's too. */
+@source not inline('{collapse,container,table,table-row,shadow,ring,transform,transition,resize,filter,blur,visible,outline,grow,rounded,capitalize,lowercase}');

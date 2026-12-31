@@ -852,3 +852,19 @@ test('has nothing for axe to find while open', async ({ page }) => {
     await expectNoAxeViolations(page);
   }
 });
+
+for (const [name, story, viewport] of [
+  ['a phone on its side', 'range-in-field', { width: 667, height: 375 }],
+  ['a phone, under the presets', 'range-with-presets', { width: 375, height: 667 }],
+] as const) {
+  test(`Apply and Cancel stay in sight on ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openStory(page, `forms-datepicker--${story}`);
+    await trigger(page).first().click();
+    await popup(page).waitFor();
+    await settle(page);
+    for (const answer of ['Apply', 'Cancel']) {
+      await expect(popup(page).getByRole('button', { name: answer })).toBeInViewport({ ratio: 1 });
+    }
+  });
+}

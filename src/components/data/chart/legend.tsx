@@ -35,7 +35,7 @@ export function ChartLegend({ items, label }: { items: LegendItem[]; label: stri
                     style={item.style}
                   />
                   <span className="whitespace-nowrap text-body-xs-medium text-text-muted">
-                    {item.name}
+                    {item.label}
                   </span>
                 </span>
               </li>

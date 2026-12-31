@@ -18,14 +18,19 @@ interface Upload {
   status: FileRowStatus;
   /** Missing while nothing has reported how far it is. */
   progress: number | undefined;
+  /** Sent, and waiting for an editor that may be changed. */
+  held?: EditorUploadResult;
 }
 
 export function useUploads({
+  editable,
   onUpload,
   accept,
   onUploaded,
   onUploadingChange,
 }: {
+  /** Neither `disabled` nor `readOnly`: the text may change. */
+  editable: boolean;
   onUpload: EditorUpload | undefined;
   accept: string | undefined;
   /** Puts the file into the text. */
@@ -39,9 +44,9 @@ export function useUploads({
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   // Read when an upload ends, which may be many renders later.
-  const latest = useRef({ onUpload, onUploaded, onUploadingChange });
+  const latest = useRef({ editable, onUpload, onUploaded, onUploadingChange });
   useLayoutEffect(() => {
-    latest.current = { onUpload, onUploaded, onUploadingChange };
+    latest.current = { editable, onUpload, onUploaded, onUploadingChange };
   });
 
   const update = useCallback(
@@ -52,6 +57,20 @@ export function useUploads({
   const drop = useCallback(
     (id: string) => setUploads((all) => all.filter((one) => one.id !== id)),
     [],
+  );
+
+  /** Puts a file that has been sent into the text, and lets its row go. */
+  const land = useCallback(
+    (id: string, result: EditorUploadResult, file: File) => {
+      latest.current.onUploaded(result, file);
+      update(id, { status: 'done', held: undefined });
+      const timer = setTimeout(() => {
+        timers.current.delete(timer);
+        drop(id);
+      }, DONE_MS);
+      timers.current.add(timer);
+    },
+    [drop, update],
   );
 
   const send = useCallback(
@@ -70,25 +89,26 @@ export function useUploads({
         });
         if (signal.aborted) return;
         if (!result) return drop(id);
-        latest.current.onUploaded(result, file);
-        update(id, { status: 'done' });
-        const timer = setTimeout(() => {
-          timers.current.delete(timer);
-          drop(id);
-        }, DONE_MS);
-        timers.current.add(timer);
+        if (latest.current.editable) land(id, result, file);
+        else update(id, { held: result, progress: 1 });
       } catch {
         if (!signal.aborted) update(id, { status: 'failed' });
       } finally {
         if (running.current.get(id) === controller) running.current.delete(id);
       }
     },
-    [drop, update],
+    [drop, land, update],
   );
+
+  // What arrived while the editor could not be changed goes in once it can.
+  useEffect(() => {
+    if (!editable) return;
+    for (const one of uploads) if (one.held) land(one.id, one.held, one.file);
+  }, [editable, uploads, land]);
 
   const add = useCallback(
     (files: readonly File[]) => {
-      if (!latest.current.onUpload) return;
+      if (!latest.current.editable || !latest.current.onUpload) return;
       const taken = files
         .filter((file) => matchesAccept(file, accept))
         .map((file) => ({
@@ -110,6 +130,7 @@ export function useUploads({
     drop(id);
   };
   const retry = (one: Upload) => {
+    if (!latest.current.onUpload) return;
     update(one.id, { status: 'uploading', progress: undefined });
     void send(one.id, one.file);
   };
@@ -128,10 +149,15 @@ export function useUploads({
     return () => {
       for (const controller of controllers.values()) controller.abort();
       for (const timer of pending) clearTimeout(timer);
+      // Nothing is being sent any more: the parent hears the end of it too.
+      if (!reported.current) return;
+      reported.current = false;
+      latest.current.onUploadingChange?.(false);
     };
   }, []);
 
-  return { uploads, uploading, add, remove, retry };
+  // Without both there is nothing a retry could do, and no button for it.
+  return { uploads, uploading, add, remove, retry: editable && onUpload ? retry : undefined };
 }
 
 export function UploadList({
@@ -180,7 +206,7 @@ export function UploadList({
           error={labels.uploadFailed}
           disabled={disabled}
           onRemove={one.status === 'done' ? undefined : () => remove(one.id)}
-          onRetry={one.status === 'failed' ? () => retry(one) : undefined}
+          onRetry={retry && one.status === 'failed' ? () => retry(one) : undefined}
         />
       ))}
     </FileRowList>

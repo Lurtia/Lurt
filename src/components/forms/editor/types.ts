@@ -19,7 +19,7 @@ export interface EditorCommand {
   /** Shown in the list, and what typing after `/` searches. */
   label: string;
   /** Other words that find it. */
-  keywords?: string;
+  keywords?: readonly string[];
   /** Said quietly after the label, such as a shortcut. */
   hint?: string;
   icon?: ReactNode;
@@ -82,7 +82,7 @@ export interface EditorSuggestion {
   /** Before the label. An emoji goes here too. */
   icon?: ReactNode;
   /** Other words that find it. */
-  keywords?: string;
+  keywords?: readonly string[];
   /** Markdown put where the character and what followed it were. */
   insert: string;
 }

@@ -87,7 +87,7 @@ export function menuCommands(
   const own: MenuCommand[] = blocks.map(([format, keywords, hint]) => ({
     id: format,
     label: labels[format],
-    keywords,
+    keywords: keywords.split(' '),
     hint,
     icon: icons[format],
     format,
@@ -96,7 +96,7 @@ export function menuCommands(
     own.push({
       id: 'mention',
       label: labels.mention,
-      keywords: 'at user',
+      keywords: ['at', 'user'],
       hint: '@',
       icon: icons.mention,
       format: 'mention',
@@ -106,7 +106,7 @@ export function menuCommands(
     own.push({
       id: 'attach',
       label: labels.attach,
-      keywords: 'image upload picture screenshot file',
+      keywords: ['image', 'upload', 'picture', 'screenshot', 'file'],
       icon: icons.attach,
       format: 'attach',
     });

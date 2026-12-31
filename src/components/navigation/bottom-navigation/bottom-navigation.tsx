@@ -214,7 +214,9 @@ export function BottomNavigation({
 
 const item: Record<BottomNavigationVariant, string> = {
   tiles: cn(
-    'min-h-15 w-20 justify-center rounded-xs py-1 text-label-2xs',
+    // Tiles of one height, filled from the top, keep the icons in a line where a
+    // label takes two. With one line this centres it in the 60px of the design.
+    'min-h-15 w-20 self-stretch rounded-xs pt-[11.5px] pb-1 text-label-2xs',
     // The tile fill sits below the sliding accent tile, the content above it.
     'before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:bg-surface-raised before:motion-state',
   ),
