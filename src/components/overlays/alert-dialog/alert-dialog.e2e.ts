@@ -681,3 +681,16 @@ test.describe('forced colours', () => {
     await expectFocusVisible(button(page, 'Cancel'));
   });
 });
+
+for (const [name, viewport] of [
+  ['a phone', { width: 375, height: 667 }],
+  ['a low window', { width: 1280, height: 700 }],
+] as const) {
+  test(`one too long for ${name} opens at its title`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await ask(page, 'long-content', 'Long centered');
+    await settle(page);
+    await expect(dialog(page).getByRole('heading')).toBeInViewport();
+    await expect(dialog(page)).toBeFocused();
+  });
+}

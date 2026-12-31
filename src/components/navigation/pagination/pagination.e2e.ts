@@ -1,10 +1,6 @@
 // Points of docs/quality.md that a pager has no use for: popups, Escape and
 // focus traps, forms, loading and error states, swiping. It announces nothing:
 // focus stays on what was pressed, and the page's own content is the caller's.
-//
-// Not met: at 320px, numbers of four digits and more run into their neighbours.
-// Nine slots of such numbers are wider than the screen; showing fewer would break
-// the fixed number of slots (design rules), so that is a design decision.
 import type { Locator, Page } from '@playwright/test';
 
 import {
@@ -544,4 +540,43 @@ test.describe('links', () => {
       await expectNoAxeViolations(page);
     });
   }
+});
+
+for (const width of [320, 375, 430]) {
+  test(`long numbers do not run into each other at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openStory(page, 'navigation-pagination--long-content');
+    await settle(page);
+    // The text of a number, not its box, against the item it is on.
+    const spilt = await page
+      .locator('[data-slot] > span:not([data-leaving])')
+      .evaluateAll((labels) =>
+        labels
+          .filter((label) => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const item = label.parentElement!.getBoundingClientRect();
+            return range.getBoundingClientRect().width > item.width + 0.5;
+          })
+          .map((label) => label.textContent),
+      );
+    expect(spilt).toEqual([]);
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test('siblings left out for want of room come back with it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await openStory(page, 'navigation-pagination--long-content');
+  await settle(page);
+  const nav = page.getByRole('navigation', { name: 'Pagination, thousands of pages' });
+  const slots = nav.locator('li:not([inert]) > [data-slot]');
+  const narrow = await slots.count();
+  // As wide as its items, with no room held for the ones it left out.
+  const slack = () =>
+    nav.evaluate((element) => element.clientWidth - element.querySelector('ul')!.scrollWidth);
+  expect(await slack()).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect.poll(() => slots.count()).toBeGreaterThan(narrow);
 });

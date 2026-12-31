@@ -3,7 +3,7 @@
 // The toolbar of both editors: one tab stop, and the arrows move within it.
 
 import { Toolbar } from '@base-ui/react/toolbar';
-import { Fragment, type ReactElement, type ReactNode } from 'react';
+import { Fragment, useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Tooltip, TooltipProvider } from '../../overlays/tooltip';
@@ -61,6 +61,24 @@ function Button({ item, disabled }: { item: ToolbarItem; disabled: boolean }) {
   return wrap ? wrap(withTooltip) : withTooltip;
 }
 
+/**
+ * Fades out a line between groups that a wrapping toolbar has left at the start
+ * or the end of a row, where it stands between nothing. It keeps its room, so
+ * the rows stay as they are.
+ */
+function hideLooseLines(toolbar: HTMLElement) {
+  for (const line of toolbar.querySelectorAll<HTMLElement>('[role="separator"]')) {
+    const { offsetTop: top, offsetHeight: height } = line;
+    const apart = (other: Element | null) =>
+      other instanceof HTMLElement &&
+      (other.offsetTop >= top + height || other.offsetTop + other.offsetHeight <= top);
+    line.toggleAttribute(
+      'data-loose',
+      apart(line.previousElementSibling) || apart(line.nextElementSibling),
+    );
+  }
+}
+
 export function EditorToolbar({
   label,
   groups,
@@ -77,9 +95,22 @@ export function EditorToolbar({
   className?: string;
 }) {
   const shown = groups.filter((group) => group.length > 0);
+  // Which buttons there are decides where the rows end, as the width does.
+  const count = shown.flat().length;
+  const rows = useCallback(
+    (toolbar: HTMLElement | null) => {
+      if (!toolbar || typeof ResizeObserver !== 'function') return;
+      const observer = new ResizeObserver(() => hideLooseLines(toolbar));
+      observer.observe(toolbar);
+      hideLooseLines(toolbar);
+      return () => observer.disconnect();
+    },
+    [count],
+  );
   return (
     <TooltipProvider>
       <Toolbar.Root
+        ref={rows}
         aria-label={label}
         aria-controls={controls}
         className={cn('flex min-w-0 flex-wrap items-center gap-0.5', className)}
@@ -91,7 +122,7 @@ export function EditorToolbar({
             {index > 0 ? (
               <Toolbar.Separator
                 orientation="vertical"
-                className="mx-1 h-4 w-px shrink-0 bg-line forced-colors:bg-[CanvasText]"
+                className="mx-1 h-4 w-px shrink-0 bg-line motion-state data-loose:opacity-0 forced-colors:bg-[CanvasText]"
               />
             ) : null}
             {group.map((item) => (

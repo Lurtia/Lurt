@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '../../../lib/cn';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Button } from '../button/button';
 import type { DatePickerLabels } from './types';
@@ -13,6 +14,7 @@ export function RangeFooter({
   blocked = false,
   onCancel,
   onApply,
+  className,
 }: {
   start: number | null;
   end: number | null;
@@ -22,6 +24,7 @@ export function RangeFooter({
   blocked?: boolean;
   onCancel: () => void;
   onApply: () => void;
+  className?: string;
 }) {
   const status =
     start === null
@@ -31,7 +34,10 @@ export function RangeFooter({
         : labels.dayCount(end - start + 1);
 
   return (
-    <div data-range-footer="" className="flex flex-wrap items-center justify-between gap-2">
+    <div
+      data-range-footer=""
+      className={cn('flex flex-wrap items-center justify-between gap-2', className)}
+    >
       <div aria-live="polite" aria-atomic className="min-w-0 text-body-sm text-text-muted">
         <Crossfade swapKey={status}>{status}</Crossfade>
       </div>

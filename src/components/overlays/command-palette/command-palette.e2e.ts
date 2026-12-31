@@ -817,3 +817,15 @@ test.describe('steps and details', () => {
     });
   });
 });
+
+test.describe('on a touch screen', () => {
+  // Firefox does not say its pointer is coarse when it is only emulated.
+  test.skip(({ browserName }) => browserName === 'firefox');
+  test.use(emulate.touch);
+
+  test('shows no keys to press', async ({ page }) => {
+    await openStory(page, story('default'));
+    await expect(dialog(page)).toBeVisible();
+    await expect(page.locator(footer)).toHaveCount(0);
+  });
+});

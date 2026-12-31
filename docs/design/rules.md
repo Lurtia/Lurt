@@ -45,7 +45,7 @@ The values below are the defaults of [the theme variables](../theming.md). They 
 - No decorative ghost layers behind cards.
 - Avatars in lists use different colours (`avatar-*` tokens). An avatar without a colour is grey.
 - A card is a plain surface unless it is interactive.
-- Pagination has a fixed number of slots, 2 × `siblingCount` + 5, so its width does not change between pages.
+- Pagination has a fixed number of slots, 2 × `siblingCount` + 5, so its width does not change between pages. Where long numbers would not fit, `siblingCount` counts as less.
 - An alert dialog has no close button: the answer is one of its two buttons.
 - A hover card never holds anything that cannot be reached elsewhere.
 - A scroll area has its own thin scrollbar; under the pointer the thumb grows and a track appears.

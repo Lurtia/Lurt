@@ -13,6 +13,8 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 * **Charts:** a series takes `label` in place of `name`.
 * **Editors:** `keywords` of a command or a suggestion is a list of strings.
 * **Drawer:** `DrawerContent` takes `actions` in place of `footer`.
+* **Pagination** shows fewer pages beside the current one where long numbers would not fit.
+* **AlertDialog:** one too long for the screen takes focus itself and opens at its title, not on Cancel.
 * **styles.css** no longer defines global classes the library does not use, such as `.container`, `.collapse` and `.visible`. An app that leaned on them has to bring its own.
 * **Theme:** with the Tailwind setup, `dark:` utilities follow the system until a theme is picked, as the tokens do.
 
