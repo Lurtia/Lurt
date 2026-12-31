@@ -73,6 +73,18 @@ export interface MarkdownProps extends Omit<ComponentProps<'div'>, 'children'> {
   onTaskToggle?: (markdown: string) => void;
   /** Numbers the lines of code blocks. @default false */
   codeLineNumbers?: boolean;
+  /** Names the box of a task that has no text. @default 'Task' */
+  taskLabel?: string;
+  /** The title of a collapsible block without a `summary`. @default 'Details' */
+  detailsLabel?: string;
+  /** Names the copy button of a code block. @default 'Copy code' */
+  copyLabel?: string;
+  /** Said once a code block has been copied. @default 'Copied' */
+  copiedLabel?: string;
+  /** Said when copying fails. @default 'Could not copy' */
+  copyFailedLabel?: string;
+  /** Names a code block that has no language or title. @default 'Code' */
+  codeLabel?: string;
   /**
    * [remark](https://github.com/remarkjs/remark/blob/main/doc/plugins.md)
    * plugins, which change the parsed Markdown. They run after GFM, and cannot be
@@ -199,7 +211,16 @@ const aligned = (style: ComponentProps<'td'>['style']) =>
 /** What the elements of one text need from the props of its `Markdown`. */
 interface Instance extends Pick<
   MarkdownProps,
-  'allowImage' | 'renderMention' | 'onTaskToggle' | 'components'
+  | 'allowImage'
+  | 'renderMention'
+  | 'onTaskToggle'
+  | 'components'
+  | 'taskLabel'
+  | 'detailsLabel'
+  | 'copyLabel'
+  | 'copiedLabel'
+  | 'copyFailedLabel'
+  | 'codeLabel'
 > {
   markdown: string;
   headingLevel: MarkdownHeadingLevel;
@@ -314,11 +335,16 @@ const components: Components = {
           .find((name) => name.startsWith('language-'))
           ?.slice('language-'.length)
       : undefined;
+    const instance = instanceOf(node);
     return (
       <CodeBlock
         code={textOf(code as Element).replace(/\n$/, '')}
         language={language || undefined}
-        lineNumbers={instanceOf(node).codeLineNumbers}
+        lineNumbers={instance.codeLineNumbers}
+        copyLabel={instance.copyLabel}
+        copiedLabel={instance.copiedLabel}
+        copyFailedLabel={instance.copyFailedLabel}
+        codeLabel={instance.codeLabel}
         // In a card or a dialog the card of the code needs an edge of its own.
         className="shadow-soft-2"
       />
@@ -353,11 +379,11 @@ const components: Components = {
   ),
   input: ({ type, checked, node }) => {
     if (type !== 'checkbox') return null;
-    const { markdown, onTaskToggle } = instanceOf(node);
+    const { markdown, onTaskToggle, taskLabel } = instanceOf(node);
     return (
       <MarkdownTask
         checked={Boolean(checked)}
-        name={String(node?.properties.dataName ?? '')}
+        name={String(node?.properties.dataName ?? '') || (taskLabel ?? 'Task')}
         markdown={markdown}
         offset={node?.properties.dataTask as number | undefined}
         onToggle={onTaskToggle}
@@ -391,7 +417,7 @@ const components: Components = {
     return (
       <Collapsible
         variant="tile"
-        title={at === -1 ? 'Details' : parts[at]}
+        title={at === -1 ? (instanceOf(node).detailsLabel ?? 'Details') : parts[at]}
         defaultOpen={Boolean(node?.properties.open)}
         // What is closed is still in the page, as in a `<details>`.
         keepMounted
@@ -416,6 +442,12 @@ export function Markdown({
   renderMention,
   onTaskToggle,
   codeLineNumbers = false,
+  taskLabel,
+  detailsLabel,
+  copyLabel,
+  copiedLabel,
+  copyFailedLabel,
+  codeLabel,
   remarkPlugins,
   rehypePlugins,
   components: ownProp,
@@ -435,6 +467,12 @@ export function Markdown({
     renderMention,
     onTaskToggle,
     codeLineNumbers,
+    taskLabel,
+    detailsLabel,
+    copyLabel,
+    copiedLabel,
+    copyFailedLabel,
+    codeLabel,
     components: own,
   };
   // The built-in link and image decide themselves when yours are asked.

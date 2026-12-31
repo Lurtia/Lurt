@@ -106,6 +106,17 @@ describe('Markdown', () => {
     expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
   });
 
+  it('takes the words of its code blocks and task boxes from props', () => {
+    draw('- [ ] ![](/a.png)\n\n```\na\n```', {
+      taskLabel: 'Zadanie',
+      copyLabel: 'Kopiuj',
+      codeLabel: 'Kod',
+    });
+    expect(screen.getByRole('button', { name: 'Kopiuj' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Zadanie' })).toBeInTheDocument();
+    expect(text()).not.toHaveAttribute('copyLabel');
+  });
+
   it('shows footnotes as they were typed', () => {
     draw('Note[^1]\n\n[^1]: The note.');
     expect(text()).toHaveTextContent('[^1]');
