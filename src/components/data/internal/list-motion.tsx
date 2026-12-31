@@ -182,6 +182,10 @@ export function useListMotion<T extends HTMLElement>(
     const kept = alive.filter((key) => order.current.includes(key));
     const keptBefore = order.current.filter((key) => alive.includes(key));
     const reordered = kept.join('\n') !== keptBefore.join('\n');
+    // Without motion an item on its way out keeps its full size, so where others
+    // take its place, as on a new page, both would stand there at once.
+    const replaced =
+      prefersReducedMotion() && previous !== null && alive.some((key) => !previous.has(key));
 
     for (const entry of entries) {
       const item = next.get(entry.key);
@@ -198,7 +202,7 @@ export function useListMotion<T extends HTMLElement>(
         element.setAttribute('aria-hidden', 'true');
         element.setAttribute('data-exiting', '');
         if (item.exit) continue;
-        if (!canAnimate) {
+        if (!canAnimate || replaced) {
           remove(entry.key);
           continue;
         }
