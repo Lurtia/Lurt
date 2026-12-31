@@ -132,6 +132,8 @@ export function Reactions({
   const [inner, setInner] = useState(defaultValue);
   const reactions = value ?? inner;
   const [open, setOpen] = useState(false);
+  // Nothing left to pick for, and no picker to open again once there is.
+  if (open && (disabled || readOnly)) setOpen(false);
   const names = useHeldNames();
   // For a pill on its way out, whose handlers are of an earlier render.
   const latest = useRef(reactions);
