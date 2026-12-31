@@ -6,6 +6,8 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Alert, type AlertProps } from './alert';
 import * as stories from './alert.stories';
 import { swapKey } from './swap-key';
@@ -437,5 +439,31 @@ describe('Alert', () => {
     act(() => root.unmount());
     container.remove();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('Alert in a shadow root', () => {
+  it('returns focus to where it came from when dismissed', async () => {
+    const view = renderInShadow(
+      <>
+        <button type="button">Before</button>
+        <Alert title="Title" />
+        <button type="button">After</button>
+      </>,
+    );
+    const before = view.getByRole('button', { name: 'Before' });
+    act(() => before.focus());
+    act(() => view.getByRole('button', { name: 'Dismiss' }).focus());
+    await userEvent.keyboard('{Enter}');
+    expect(hasFocus(before)).toBe(true);
+  });
+
+  it('holds the focus of an action that is replaced', () => {
+    const view = renderInShadow(
+      <Alert title="Failed" action={<button type="button">Retry</button>} />,
+    );
+    view.getByRole('button', { name: 'Retry' }).focus();
+    view.rerender(<Alert title="Failed" action={<a href="#log">Open the log</a>} />);
+    expect(hasFocus(view.getByRole('status'))).toBe(true);
   });
 });

@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Skeleton } from './skeleton';
 import * as stories from './skeleton.stories';
 import { SkeletonContent, type SkeletonContentProps } from './skeleton-content';
@@ -221,5 +223,22 @@ describe('SkeletonContent', () => {
   it('keeps the two stacked whatever className lays out', () => {
     render(view(true, { className: 'flex flex-col' }));
     expect(skeleton()!.closest('.grid')).toBeInTheDocument();
+  });
+});
+
+describe('SkeletonContent in a shadow root', () => {
+  it('keeps focus on itself when the content it was in starts loading again', () => {
+    const view = (loading: boolean) => (
+      <SkeletonContent data-testid="region" skeleton={<Skeleton />} loading={loading}>
+        <button type="button">Open</button>
+      </SkeletonContent>
+    );
+    const shadow = renderInShadow(view(false));
+    act(() => shadow.getByRole('button').focus());
+    shadow.rerender(view(true));
+    const region = shadow.getByTestId('region');
+    expect(hasFocus(region)).toBe(true);
+    fireEvent.blur(region);
+    expect(region).toHaveAttribute('tabindex', '-1');
   });
 });
