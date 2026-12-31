@@ -1,4 +1,9 @@
-export { ContextMenu, ContextMenuTrigger, type ContextMenuTriggerProps } from './context-menu';
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  type ContextMenuProps,
+  type ContextMenuTriggerProps,
+} from './context-menu';
 export {
   Menu,
   MenuCheckboxItem,
@@ -24,5 +29,8 @@ export {
   type MenuRadioItemProps,
   type MenuSeparatorProps,
   type MenuSubmenuTriggerProps,
+  type MenuProps,
+  type MenuSubmenuProps,
+  type MenuTriggerProps,
 } from './menu';
 export type { OverlayPlacement } from '../types';

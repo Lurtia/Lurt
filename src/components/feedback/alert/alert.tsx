@@ -3,6 +3,7 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import { X } from 'lucide-react';
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -79,6 +80,21 @@ const subscribe = () => () => {};
 const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
 
 /**
+ * Tells the closing and the opening what gap they take with them: that of the
+ * column or grid the alert is in, unless a Stack or the app has set
+ * `--collapse-gap`.
+ */
+function fitGap(element: HTMLElement) {
+  const own = element.style.getPropertyValue('--collapse-gap');
+  if (!own && getComputedStyle(element).getPropertyValue('--collapse-gap')) return;
+  const parent = element.parentElement!;
+  const { display, flexDirection, rowGap } = getComputedStyle(parent);
+  // Alone there is no gap to close, and in a row there is none below.
+  const stacked = parent.childElementCount > 1 && !(display === 'flex' && flexDirection[0] === 'r');
+  element.style.setProperty('--collapse-gap', `${(stacked && parseFloat(rowGap)) || 0}px`);
+}
+
+/**
  * A message that stays on the page. `warning` and `danger` are announced at once
  * (`role="alert"`), the others politely (`role="status"`).
  *
@@ -86,8 +102,9 @@ const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && no
  * to where it came from, or to the next control. When a focused link or action
  * inside it is replaced, the alert holds focus.
  *
- * In a gapped column, set `--collapse-gap` to the gap (`[--collapse-gap:12px]`)
- * on the alert's parent, so the gap closes with a dismissed alert.
+ * In a gapped column or grid the gap closes with a dismissed alert. Where the
+ * gap is made some other way, set `--collapse-gap` to it (`[--collapse-gap:12px]`)
+ * on the alert's parent.
  */
 export function Alert({
   title,
@@ -117,7 +134,17 @@ export function Alert({
     () => true,
   );
 
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement | null>(null);
+  // As it arrives, before it has been drawn: the gap is there at once, or it
+  // would open with a jump.
+  const attach = useCallback((element: HTMLDivElement | null) => {
+    root.current = element;
+    if (!element) return;
+    element.style.transition = 'none';
+    fitGap(element);
+    element.getBoundingClientRect();
+    element.style.transition = '';
+  }, []);
   const actionBox = useRef<HTMLDivElement>(null);
   const dismissBox = useRef<HTMLSpanElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
@@ -128,6 +155,11 @@ export function Alert({
     polite: liveRole === 'status',
     still: !appear || hydrating,
   });
+
+  // The gap may be another one by now, as on a narrower screen.
+  useLayoutEffect(() => {
+    if (!shown && root.current) fitGap(root.current);
+  }, [shown]);
 
   // Whatever is on its way out must not keep focus.
   useLayoutEffect(() => {
@@ -160,7 +192,7 @@ export function Alert({
 
   return (
     <Presence present={shown} appear={appear && !hydrating}>
-      <div ref={root} className="motion-reflow" onFocus={rememberOrigin}>
+      <div ref={attach} className="motion-reflow" onFocus={rememberOrigin}>
         <div>
           <div
             {...props}

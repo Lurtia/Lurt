@@ -2,6 +2,17 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## [Unreleased]
+
+### ⚠ Changes to check when updating
+
+* **Editor labels:** `EditorLabels` has nine new keys, for the words of an upload. An object typed as the whole of it needs them.
+* **Combobox:** `onValueChange` and `onOpenChange` are called with a second argument, `eventDetails`, as Select's are.
+* **Class names:** the text of RichTextEditor has the class `lurt-rich-text`, not `rich-text`, and a table's own rules are on `lurt-table`, in the components layer, so an app's rules win over them.
+* **Pagination:** its `nav` is a grid as wide as its items, with a smallest width, and shows fewer siblings where it is narrow.
+* **Alert:** a dismissed alert takes the gap of its column or grid with it. `--collapse-gap` is needed only where the gap is made some other way.
+* **Touch screens:** buttons inside a text field are 44px to press, and a collapsed Sidebar rail shows its button where the logo mark was.
+
 ## [0.3.1](https://github.com/Lurtia/Lurt/compare/v0.3.0...v0.3.1) (2026-12-31)
 
 0.3.0 never reached npm. Coming from 0.2.0, read the list of changes to check under 0.3.0, below, too.

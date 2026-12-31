@@ -163,6 +163,35 @@ test('the rows of uploads unfold and fold away', async ({ page }) => {
   await expect(text(page)).toHaveValue('[notes.txt](https://files.example.com/notes.txt)\n');
 });
 
+test('every file that arrived while the field was read only goes in', async ({ page }) => {
+  await open(page);
+  const readOnly = (on: boolean) =>
+    page.evaluate(
+      ([storyId, updatedArgs]) => {
+        const { __STORYBOOK_ADDONS_CHANNEL__: channel } = window as unknown as {
+          __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: unknown) => void };
+        };
+        channel.emit('updateStoryArgs', { storyId, updatedArgs });
+      },
+      [playground, { readOnly: on }] as const,
+    );
+  await page
+    .locator('input[type=file]')
+    .setInputFiles([file('a.txt'), file('b.txt'), file('c.txt')]);
+  await readOnly(true);
+  await expect(text(page)).not.toBeEditable();
+  // All sent, and held by a field that may not be changed.
+  await expect(
+    page.getByRole('progressbar').and(page.locator('[aria-valuenow="100"]')),
+  ).toHaveCount(3);
+  await expect(text(page)).toHaveValue('');
+  await readOnly(false);
+  const links = ['a.txt', 'b.txt', 'c.txt'].map(
+    (name) => `[${name}](https://files.example.com/${name})`,
+  );
+  await expect(text(page)).toHaveValue(`${links.join('\n\n')}\n`);
+});
+
 test('dropped files are uploaded, and the card says it takes them', async ({ page }) => {
   await open(page);
   const data = await page.evaluateHandle(() => {

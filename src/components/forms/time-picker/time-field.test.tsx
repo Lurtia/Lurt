@@ -4,6 +4,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { Field } from '../field/field';
 import { Form } from '../field/form';
 import { SheetOnPhonesProvider } from '../../overlays/sheet/sheet-on-phones';
@@ -26,6 +27,19 @@ describe('TimeField', () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(input()).toHaveValue('1:');
     await user.tab();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('01:00');
+  });
+
+  it('does so in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { getByRole } = renderInShadow(<TimeField label="Start" onValueChange={onValueChange} />);
+    const field = getByRole('textbox', { name: 'Start' });
+    await user.type(field, '1:');
+    fireEvent.blur(field);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field).toHaveValue('1:');
+    act(() => field.blur());
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('01:00');
   });
 

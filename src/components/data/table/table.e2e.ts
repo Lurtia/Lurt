@@ -919,3 +919,23 @@ test('the selection bar keeps its text readable on a phone', async ({ page }) =>
   expect((await bar.boundingBox())!.width).toBeGreaterThan(130);
   await expectNoHorizontalScroll(page);
 });
+
+test('leaves the tables of the app alone', async ({ page }) => {
+  await openStory(page, 'data-table--playground');
+  // The app's own element, with the attribute shadcn marks its tables with, and
+  // a class of its own transition in the layer Tailwind puts utilities in.
+  await page.addStyleTag({ content: '@layer utilities { .app { transition: color 1s; } }' });
+  await page.evaluate(() => {
+    const own = document.createElement('div');
+    own.dataset.slot = 'table';
+    own.className = 'app';
+    own.id = 'own';
+    document.body.append(own);
+  });
+  await expect(page.locator('#own')).toHaveCSS('transition-property', 'color');
+  // Lurt's own still eases its check column.
+  await expect(page.getByRole('table')).toHaveCSS(
+    'transition-property',
+    '--table-check-width, --table-check-opacity',
+  );
+});

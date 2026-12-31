@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { headingVariants } from '../../typography/text/text-variants';
 import type { HeadingLevel } from '../../typography/text/heading';
 import { AutoHeight } from '../field/auto-height';
@@ -186,7 +187,7 @@ export function EditableTitle({
               onBlur?.(event);
               // Another window: the edit goes on when the page gets the focus back.
               const element = event.currentTarget;
-              if (element.ownerDocument.activeElement !== element) commit();
+              if (!hasFocus(element)) commit();
             }}
             className={cn(
               text,

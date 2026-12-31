@@ -10,6 +10,7 @@ import { EmojiPicker, type EmojiPickerLabels } from '../emoji-picker/emoji-picke
 import type { Emoji } from '../emoji-picker/emojis';
 import { CrossFade } from '../internal/cross-fade';
 import { TagGroup, type TagGroupProps } from '../tag/tag-group';
+import { useHeldNames } from './use-held-names';
 
 /** Everyone's reaction with one emoji. */
 export interface Reaction {
@@ -18,7 +19,10 @@ export interface Reaction {
   count: number;
   /** Whether the current user is one of them. */
   reacted?: boolean;
-  /** Their names, shown in a tooltip and said to a screen reader. */
+  /**
+   * Their names, shown in a tooltip and said to a screen reader. On a touch
+   * screen a long press shows them.
+   */
   users?: readonly string[];
 }
 
@@ -101,6 +105,8 @@ function toggled(
 const pill = cn(
   'relative flex h-6.5 shrink-0 items-center rounded-control border border-transparent motion-state touch-target',
   'outline-hidden focus-visible:shadow-focus-accent',
+  // A long press is for the names, not for selecting the count.
+  'select-none [-webkit-touch-callout:none]',
 );
 
 /** The hover and press of a pill that is not one the user has reacted with. */
@@ -126,6 +132,7 @@ export function Reactions({
   const [inner, setInner] = useState(defaultValue);
   const reactions = value ?? inner;
   const [open, setOpen] = useState(false);
+  const names = useHeldNames();
   // For a pill on its way out, whose handlers are of an earlier render.
   const latest = useRef(reactions);
   useLayoutEffect(() => {
@@ -159,9 +166,19 @@ export function Reactions({
   return (
     <TagGroup aria-label={text.group} {...props} role="group" className={cn('gap-1', className)}>
       {reactions.map(({ emoji, count, reacted = false, users }) => {
-        const names = users?.length ? text.names(users) : '';
+        const who = users?.length ? text.names(users) : '';
         return (
-          <Tooltip key={emoji} label={names}>
+          <Tooltip
+            key={emoji}
+            label={who}
+            open={names.held === emoji || undefined}
+            onOpenChange={(next, details) => {
+              if (next || names.held !== emoji) return;
+              // The click that ends the long press would close them at once.
+              if (details.reason === 'trigger-press') details.cancel();
+              else names.release();
+            }}
+          >
             <button
               type="button"
               data-slot="reaction"
@@ -169,8 +186,11 @@ export function Reactions({
               // Still focusable when read-only, for the names in the tooltip.
               aria-disabled={readOnly || undefined}
               disabled={disabled}
-              aria-label={text.reaction(emoji, count, names)}
-              onClick={() => press(emoji)}
+              aria-label={text.reaction(emoji, count, who)}
+              {...names.bind(emoji, Boolean(who))}
+              onClick={(event) => {
+                if (!names.endsLongPress(event)) press(emoji);
+              }}
               className={cn(
                 pill,
                 'gap-1 ps-[calc(--spacing(2)-1px)] pe-[calc(--spacing(2)+1px)]',

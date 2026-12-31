@@ -23,27 +23,31 @@
   initial-value: 0;
 }
 
-[data-slot='table'] {
-  --table-text-muted: var(--lurt-text-muted);
+/* The table itself, by a class of Lurt's own: an app marks its tables too. In a
+   layer, so that a utility or a rule of the app on the table wins. */
+@layer components {
+  .lurt-table {
+    --table-text-muted: var(--lurt-text-muted);
 
-  transition:
-    --table-check-width var(--lurt-duration-base) var(--lurt-ease-standard),
-    --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
-}
-
-/* Nothing changes size: the column is there at once, and is gone only after its
-   checkboxes have faded. */
-@media (prefers-reduced-motion: reduce) {
-  [data-slot='table'] {
     transition:
-      --table-check-width 0s,
+      --table-check-width var(--lurt-duration-base) var(--lurt-ease-standard),
       --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
   }
 
-  [data-slot='table']:not([data-selecting]) {
-    transition:
-      --table-check-width 0s linear var(--lurt-duration-base),
-      --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+  /* Nothing changes size: the column is there at once, and is gone only after its
+     checkboxes have faded. */
+  @media (prefers-reduced-motion: reduce) {
+    .lurt-table {
+      transition:
+        --table-check-width 0s,
+        --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
+
+    .lurt-table:not([data-selecting]) {
+      transition:
+        --table-check-width 0s linear var(--lurt-duration-base),
+        --table-check-opacity var(--lurt-duration-base) var(--lurt-ease-standard);
+    }
   }
 }
 

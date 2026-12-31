@@ -12,14 +12,23 @@ import type { OverlayPlacement } from '../types';
 import { createFade } from './popover-fade';
 import { fitPopup } from './popover-layout';
 
+/** The props of Base UI's `Popover.Root`. */
+export type PopoverProps<Payload = unknown> = BasePopover.Root.Props<Payload>;
+
 /**
  * Holds the open state: `open` / `defaultOpen` / `onOpenChange`. It is not modal
  * unless `modal` is set.
  */
 export const Popover = BasePopover.Root;
 
+/** The props of Base UI's `Popover.Trigger`. */
+export type PopoverTriggerProps<Payload = unknown> = BasePopover.Trigger.Props<Payload>;
+
 /** Opens and closes the popover. Pass the button as `render`. */
 export const PopoverTrigger = BasePopover.Trigger;
+
+/** The props of Base UI's `Popover.Close`. */
+export type PopoverCloseProps = BasePopover.Close.Props;
 
 /** Closes the popover. Pass the button as `render`. */
 export const PopoverClose = BasePopover.Close;

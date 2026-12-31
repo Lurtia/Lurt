@@ -27,6 +27,9 @@ const variants: Record<TooltipVariant, { popup: string; arrow: string }> = {
   accent: { popup: 'bg-accent text-on-accent', arrow: 'text-[var(--lurt-accent)]' },
 };
 
+/** The props of Base UI's `Tooltip.Provider`. */
+export type TooltipProviderProps = BaseTooltip.Provider.Props;
+
 /**
  * Groups tooltips: once one is open, its neighbours open without a delay.
  * `delay` and `closeDelay` apply to all of them; `timeout` (400 ms by default)

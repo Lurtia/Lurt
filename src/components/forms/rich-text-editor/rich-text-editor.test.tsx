@@ -163,6 +163,33 @@ describe('RichTextEditor', () => {
     );
   });
 
+  it('keeps the order of files put into the middle of typing', async () => {
+    const actions = createRef<RichTextEditorActions>();
+    const onUpload: EditorUpload = async (file) => ({ url: `https://f.dev/${file.name}` });
+    const { submitted, container } = await draw({
+      actionsRef: actions,
+      onUpload,
+      defaultValue: 'One two\n\nLast',
+    });
+    const { editor } = container.querySelector('.ProseMirror') as HTMLElement & { editor: Editor };
+    act(() => void editor.chain().focus().setTextSelection(4).run());
+    await waitFor(() => expect(editor.isFocused).toBe(true));
+    const add = (...names: string[]) =>
+      act(() => actions.current!.addFiles(names.map((name) => new File(['x'], name))));
+    add('a.txt', 'b.txt');
+    await waitFor(() => expect(submitted()).toContain('b.txt'));
+    add('c.txt');
+    await waitFor(() => expect(submitted()).toContain('c.txt'));
+    const link = (name: string) => `[${name}](https://f.dev/${name})`;
+    expect(submitted().split(/\n+/).filter((line) => line && line !== '&nbsp;')).toEqual([
+      'One two',
+      link('a.txt'),
+      link('b.txt'),
+      link('c.txt'),
+      'Last',
+    ]);
+  });
+
   it('holds a file that arrives while it cannot be changed', async () => {
     let finish = () => {};
     const gate = new Promise<void>((resolve) => (finish = resolve));
@@ -182,6 +209,34 @@ describe('RichTextEditor', () => {
     rerender(<RichTextEditor {...props} />);
     await waitFor(() => expect(submitted()).toContain('[b.pdf](https://f.dev/b.pdf)'));
   });
+
+  it.each(['disabled', 'readOnly'] as const)(
+    'puts in every file it held while %s',
+    async (state) => {
+      let finish = () => {};
+      const gate = new Promise<void>((resolve) => (finish = resolve));
+      const onUpload: EditorUpload = async (file) => {
+        await gate;
+        return { url: `/${file.name}` };
+      };
+      const props = { label: 'Text', name: 'body', onUpload };
+      const { container, submitted, rerender } = await draw({ ...props, defaultValue: 'Hi' });
+      const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+      await userEvent.upload(
+        input,
+        ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => new File(['x'], name)),
+      );
+      rerender(<RichTextEditor {...props} {...{ [state]: true }} />);
+      await act(async () => finish());
+      rerender(<RichTextEditor {...props} />);
+      // In any order: that depends on where the caret is.
+      await waitFor(() => {
+        for (const name of ['a.pdf', 'b.pdf', 'c.pdf']) {
+          expect(submitted()).toContain(`[${name}](/${name})`);
+        }
+      });
+    },
+  );
 
   it('takes no files through actionsRef while read only', async () => {
     const actions = createRef<RichTextEditorActions>();

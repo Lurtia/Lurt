@@ -1,11 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Form } from '@base-ui/react/form';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { Field, Form as LurtForm } from '../field';
 import { Combobox, type ComboboxProps } from './combobox';
 import * as stories from './combobox.stories';
@@ -39,6 +40,88 @@ function setup(props: Partial<ComboboxProps> = {}) {
 }
 
 describe('Combobox', () => {
+  it('stays open while another window has the focus, in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const { getByRole } = renderInShadow(<Combobox label="People" options={options} />);
+    const field = getByRole('combobox', { name: 'People' });
+    await user.type(field, 'o');
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    // Another window: the blur comes, and the input keeps the focus.
+    fireEvent.blur(field);
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    act(() => field.blur());
+    await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'false'));
+  });
+
+  describe('event details', () => {
+    const reason = (name: string) => expect.objectContaining({ reason: name });
+
+    it('says why the menu opens or closes and why the value changes', async () => {
+      const onOpenChange = vi.fn();
+      const onValueChange = vi.fn();
+      const { user } = setup({ onOpenChange, onValueChange });
+      await user.click(input());
+      expect(onOpenChange).toHaveBeenLastCalledWith(true, reason('input-press'));
+      await user.click(option('Marek'));
+      expect(onValueChange).toHaveBeenLastCalledWith(['marek'], reason('item-press'));
+      await user.keyboard('{Escape}');
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('escape-key'));
+      await user.keyboard('{Backspace}');
+      expect(onValueChange).toHaveBeenLastCalledWith([], reason('chip-remove-press'));
+    });
+
+    it('gives them for the changes it makes itself', async () => {
+      const onOpenChange = vi.fn();
+      const onValueChange = vi.fn();
+      const onCreate = vi.fn();
+      const { user } = setup({ onOpenChange, onValueChange, onCreate, defaultValue: ['anna'] });
+      await user.click(x('Anna'));
+      expect(onValueChange).toHaveBeenLastCalledWith([], reason('chip-remove-press'));
+      await user.type(input(), 'Zed');
+      await user.click(option(/Create/));
+      expect(onCreate).toHaveBeenCalledWith('Zed');
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('item-press'));
+      await user.type(input(), 'o');
+      await user.tab();
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('focus-out'));
+    });
+
+    it('stays shut when the opening is cancelled', async () => {
+      const { user } = setup({
+        onOpenChange: (open, details) => {
+          if (open) details.cancel();
+        },
+      });
+      await user.type(input(), 'a');
+      expect(input()).toHaveAttribute('aria-expanded', 'false');
+      expect(listbox()).not.toBeInTheDocument();
+    });
+
+    it('stays open when the closing is cancelled', async () => {
+      const { user } = setup({
+        onOpenChange: (open, details) => {
+          if (!open) details.cancel();
+        },
+      });
+      await user.click(input());
+      await user.keyboard('{Escape}');
+      await user.tab();
+      expect(input()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('keeps the value when its change is cancelled', async () => {
+      const { user } = setup({
+        defaultValue: ['anna'],
+        onValueChange: (_value, details) => details.cancel(),
+      });
+      await user.click(x('Anna'));
+      await user.click(input());
+      await user.click(option('Marek'));
+      expect(chips()).toEqual(['Anna']);
+      expect(announced()).toBe('');
+    });
+  });
+
   describe('semantics', () => {
     it('names the input, the group and the list by the label', async () => {
       const { user } = setup({ helper: 'Who can see it.' });
@@ -172,7 +255,7 @@ describe('Combobox', () => {
       const { user } = setup({ onValueChange });
       await user.click(input());
       await user.click(option('Marek'));
-      expect(onValueChange).toHaveBeenLastCalledWith(['marek']);
+      expect(onValueChange).toHaveBeenLastCalledWith(['marek'], expect.anything());
       expect(chips()).toEqual(['Marek']);
       expect(announced()).toBe('Marek added');
       // Without a search the menu stays for the next one.
@@ -240,7 +323,7 @@ describe('Combobox', () => {
       const { user } = setup({ defaultValue: ['anna', 'marek'], onValueChange });
       await user.click(input());
       await user.click(x('Anna'));
-      expect(onValueChange).toHaveBeenLastCalledWith(['marek']);
+      expect(onValueChange).toHaveBeenLastCalledWith(['marek'], expect.anything());
       await waitFor(() => expect(chips()).toEqual(['Marek']));
       expect(input()).toHaveFocus();
       expect(announced()).toBe('Anna removed');
@@ -474,7 +557,7 @@ describe('Combobox', () => {
       const { user } = single({ onValueChange });
       await user.type(input(), 'mar');
       await user.click(option('Marek'));
-      expect(onValueChange).toHaveBeenLastCalledWith('marek');
+      expect(onValueChange).toHaveBeenLastCalledWith('marek', expect.anything());
       await closed();
       expect(input()).toHaveValue('Marek');
       expect(chips()).toEqual([]);
@@ -502,7 +585,7 @@ describe('Combobox', () => {
       const onValueChange = vi.fn();
       const { user } = single({ defaultValue: 'anna', onValueChange });
       await user.clear(input());
-      expect(onValueChange).toHaveBeenLastCalledWith(null);
+      expect(onValueChange).toHaveBeenLastCalledWith(null, expect.anything());
     });
 
     it('follows a value set from outside', () => {
@@ -522,7 +605,7 @@ describe('Combobox', () => {
       const { user } = setup({ value: ['anna'], onValueChange });
       await user.click(input());
       await user.click(option('Marek'));
-      expect(onValueChange).toHaveBeenCalledWith(['anna', 'marek']);
+      expect(onValueChange).toHaveBeenCalledWith(['anna', 'marek'], expect.anything());
       expect(chips()).toEqual(['Anna']);
       expect(announced()).toBe('');
       await user.click(x('Anna'));
@@ -541,12 +624,12 @@ describe('Combobox', () => {
       const onOpenChange = vi.fn();
       const { user, rerender } = setup({ open: false, onOpenChange });
       await user.click(input());
-      expect(onOpenChange).toHaveBeenLastCalledWith(true);
+      expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
       expect(listbox()).not.toBeInTheDocument();
       rerender(<Combobox label="People" options={options} open onOpenChange={onOpenChange} />);
       expect(listbox()).toBeInTheDocument();
       await user.keyboard('{Escape}');
-      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
       expect(listbox()).toBeInTheDocument();
     });
 

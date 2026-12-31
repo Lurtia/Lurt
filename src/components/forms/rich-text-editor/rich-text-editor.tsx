@@ -168,8 +168,16 @@ const read = (editor: Editor) =>
         // The space after an empty task is what makes it one.
         .replace(/([-+*] \[[ xX]\])$/, '$1 ');
 
-/** Puts a finished upload in a paragraph, with an empty one after it to type on. */
-function insertFile(editor: Editor, file: ReturnType<typeof uploadedFile>, focused: boolean) {
+/**
+ * Puts a finished upload in a paragraph, with an empty one after it to type on.
+ * `placed` holds the paragraphs uploads have made: a file follows those.
+ */
+function insertFile(
+  editor: Editor,
+  file: ReturnType<typeof uploadedFile>,
+  focused: boolean,
+  placed: WeakSet<object>,
+) {
   const { url, name, image } = file;
   const node = image
     ? { type: 'image', attrs: { src: url, alt: name } }
@@ -182,14 +190,24 @@ function insertFile(editor: Editor, file: ReturnType<typeof uploadedFile>, focus
     return;
   }
   const empty = $to.parent.type.name === 'paragraph' && $to.parent.content.size === 0;
-  const range = empty ? { from: $to.before(), to: $to.after() } : $to.after();
-  // Someone typing in the middle of a text is not taken away from it.
+  // Someone typing in the middle of a text is not taken away from it. The files
+  // then go after the paragraph, in the order they came.
   const move = empty || !focused;
+  let at = empty ? $to.before() : $to.after();
+  if (!move) {
+    for (let next = editor.state.doc.nodeAt(at); next && placed.has(next); ) {
+      at += next.nodeSize;
+      next = editor.state.doc.nodeAt(at);
+    }
+  }
   editor.commands.insertContentAt(
-    range,
+    empty ? { from: at, to: $to.after() } : at,
     [{ type: 'paragraph', content: [node] }, { type: 'paragraph' }],
     { updateSelection: move },
   );
+  const filled = editor.state.doc.nodeAt(at);
+  const after = filled && editor.state.doc.nodeAt(at + filled.nodeSize);
+  for (const made of [filled, after]) if (made) placed.add(made);
 }
 
 /**
@@ -246,6 +264,7 @@ export function RichTextEditor({
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [linking, setLinking] = useState<{ href: string; from: number; to: number } | null>(null);
   const [extensions] = useState(editorExtensions);
+  const [placed] = useState(() => new WeakSet<object>());
   const kinds = {
     mention: mentions.length > 0 || Boolean(onMentionQueryChange),
     command: commandsProp !== false,
@@ -274,7 +293,7 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions,
-    // Its rules are in the stylesheet (rich-text): a <style> element of its own
+    // Its rules are in the stylesheet (lurt-rich-text): a <style> element of its own
     // is what a Content Security Policy refuses.
     injectCSS: false,
     content: markdown.current,
@@ -381,7 +400,7 @@ export function RichTextEditor({
       if (!editor) return;
       // Nobody has been in the text: its start is no place anybody chose.
       if (!visited) editor.commands.setTextSelection(editor.state.doc.content.size);
-      insertFile(editor, uploadedFile(result, file), editor.isFocused);
+      insertFile(editor, uploadedFile(result, file), editor.isFocused, placed);
     },
   });
   const picker = useRef<HTMLInputElement>(null);
@@ -586,7 +605,7 @@ export function RichTextEditor({
     'data-editor-text': '',
     class: cn(
       textLook,
-      'rich-text text-text outline-none',
+      'lurt-rich-text text-text outline-none',
       disabled && 'cursor-not-allowed text-disabled-text forced-colors:text-[GrayText]',
     ),
     style: `min-height: ${linesHigh(minRows)}`,

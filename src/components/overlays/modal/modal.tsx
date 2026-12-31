@@ -71,8 +71,14 @@ export function Modal({
   );
 }
 
+/** The props of Base UI's `Dialog.Trigger`. */
+export type ModalTriggerProps<Payload = unknown> = BaseDialog.Trigger.Props<Payload>;
+
 /** Opens the modal. Pass the button as `render`. */
 export const ModalTrigger = BaseDialog.Trigger;
+
+/** The props of Base UI's `Dialog.Close`. */
+export type ModalCloseProps = BaseDialog.Close.Props;
 
 /** Closes the modal. Pass the button as `render`. */
 export const ModalClose = BaseDialog.Close;

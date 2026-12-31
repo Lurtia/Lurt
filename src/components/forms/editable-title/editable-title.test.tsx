@@ -4,6 +4,7 @@ import { createRef, StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { renderInShadow } from '../../../test/shadow';
 import { EditableTitle, type EditableTitleProps } from './editable-title';
 import * as stories from './editable-title.stories';
 
@@ -68,6 +69,20 @@ describe('EditableTitle', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('Changelog');
     expect(field()).toHaveValue('Changelog');
     expect(heading()).toHaveFocus();
+  });
+
+  it('does so in a shadow root too', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { getByRole } = renderInShadow(
+      <EditableTitle defaultValue="Release" onValueChange={onValueChange} />,
+    );
+    const title = getByRole('textbox');
+    await user.type(title, ' notes');
+    fireEvent.blur(title);
+    expect(onValueChange).not.toHaveBeenCalled();
+    act(() => title.blur());
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('Release notes');
   });
 
   it('goes on with an edit while another window has the focus', async () => {

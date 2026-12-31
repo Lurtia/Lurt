@@ -529,6 +529,37 @@ test.describe('in a container', () => {
   }
 });
 
+test.describe('a range with presets on a short screen', () => {
+  test.use({ viewport: { width: 390, height: 600 } });
+  const presets = (page: Page) => popup(page).getByRole('radiogroup');
+  const picked = (page: Page) => popup(page).locator("[data-state='current'] [tabindex='0']");
+  const open = async (page: Page) => {
+    await openStory(page, 'forms-datepicker--range-with-presets');
+    await page.getByRole('button', { name: /^Change dates/ }).click();
+    await settle(page);
+  };
+
+  test('opens at its top for a pointer, with Apply in sight', async ({ page }) => {
+    await open(page);
+    await expect(picked(page)).toBeFocused();
+    await expect(presets(page)).toBeInViewport({ ratio: 1 });
+    await expect(popup(page).getByRole('button', { name: 'Apply' })).toBeInViewport({ ratio: 1 });
+    // A key brings the day it moves to into sight.
+    await page.keyboard.press('ArrowRight');
+    await expect(picked(page)).toBeFocused();
+    await expect(picked(page)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('shows the day in focus when a key opened it', async ({ page }) => {
+    await openStory(page, 'forms-datepicker--range-with-presets');
+    await page.getByRole('combobox').focus();
+    await page.keyboard.press('ArrowDown');
+    await settle(page);
+    await expect(picked(page)).toBeFocused();
+    await expect(picked(page)).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe('as a sheet on a phone', () => {
   test.use(emulate.touch);
   test.skip(({ browserName }) => browserName === 'firefox', 'no touch emulation');

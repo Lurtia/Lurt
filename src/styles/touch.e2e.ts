@@ -63,10 +63,32 @@ const controls: [
     all,
   ],
   [
+    'clock of a time field',
+    'forms-timepicker--field-playground',
+    {},
+    (page) => page.getByRole('button', { name: 'Choose time' }),
+    all,
+  ],
+  [
+    'calendar button of a date field',
+    'forms-datepicker--playground',
+    {},
+    (page) => page.getByRole('button', { name: 'Choose date' }),
+    all,
+  ],
+  [
     'filter remove',
     'data-filterbar--active',
     {},
     (page) => page.getByRole('button', { name: /^Remove/ }).first(),
+    vertical,
+  ],
+  [
+    'tag remove',
+    'data-tag--playground',
+    { removable: 'true' },
+    (page) => page.getByRole('button', { name: /^Remove/ }),
+    // The tag's own edge is nearer than that at the end.
     vertical,
   ],
   [

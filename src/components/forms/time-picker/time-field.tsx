@@ -15,6 +15,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '../../overlays/drawer';
 import {
   Popover,
@@ -264,7 +265,7 @@ export function TimeField({
       onBlur={(event) => {
         // Another window: the input still has focus when the page gets it back.
         const element = event.currentTarget;
-        if (element.ownerDocument.activeElement !== element) commit();
+        if (!hasFocus(element)) commit();
         onBlur?.(event);
       }}
       onClick={(event) => {
