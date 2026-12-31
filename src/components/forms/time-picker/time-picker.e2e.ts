@@ -653,6 +653,41 @@ test.describe('slots', () => {
     await expect(page.getByRole('radio')).toHaveCount(9);
   });
 
+  // Opacities alone do not show it: Chromium painted neither list until the end.
+  test('paints the lists halfway through', async ({ page }) => {
+    await openStory(page, 'forms-timepicker--slots-change');
+    // The box the fade copies, with the list inside.
+    const list = page.locator('[data-time-picker] [role=radiogroup]').locator('..');
+    const box = await boxOf(list);
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('--lurt-duration-base', '60s'),
+    );
+    await page.getByRole('button', { name: 'Next day' }).click();
+    const copy = page.locator('[data-leaving]');
+    await copy.waitFor();
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = Number(animation.effect!.getComputedTiming().duration) / 2;
+      }
+    });
+
+    // The darkest red channel of the first row, where both days have times.
+    const png = await page.screenshot({ clip: { ...box, height: 40 } });
+    const darkest = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      return Math.min(...pixels.filter((_, index) => index % 4 === 0));
+    }, png.toString('base64'));
+    expect(darkest, 'the times are painted').toBeLessThan(100);
+  });
+
   test('scrolls a long list, opened at the chosen time', async ({ page }) => {
     await openStory(page, 'forms-timepicker--many-slots');
     await expect(radio(page, '14:30')).toBeInViewport();

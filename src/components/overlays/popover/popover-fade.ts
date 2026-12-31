@@ -67,12 +67,19 @@ export function createFade(read: (content: Element) => string = wording) {
 
     const timing = motionTiming(body, 'base', 'standard');
     content!.style.mixBlendMode = 'plus-lighter';
+    // A layer of its own, or Chromium can blend the two with what is behind the
+    // box: on a white card both would be gone until the end. `isolation` is not
+    // enough in a box that scrolls.
+    body.style.transform = 'translateZ(0)';
     entering?.cancel();
     entering = content!.animate([{ opacity: 0 }, { opacity: 1 }], timing);
     leaving++;
     const gone = () => {
       copy.remove();
-      if (--leaving === 0 && content) content.style.mixBlendMode = '';
+      if (--leaving === 0) {
+        body.style.transform = '';
+        if (content) content.style.mixBlendMode = '';
+      }
       done();
     };
     void copy
