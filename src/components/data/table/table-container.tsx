@@ -73,7 +73,6 @@ export interface TableFooterProps extends ComponentProps<'div'> {
   summary?: ReactNode;
 }
 
-/** Holds a summary and, as children, the pagination. */
 /** Slides what follows the summary from where it was before the summary took its place. */
 function useMakingRoom(made: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -111,6 +110,7 @@ function useMakingRoom(made: boolean) {
   return { ref, measure };
 }
 
+/** Holds a summary and, as children, the pagination. */
 export function TableFooter({ summary, className, children, ref, ...props }: TableFooterProps) {
   // Once there has been a summary its place stays, or the rest would jump.
   const given = summary !== undefined && summary !== null && summary !== false;

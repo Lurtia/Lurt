@@ -261,7 +261,6 @@ function ignore(event: ButtonEvent<{ preventDefault: () => void }>) {
   event.preventBaseUIHandler();
 }
 
-/** The content of the dialog, its backdrop included. */
 /** The dialog of `inside`, when it or its viewport has to scroll to show it all. */
 function tooLong(inside: HTMLElement | null) {
   const popup = inside?.closest<HTMLElement>('[role="alertdialog"]');
@@ -271,6 +270,7 @@ function tooLong(inside: HTMLElement | null) {
   return scrolls(viewport) || scrolls(popup) ? popup : undefined;
 }
 
+/** The content of the dialog, its backdrop included. */
 export function AlertDialogContent({
   className,
   tone = 'neutral',
