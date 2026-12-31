@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf, hasFocus } from '../../../lib/has-focus';
 import { Crossfade } from '../shared/crossfade';
 
 export interface SkeletonContentProps extends ComponentProps<'div'> {
@@ -53,13 +54,13 @@ export function SkeletonContent({
   useLayoutEffect(() => {
     const box = body.current;
     const root = box?.parentElement;
-    const active = box?.ownerDocument.activeElement;
+    const active = box && activeElementOf(box);
     if (!loading || !box || !root || !active || !box.contains(active)) return;
     if (!root.hasAttribute('tabindex')) {
       root.setAttribute('tabindex', '-1');
       const release = () => {
         // Only the window lost focus: this element still has it, and would lose it.
-        if (root.ownerDocument.activeElement === root) return;
+        if (hasFocus(root)) return;
         root.removeAttribute('tabindex');
         root.removeEventListener('blur', release);
       };
