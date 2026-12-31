@@ -2,6 +2,7 @@
 
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Field } from '@base-ui/react/field';
+import { createChangeEventDetails } from '@base-ui/react/internals/createBaseUIEventDetails';
 import { Check, Plus } from 'lucide-react';
 import {
   createContext,
@@ -84,8 +85,14 @@ export interface ComboboxProps<Multiple extends boolean | undefined = true>
   value?: ComboboxValue<Multiple> | undefined;
   /** The values picked at first, and after a form reset. @default [], or null */
   defaultValue?: ComboboxValue<Multiple> | undefined;
-  /** Called with the new value when an option is picked or removed. */
-  onValueChange?: (value: Changed<Multiple>) => void;
+  /**
+   * Called with the new value when an option is picked or removed.
+   * `eventDetails.cancel()` refuses it.
+   */
+  onValueChange?: (
+    value: Changed<Multiple>,
+    eventDetails: BaseCombobox.Root.ChangeEventDetails,
+  ) => void;
   /**
    * The text in the input. With `multiple={false}`, a controlled one does not
    * follow a `value` changed from outside: change both.
@@ -99,8 +106,8 @@ export interface ComboboxProps<Multiple extends boolean | undefined = true>
   open?: boolean;
   /** Whether it is open at first. @default false */
   defaultOpen?: boolean;
-  /** Called when the menu should open or close. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu should open or close. `eventDetails.cancel()` refuses it. */
+  onOpenChange?: (open: boolean, eventDetails: BaseCombobox.Root.ChangeEventDetails) => void;
   /**
    * Whether the typed text keeps an option. By default its label contains the
    * text, whatever the case and accents. Pass `null` where `options` already are
@@ -500,22 +507,29 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     onInputValueChange?.(next);
   };
 
-  const changeOpen = (next: boolean) => {
+  const changeOpen = (next: boolean, details: BaseCombobox.Root.ChangeEventDetails) => {
+    if (next !== open) {
+      onOpenChange?.(next, details);
+      if (details.isCanceled) return;
+      setOwnOpen(next);
+    }
     if (!next) setTyped(false);
-    if (next === open) return;
-    setOwnOpen(next);
-    onOpenChange?.(next);
   };
 
-  const setValue = (next: unknown) => {
+  const setValue = (next: unknown, details: BaseCombobox.Root.ChangeEventDetails) => {
+    onValueChange?.(next as Changed<Multiple>, details);
+    if (details.isCanceled) return;
     request(toList(next));
     setOwnValue(next);
-    onValueChange?.(next as Changed<Multiple>);
   };
 
-  const remove = (picked: string) => {
+  /** Without an `event` from the X of a chip, which hands none on. */
+  const remove = (picked: string, event?: KeyboardEvent['nativeEvent']) => {
     if (locked) return;
-    setValue(selected.filter((other) => other !== picked));
+    setValue(
+      selected.filter((other) => other !== picked),
+      createChangeEventDetails('chip-remove-press', event),
+    );
   };
   // The chips on screen are kept between renders, with the handler they were given.
   const latestRemove = useRef(remove);
@@ -620,7 +634,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
 
   const handleValueChange = (next: unknown, details: BaseCombobox.Root.ChangeEventDetails) => {
     if (!toList(next).includes(createValue)) {
-      setValue(next);
+      setValue(next, details);
       return;
     }
     details.cancel();
@@ -628,7 +642,8 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     request();
     onCreate?.(text.trim());
     if (several) setText('');
-    changeOpen(false);
+    // Only a press on the create row gets here.
+    changeOpen(false, createChangeEventDetails('item-press', details.event as MouseEvent));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -648,10 +663,10 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     } else if (event.key === 'Backspace' && field.value === '') {
       // Held down, it stops at the text: it does not eat through the chips.
       const last = selected.at(-1);
-      if (last !== undefined && !event.repeat) remove(last);
+      if (last !== undefined && !event.repeat) remove(last, event.nativeEvent);
     } else if (stepToTags(event, control.current!)) {
       base.preventBaseUIHandler();
-      changeOpen(false);
+      changeOpen(false, createChangeEventDetails('list-navigation', event.nativeEvent));
     }
   };
 
@@ -661,11 +676,13 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       input.current?.focus();
-      changeOpen(true);
+      changeOpen(true, createChangeEventDetails('list-navigation', event.nativeEvent));
     } else if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey) {
       // Typing goes where the text goes: the key lands in the input.
       input.current?.focus();
-    } else handleTagKeys(event, input.current, remove);
+    } else {
+      handleTagKeys(event, input.current, (picked) => remove(picked, event.nativeEvent));
+    }
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
@@ -673,7 +690,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     // Another window: the input still has focus when the page gets it back.
     if (hasFocus(event.currentTarget)) return;
     if (event.relatedTarget?.closest('[data-combobox-menu]')) return;
-    if (open) changeOpen(false);
+    if (open) changeOpen(false, createChangeEventDetails('focus-out', event.nativeEvent));
   };
 
   // The row and the list are named like the input: in a Field, by the field's label.
