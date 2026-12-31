@@ -359,7 +359,7 @@ export function DataTable<Row>({
     );
   });
 
-  const check = selectable ? <Skeleton className="size-5 rounded-[6px]" /> : undefined;
+  const check = selectable ? <Skeleton className="size-5 rounded-xs" /> : undefined;
   const skeleton = Array.from({ length: Math.min(size, 5) }, (_, index) => (
     <TableRow key={index} {...(narrow || !check ? {} : { check })}>
       {narrow ? (
