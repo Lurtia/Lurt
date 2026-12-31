@@ -201,6 +201,17 @@ test('an uploaded picture eases into the text', async ({ page }) => {
   await expectSmooth(folding, { properties: ['y', 'height'] });
 });
 
+test('files put into the middle of typing keep their order', async ({ page }) => {
+  await open(page);
+  await page.keyboard.type('One two');
+  for (let key = 0; key < 4; key += 1) await page.keyboard.press('ArrowLeft');
+  const file = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) });
+  await page.locator('input[type=file]').setInputFiles([file('a.txt'), file('b.txt')]);
+  await expect(text(page).getByRole('link')).toHaveText(['a.txt', 'b.txt']);
+  await page.locator('input[type=file]').setInputFiles([file('c.txt')]);
+  await expect(text(page).getByRole('link')).toHaveText(['a.txt', 'b.txt', 'c.txt']);
+});
+
 test('the toolbar is one stop, and the arrows move within it', async ({ page }) => {
   await openStory(page, playground);
   await tabTo(page, tool(page, 'Heading'));
