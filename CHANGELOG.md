@@ -4,34 +4,7 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 ## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
 
-
-### Bug Fixes
-
-* **alert:** close the gap of its column with a dismissed alert ([e842262](https://github.com/Lurtia/Lurt/commit/e8422628021fe55e1cd0709edf093febeec94087))
-* **combobox:** hand on the event details of open and value changes ([c31d8d6](https://github.com/Lurtia/Lurt/commit/c31d8d6bf0b41701acb750210c89b2f66300cbcc))
-* **date-picker:** give the focus back with the calendar in a shadow root ([f543f16](https://github.com/Lurtia/Lurt/commit/f543f16ca2bbe6024c4be504bbcf5e5dd6da9ec7))
-* **date-picker:** open at the top for a pointer on a short screen ([54d631a](https://github.com/Lurtia/Lurt/commit/54d631a05b90a60119745ccb4ece87a893bb3abb))
-* **date-picker:** take no number for the name of a month ([0e18329](https://github.com/Lurtia/Lurt/commit/0e18329d7ffb0d93a2e72b38fae25090c2225878))
-* **emoji-picker:** give an emoji the width of its column on touch ([c01806d](https://github.com/Lurtia/Lurt/commit/c01806d6f6fa84e2496a8ea73c493141ce294f17))
-* **forms:** leave typed text alone on a window switch in a shadow root ([dfecf8c](https://github.com/Lurtia/Lurt/commit/dfecf8ccfc954372ee61c57aadb16892f22b9ee9))
-* **markdown-editor:** keep every file held while the editor could not be changed ([bc51497](https://github.com/Lurtia/Lurt/commit/bc514975d7c5d08f5d05578e747e859a8fb6d049))
-* **markdown-editor:** take every upload string from the labels ([511909f](https://github.com/Lurtia/Lurt/commit/511909f9b9d6eed531909e2e39f1badf20b0635a))
-* **pagination:** keep the pager inside containers sized by what they hold ([225c21d](https://github.com/Lurtia/Lurt/commit/225c21da23ef04637cfdd5077e4ed558f9094134))
-* **popover:** fade out the old content where it was ([f09bc42](https://github.com/Lurtia/Lurt/commit/f09bc42e43795f92a78e0a3f1284ff3b9843199b))
-* **reactions:** name who reacted on a long press ([3bdc2be](https://github.com/Lurtia/Lurt/commit/3bdc2bead10d01a6fbc1c1ac9be3658aa5fe456e))
-* **release:** create the folder npm pack writes the package into ([bd315c9](https://github.com/Lurtia/Lurt/commit/bd315c93622909f1f8cf2cb97d937db7e360514f))
-* **release:** create the folder npm pack writes the package into ([0b25b9b](https://github.com/Lurtia/Lurt/commit/0b25b9b42eb5c1259ceeefdea976c3a92b37f964))
-* **rich-text-editor:** keep the order of files put into the middle of typing ([d119a21](https://github.com/Lurtia/Lurt/commit/d119a212c428f2e15a34f664eb09e7017030c15f))
-* **sidebar:** show the rail's action where nothing can hover ([38ecefc](https://github.com/Lurtia/Lurt/commit/38ecefc8a3d134145b5100e733f836a888704abd))
-* **styles:** leave the app's own tables and rich text alone ([8eb7b78](https://github.com/Lurtia/Lurt/commit/8eb7b78addc966beab43355c32cf82eaf177e503))
-* **tag:** give Remove its 44px height on a touch screen ([8922ed3](https://github.com/Lurtia/Lurt/commit/8922ed3b91863145706f2e563b5769f3c9caa832))
-* **text-field:** make buttons in a field 44px to press on touch ([0bb2ddf](https://github.com/Lurtia/Lurt/commit/0bb2ddf4854884f432efb18bc660a19dbb0496cc))
-* the findings of the second review round ([ea1c902](https://github.com/Lurtia/Lurt/commit/ea1c9028770c1814e877b0208990ff55092386cf))
-* **time-picker:** keep the times in sight while they change in Chromium ([fe1d124](https://github.com/Lurtia/Lurt/commit/fe1d124780e65c53ee10108397a494daf9de8a25))
-* **types:** export the props type of every component ([a83afd6](https://github.com/Lurtia/Lurt/commit/a83afd6c394cf59a39aa850397476130dafdd98b))
-* **types:** keep the TSDoc of AlertDialogContent and TableFooter ([9b37f51](https://github.com/Lurtia/Lurt/commit/9b37f51dbdf618581fe7db960fbda4c91eeabb10))
-
-## [Unreleased]
+0.3.0 and 0.3.1 never reached npm, so this is the first 0.3 release there. Coming from 0.2.0, read the lists of changes to check under 0.3.1 and 0.3.0, below, too.
 
 ### ⚠ Changes to check when updating
 
@@ -42,9 +15,25 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 * **Alert:** a dismissed alert takes the gap of its column or grid with it. `--collapse-gap` is needed only where the gap is made some other way.
 * **Touch screens:** buttons inside a text field are 44px to press, and a collapsed Sidebar rail shows its button where the logo mark was.
 
+### Bug Fixes
+
+* **markdown-editor:** keep every file held while the editor could not be changed
+* **rich-text-editor:** keep the order of files put into the middle of typing
+* **editors:** every word of an upload comes from `labels`
+* **time-picker:** the times stay in sight in Chromium while they change
+* **popover:** content that changes fades out where it was
+* **date-picker:** open at the top for a pointer on a short screen, give the focus back from a calendar in a shadow root, and take no number for the name of a month
+* **forms:** a window switch leaves typed text alone in a shadow root too
+* **combobox:** `onValueChange` and `onOpenChange` pass `eventDetails` on
+* **pagination:** the pager no longer pushes the page sideways in a grid, a table cell or a box sized by its content
+* **alert:** a dismissed alert leaves no gap behind
+* **touch screens:** emoji, the Remove of a Tag, buttons in text fields and the button of a collapsed Sidebar are easier to press, and a long press on a reaction shows who reacted
+* **styles:** the app's own tables and rich text are left alone
+* **types:** every component exports the type of its props
+
 ## [0.3.1](https://github.com/Lurtia/Lurt/compare/v0.3.0...v0.3.1) (2026-12-31)
 
-0.3.0 never reached npm. Coming from 0.2.0, read the list of changes to check under 0.3.0, below, too.
+Never published to npm: use 0.3.2.
 
 ### ⚠ Changes to check when updating
 
@@ -91,7 +80,7 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 ## [0.3.0](https://github.com/Lurtia/Lurt/compare/v0.2.0...v0.3.0) (2026-12-30)
 
-Never published to npm: use 0.3.1.
+Never published to npm: use 0.3.2.
 
 ### ⚠ Changes to check when updating
 
