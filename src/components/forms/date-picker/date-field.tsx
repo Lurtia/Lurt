@@ -157,6 +157,8 @@ export function DateField({
    * that a day or a button of its content closes.
    */
   const finger = useRef(false);
+  /** Whether a pointer opened the popup, a finger or a mouse, rather than a key. */
+  const pointed = useRef(false);
 
   const setInput = useCallback(
     (element: HTMLInputElement | null) => {
@@ -212,6 +214,7 @@ export function DateField({
       pressed = false;
       if (press.current.shown || press.current.locked) return;
       setEntered(touch);
+      pointed.current = true;
       press.current.onOpenChange(true);
     };
     box.addEventListener('pointerdown', onPointerDown);
@@ -236,7 +239,11 @@ export function DateField({
         return;
       }
     }
-    if (next) setEntered(true);
+    if (next) {
+      setEntered(true);
+      // A key pressing a button clicks too, with no count.
+      pointed.current = details.event instanceof MouseEvent && details.event.detail > 0;
+    }
     onOpenChange(next);
   };
 
@@ -248,6 +255,7 @@ export function DateField({
         event.preventDefault();
         if (locked) return;
         setEntered(true);
+        pointed.current = false;
         if (shown) dayInFocus()?.focus();
         else onOpenChange(true);
         return;
@@ -407,7 +415,15 @@ export function DateField({
         sheetOnPhones={sheet}
         // A calendar is narrower than the sheet a phone may show it in.
         className={cn(popupClassName, sheet && 'max-sm:items-center')}
-        initialFocus={() => (entered ? (dayInFocus() ?? true) : false)}
+        initialFocus={() => {
+          if (!entered) return false;
+          const day = dayInFocus();
+          if (!day || !pointed.current) return day ?? true;
+          // A popup opened by a pointer is shown from its top: on a short screen,
+          // scrolling to the day would take what is above the calendar away.
+          day.focus({ preventScroll: true });
+          return false;
+        }}
         finalFocus={(closedBy) => {
           // Focus that is in the field already, or gone elsewhere, stays there.
           const active = input.current?.ownerDocument.activeElement;
