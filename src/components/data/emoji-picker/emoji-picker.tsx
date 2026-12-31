@@ -162,7 +162,7 @@ export function EmojiPicker({
                   {row.map((entry, column) => {
                     const index = at * columns + column;
                     return (
-                      <div role="gridcell" key={entry.emoji}>
+                      <div role="gridcell" key={entry.emoji} className="pointer-coarse:w-full">
                         <button
                           type="button"
                           tabIndex={index === active ? 0 : -1}
