@@ -2,6 +2,56 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## [0.3.1](https://github.com/Lurtia/Lurt/compare/v0.3.0...v0.3.1) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **drawer:** DrawerContent takes actions in place of footer.
+* **editor:** keywords of EditorCommand and EditorSuggestion is readonly string[], not a string.
+* **chart:** ChartSeries, LineChartSeries and the series of ScatterChart take label in place of name.
+* **date-picker:** onValueChange of a range Calendar is called with DateRangeSelection | null.
+
+### Features
+
+* **chart:** name a series by its label ([a5dff54](https://github.com/Lurtia/Lurt/commit/a5dff5480844efaf88be11996dbc364183c98785))
+* **drawer:** take the buttons as actions, as Modal does ([a4aad4c](https://github.com/Lurtia/Lurt/commit/a4aad4c42b797e8ebfb568a557875d0962e7e04c))
+* **editor:** take keywords as a list, as Picker and CommandPalette do ([a624652](https://github.com/Lurtia/Lurt/commit/a624652c74eb4b78d5f17841abb8609a97668411))
+* export DirectionProvider ([1189c66](https://github.com/Lurtia/Lurt/commit/1189c66530a76f0fa07b63c75369993e645b2b00))
+* **time-field:** add sheetOnPhones, and take any portal container ([c3ccf7b](https://github.com/Lurtia/Lurt/commit/c3ccf7bb4b0628e3f9131540f148f6347955825d))
+
+
+### Bug Fixes
+
+* **alert-dialog:** open a dialog taller than the screen at its title ([d8be057](https://github.com/Lurtia/Lurt/commit/d8be05753a17c545ef66c365ac81446c1d3f554b))
+* **bottom-navigation:** keep the icons of tiles in a line ([4a1ef35](https://github.com/Lurtia/Lurt/commit/4a1ef35008bf9aea1a8eea31bee69c31a2c48c04))
+* **chart:** take long series, and light no dot for a point that is not drawn ([65c2b1c](https://github.com/Lurtia/Lurt/commit/65c2b1c9eede451a7bd4401caef806c6e34a6f48))
+* **checkbox-group:** reset to the default it has by then ([2e24c1c](https://github.com/Lurtia/Lurt/commit/2e24c1c7f75a8cee670c89904c76907ae9b698c3))
+* **command-palette:** leave out the key hints on a touch screen ([6859287](https://github.com/Lurtia/Lurt/commit/685928766863cafef6b7f9646e2df39358b73427))
+* **date-picker:** give null, not 1 January 1970, when Escape drops a first day ([b7794dd](https://github.com/Lurtia/Lurt/commit/b7794dd9c62fdc23781ed58712597818ccc5691c))
+* **date-picker:** keep Apply and Cancel in sight on a short screen ([bd5cdcf](https://github.com/Lurtia/Lurt/commit/bd5cdcfdfee31553cb9d9b9a3e02ca3c5e1c0180))
+* **date-picker:** read back the dates it writes in more locales ([2e3a849](https://github.com/Lurtia/Lurt/commit/2e3a8492fef3610d072ed70d44f56687a6fd886b))
+* **editor:** fade out a line between groups left at the end of a row ([a7c3e30](https://github.com/Lurtia/Lurt/commit/a7c3e30dd7d2a1eb50addc972bde25ff2dfe624e))
+* **editor:** keep uploads in step with disabled, read only and unmount ([faa0091](https://github.com/Lurtia/Lurt/commit/faa0091d5bd6472c0c62397db1f4de9b842a0e8b))
+* **form:** keep what an action answered through React's own reset ([0467185](https://github.com/Lurtia/Lurt/commit/0467185c4192b568832c4271b26fdbbc3848bd8c))
+* **form:** keep what an action answered through React's own reset ([76a3fe2](https://github.com/Lurtia/Lurt/commit/76a3fe21fa0c62032705147d00f5b42d940531f5))
+* **forms:** do not finish typed text when the window loses focus ([ee88c76](https://github.com/Lurtia/Lurt/commit/ee88c7606ee25cf696ea0ff90c7981e7434bf3c0))
+* **input-group:** type-check InputAddonButton under exactOptionalPropertyTypes ([027145e](https://github.com/Lurtia/Lurt/commit/027145efe81bf0708842b72d8522f61c7bfc5131))
+* **pagination:** measure the room without widening the pager ([a4792ac](https://github.com/Lurtia/Lurt/commit/a4792ac35a654d28462a5b0cdfded5b76df40237))
+* **pagination:** show fewer siblings where long numbers would collide ([29e4a6f](https://github.com/Lurtia/Lurt/commit/29e4a6f10e0b066064cff01608f665575a5dbd9e))
+* **reactions:** ask a controlled parent for the same change until it answers ([0eb8871](https://github.com/Lurtia/Lurt/commit/0eb8871d36689ce46c928e407f16514ed888f30d))
+* **styles:** leave stray global utilities out of styles.css ([a7e731f](https://github.com/Lurtia/Lurt/commit/a7e731f70b58eab154277f362a4efe2bdace429c))
+* **table:** keep the selection bar's text readable on a phone ([167c16a](https://github.com/Lurtia/Lurt/commit/167c16a1aa84b7513d6664965d44f94376cbb223))
+* the findings of the browser, animation and accessibility review ([94401e8](https://github.com/Lurtia/Lurt/commit/94401e84ee96a4895dd14230284bc71d6447641b))
+* the findings of the component-logic and package reviews ([78bae4a](https://github.com/Lurtia/Lurt/commit/78bae4a87396769bf21e5b83ae5a969558bee38c))
+* **theme:** make dark: utilities follow the system where no theme is picked ([b56d611](https://github.com/Lurtia/Lurt/commit/b56d6112ff9462406d18727bfd398ba0043c572a))
+* **virtual-list:** copy rows only as they leave, and follow estimateSize ([d5c0b3f](https://github.com/Lurtia/Lurt/commit/d5c0b3f4e4bafba41cc4bb537d9574574c795e43))
+
+
+### Performance Improvements
+
+* **table:** register the selectable rows of a commit at once ([c5d8a10](https://github.com/Lurtia/Lurt/commit/c5d8a108fa5a54ec594901289ad4ab36b0fa0f38))
+
 ## [Unreleased]
 
 ### ⚠ Changes to check when updating
