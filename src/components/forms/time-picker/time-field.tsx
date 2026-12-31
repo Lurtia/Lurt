@@ -84,7 +84,7 @@ export interface TimeFieldProps
    * The popup by the field comes up as a sheet from the bottom of the screen on a
    * phone, as other pickers do. Says otherwise than a `SheetOnPhonesProvider`
    * around it. With `popup="sheet"` it is a sheet on every screen already.
-   * @default false
+   * @default false, or what a `SheetOnPhonesProvider` around it says
    */
   sheetOnPhones?: boolean;
   /** @default '--:--' */
