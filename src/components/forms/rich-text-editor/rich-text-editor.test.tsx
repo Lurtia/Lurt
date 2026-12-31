@@ -183,6 +183,34 @@ describe('RichTextEditor', () => {
     await waitFor(() => expect(submitted()).toContain('[b.pdf](https://f.dev/b.pdf)'));
   });
 
+  it.each(['disabled', 'readOnly'] as const)(
+    'puts in every file it held while %s',
+    async (state) => {
+      let finish = () => {};
+      const gate = new Promise<void>((resolve) => (finish = resolve));
+      const onUpload: EditorUpload = async (file) => {
+        await gate;
+        return { url: `/${file.name}` };
+      };
+      const props = { label: 'Text', name: 'body', onUpload };
+      const { container, submitted, rerender } = await draw({ ...props, defaultValue: 'Hi' });
+      const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+      await userEvent.upload(
+        input,
+        ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => new File(['x'], name)),
+      );
+      rerender(<RichTextEditor {...props} {...{ [state]: true }} />);
+      await act(async () => finish());
+      rerender(<RichTextEditor {...props} />);
+      // In any order: that depends on where the caret is.
+      await waitFor(() => {
+        for (const name of ['a.pdf', 'b.pdf', 'c.pdf']) {
+          expect(submitted()).toContain(`[${name}](/${name})`);
+        }
+      });
+    },
+  );
+
   it('takes no files through actionsRef while read only', async () => {
     const actions = createRef<RichTextEditorActions>();
     const onUpload = vi.fn<EditorUpload>(async () => null);

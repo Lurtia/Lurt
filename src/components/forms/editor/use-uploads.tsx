@@ -18,8 +18,6 @@ interface Upload {
   status: FileRowStatus;
   /** Missing while nothing has reported how far it is. */
   progress: number | undefined;
-  /** Sent, and waiting for an editor that may be changed. */
-  held?: EditorUploadResult;
 }
 
 export function useUploads({
@@ -41,6 +39,8 @@ export function useUploads({
   const count = useRef(0);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const running = useRef(new Map<string, AbortController>());
+  // Sent, and waiting for an editor that may be changed.
+  const held = useRef(new Map<string, { result: EditorUploadResult; file: File }>());
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   // Read when an upload ends, which may be many renders later.
@@ -63,7 +63,7 @@ export function useUploads({
   const land = useCallback(
     (id: string, result: EditorUploadResult, file: File) => {
       latest.current.onUploaded(result, file);
-      update(id, { status: 'done', held: undefined });
+      update(id, { status: 'done' });
       const timer = setTimeout(() => {
         timers.current.delete(timer);
         drop(id);
@@ -90,7 +90,10 @@ export function useUploads({
         if (signal.aborted) return;
         if (!result) return drop(id);
         if (latest.current.editable) land(id, result, file);
-        else update(id, { held: result, progress: 1 });
+        else {
+          held.current.set(id, { result, file });
+          update(id, { progress: 100 });
+        }
       } catch {
         if (!signal.aborted) update(id, { status: 'failed' });
       } finally {
@@ -103,8 +106,16 @@ export function useUploads({
   // What arrived while the editor could not be changed goes in once it can.
   useEffect(() => {
     if (!editable) return;
-    for (const one of uploads) if (one.held) land(one.id, one.held, one.file);
-  }, [editable, uploads, land]);
+    // Not from inside React's commit: there a field is put back to its old value
+    // after each edit, and the next file would write over the one before.
+    queueMicrotask(() => {
+      for (const [id, { result, file }] of held.current) {
+        if (!latest.current.editable) return;
+        held.current.delete(id);
+        land(id, result, file);
+      }
+    });
+  }, [editable, land]);
 
   const add = useCallback(
     (files: readonly File[]) => {
@@ -127,6 +138,7 @@ export function useUploads({
   const remove = (id: string) => {
     running.current.get(id)?.abort();
     running.current.delete(id);
+    held.current.delete(id);
     drop(id);
   };
   const retry = (one: Upload) => {
@@ -146,7 +158,9 @@ export function useUploads({
   useEffect(() => {
     const controllers = running.current;
     const pending = timers.current;
+    const waiting = held.current;
     return () => {
+      waiting.clear();
       for (const controller of controllers.values()) controller.abort();
       for (const timer of pending) clearTimeout(timer);
       // Nothing is being sent any more: the parent hears the end of it too.
