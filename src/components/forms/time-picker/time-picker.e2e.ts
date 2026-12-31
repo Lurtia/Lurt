@@ -654,11 +654,11 @@ test.describe('slots', () => {
   });
 
   // Opacities alone do not show it: Chromium painted neither list until the end.
-  test('paints the lists halfway through', async ({ page }) => {
+  test('paints the lists halfway through, the old one where it was', async ({ page }) => {
     await openStory(page, 'forms-timepicker--slots-change');
     // The box the fade copies, with the list inside.
     const list = page.locator('[data-time-picker] [role=radiogroup]').locator('..');
-    const box = await boxOf(list);
+    const before = await boxOf(list);
     await page.evaluate(() =>
       document.documentElement.style.setProperty('--lurt-duration-base', '60s'),
     );
@@ -672,8 +672,11 @@ test.describe('slots', () => {
       }
     });
 
+    const old = await boxOf(copy);
+    expect([old.x, old.y, old.width]).toEqual([before.x, before.y, before.width]);
+
     // The darkest red channel of the first row, where both days have times.
-    const png = await page.screenshot({ clip: { ...box, height: 40 } });
+    const png = await page.screenshot({ clip: { ...before, height: 40 } });
     const darkest = await page.evaluate(async (data) => {
       const image = new Image();
       image.src = `data:image/png;base64,${data}`;

@@ -26,11 +26,18 @@ const wording = (content: Element) =>
     '\n',
   );
 
+/** Where the content stood inside the box around it, as it was copied. */
+function placeOf(content: HTMLElement) {
+  const { offsetTop: top, offsetLeft: left } = content;
+  // Not offsetWidth: rounded down, it would wrap a line of the copy anew.
+  return { top, left, width: getComputedStyle(content).width };
+}
+
 /** `read` tells what is shown: a change of it cross-fades. */
 export function createFade(read: (content: Element) => string = wording) {
   let content: HTMLElement | null = null;
   // What was on screen before the changes of this frame.
-  let before: { copy: HTMLElement; scrolled: number } | null = null;
+  let before: (ReturnType<typeof placeOf> & { copy: HTMLElement; scrolled: number }) | null = null;
   let entering: Animation | undefined;
   let leaving = 0;
   let done = () => {};
@@ -41,7 +48,7 @@ export function createFade(read: (content: Element) => string = wording) {
     before = null;
     const body = content?.parentElement;
     if (!last || !body || typeof content!.animate !== 'function') return;
-    const { copy, scrolled } = last;
+    const { copy, scrolled, top, left, width } = last;
     // Nothing of the copy may answer to anything: ids name the title, and a
     // radio of the same name would take the check off the real one.
     for (const element of [copy, ...copy.querySelectorAll('[id], [name]')]) {
@@ -53,9 +60,11 @@ export function createFade(read: (content: Element) => string = wording) {
     copy.setAttribute('data-leaving', '');
     Object.assign(copy.style, {
       position: 'absolute',
-      left: '0',
-      width: '100%',
-      top: `${body.scrollTop - scrolled}px`,
+      margin: '0',
+      // Over what was there, inside whatever room the box keeps around it.
+      left: `${left}px`,
+      width,
+      top: `${top + body.scrollTop - scrolled}px`,
       // The two add up, so what has not changed does not dim on the way.
       mixBlendMode: 'plus-lighter',
     });
@@ -97,7 +106,11 @@ export function createFade(read: (content: Element) => string = wording) {
     take() {
       const body = content?.parentElement;
       if (before || !body) return;
-      const taken = { copy: content!.cloneNode(true) as HTMLElement, scrolled: body.scrollTop };
+      const taken = {
+        ...placeOf(content!),
+        copy: content!.cloneNode(true) as HTMLElement,
+        scrolled: body.scrollTop,
+      };
       keepPhase(content!, taken.copy);
       before = taken;
       // Good until this frame has been painted.
