@@ -13,6 +13,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { activeElementOf } from '../../../lib/has-focus';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { CollapsePanel } from '../internal/collapse-panel';
 import { toEntries, useListKey, useListMotion } from '../internal/list-motion';
@@ -55,7 +56,7 @@ export function Accordion<Value = unknown>({
   // Before the list makes a removed item inert: its focus moves to a neighbour.
   useLayoutEffect(() => {
     const element = root.current;
-    const focused = document.activeElement;
+    const focused = element && activeElementOf(element);
     if (!element || !focused) return;
     const item = [...element.children].find((child) => child.contains(focused));
     if (!item?.hasAttribute('data-list-key')) return;

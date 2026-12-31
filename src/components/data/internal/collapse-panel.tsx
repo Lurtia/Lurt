@@ -14,6 +14,7 @@ import {
   type ComponentProps,
 } from 'react';
 
+import { activeElementOf } from '../../../lib/has-focus';
 import { prefersReducedMotion } from '../../../lib/motion-timing';
 
 /** Something inside is changing its own height, and the panel only has to follow. */
@@ -110,7 +111,7 @@ export function CollapsePanel({
     if (!panel) return;
     // Still there but on its way out: not to be tabbed into or clicked.
     const closing = !open && !panel.hidden;
-    if (closing && panel.contains(document.activeElement)) onClosingWithFocus(panel);
+    if (closing && panel.contains(activeElementOf(panel))) onClosingWithFocus(panel);
     panel.toggleAttribute('inert', closing);
 
     if (takesTurns) {

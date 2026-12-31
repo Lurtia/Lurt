@@ -4,6 +4,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Accordion, AccordionItem, type AccordionProps } from './accordion';
 import * as stories from './accordion.stories';
 
@@ -323,5 +325,28 @@ describe('Accordion', () => {
     unmount();
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+describe('Accordion in a shadow root', () => {
+  it('hands the focus of a removed item to the next one there too', () => {
+    const view = renderInShadow(questions(['a', 'b', 'c']));
+    view.getByRole('button', { name: 'b' }).focus();
+    view.rerender(questions(['a', 'c']));
+    expect(hasFocus(view.getByRole('button', { name: 'c' }))).toBe(true);
+  });
+
+  it('moves focus to the title when the focused answer closes there', () => {
+    const faq = (open: string[]) => (
+      <Accordion value={open}>
+        <AccordionItem value="a" title="A">
+          <input aria-label="Note" />
+        </AccordionItem>
+      </Accordion>
+    );
+    const view = renderInShadow(faq(['a']));
+    view.getByRole('textbox', { name: 'Note' }).focus();
+    view.rerender(faq([]));
+    expect(hasFocus(view.getByRole('button', { name: 'A' }))).toBe(true);
   });
 });
