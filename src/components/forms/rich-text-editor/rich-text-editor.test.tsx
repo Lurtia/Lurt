@@ -60,6 +60,11 @@ describe('RichTextEditor', () => {
     expect(bold()).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('names the box of a task without text from labels', async () => {
+    await draw({ defaultValue: '- [ ] ', labels: { taskItem: 'Zadanie' } });
+    expect(screen.getByRole('checkbox', { name: 'Zadanie' })).toBeInTheDocument();
+  });
+
   it('takes a new value from outside without reporting it', async () => {
     const onValueChange = vi.fn();
     const { rerender } = await draw({ value: 'one', onValueChange });

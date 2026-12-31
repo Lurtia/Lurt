@@ -263,7 +263,6 @@ export function RichTextEditor({
   const [current, setCurrent] = useState(value ?? defaultValue);
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [linking, setLinking] = useState<{ href: string; from: number; to: number } | null>(null);
-  const [extensions] = useState(editorExtensions);
   const [placed] = useState(() => new WeakSet<object>());
   const kinds = {
     mention: mentions.length > 0 || Boolean(onMentionQueryChange),
@@ -274,11 +273,13 @@ export function RichTextEditor({
   const live = useRef({
     kinds,
     onValueChange,
+    taskItem: labels.taskItem,
     keydown: (_event: KeyboardEvent): boolean => false,
     paste: (_event: ClipboardEvent): boolean => false,
     // The attributes of the element the text is typed in, which Tiptap owns.
     attributes: {} as Record<string, string>,
   });
+  const [extensions] = useState(() => editorExtensions(() => live.current.taskItem));
   /** Escape was the last key: the next Tab leaves the editor. */
   const leaving = useRef(false);
 
@@ -629,7 +630,14 @@ export function RichTextEditor({
       : {}),
   };
   useLayoutEffect(() => {
-    live.current = { kinds, onValueChange, keydown, paste, attributes };
+    live.current = {
+      kinds,
+      onValueChange,
+      taskItem: labels.taskItem,
+      keydown,
+      paste,
+      attributes,
+    };
   });
   const applied = JSON.stringify(attributes);
   useLayoutEffect(() => {

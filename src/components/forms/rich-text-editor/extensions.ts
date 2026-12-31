@@ -82,7 +82,8 @@ const Mention = Node.create({
     mentionMarkdown({ id: String(node.attrs?.id), label: String(node.attrs?.label) }),
 });
 
-export function editorExtensions(): Extensions {
+/** `taskItem` names the box of a task without text, read as it is drawn. */
+export function editorExtensions(taskItem: () => string): Extensions {
   return [
     Starter.configure({
       // Markdown has no underline.
@@ -92,7 +93,7 @@ export function editorExtensions(): Extensions {
     TaskList,
     TaskItem.configure({
       nested: true,
-      a11y: { checkboxLabel: (node) => node.textContent || 'Task' },
+      a11y: { checkboxLabel: (node) => node.textContent || taskItem() },
     }),
     TableKit.configure({ table: false }),
     // As Tiptap writes a table, without the empty lines it puts around it.
