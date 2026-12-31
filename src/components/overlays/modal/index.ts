@@ -6,4 +6,6 @@ export {
   type ModalContentProps,
   type ModalProps,
   type ModalType,
+  type ModalCloseProps,
+  type ModalTriggerProps,
 } from './modal';

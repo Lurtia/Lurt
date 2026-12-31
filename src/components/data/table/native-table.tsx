@@ -165,13 +165,16 @@ function drawnTop(row: HTMLElement) {
   return row.getBoundingClientRect().top + (parseFloat(y) || 0);
 }
 
+/** The props of a `tbody`. */
+export type NativeTableBodyProps = ComponentProps<'tbody'>;
+
 /**
  * A `<tbody>` whose rows fade as they are added and removed, and slide as they
  * are sorted. Focus in a row that is removed moves on to the next one. Give
  * every row a `key`; a row of your own component has to pass
  * `data-*` props and `ref` on to its `<tr>`.
  */
-export function NativeTableBody({ children, ref, onFocus, ...props }: ComponentProps<'tbody'>) {
+export function NativeTableBody({ children, ref, onFocus, ...props }: NativeTableBodyProps) {
   const list = useListEntries(children);
   const body = useRef<HTMLTableSectionElement>(null);
   useImperativeHandle(ref, () => body.current as HTMLTableSectionElement, []);

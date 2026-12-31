@@ -138,14 +138,20 @@ function ItemContent({
 /** The check of a selected item. Its space is kept while unchecked. */
 const checkClass = cn(slot, 'text-accent', trailingIcon);
 
+/** The props of Base UI's `Menu.Root`. */
+export type MenuProps<Payload = unknown> = BaseMenu.Root.Props<Payload>;
+
 /** A dropdown menu: holds its open state (`open`, `defaultOpen`, `onOpenChange`). */
-export function Menu(props: BaseMenu.Root.Props) {
+export function Menu(props: MenuProps) {
   return (
     <MenuKindContext value="dropdown">
       <BaseMenu.Root {...props} />
     </MenuKindContext>
   );
 }
+
+/** The props of Base UI's `Menu.Trigger`. */
+export type MenuTriggerProps<Payload = unknown> = BaseMenu.Trigger.Props<Payload>;
 
 /** Opens the menu. Pass the button as `render`. */
 export const MenuTrigger = BaseMenu.Trigger;
@@ -534,8 +540,11 @@ export function MenuRadioItem({
   );
 }
 
+/** The props of Base UI's `Menu.SubmenuRoot`. */
+export type MenuSubmenuProps = BaseMenu.SubmenuRoot.Props;
+
 /** A menu inside a menu: a MenuSubmenuTrigger and its MenuContent. */
-export function MenuSubmenu(props: BaseMenu.SubmenuRoot.Props) {
+export function MenuSubmenu(props: MenuSubmenuProps) {
   return (
     <MenuKindContext value="submenu">
       <BaseMenu.SubmenuRoot {...props} />

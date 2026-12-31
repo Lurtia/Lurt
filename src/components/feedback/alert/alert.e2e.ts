@@ -44,6 +44,24 @@ for (const slowDown of [1, 4]) {
   });
 }
 
+test('closes the gap of its column with it, where nothing says what it is', async ({ page }) => {
+  await openStory(page, 'feedback-alert--title-only');
+  await settle(page);
+  // The second of three, counted from the end: the first one goes.
+  const follower = '#storybook-root .motion-reflow:nth-last-child(2)';
+  const column = page.locator(follower).locator('..');
+  const top = async () => (await page.locator(follower).boundingBox())!.y;
+  const first = (await column.boundingBox())!.y;
+  await expectSmooth(
+    await recordMotion(page, {
+      targets: { follower },
+      action: () => x(page).first().click(),
+    }),
+  );
+  await expect(alertIn(page)).toHaveCount(2);
+  expect(await top()).toBeCloseTo(first, 0);
+});
+
 test('turns around halfway without a jump', async ({ page }) => {
   await openStory(page, 'feedback-alert--dismissible');
   // Turning back is meant to move against the first direction.

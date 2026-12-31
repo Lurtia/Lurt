@@ -6,11 +6,14 @@ import { useContext, useRef } from 'react';
 import { cn } from '../../../lib/cn';
 import { ContextRequestContext, MenuKindContext, type ContextRequest } from './menu-context';
 
+/** The props of Base UI's `ContextMenu.Root`. */
+export type ContextMenuProps = BaseContextMenu.Root.Props;
+
 /**
  * A menu on right click, long press or Shift+F10. Its popup and items are the
  * ones of a dropdown: MenuContent, MenuItem and the rest.
  */
-export function ContextMenu(props: BaseContextMenu.Root.Props) {
+export function ContextMenu(props: ContextMenuProps) {
   const request = useRef<ContextRequest>({ fromKeyboard: false });
   return (
     <MenuKindContext value="context">

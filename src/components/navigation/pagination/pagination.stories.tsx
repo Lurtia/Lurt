@@ -129,3 +129,63 @@ function LinksDemo() {
  * below, the app takes the click, as a router's link would.
  */
 export const Links: Story = { render: () => <LinksDemo /> };
+
+const tight = { count: 100, defaultPage: 50, siblingCount: 2 };
+
+function LayoutsDemo() {
+  const [count, setCount] = useState(1);
+
+  return (
+    <div className="flex flex-col gap-5 text-body-md text-text">
+      <div data-testid="grid" className="grid gap-4">
+        <Pagination {...tight} aria-label="Pagination, in a grid" />
+      </div>
+      <div data-testid="fit" className="w-fit max-w-full">
+        <Pagination {...tight} aria-label="Pagination, in a box as wide as it" />
+      </div>
+      <table data-testid="table">
+        <tbody>
+          <tr>
+            <td>
+              <Pagination
+                {...tight}
+                count={12}
+                defaultPage={6}
+                aria-label="Pagination, in a table"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div data-testid="inline">
+        <div className="inline-block max-w-full">
+          <Pagination {...tight} aria-label="Pagination, inline" />
+        </div>
+      </div>
+      <div data-testid="absolute" className="relative h-9">
+        <div className="absolute start-0 top-0">
+          <Pagination {...tight} aria-label="Pagination, absolute" />
+        </div>
+      </div>
+      <div data-testid="flex" className="flex">
+        <div>
+          <Pagination {...tight} aria-label="Pagination, in a flex item" />
+        </div>
+      </div>
+      <div data-testid="row" className="flex items-center justify-between">
+        <span className="whitespace-nowrap">50 of 100</span>
+        <Pagination {...tight} aria-label="Pagination, in a tight row" />
+      </div>
+      {/* The least width a pager keeps grows as pages arrive. */}
+      <div className="flex items-center gap-2">
+        <Pagination count={count} aria-label="Pagination, growing" />
+        <Button size="sm" variant="outline" onClick={() => setCount(count === 1 ? 12 : 1)}>
+          More pages
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Containers that are sized by what they hold, and a row with no room to spare. */
+export const Layouts: Story = { render: () => <LayoutsDemo /> };

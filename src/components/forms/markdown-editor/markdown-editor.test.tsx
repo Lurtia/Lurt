@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
@@ -259,6 +259,148 @@ describe('MarkdownEditor', () => {
       expect(onUploadingChange).toHaveBeenLastCalledWith(false);
     },
   );
+
+  /** Sends `names` at once, and lets them all arrive while the editor cannot be changed. */
+  async function held(
+    names: string[],
+    state: 'disabled' | 'readOnly',
+    props: Partial<MarkdownEditorProps> = {},
+  ) {
+    let finish = () => {};
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const onUpload: EditorUpload = async (file) => {
+      await gate;
+      return { url: `/${file.name}` };
+    };
+    const given = { label: 'Text', onUpload, ...props };
+    const view = render(<MarkdownEditor {...given} />);
+    const input = view.container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await userEvent.upload(
+      input,
+      names.map((name) => new File(['x'], name)),
+    );
+    view.rerender(<MarkdownEditor {...given} {...{ [state]: true }} />);
+    await act(async () => finish());
+    return { unlock: () => view.rerender(<MarkdownEditor {...given} />) };
+  }
+  const links = (names: string[]) => names.map((name) => `[${name}](/${name})`).join('\n\n');
+
+  it.each([
+    ['disabled', ['a.txt', 'b.txt']],
+    ['readOnly', ['a.txt', 'b.txt']],
+    ['disabled', ['a.txt', 'b.txt', 'c.txt']],
+    ['readOnly', ['a.txt', 'b.txt', 'c.txt']],
+  ] as const)('puts in every file it held while %s: %j', async (state, names) => {
+    const onValueChange = vi.fn();
+    const { unlock } = await held([...names], state, { defaultValue: 'Hi', onValueChange });
+    unlock();
+    await waitFor(() => expect(text()).toHaveValue(`Hi\n\n${links([...names])}\n`));
+    expect(onValueChange).toHaveBeenLastCalledWith(text().value);
+  });
+
+  it('shows a file it holds as sent in full', async () => {
+    await held(['a.txt'], 'readOnly');
+    expect(screen.getByRole('progressbar', { name: 'a.txt' })).toHaveAttribute(
+      'aria-valuenow',
+      '100',
+    );
+  });
+
+  it('puts in every held file of a controlled value', async () => {
+    const names = ['a.txt', 'b.txt', 'c.txt'];
+    let finish = () => {};
+    const gate = new Promise<void>((resolve) => (finish = resolve));
+    const onUpload: EditorUpload = async (file) => {
+      await gate;
+      return { url: `/${file.name}` };
+    };
+    function Controlled({ readOnly }: { readOnly?: boolean }) {
+      const [value, setValue] = useState('Hi');
+      return (
+        <MarkdownEditor
+          label="Text"
+          value={value}
+          onValueChange={setValue}
+          onUpload={onUpload}
+          readOnly={readOnly}
+        />
+      );
+    }
+    const { container, rerender } = render(<Controlled />);
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    await userEvent.upload(
+      input,
+      names.map((name) => new File(['x'], name)),
+    );
+    rerender(<Controlled readOnly />);
+    await act(async () => finish());
+    rerender(<Controlled />);
+    await waitFor(() => expect(text()).toHaveValue(`Hi\n\n${links(names)}\n`));
+  });
+
+  it('puts in every held file once while the focus is in the text', async () => {
+    const names = ['a.txt', 'b.txt'];
+    const { unlock } = await held(names, 'readOnly', { defaultValue: 'Hi' });
+    act(() => text().focus());
+    text().setSelectionRange(2, 2);
+    unlock();
+    await waitFor(() => expect(text()).toHaveValue(`Hi\n\n${links(names)}\n`));
+    await act(async () => {});
+    expect(text()).toHaveValue(`Hi\n\n${links(names)}\n`);
+  });
+
+  it('does not put in a held file that was taken away', async () => {
+    const { unlock } = await held(['a.txt', 'b.txt'], 'readOnly', { defaultValue: 'Hi' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel upload of a.txt' }));
+    unlock();
+    await waitFor(() => expect(text()).toHaveValue(`Hi\n\n${links(['b.txt'])}\n`));
+  });
+
+  it('says everything about its uploads with its labels', async () => {
+    const labels = {
+      uploads: 'Pliki',
+      uploading: 'Wysyłanie',
+      uploadFailed: 'Nie udało się',
+      uploadProgress: (percent: number, sent: string, total: string) =>
+        `${percent}%: ${sent} z ${total}`,
+      cancelUpload: (name: string) => `Przerwij ${name}`,
+      removeUpload: (name: string) => `Usuń ${name}`,
+      retryUpload: (name: string) => `Ponów ${name}`,
+      uploaded: 'Wysłano',
+      filesAdded: (names: string[]) => `Dodano ${names.join(', ')}`,
+      filesRemoved: (names: string[]) => `Usunięto ${names.join(', ')}`,
+      filesUploaded: (names: string[]) => `Gotowe ${names.join(', ')}`,
+      filesFailed: (names: string[]) => `Błąd ${names.join(', ')}`,
+    };
+    const sending = new Map<string, Parameters<EditorUpload>[1]>();
+    const ends = new Map<string, { done: () => void; fail: () => void }>();
+    const onUpload: EditorUpload = (file, options) =>
+      new Promise((resolve, reject) => {
+        sending.set(file.name, options);
+        ends.set(file.name, {
+          done: () => resolve({ url: `/${file.name}` }),
+          fail: () => reject(new Error('no')),
+        });
+      });
+    const { user, container } = draw({ labels, onUpload });
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    const said = () => screen.getByRole('list', { name: 'Pliki' }).nextElementSibling;
+    const files = ['a.txt', 'b.txt', 'c.txt'].map((name) => new File(['x'.repeat(100)], name));
+    await user.upload(input, files);
+    await waitFor(() => expect(said()).toHaveTextContent('Dodano a.txt, b.txt, c.txt'));
+    act(() => sending.get('a.txt')!.onProgress(50));
+    expect(await screen.findByText('50%: 50 B z 100 B')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Przerwij a.txt' }));
+    await waitFor(() => expect(said()).toHaveTextContent('Usunięto a.txt'));
+    await act(async () => ends.get('b.txt')!.fail());
+    await waitFor(() => expect(said()).toHaveTextContent('Błąd b.txt'));
+    expect(screen.getByRole('button', { name: 'Ponów b.txt' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Usuń b.txt' })).toBeInTheDocument();
+    await act(async () => ends.get('c.txt')!.done());
+    await waitFor(() => expect(said()).toHaveTextContent('Gotowe c.txt'));
+    expect(screen.getByRole('img', { name: 'Wysłano' })).toBeInTheDocument();
+  });
 
   it('switches to a preview and back', async () => {
     const { user } = draw({ defaultValue: 'x', renderPreview: (value) => <b>{value}!</b> });

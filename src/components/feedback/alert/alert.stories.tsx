@@ -82,25 +82,31 @@ export const Examples: Story = {
   ),
 };
 
-/** Dismiss and restore: the alert slides out and the text below moves up. */
+/**
+ * Dismiss and restore: the alert slides out and the text below moves up, and the
+ * gap of the column closes and opens with it.
+ */
 export const Dismissible: Story = {
   render: function Render() {
     const [open, setOpen] = useState(true);
     return (
-      <div className="flex w-110 flex-col items-start gap-3 [--collapse-gap:12px]">
-        <Button variant="secondary" size="md" onClick={() => setOpen((value) => !value)}>
+      <div className="flex w-110 flex-col gap-3">
+        <Button
+          variant="secondary"
+          size="md"
+          className="self-start"
+          onClick={() => setOpen((value) => !value)}
+        >
           {open ? 'Hide' : 'Show'} alert
         </Button>
-        <div className="self-stretch">
-          <Alert
-            open={open}
-            onOpenChange={setOpen}
-            appear={false}
-            variant="card"
-            title="A new version is ready"
-            message="Reload to get it."
-          />
-        </div>
+        <Alert
+          open={open}
+          onOpenChange={setOpen}
+          appear={false}
+          variant="card"
+          title="A new version is ready"
+          message="Reload to get it."
+        />
         <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
       </div>
     );

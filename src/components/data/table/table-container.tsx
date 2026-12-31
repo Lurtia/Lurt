@@ -15,8 +15,11 @@ import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { CrossFade } from '../internal/cross-fade';
 import { contentKey } from './content-key';
 
+/** The props of a `div`. */
+export type TableContainerProps = ComponentProps<'div'>;
+
 /** The card around a tiled table and its toolbar, selection bar and footer. */
-export function TableContainer({ className, ...props }: ComponentProps<'div'>) {
+export function TableContainer({ className, ...props }: TableContainerProps) {
   return (
     <div
       {...props}
@@ -70,7 +73,6 @@ export interface TableFooterProps extends ComponentProps<'div'> {
   summary?: ReactNode;
 }
 
-/** Holds a summary and, as children, the pagination. */
 /** Slides what follows the summary from where it was before the summary took its place. */
 function useMakingRoom(made: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -108,6 +110,7 @@ function useMakingRoom(made: boolean) {
   return { ref, measure };
 }
 
+/** Holds a summary and, as children, the pagination. */
 export function TableFooter({ summary, className, children, ref, ...props }: TableFooterProps) {
   // Once there has been a summary its place stays, or the rest would jump.
   const given = summary !== undefined && summary !== null && summary !== false;

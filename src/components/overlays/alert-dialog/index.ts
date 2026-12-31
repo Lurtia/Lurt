@@ -7,4 +7,5 @@ export {
   type AlertDialogLayout,
   type AlertDialogProps,
   type AlertDialogTone,
+  type AlertDialogTriggerProps,
 } from './alert-dialog';

@@ -141,7 +141,7 @@ function createFormat(
         const parts = field.formatRangeToParts(instantOf(dayOf(2006, index, 22)), instantOf(end));
         for (const part of parts) {
           const value = fold(part.value, locale);
-          if (part.type === 'month' && value && !/\\d/.test(value)) {
+          if (part.type === 'month' && value && !/\d/.test(value)) {
             named(value, part.source === 'endRange' ? last : index, false);
           }
         }

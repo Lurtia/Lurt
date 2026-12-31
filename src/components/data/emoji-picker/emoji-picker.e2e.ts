@@ -158,6 +158,18 @@ test.describe('touch', () => {
     await emoji(page, 'rocket').tap();
     await expect(page.getByTestId('picked')).toHaveText('Picked: 🚀');
   });
+
+  test('gives an emoji the whole width of its column', async ({ page }) => {
+    const row = page.locator(picker).getByRole('row').first();
+    const column = (await row.boundingBox())!.width / 7;
+    for (const button of await row.getByRole('button').all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.width).toBeCloseTo(column, 0);
+      // No narrower than under a mouse.
+      expect(box.width).toBeGreaterThanOrEqual(34);
+      expect(box.height).toBe(44);
+    }
+  });
 });
 
 test.describe('forced colours', () => {

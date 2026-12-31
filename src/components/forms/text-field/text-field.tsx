@@ -86,6 +86,8 @@ function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
           // 24px hit area around it. A lone icon stays clipped both ways.
           'has-[button,a]:not-data-starting-style:not-data-ending-style:overflow-visible',
           '[&_:is(button,a)]:relative [&_:is(button,a)]:after:absolute [&_:is(button,a)]:after:-inset-1',
+          // And 44px to press on a touch screen.
+          '[&_:is(button,a)]:touch-target',
           fieldIcons[size],
         )}
         style={{ '--collapse-gap': fieldGaps[size] } as CSSProperties}

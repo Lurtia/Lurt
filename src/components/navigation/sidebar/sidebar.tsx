@@ -297,7 +297,8 @@ export function SidebarHeader({
           'grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent',
           'text-[17px] leading-[21px] font-semibold motion-state [&_svg]:size-5',
           swaps &&
-            'group-hover/header:scale-60 group-hover/header:opacity-0 group-has-[:focus-visible]/header:scale-60 group-has-[:focus-visible]/header:opacity-0',
+            // Where nothing can hover, the action is there to be seen instead.
+            'group-hover/header:scale-60 group-hover/header:opacity-0 group-has-[:focus-visible]/header:scale-60 group-has-[:focus-visible]/header:opacity-0 [@media(hover:none)]:scale-60 [@media(hover:none)]:opacity-0',
         )}
       >
         {mark}
@@ -331,9 +332,9 @@ export function SidebarHeader({
             className={cn(
               'grid place-items-center motion-inherited',
               swaps &&
-                // Scaled only where there is hover: on touch the hidden action
-                // keeps its full target over the mark.
-                'opacity-0 [@media(hover:hover)]:scale-60 group-hover/header:scale-100 group-hover/header:opacity-100 group-has-[:focus-visible]/header:scale-100 group-has-[:focus-visible]/header:opacity-100',
+                // Hidden only where there is hover to bring it out, so on touch it
+                // is seen, and keeps its full target.
+                '[@media(hover:hover)]:scale-60 [@media(hover:hover)]:opacity-0 group-hover/header:scale-100 group-hover/header:opacity-100 group-has-[:focus-visible]/header:scale-100 group-has-[:focus-visible]/header:opacity-100',
             )}
           >
             {action}

@@ -335,7 +335,7 @@ describe('API', () => {
     expect(nav).toHaveAttribute('id', 'pages');
     expect(nav).toHaveAttribute('data-testid', 'pager');
     expect(nav).toHaveAttribute('aria-describedby', 'hint');
-    expect(nav).toHaveClass('mt-2', 'w-max');
+    expect(nav).toHaveClass('mt-2', 'w-fit');
     expect(nav).toHaveStyle({ order: 2 });
     // The caller's handler does not replace the pager's.
     fireEvent.click(page(2));

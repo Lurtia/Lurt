@@ -14,4 +14,6 @@ export {
   type DrawerProps,
   type DrawerSide,
   type DrawerVariant,
+  type DrawerCloseProps,
+  type DrawerTriggerProps,
 } from './drawer';

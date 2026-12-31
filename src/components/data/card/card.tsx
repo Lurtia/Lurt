@@ -77,11 +77,14 @@ export function Card({
   );
 }
 
+/** The props of an `h3`, `render` included. */
+export type CardTitleProps = useRender.ComponentProps<'h3'>;
+
 /**
  * The heading of a card, an `h3`. Pick the level that fits the page with
  * `render={<h2 />}`. In a button card it is a `span`, part of the button's name.
  */
-export function CardTitle({ className, render, ref, ...props }: useRender.ComponentProps<'h3'>) {
+export function CardTitle({ className, render, ref, ...props }: CardTitleProps) {
   const inButton = useContext(InButtonContext);
   return useRender({
     defaultTagName: inButton ? 'span' : 'h3',
@@ -95,8 +98,11 @@ export function CardTitle({ className, render, ref, ...props }: useRender.Compon
   });
 }
 
+/** The props of a `p`. */
+export type CardDescriptionProps = ComponentProps<'p'>;
+
 /** Muted text under the title, a `p`, or a `span` in a button card. */
-export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
+export function CardDescription({ className, ...props }: CardDescriptionProps) {
   const Text = useContext(InButtonContext) ? 'span' : 'p';
   return (
     <Text
@@ -106,8 +112,11 @@ export function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   );
 }
 
+/** The props of a `div`. */
+export type CardActionsProps = ComponentProps<'div'>;
+
 /** The action row. Put buttons in it, but not in an interactive card. */
-export function CardActions({ className, ...props }: ComponentProps<'div'>) {
+export function CardActions({ className, ...props }: CardActionsProps) {
   return (
     <div
       {...props}

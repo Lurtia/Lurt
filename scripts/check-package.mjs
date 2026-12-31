@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
+import ts from 'typescript';
 import { build } from 'vite';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,6 +55,37 @@ try {
   );
 } catch (error) {
   fail(`attw:\n${error.stdout}${error.stderr}`);
+}
+
+// --- A props type for every component -----------------------------------------
+
+const declarations = Object.values(manifest.exports)
+  .filter((target) => target.types)
+  .map((target) => join(root, target.types));
+const program = ts.createProgram(declarations, {
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  noEmit: true,
+  skipLibCheck: true,
+});
+const checker = program.getTypeChecker();
+for (const file of declarations) {
+  const source = program.getSourceFile(file);
+  const module = source && checker.getSymbolAtLocation(source);
+  const symbols = module ? checker.getExportsOfModule(module) : [];
+  const names = new Set(symbols.map((symbol) => symbol.name));
+  // Components are the values in PascalCase.
+  const components = symbols.filter((symbol) => {
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    return target.flags & ts.SymbolFlags.Value && /^[A-Z].*[a-z]/.test(symbol.name);
+  });
+  const name = relative(root, file);
+  if (components.length === 0) fail(`${name} exports no component`);
+  for (const component of components) {
+    if (!names.has(`${component.name}Props`)) {
+      fail(`${name} exports ${component.name} without ${component.name}Props`);
+    }
+  }
 }
 
 // --- The tarball ---------------------------------------------------------------

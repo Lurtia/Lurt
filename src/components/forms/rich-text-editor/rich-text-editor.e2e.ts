@@ -201,6 +201,17 @@ test('an uploaded picture eases into the text', async ({ page }) => {
   await expectSmooth(folding, { properties: ['y', 'height'] });
 });
 
+test('files put into the middle of typing keep their order', async ({ page }) => {
+  await open(page);
+  await page.keyboard.type('One two');
+  for (let key = 0; key < 4; key += 1) await page.keyboard.press('ArrowLeft');
+  const file = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) });
+  await page.locator('input[type=file]').setInputFiles([file('a.txt'), file('b.txt')]);
+  await expect(text(page).getByRole('link')).toHaveText(['a.txt', 'b.txt']);
+  await page.locator('input[type=file]').setInputFiles([file('c.txt')]);
+  await expect(text(page).getByRole('link')).toHaveText(['a.txt', 'b.txt', 'c.txt']);
+});
+
 test('the toolbar is one stop, and the arrows move within it', async ({ page }) => {
   await openStory(page, playground);
   await tabTo(page, tool(page, 'Heading'));
@@ -360,4 +371,18 @@ test.describe('the first tap on a phone', () => {
     await task.getByRole('checkbox').tap();
     await expect(task).toHaveAttribute('data-checked', 'true');
   });
+});
+
+test('leaves the rich text of the app alone', async ({ page }) => {
+  await openStory(page, 'forms-richtexteditor--playground');
+  await page.evaluate(() => {
+    // The app's own element, under a class name many of them use.
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="rich-text"><h1 id="own">Theirs</h1></div><div><h1 id="plain">Plain</h1></div>',
+    );
+  });
+  const size = (selector: string) =>
+    page.locator(selector).evaluate((node) => getComputedStyle(node).fontSize);
+  expect(await size('#own')).toBe(await size('#plain'));
 });

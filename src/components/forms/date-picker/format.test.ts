@@ -155,6 +155,15 @@ describe('typed dates', () => {
     '1 jan feb',
   ])('refuses "%s"', (text) => expect(read(text)).toBeNull());
 
+  // A range writes the months of Vietnamese with a number, "tháng 1", which is
+  // no name to look for: it is also the start of "tháng 13".
+  it.each(['vi', 'vi-VN'])('takes no number for the name of a month in %s', (locale) => {
+    const format = dateFormat(locale);
+    expect(read('tháng 13 2026', format)).toBeNull();
+    expect(read('thg 15 2026', dateFormat(locale, { dateStyle: 'medium' }))).toBeNull();
+    expect(read('5 tháng 12 2026', format)).toBe('2026-12-05');
+  });
+
   it('follows the order of the locale', () => {
     expect(read('3/4/2026', american)).toBe('2026-03-04');
     expect(read('3/4/2026')).toBe('2026-04-03');

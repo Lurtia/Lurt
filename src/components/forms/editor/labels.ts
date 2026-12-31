@@ -60,6 +60,27 @@ export interface EditorLabels {
   uploading: string;
   /** @default 'Upload failed. Try again.' */
   uploadFailed: string;
+  /**
+   * The line under the name of a file that is being sent. The sizes are written
+   * as `12 MB`. @default (percent, sent, total) => `${percent}% · ${sent} of ${total}`
+   */
+  uploadProgress: (percent: number, sent: string, total: string) => string;
+  /** Names the button that stops an upload. @default (name) => `Cancel upload of ${name}` */
+  cancelUpload: (name: string) => string;
+  /** Names the button that takes a file off the list. @default (name) => `Remove ${name}` */
+  removeUpload: (name: string) => string;
+  /** @default (name) => `Retry ${name}` */
+  retryUpload: (name: string) => string;
+  /** Names the check mark of a file that has been sent. @default 'Uploaded' */
+  uploaded: string;
+  /** Announced as files join the list. @default (names) => `${names.join(', ')} added` */
+  filesAdded: (names: string[]) => string;
+  /** Announced as files are taken away. @default (names) => `${names.join(', ')} removed` */
+  filesRemoved: (names: string[]) => string;
+  /** Announced as uploads finish. @default (names) => `${names.join(', ')} uploaded` */
+  filesUploaded: (names: string[]) => string;
+  /** Announced as uploads fail. @default (names) => `Upload failed: ${names.join(', ')}` */
+  filesFailed: (names: string[]) => string;
   /** Names the address of a link. @default 'Link address' */
   linkAddress: string;
   /** @default 'Apply' */
@@ -101,6 +122,15 @@ export const defaultEditorLabels: EditorLabels = {
   uploads: 'Uploads',
   uploading: 'Uploading',
   uploadFailed: 'Upload failed. Try again.',
+  uploadProgress: (percent, sent, total) => `${percent}% · ${sent} of ${total}`,
+  cancelUpload: (name) => `Cancel upload of ${name}`,
+  removeUpload: (name) => `Remove ${name}`,
+  retryUpload: (name) => `Retry ${name}`,
+  uploaded: 'Uploaded',
+  filesAdded: (names) => `${names.join(', ')} added`,
+  filesRemoved: (names) => `${names.join(', ')} removed`,
+  filesUploaded: (names) => `${names.join(', ')} uploaded`,
+  filesFailed: (names) => `Upload failed: ${names.join(', ')}`,
   linkAddress: 'Link address',
   linkApply: 'Apply',
   linkRemove: 'Remove link',

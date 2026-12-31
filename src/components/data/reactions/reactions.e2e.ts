@@ -187,6 +187,58 @@ test.describe('touch', () => {
     await emoji(page, 'rocket').tap();
     await expect(pill(page, '🚀')).toBeVisible();
   });
+
+  test('a long press names who reacted, without reacting', async ({ page, browserName }) => {
+    const reaction = pill(page, '👍');
+    const pressed = (await reaction.getAttribute('aria-pressed'))!;
+    const names = page.getByRole('tooltip');
+    const box = (await reaction.boundingBox())!;
+    const finger = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // A real finger in Chromium, with what the browser makes of one that rests;
+    // elsewhere the events it sends.
+    const session = browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
+    const down = () =>
+      session
+        ? session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] })
+        : reaction.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true });
+    const up = async () => {
+      if (session) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        return;
+      }
+      await reaction.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true });
+      await reaction.dispatchEvent('click', { detail: 1 });
+    };
+
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { names: '[role=tooltip]' },
+        action: async () => {
+          await down();
+          await names.waitFor();
+        },
+      }),
+    );
+    await up();
+    await settle(page);
+    await expect(names).toHaveText('Ada, Grace, and You');
+    await expect(reaction).toHaveAttribute('aria-pressed', pressed);
+
+    // The next press anywhere puts the names away.
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { names: '[role=tooltip]' },
+        action: async () => {
+          await page.getByTestId('below').tap();
+          await names.waitFor({ state: 'detached' });
+        },
+      }),
+    );
+    // A tap still reacts.
+    await reaction.tap();
+    await expect(reaction).not.toHaveAttribute('aria-pressed', pressed);
+    await expect(names).toHaveCount(0);
+  });
 });
 
 test.describe('forced colours', () => {

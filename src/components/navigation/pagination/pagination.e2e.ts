@@ -580,3 +580,61 @@ test('siblings left out for want of room come back with it', async ({ page }) =>
   await page.setViewportSize({ width: 1000, height: 800 });
   await expect.poll(() => slots.count()).toBeGreaterThan(narrow);
 });
+
+const layouts = 'navigation-pagination--layouts';
+
+test.describe('containers sized by what they hold, at 320px', () => {
+  test.use(emulate.reflow);
+
+  for (const options of [{}, { dir: 'rtl' }] satisfies StoryOptions[]) {
+    test(`keep the pager inside them, ${options.dir ?? 'ltr'}`, async ({ page }) => {
+      await openStory(page, layouts, options);
+      await settle(page);
+      await expectNoHorizontalScroll(page);
+      for (const id of ['grid', 'fit', 'table', 'inline', 'absolute', 'flex', 'row']) {
+        const container = page.getByTestId(id);
+        const outer = (await container.boundingBox())!;
+        const list = (await container.locator('nav ul').boundingBox())!;
+        expect.soft(list.x, `${id}: start`).toBeGreaterThanOrEqual(outer.x - 0.5);
+        expect
+          .soft(list.x + list.width, `${id}: end`)
+          .toBeLessThanOrEqual(outer.x + outer.width + 0.5);
+        // Fewer siblings, rather than items too small to press.
+        await expectTargetSize(container.locator('nav button:not([aria-hidden])'));
+      }
+    });
+  }
+
+  test('a row beside text that does not wrap leaves the pager its least width', async ({
+    page,
+  }) => {
+    await openStory(page, layouts);
+    await page
+      .getByTestId('row')
+      .locator('span')
+      .first()
+      .evaluate((text) => {
+        text.textContent = 'Rows 491 to 500 of 1000 in total';
+      });
+    await settle(page);
+    const nav = page.getByRole('navigation', { name: 'Pagination, in a tight row' });
+    // Seven items of 24px and the gaps between them.
+    await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThanOrEqual(192);
+    await expectTargetSize(nav.locator('button:not([aria-hidden])'));
+  });
+});
+
+test('the least width of a pager eases in as pages arrive', async ({ page }) => {
+  await openStory(page, layouts);
+  const nav = '[aria-label="Pagination, growing"]';
+  for (const width of [356, 116]) {
+    await expectSmooth(
+      await recordMotion(page, {
+        targets: { nav, after: `${nav} + button` },
+        action: () => button(page, 'More pages').click(),
+      }),
+    );
+    await settle(page);
+    expect((await page.locator(nav).boundingBox())!.width).toBe(width);
+  }
+});
