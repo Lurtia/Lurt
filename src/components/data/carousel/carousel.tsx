@@ -18,6 +18,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { activeElementOf } from '../../../lib/has-focus';
 import { usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button';
@@ -184,7 +185,7 @@ export function Carousel({
     const element = viewport.current;
     if (!element) return;
     const shown = [...element.querySelectorAll<HTMLElement>(':scope > [data-carousel-slide]')];
-    const focused = document.activeElement;
+    const focused = activeElementOf(element);
     // Focus leaves a slide before the slide leaves the reach of focus.
     if (shown.some((slide) => !slide.hasAttribute('data-current') && slide.contains(focused))) {
       element.focus();

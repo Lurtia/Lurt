@@ -4,6 +4,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Carousel, type CarouselProps } from './carousel';
 import { CarouselSlide } from './carousel-slide';
 import * as stories from './carousel.stories';
@@ -287,5 +289,14 @@ describe('Carousel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Drop' }));
     await waitFor(() => expect(screen.queryByTestId('One')).not.toBeInTheDocument());
     expect(current()).toContain('Two');
+  });
+});
+
+describe('Carousel in a shadow root', () => {
+  it('gives focus to the slides area when a slide with focus is left', () => {
+    const view = renderInShadow(<Example value={0} />);
+    view.getByRole('link', { name: 'Read One' }).focus();
+    view.rerender(<Example value={1} />);
+    expect(hasFocus(view.getByRole('group', { name: 'Slides' }))).toBe(true);
   });
 });
