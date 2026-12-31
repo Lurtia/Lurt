@@ -627,8 +627,16 @@
   initial-value: 1;
 }
 
+/* The least width of a pager, on its nav. Registered, so that the pager eases out
+   to it when pages arrive. */
+@property --pagination-floor {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @utility motion-page-size {
-  transition-property: --pagination-item, --pagination-ratio;
+  transition-property: --pagination-item, --pagination-ratio, --pagination-floor;
   transition-duration: var(--lurt-duration-base);
   transition-timing-function: var(--lurt-ease-standard);
 

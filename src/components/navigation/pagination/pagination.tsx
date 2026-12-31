@@ -359,9 +359,14 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
   getPageLabel?: (page: number) => string;
 }
 
-// In rem: between two items, and the least a digit of label-md takes in one.
+// In rem: between two items, the least a digit of label-md takes in one, and the
+// least an item may be pressed at (24px).
 const gap = 0.25;
 const digit = 0.5625;
+const least = 1.5;
+
+/** The width, in rem, of a row of `items` of `item` each. */
+const rowWidth = (items: number, item: number) => items * item + (items - 1) * gap;
 
 /**
  * How many siblings there is room for, up to what was asked. `probe` goes on an
@@ -377,10 +382,11 @@ function useSiblings(page: number, count: number, asked: number, full: number) {
   // `room` in rem, endless where nothing holds the pager back.
   const [fit, setFit] = useState<{ room: number; redrawn: boolean }>();
 
-  // Whether `siblings` fit in `room` with every number readable.
+  // Whether `siblings` fit in `room` with every number readable and every item
+  // large enough to press.
   const fits = (siblings: number, room: number) => {
     const items = paginationRange(page, count, siblings).length + 2;
-    return items * String(count).length * digit + (items - 1) * gap <= room;
+    return rowWidth(items, Math.max(least, String(count).length * digit)) <= room;
   };
   const first = useRef(fits);
 
@@ -423,7 +429,9 @@ function useSiblings(page: number, count: number, asked: number, full: number) {
 /**
  * Page numbers between a previous and a next arrow, in a `nav` landmark named
  * "Pagination" (rename it with `aria-label`). On a narrow screen the items
- * shrink to fit, and where numbers would run into each other fewer siblings show.
+ * shrink to fit, and fewer siblings show where numbers would run into each other
+ * or an item would get under 24px. However full the row it is in, the pager keeps
+ * room for its items without siblings at that size, if its container has it.
  */
 export function Pagination({
   count,
@@ -438,6 +446,7 @@ export function Pagination({
   nextLabel = arrows.next.label,
   getPageLabel = (number) => `Page ${number}`,
   className,
+  style,
   ...props
 }: PaginationProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultPage);
@@ -448,13 +457,10 @@ export function Pagination({
   const width = Math.max(2.25, String(total).length * 0.5625 + 0.5);
   // Every slot that was asked for, and the two arrows.
   const all = paginationRange(current, total, asked).length + 2;
-  const { probe, siblings, redrawn } = useSiblings(
-    current,
-    total,
-    asked,
-    all * width + (all - 1) * gap,
-  );
+  const { probe, siblings, redrawn } = useSiblings(current, total, asked, rowWidth(all, width));
   const items = paginationRange(current, total, siblings);
+  // What a full row may not take from the pager.
+  const floor = rowWidth(paginationRange(current, total, 0).length + 2, least);
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
     // Opened in another tab or window, this one stays on its page.
@@ -533,7 +539,13 @@ export function Pagination({
     <nav
       aria-label="Pagination"
       {...props}
-      className={cn('w-max max-w-full min-w-0', className)}
+      style={{ '--pagination-floor': `${floor}rem`, ...style } as CSSProperties}
+      // As wide as its items. The column gives way down to nothing, so that a
+      // box sized by what it holds (a grid, a table cell) is not held open.
+      className={cn(
+        'grid w-fit max-w-full min-w-[min(var(--pagination-floor),100%)] grid-cols-[minmax(0,max-content)] motion-page-size',
+        className,
+      )}
     >
       {/* Takes no room: it only measures how wide the pager may be. */}
       <span ref={probe} aria-hidden className="block h-0 w-0 max-w-full" />
