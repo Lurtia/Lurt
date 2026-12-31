@@ -170,7 +170,9 @@ export function EditableTitle({
             onKeyDown={(event) => {
               onKeyDown?.(event);
               // While an input method composes, its keys are its own.
-              if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+              // Safari ends a composition before its last key, which says only 229.
+              const composed = event.nativeEvent.isComposing || event.keyCode === 229;
+              if (event.defaultPrevented || composed) return;
               if (event.key !== 'Enter' && event.key !== 'Escape') return;
               // A read-only title has no edit to take back: Escape leaves it as
               // in any other, and goes on to close what the title is in.

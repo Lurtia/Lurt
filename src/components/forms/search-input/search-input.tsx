@@ -117,7 +117,8 @@ export function SearchInput({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event as Parameters<NonNullable<typeof onKeyDown>>[0]);
-    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    // Safari ends a composition before its last key, which says only 229.
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
     // With nothing to clear, Escape goes on to close a dialog around the field.
     if (event.key !== 'Escape' || !event.currentTarget.value || readOnly) return;
     event.preventDefault();

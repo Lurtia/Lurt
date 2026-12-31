@@ -651,6 +651,14 @@ describe('DatePicker', () => {
     expect(popup()).not.toBeInTheDocument();
   });
 
+  it('does not open on an arrow that belongs to an input method', () => {
+    render(<DatePicker label="Due date" today={today} />);
+    fireEvent.keyDown(field(), { key: 'ArrowDown', isComposing: true });
+    // As Safari tells it.
+    fireEvent.keyDown(field(), { key: 'ArrowDown', keyCode: 229 });
+    expect(popup()).not.toBeInTheDocument();
+  });
+
   it('opens with Arrow Down into the calendar, and Escape comes back', async () => {
     const user = userEvent.setup();
     render(<DatePicker label="Due date" today={today} defaultValue={december(16)} />);
