@@ -425,6 +425,14 @@ describe('FileRow', () => {
     await expectNoA11yViolations();
   });
 
+  it('announces an error made of elements as it is written', async () => {
+    const { rerender } = render(<FileRow name="a.pdf" />);
+    rerender(<FileRow name="a.pdf" status="failed" error={<span>Za duży plik</span>} />);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('a.pdf: Za duży plik'),
+    );
+  });
+
   it('moves the focus on when the second button goes', async () => {
     const both = { onRetry: () => {}, onRemove: () => {} };
     const { rerender } = render(<FileRow name="a.pdf" status="failed" {...both} />);
