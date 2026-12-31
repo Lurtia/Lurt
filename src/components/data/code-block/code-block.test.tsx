@@ -65,6 +65,20 @@ describe('CodeBlock', () => {
     expect(onCopy).not.toHaveBeenCalled();
   });
 
+  it('says why the tab changed, and stays where that is cancelled', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn((_value: string, details: { cancel: () => void }) =>
+      details.cancel(),
+    );
+    render(<CodeBlock tabs={tabs} onValueChange={onValueChange} />);
+    await user.click(screen.getByRole('tab', { name: 'npm' }));
+    expect(onValueChange).toHaveBeenCalledWith(
+      'npm',
+      expect.objectContaining({ reason: 'none' }),
+    );
+    expect(screen.getByRole('group', { name: 'Code' })).toHaveTextContent('pnpm add lurt');
+  });
+
   it('switches between tabs and copies the open one', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -72,7 +86,7 @@ describe('CodeBlock', () => {
     render(<CodeBlock tabs={tabs} onValueChange={onValueChange} onCopy={onCopy} />);
     expect(screen.getByRole('tablist', { name: 'Variants' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'npm' }));
-    expect(onValueChange).toHaveBeenCalledWith('npm');
+    expect(onValueChange).toHaveBeenCalledWith('npm', expect.anything());
     expect(screen.getByRole('group', { name: 'Code' })).toHaveTextContent('npm install lurt');
     await user.click(screen.getByRole('button', { name: 'Copy code' }));
     expect(onCopy).toHaveBeenCalledWith('npm install lurt');

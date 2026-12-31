@@ -1,5 +1,6 @@
 'use client';
 
+import type { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Check, Copy, FileText, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
@@ -56,8 +57,8 @@ export interface CodeBlockProps extends Omit<
   value?: string;
   /** The tab selected at first. @default the first one */
   defaultValue?: string;
-  /** Called with the tab as it is picked. */
-  onValueChange?: (value: string) => void;
+  /** Called with the tab as it is picked. `eventDetails.cancel()` refuses it. */
+  onValueChange?: (value: string, eventDetails: BaseTabs.Root.ChangeEventDetails) => void;
   /** Names the list of tabs. @default 'Variants' */
   tabsLabel?: string;
   /** Numbers the lines. @default true for `type="file"` */
@@ -233,9 +234,9 @@ export function CodeBlock({
         <Tabs
           variant="pill"
           value={active?.value}
-          onValueChange={(next) => {
-            setOwnValue(next as string);
-            onValueChange?.(next as string);
+          onValueChange={(next, details) => {
+            onValueChange?.(next as string, details);
+            if (!details.isCanceled) setOwnValue(next as string);
           }}
           className="w-full justify-items-stretch gap-y-2"
         >
