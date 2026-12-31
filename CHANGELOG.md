@@ -7,6 +7,7 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 ### Features
 
 * **data-table:** `DataTable`, a table worked from `columns` and `rows`: search, filter chips, sorting, pages, selection with bulk actions, loading, error and empty states, server mode, and cards with a sort menu where it is narrow
+* **event-calendar:** `EventCalendar`, a month and a week of events: all-day and overlapping ones, full keyboard use, dots and a day list on a narrow screen
 
 ### Bug Fixes
 
