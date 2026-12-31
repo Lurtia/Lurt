@@ -359,10 +359,12 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
   getPageLabel?: (page: number) => string;
 }
 
-// In rem: between two items, the least a digit of label-md takes in one, and the
-// least an item may be pressed at (24px).
+// In rem: between two items, what a digit of label-md takes in one, the least it
+// takes where the row is full (10px type), and the least an item may be pressed
+// at (24px).
 const gap = 0.25;
 const digit = 0.5625;
+const smallDigit = 0.390625;
 const least = 1.5;
 
 /** The width, in rem, of a row of `items` of `item` each. */
@@ -431,7 +433,8 @@ function useSiblings(page: number, count: number, asked: number, full: number) {
  * "Pagination" (rename it with `aria-label`). On a narrow screen the items
  * shrink to fit, and fewer siblings show where numbers would run into each other
  * or an item would get under 24px. However full the row it is in, the pager keeps
- * room for its items without siblings at that size, if its container has it.
+ * room for its items without siblings at that size, wider where long numbers
+ * would be written under 10px, if its container has it.
  */
 export function Pagination({
   count,
@@ -459,8 +462,12 @@ export function Pagination({
   const all = paginationRange(current, total, asked).length + 2;
   const { probe, siblings, redrawn } = useSiblings(current, total, asked, rowWidth(all, width));
   const items = paginationRange(current, total, siblings);
-  // What a full row may not take from the pager.
-  const floor = rowWidth(paginationRange(current, total, 0).length + 2, least);
+  // What a full row may not take from the pager: long numbers are written smaller
+  // there, but not too small to read.
+  const floor = rowWidth(
+    paginationRange(current, total, 0).length + 2,
+    Math.max(least, String(total).length * smallDigit),
+  );
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
     // Opened in another tab or window, this one stays on its page.

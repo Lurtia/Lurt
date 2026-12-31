@@ -624,6 +624,24 @@ test.describe('containers sized by what they hold, at 320px', () => {
   });
 });
 
+test.describe('long numbers in a tight row, at 320px', () => {
+  test.use(emulate.reflow);
+
+  test('stay large enough to read', async ({ page }) => {
+    await openStory(page, layouts);
+    await settle(page);
+    const nav = page.getByRole('navigation', { name: 'Pagination, long numbers in a tight row' });
+    const numbers = nav.locator('[data-slot]:not([aria-hidden]) [data-label]');
+    const sizes = await numbers.evaluateAll((labels) =>
+      labels.map((label) => parseFloat(getComputedStyle(label).fontSize)),
+    );
+    expect(sizes.length).toBeGreaterThan(0);
+    // 10px, less what WebKit takes by rounding a shrunk item to whole pixels.
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(9.5);
+    await expectNoHorizontalScroll(page);
+  });
+});
+
 test('the least width of a pager eases in as pages arrive', async ({ page }) => {
   await openStory(page, layouts);
   const nav = '[aria-label="Pagination, growing"]';
