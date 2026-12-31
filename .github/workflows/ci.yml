@@ -38,6 +38,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Packs as the release does, so that packing cannot first fail there.
+      - run: node scripts/pack.mjs "$RUNNER_TEMP/package"
 
   # The packed tarball in apps outside the repository, and the browser harness.
   consumer:
