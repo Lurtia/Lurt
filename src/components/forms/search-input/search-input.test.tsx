@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -82,6 +82,14 @@ describe('SearchInput', () => {
 
     await user.keyboard('{Escape}');
     expect(outside).toHaveBeenCalledOnce();
+  });
+
+  it('leaves an Escape that ends a composition to the input method', () => {
+    render(<SearchInput defaultValue="brand" />);
+    fireEvent.keyDown(box(), { key: 'Escape', isComposing: true });
+    // As Safari tells it.
+    fireEvent.keyDown(box(), { key: 'Escape', keyCode: 229 });
+    expect(box()).toHaveValue('brand');
   });
 
   it('leaves an Escape that the caller has taken', async () => {

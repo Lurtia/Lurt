@@ -275,6 +275,8 @@ export function TimeField({
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event as Parameters<NonNullable<typeof onKeyDown>>[0]);
         if (event.defaultPrevented) return;
+        // While an input method composes, its keys are its own.
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === 'ArrowDown') {
           event.preventDefault();
           show();
