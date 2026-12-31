@@ -372,7 +372,7 @@ const rowWidth = (items: number, item: number) => items * item + (items - 1) * g
 
 /**
  * How many siblings there is room for, up to what was asked. `probe` goes on an
- * empty box in the pager. For the length of a measurement, and never on screen,
+ * empty box in the column of the pager, inside its `nav`. For the length of a measurement, and never on screen,
  * it is made `full` rem wide, as the whole pager would be: how wide it then gets
  * says how much the container allows, whatever the slots show now. The rest of
  * the time it takes no width, so that the pager is as wide as its items, which
@@ -394,8 +394,9 @@ function useSiblings(page: number, count: number, asked: number, full: number) {
 
   useLayoutEffect(() => {
     const element = probe.current;
-    const nav = element?.parentElement;
-    if (!element || !nav || typeof ResizeObserver !== 'function') return;
+    const column = element?.parentElement;
+    const nav = column?.parentElement;
+    if (!element || !column || !nav || typeof ResizeObserver !== 'function') return;
     const view = element.ownerDocument.defaultView;
     const measure = () => {
       const rem = parseFloat(getComputedStyle(element.ownerDocument.documentElement).fontSize);
@@ -413,7 +414,7 @@ function useSiblings(page: number, count: number, asked: number, full: number) {
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(nav);
+    observer.observe(column);
     if (nav.parentElement) observer.observe(nav.parentElement);
     // A container as wide as the pager does not grow when the window does.
     view?.addEventListener('resize', measure);
@@ -546,107 +547,114 @@ export function Pagination({
     <nav
       aria-label="Pagination"
       {...props}
-      style={{ '--pagination-floor': `${floor}rem`, ...style } as CSSProperties}
-      // As wide as its items. The column gives way down to nothing, so that a
-      // box sized by what it holds (a grid, a table cell) is not held open.
-      className={cn(
-        'grid w-fit max-w-full min-w-[min(var(--pagination-floor),100%)] grid-cols-[minmax(0,max-content)] motion-page-size',
-        className,
-      )}
+      style={style}
+      // As wide as its items, and never more than what holds it.
+      className={cn('w-fit max-w-full', className)}
     >
-      {/* Takes no room: it only measures how wide the pager may be. */}
-      <span ref={probe} aria-hidden className="block h-0 w-0 max-w-full" />
-      <ul
-        ref={list}
-        style={sizes}
-        // Translations run left to right; in RTL the pager runs the other way.
-        className="relative isolate flex items-center gap-1 motion-page-size rtl:[--pagination-direction:-1]"
-      >
-        <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
-          {/* Items of one width, so it only needs to know how many are before it. */}
-          <span
-            // Drawn anew, so that it does not slide there as the page loads.
-            key={redrawn ? 'fitted' : 'drawn'}
-            className="motion-page-pill rounded-control"
-            style={{ '--pagination-at': items.indexOf(current) + 1 } as CSSProperties}
-          >
+      {/* Holds open what is sized by what it holds (a row, a box in it, a column
+          of a grid) by the least width, and no more than the nav is given. */}
+      <span
+        aria-hidden
+        className="block h-0 w-(--pagination-floor) max-w-full motion-page-size"
+        style={{ '--pagination-floor': `${floor}rem` } as CSSProperties}
+      />
+      {/* The column gives way down to nothing, so that the row of items does not
+          hold such a box open: the items shrink instead. */}
+      <div className="grid grid-cols-[minmax(0,max-content)]">
+        {/* Takes no room: it only measures how wide the pager may be. */}
+        <span ref={probe} aria-hidden className="block h-0 w-0 max-w-full" />
+        <ul
+          ref={list}
+          style={sizes}
+          // Translations run left to right; in RTL the pager runs the other way.
+          className="relative isolate flex items-center gap-1 motion-page-size rtl:[--pagination-direction:-1]"
+        >
+          <li aria-hidden className="pointer-events-none absolute inset-0 -z-10 @container-size">
+            {/* Items of one width, so it only needs to know how many are before it. */}
             <span
-              className={cn(
-                'block size-full rounded-control motion-state',
-                disabled
-                  ? 'bg-disabled-bg forced-colors:bg-[GrayText]'
-                  : 'bg-accent forced-colors:bg-[Highlight]',
-              )}
-            />
-          </span>
-        </li>
-        <li className="min-w-0">
-          <PaginationItem
-            type="previous"
-            aria-label={previousLabel}
-            className={layered}
-            disabled={atStart}
-            {...link(Math.max(1, current - 1), 'previous', atStart)}
-            {...(getPageHref && { rel: 'prev' })}
-            onClick={(event) => go(current - 1, event)}
-          />
-        </li>
-        {/* The slots are keyed by their place: their content changes, and they
-            only join or leave when `count` or `siblingCount` does. */}
-        <TransitionList key={redrawn ? 'fitted' : 'drawn'} itemClassName={slotItem}>
-          {items.map((value, slot) => {
-            const gap = typeof value !== 'number';
-            return (
-              <PaginationItem
-                key={slot}
-                data-slot=""
-                aria-label={gap ? undefined : getPageLabel(value)}
-                aria-hidden={gap || undefined}
-                current={value === current}
-                disabled={disabled || gap}
-                focusableWhenDisabled={!gap}
-                // A gap has no page of its own; a router's link wants one.
-                {...link(gap ? current : value, 'number', disabled || gap)}
+              // Drawn anew, so that it does not slide there as the page loads.
+              key={redrawn ? 'fitted' : 'drawn'}
+              className="motion-page-pill rounded-control"
+              style={{ '--pagination-at': items.indexOf(current) + 1 } as CSSProperties}
+            >
+              <span
                 className={cn(
-                  layered,
-                  'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
-                  'forced-colors:aria-[current=page]:bg-transparent',
-                  'forced-colors:aria-[current=page]:data-disabled:bg-transparent',
-                  // A slot on its way out keeps its last look, but the pill has
-                  // left it. Only the slot's own item: an app may make the whole
-                  // region around the pager inert.
-                  '[li[inert]>&]:overflow-clip [li[inert]>&]:text-text',
-                  gap && 'data-disabled:cursor-default',
-                  // Nothing to open in a new tab.
-                  gap && getPageHref && 'pointer-events-none',
-                  gap &&
-                    !disabled &&
-                    'data-disabled:text-text forced-colors:data-disabled:text-[CanvasText]',
+                  'block size-full rounded-control motion-state',
+                  disabled
+                    ? 'bg-disabled-bg forced-colors:bg-[GrayText]'
+                    : 'bg-accent forced-colors:bg-[Highlight]',
                 )}
-                onClick={gap ? undefined : (event) => go(value, event)}
-              >
-                <SlotLabel
-                  slot={slot}
-                  items={items}
-                  before={trail.before}
-                  direction={trail.direction}
-                />
-              </PaginationItem>
-            );
-          })}
-        </TransitionList>
-        <li className="min-w-0">
-          <PaginationItem
-            type="next"
-            aria-label={nextLabel}
-            className={layered}
-            disabled={atEnd}
-            {...link(Math.min(total, current + 1), 'next', atEnd)}
-            {...(getPageHref && { rel: 'next' })}
-            onClick={(event) => go(current + 1, event)}
-          />
-        </li>
-      </ul>
+              />
+            </span>
+          </li>
+          <li className="min-w-0">
+            <PaginationItem
+              type="previous"
+              aria-label={previousLabel}
+              className={layered}
+              disabled={atStart}
+              {...link(Math.max(1, current - 1), 'previous', atStart)}
+              {...(getPageHref && { rel: 'prev' })}
+              onClick={(event) => go(current - 1, event)}
+            />
+          </li>
+          {/* The slots are keyed by their place: their content changes, and they
+              only join or leave when `count` or `siblingCount` does. */}
+          <TransitionList key={redrawn ? 'fitted' : 'drawn'} itemClassName={slotItem}>
+            {items.map((value, slot) => {
+              const gap = typeof value !== 'number';
+              return (
+                <PaginationItem
+                  key={slot}
+                  data-slot=""
+                  aria-label={gap ? undefined : getPageLabel(value)}
+                  aria-hidden={gap || undefined}
+                  current={value === current}
+                  disabled={disabled || gap}
+                  focusableWhenDisabled={!gap}
+                  // A gap has no page of its own; a router's link wants one.
+                  {...link(gap ? current : value, 'number', disabled || gap)}
+                  className={cn(
+                    layered,
+                    'aria-[current=page]:bg-transparent aria-[current=page]:data-disabled:bg-transparent',
+                    'forced-colors:aria-[current=page]:bg-transparent',
+                    'forced-colors:aria-[current=page]:data-disabled:bg-transparent',
+                    // A slot on its way out keeps its last look, but the pill has
+                    // left it. Only the slot's own item: an app may make the whole
+                    // region around the pager inert.
+                    '[li[inert]>&]:overflow-clip [li[inert]>&]:text-text',
+                    gap && 'data-disabled:cursor-default',
+                    // Nothing to open in a new tab.
+                    gap && getPageHref && 'pointer-events-none',
+                    gap &&
+                      !disabled &&
+                      'data-disabled:text-text forced-colors:data-disabled:text-[CanvasText]',
+                  )}
+                  onClick={gap ? undefined : (event) => go(value, event)}
+                >
+                  <SlotLabel
+                    slot={slot}
+                    items={items}
+                    before={trail.before}
+                    direction={trail.direction}
+                  />
+                </PaginationItem>
+              );
+            })}
+          </TransitionList>
+          <li className="min-w-0">
+            <PaginationItem
+              type="next"
+              aria-label={nextLabel}
+              className={layered}
+              disabled={atEnd}
+              {...link(Math.min(total, current + 1), 'next', atEnd)}
+              {...(getPageHref && { rel: 'next' })}
+              onClick={(event) => go(current + 1, event)}
+            />
+          </li>
+        </ul>
+      </div>
     </nav>
   );
 }
