@@ -361,3 +361,17 @@ test.describe('the first tap on a phone', () => {
     await expect(task).toHaveAttribute('data-checked', 'true');
   });
 });
+
+test('leaves the rich text of the app alone', async ({ page }) => {
+  await openStory(page, 'forms-richtexteditor--playground');
+  await page.evaluate(() => {
+    // The app's own element, under a class name many of them use.
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="rich-text"><h1 id="own">Theirs</h1></div><div><h1 id="plain">Plain</h1></div>',
+    );
+  });
+  const size = (selector: string) =>
+    page.locator(selector).evaluate((node) => getComputedStyle(node).fontSize);
+  expect(await size('#own')).toBe(await size('#plain'));
+});

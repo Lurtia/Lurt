@@ -152,7 +152,7 @@ export function Table({
           if (event.propertyName === '--table-check-width') measure();
         }}
         className={cn(
-          'flex w-full min-w-0 flex-col rounded-lg',
+          'lurt-table flex w-full min-w-0 flex-col rounded-lg',
           'focus-visible:shadow-focus-accent focus-visible:outline-hidden',
           // The padding keeps focus rings from being cut off at the edges. Nothing
           // scrolls up or down, not even while a row collapses past the end. The

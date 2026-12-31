@@ -274,7 +274,7 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions,
-    // Its rules are in the stylesheet (rich-text): a <style> element of its own
+    // Its rules are in the stylesheet (lurt-rich-text): a <style> element of its own
     // is what a Content Security Policy refuses.
     injectCSS: false,
     content: markdown.current,
@@ -586,7 +586,7 @@ export function RichTextEditor({
     'data-editor-text': '',
     class: cn(
       textLook,
-      'rich-text text-text outline-none',
+      'lurt-rich-text text-text outline-none',
       disabled && 'cursor-not-allowed text-disabled-text forced-colors:text-[GrayText]',
     ),
     style: `min-height: ${linesHigh(minRows)}`,
