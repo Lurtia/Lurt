@@ -22,7 +22,7 @@ import { flushSync } from 'react-dom';
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
-import { hasFocus } from '../../../lib/has-focus';
+import { focusedElement, hasFocus } from '../../../lib/has-focus';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover';
 import { useSheetOnPhones } from '../../overlays/sheet/sheet-on-phones';
@@ -294,7 +294,7 @@ export function DateField({
     onClear();
     // Not into the input after a tap: that would bring up the keyboard.
     const tapped = event.detail !== 0 && finger.current;
-    if (element.ownerDocument.activeElement === element) return;
+    if (hasFocus(element)) return;
     (tapped ? trigger.current : element)?.focus();
   };
 
@@ -426,7 +426,7 @@ export function DateField({
         }}
         finalFocus={(closedBy) => {
           // Focus that is in the field already, or gone elsewhere, stays there.
-          const active = input.current?.ownerDocument.activeElement;
+          const active = input.current && focusedElement(input.current.ownerDocument);
           const lost = !active || active === input.current?.ownerDocument.body;
           if (!lost && !panel.current?.contains(active)) return false;
           // Not into the input after a tap: that would bring up the keyboard.

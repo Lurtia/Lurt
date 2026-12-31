@@ -749,6 +749,27 @@ describe('DatePicker', () => {
     expect(iso(onValueChange.mock.lastCall![0])).toBe('2026-12-03');
   });
 
+  it('gives the focus back after a day, with its calendar in a shadow root', async () => {
+    const user = userEvent.setup();
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const inside = root.appendChild(document.createElement('div'));
+    const popups = root.appendChild(document.createElement('div'));
+    const view = render(
+      <DatePicker label="Due date" today={today} defaultValue={today} container={popups} />,
+      { container: inside },
+    );
+    const open = within(inside).getByRole('button', { name: /^Change date/ });
+    open.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(root.activeElement?.closest('[role="grid"]')).not.toBeNull());
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(popups.querySelector('[role="dialog"]')).toBeNull());
+    expect(root.activeElement).toBe(within(inside).getByRole('combobox'));
+    view.unmount();
+    host.remove();
+  });
+
   it('finishes what is typed only where the focus really leaves', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

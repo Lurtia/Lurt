@@ -5,3 +5,10 @@
  */
 export const hasFocus = (element: Element) =>
   (element.getRootNode() as Document | ShadowRoot).activeElement === element;
+
+/** The element that has the focus, followed into the shadow roots that hold it. */
+export const focusedElement = (document: Document) => {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+};
