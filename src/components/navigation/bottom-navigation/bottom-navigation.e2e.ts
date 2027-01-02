@@ -369,7 +369,9 @@ for (const variant of variants) {
         async () => {
           await press(page, 'Toggle Home');
           await page.waitForTimeout(200);
-          await item(page, 'Alerts').click();
+          // At once: a click waits for an item to stand still, which in WebKit
+          // can be after the other one is gone and the pill with it.
+          await item(page, 'Alerts').click({ force: true });
         },
         turns,
       );
@@ -383,7 +385,7 @@ for (const variant of variants) {
         async () => {
           await press(page, 'Toggle Profile');
           await page.waitForTimeout(150);
-          await item(page, 'Profile').click();
+          await item(page, 'Profile').click({ force: true });
         },
         turns,
       );
