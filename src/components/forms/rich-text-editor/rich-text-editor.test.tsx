@@ -81,6 +81,16 @@ describe('RichTextEditor', () => {
     expect(screen.getByRole('checkbox', { name: 'Zadanie' })).toBeInTheDocument();
   });
 
+  it('puts what says the text is required or invalid on the text', async () => {
+    const { container } = await draw({ 'aria-required': true, 'aria-invalid': true });
+    const text = screen.getByRole('textbox');
+    expect(text).toHaveAttribute('aria-required', 'true');
+    expect(text).toHaveAttribute('aria-invalid', 'true');
+    const card = container.querySelector('[data-rich-text-editor]')!;
+    expect(card).not.toHaveAttribute('aria-required');
+    expect(card).not.toHaveAttribute('aria-invalid');
+  });
+
   it('takes a new value from outside without reporting it', async () => {
     const onValueChange = vi.fn();
     const { rerender } = await draw({ value: 'one', onValueChange });

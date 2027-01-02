@@ -43,7 +43,8 @@ export type RichTextEditorActions = EditorActions;
 /**
  * Besides these, takes every prop of a `<div>`, and they go on the outermost
  * element. Without a `label`, give it an `aria-label` or `aria-labelledby`,
- * which name the text.
+ * which name the text. Those two, `aria-describedby`, `aria-invalid` and
+ * `aria-required` go on the text itself.
  */
 export interface RichTextEditorProps
   extends
@@ -249,6 +250,8 @@ export function RichTextEditor({
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
   onDragEnter,
   onDragOver,
   onDragLeave,
@@ -618,7 +621,9 @@ export function RichTextEditor({
     ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
     ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
     ...(described ? { 'aria-describedby': described } : {}),
+    ...(ariaInvalid !== undefined ? { 'aria-invalid': String(ariaInvalid) } : {}),
     ...(invalid ? { 'aria-invalid': 'true', 'data-invalid': '' } : {}),
+    ...(ariaRequired !== undefined ? { 'aria-required': String(ariaRequired) } : {}),
     ...(toolbar === 'selection' ? { 'aria-keyshortcuts': 'Alt+F10' } : {}),
     ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
     ...(readOnly ? { 'aria-readonly': 'true', tabindex: '0' } : {}),
