@@ -399,7 +399,7 @@ export function TimeField({
       {field}
       <PopoverContent
         arrow={false}
-        placement="bottom"
+        side="bottom"
         anchor={() => input.current?.closest('[data-field-control]') ?? null}
         aria-label={typeof title === 'string' ? title : labels.choose}
         finalFocus={opener}

@@ -32,7 +32,7 @@ import { useListHeight } from '../command-palette/use-list-height';
 import { usePositionMethod } from '../position-method';
 import { RowDetail } from '../row-detail';
 import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 
 /** One option of a Picker. */
 export interface PickerOption extends SelectOption {
@@ -168,7 +168,7 @@ export interface PickerProps<Multiple extends boolean | undefined = false> exten
    * there.
    * @default 'bottom'
    */
-  placement?: OverlayPlacement;
+  side?: OverlaySide;
   /** `start` and `end` follow the writing direction. @default 'start' */
   align?: BasePopover.Positioner.Props['align'];
   /**
@@ -503,7 +503,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   createUnavailable,
   footnote,
   closeLabel = 'Close',
-  placement = 'bottom',
+  side = 'bottom',
   align = 'start',
   sideOffset = 8,
   sheetOnPhones,
@@ -545,7 +545,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
   const { positionMethod, positionerRef } = usePositionMethod(setPositioner);
   const highlighted = useRef<string | undefined>(undefined);
   // Once its content changes, an open popup stays on its side.
-  const [held, setHeld] = useState<OverlayPlacement>();
+  const [held, setHeld] = useState<OverlaySide>();
 
   const changeOpen = (
     next: boolean,
@@ -561,7 +561,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
     const element = positioner.current;
     if (element && !held) {
       const room = parseFloat(element.style.getPropertyValue('--available-height'));
-      if (room >= enoughRoom) setHeld(element.dataset.side as OverlayPlacement);
+      if (room >= enoughRoom) setHeld(element.dataset.side as OverlaySide);
     }
     setOwnQuery(next);
     onQueryChange?.(next);
@@ -680,7 +680,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
             sheet && 'sheet-positioner',
           )}
           anchor={anchor}
-          side={held ?? placement}
+          side={held ?? side}
           align={align}
           sideOffset={sideOffset}
           collisionAvoidance={held ? { side: 'none', align: 'shift' } : undefined}

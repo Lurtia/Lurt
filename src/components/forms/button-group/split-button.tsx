@@ -61,7 +61,7 @@ export interface SplitButtonProps
    * @default 'More options'
    */
   menuLabel?: string;
-  /** Props of the menu's popup, such as `placement` or `container`. */
+  /** Props of the menu's popup, such as `side` or `container`. */
   menuProps?: Omit<MenuContentProps, 'children'>;
 }
 

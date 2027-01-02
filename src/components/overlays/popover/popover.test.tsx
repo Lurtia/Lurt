@@ -255,9 +255,9 @@ describe('Popover', () => {
     await waitFor(() => expect(anchor).toHaveBeenCalled());
   });
 
-  it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (placement) => {
-    render(<Example open content={{ placement }} />);
-    expect(screen.getByRole('dialog')).toHaveAttribute('data-side', placement);
+  it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (side) => {
+    render(<Example open content={{ side }} />);
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-side', side);
   });
 
   it('is compact with an arrow', () => {

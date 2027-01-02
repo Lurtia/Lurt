@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from '../../../lib/motion-timing';
 import { changesHeight } from '../changes-height';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import type { createFade } from './popover-fade';
 
 // What a popover needs from the DOM and Base UI has no part for: easing a change
@@ -15,7 +15,7 @@ import type { createFade } from './popover-fade';
  */
 export function fitPopup(
   content: HTMLDivElement | null,
-  hold: (side: OverlayPlacement | undefined) => void,
+  hold: (side: OverlaySide | undefined) => void,
   fade: ReturnType<typeof createFade>,
   // The trigger the popup is open on, for one that no `aria-controls` points at.
   openTrigger?: (popup: HTMLElement) => Element | null | undefined,
@@ -44,7 +44,7 @@ export function fitPopup(
     }
     // Content that changes keeps the panel on the side it is on: a smaller one
     // would otherwise be thrown back to the side it asked for.
-    if (previous && height !== previous) hold(popup.dataset.side as OverlayPlacement);
+    if (previous && height !== previous) hold(popup.dataset.side as OverlaySide);
     previous = height;
 
     const style = getComputedStyle(popup);

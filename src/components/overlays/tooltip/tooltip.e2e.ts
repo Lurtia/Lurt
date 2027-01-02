@@ -1,6 +1,6 @@
 // What the definition of done (docs/quality.md) asks of a tooltip in a browser.
 // Not here, because a tooltip is a description and nothing else: it holds no
-// controls, so there is no target size, focus placement or trap; it takes no
+// controls, so there is no target size, focus side or trap; it takes no
 // focus, so the focus ring is the trigger's; it submits nothing, loads nothing
 // and announces nothing by itself; and it has nothing to swipe. On touch it is
 // deliberately not shown (APG; its trigger carries its own name).
@@ -108,9 +108,9 @@ test.describe('in a dialog', () => {
   });
 });
 
-for (const placement of sides) {
-  test(`opens and closes smoothly on the ${placement}`, async ({ page }) => {
-    await openStory(page, playground, { args: { placement } });
+for (const side of sides) {
+  test(`opens and closes smoothly on the ${side}`, async ({ page }) => {
+    await openStory(page, playground, { args: { side } });
     await expectSmooth(
       await recordMotion(page, {
         targets: bubble,
@@ -389,9 +389,9 @@ test('turns the cross-fade of the texts around without a flash', async ({ page }
 test.describe('reduced motion', () => {
   test.use(emulate.reducedMotion);
 
-  for (const placement of sides) {
-    test(`only fades on the ${placement}`, async ({ page }) => {
-      await openStory(page, playground, { args: { placement } });
+  for (const side of sides) {
+    test(`only fades on the ${side}`, async ({ page }) => {
+      await openStory(page, playground, { args: { side } });
       for (const action of [
         async () => {
           await copy(page).hover();

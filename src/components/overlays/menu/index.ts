@@ -33,4 +33,4 @@ export {
   type MenuSubmenuProps,
   type MenuTriggerProps,
 } from './menu';
-export type { OverlayPlacement } from '../types';
+export type { OverlaySide } from '../types';

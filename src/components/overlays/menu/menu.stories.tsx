@@ -39,9 +39,9 @@ import {
 const meta = {
   title: 'Overlays/Menu',
   component: MenuContent,
-  args: { placement: 'bottom', align: 'start' },
+  args: { side: 'bottom', align: 'start' },
   argTypes: {
-    placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
+    side: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
     container: { control: false },
   },

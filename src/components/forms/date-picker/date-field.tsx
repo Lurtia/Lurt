@@ -409,7 +409,7 @@ export function DateField({
         ref={panel}
         id={popupId}
         aria-label={dialogLabel}
-        placement="bottom"
+        side="bottom"
         arrow={false}
         anchor={control}
         container={container}

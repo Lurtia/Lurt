@@ -19,7 +19,7 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { FocusRescue } from '../modal/focus-rescue';
 import { RowDetail } from '../row-detail';
 import { usePositionMethod } from '../position-method';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { foldRows } from './fold-rows';
 import { ContextRequestContext, MenuKindContext } from './menu-context';
 import { sheetBackdrop, useSheetOnPhones } from '../sheet/sheet-on-phones';
@@ -160,7 +160,7 @@ export interface MenuContentProps extends Omit<BaseMenu.Popup.Props, 'className'
   /** Classes of the popup. */
   className?: string;
   /** @default 'bottom', or beside the parent item for a submenu */
-  placement?: OverlayPlacement;
+  side?: OverlaySide;
   /** @default 'start' */
   align?: BaseMenu.Positioner.Props['align'];
   /**
@@ -200,7 +200,7 @@ const enoughRoom = 192;
 /** The popup of a Menu, ContextMenu or MenuSubmenu. */
 export function MenuContent({
   className,
-  placement,
+  side,
   align,
   sideOffset,
   alignOffset,
@@ -225,7 +225,7 @@ export function MenuContent({
   const opener = useRef<Element>(null);
   // Base UI drops the offsets of a menu at the pointer once it is told a side,
   // which holding it does.
-  const pointer = held && kind === 'context' && !placement && align !== 'center';
+  const pointer = held && kind === 'context' && !side && align !== 'center';
   const content = useCallback(
     (node: HTMLDivElement) => {
       // A context menu asked for again is placed afresh.
@@ -261,7 +261,7 @@ export function MenuContent({
           kind === 'context' && !held && 'motion-glide',
           sheet && 'sheet-positioner',
         )}
-        side={held?.side ?? placement}
+        side={held?.side ?? side}
         align={held?.align ?? align}
         collisionAvoidance={held ? { side: 'none', align: 'shift' } : undefined}
         sideOffset={sideOffset ?? (pointer ? -5 : offsets[kind].sideOffset)}

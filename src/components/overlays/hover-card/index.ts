@@ -15,4 +15,4 @@ export {
   type HoverCardProfileStat,
   type HoverCardProjectProps,
 } from './hover-card-layouts';
-export type { OverlayPlacement } from '../types';
+export type { OverlaySide } from '../types';

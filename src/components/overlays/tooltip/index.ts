@@ -5,4 +5,4 @@ export {
   type TooltipProviderProps,
   type TooltipVariant,
 } from './tooltip';
-export type { OverlayPlacement } from '../types';
+export type { OverlaySide } from '../types';
