@@ -378,6 +378,25 @@ for (const variant of variants) {
       await expectPillOnCurrent(page);
     });
 
+    // The one chosen comes towards where the pill started from as the other
+    // folds away: the pill must not be carried past there, out of the bar.
+    test('the pill does not swing back past a destination that is folding away', async ({
+      page,
+    }) => {
+      const recording = await recordMotion(page, {
+        targets: { indicator, bar: 'nav ul' },
+        action: async () => {
+          await press(page, 'Toggle Home');
+          await page.waitForTimeout(200);
+          await item(page, 'Alerts').click({ force: true });
+        },
+      });
+      const along = recording.frames.flatMap(({ targets }) =>
+        targets.indicator ? [targets.indicator.x - targets.bar!.x] : [],
+      );
+      expect(Math.min(...along)).toBeGreaterThan(-2);
+    });
+
     test('one that has just joined is chosen while unfolding', async ({ page }) => {
       await record(
         page,

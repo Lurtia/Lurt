@@ -8,6 +8,8 @@ interface Placed {
   pill: HTMLElement;
   target: HTMLElement;
   glide?: Animation;
+  /** Aims a glide that left one that is leaving at where its destination is now. */
+  aim?: (left: number, top: number, width: number) => void;
 }
 
 /**
@@ -78,7 +80,8 @@ export function usePill<T extends HTMLElement>(selector: string) {
 
     if (!last || last.target === target || !element.animate || prefersReducedMotion()) {
       write();
-      placed.current = { pill: element, target, glide: last?.glide };
+      if (last?.glide?.playState === 'running') last.aim?.(left, top, width);
+      placed.current = { ...last, pill: element, target };
       return;
     }
 
@@ -90,22 +93,32 @@ export function usePill<T extends HTMLElement>(selector: string) {
     // The size only differs when it left a destination that was folding away.
     // Animating it otherwise would hold it while the bar changes.
     const resized = Math.abs(from.width - to.width) > 0.5;
+    const between = (x: number, y: number, end: number) => [
+      {
+        transform: `translate(${x}px, ${y}px)`,
+        ...(resized && { width: `${from.width}px` }),
+      },
+      { transform: 'translate(0px, 0px)', ...(resized && { width: `${end}px` }) },
+    ];
     const { transitionDuration, transitionTimingFunction } = getComputedStyle(element);
     const glide = element.animate(
-      [
-        {
-          transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)`,
-          ...(resized && { width: `${from.width}px` }),
-        },
-        { transform: 'translate(0px, 0px)', ...(resized && { width: `${to.width}px` }) },
-      ],
+      between(from.x - to.x, from.y - to.y, to.width),
       {
         duration: parseFloat(transitionDuration) * 1000 || 0,
         // The first of a list; the commas inside cubic-bezier() are not one.
         easing: transitionTimingFunction.match(/^[^(,]+(\([^)]*\))?/)?.[0] ?? 'ease',
       },
     );
-    placed.current = { pill: element, target, glide };
+    // Away from one that is leaving, the destination comes towards where the
+    // glide began as the other folds. An offset set once would ride along with it
+    // and carry the pill back past there, so the offset is kept from that start.
+    const aim = last.target.closest('li[data-leaving]')
+      ? (nowLeft: number, nowTop: number, nowWidth: number) =>
+          (glide.effect as KeyframeEffect).setKeyframes(
+            between(from.x - to.x + left - nowLeft, from.y - to.y + top - nowTop, nowWidth),
+          )
+      : undefined;
+    placed.current = { pill: element, target, glide, aim };
   }, [selector]);
 
   const pillRef = useCallback(
