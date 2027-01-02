@@ -56,9 +56,13 @@ interface Drag {
   last: number;
   /** +1 when moving down or rightwards grows the panel. */
   sign: number;
-  /** What the page had, to give it back. */
-  userSelect: string;
 }
+
+/**
+ * The drags under way on the page, as two fingers make on two handles, and what
+ * the page had before the first, to give it back after the last.
+ */
+const page = { drags: 0, userSelect: '' };
 
 /**
  * The edge of a panel, to drag or to move with the keyboard. Put it inside the
@@ -116,8 +120,10 @@ export function ResizeHandle({
     const current = drag.current;
     if (!current) return;
     drag.current = null;
-    document.documentElement.style.userSelect = current.userSelect;
-    document.documentElement.style.webkitUserSelect = current.userSelect;
+    if (--page.drags === 0) {
+      document.documentElement.style.userSelect = page.userSelect;
+      document.documentElement.style.webkitUserSelect = page.userSelect;
+    }
     setResizing(false);
     onResizingChange?.(false);
     if (current.last === current.start) return;
@@ -175,8 +181,8 @@ export function ResizeHandle({
               start: value,
               last: value,
               sign: growth(element),
-              userSelect: document.documentElement.style.userSelect,
             };
+            if (page.drags++ === 0) page.userSelect = document.documentElement.style.userSelect;
             // Or the drag would select the text it passes over, as WebKit does
             // even when it starts on what cannot be selected.
             document.documentElement.style.userSelect = 'none';
