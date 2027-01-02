@@ -2,7 +2,7 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
-## Unreleased
+## [0.4.0](https://github.com/Lurtia/Lurt/compare/v0.3.2...v0.4.0) (2027-01-02)
 
 ### ⚠ Changes to check when updating
 
@@ -20,6 +20,20 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 * **table:** on a new set of rows with reduced motion, the old rows no longer stand beside the new ones for a moment
 * **table:** the summary of a narrow `TableFooter` wraps above the pagination instead of breaking letter by letter
+* **pagination:** long page numbers stay readable in a tight row, and the pager keeps its least width inside a box
+* **event details:** `eventDetails` is passed on by Combobox, CodeBlock, Picker, CommandPalette and TagsInput
+* **shadow roots:** focus and the caret stay where they belong in forms, data and feedback components
+* **input methods:** the keys of a composition are left alone in Safari, in forms, CommandPalette and the emoji search
+* **rich-text-editor:** your own drag and drop handlers are called, and `aria-required` and `aria-invalid` are on the text
+* **rich-text-editor:** the box of a task shows focus in forced colours, and an empty task takes its name from `labels`
+* **markdown:** the words of code blocks and task boxes can be set with props, and a task can be ticked in a text that starts with a byte order mark
+* **file-upload:** an error made of elements is announced in its own words
+* **carousel:** it can be dragged inside a grid or a list box
+* **reactions:** the picker closes when the row is disabled or read-only
+* **resize-handle:** the page gets its selection back after two drags at once
+* **bottom-navigation:** the pill stays in the bar while the current item folds away
+* **forced colours:** no frame round a list in a popup, and one edge round a reaction pill
+* **types:** every optional prop takes `undefined`, as `exactOptionalPropertyTypes` needs
 
 ## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
 
