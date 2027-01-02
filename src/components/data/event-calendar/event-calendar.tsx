@@ -544,6 +544,8 @@ export function EventCalendar({
   ...props
 }: EventCalendarProps) {
   const labels = { ...words, ...ownLabels };
+  // Nothing is known to be empty before the events are here. The space keeps its line.
+  if (loading) labels.noEvents = '\u00a0';
   const format = formats(useLocale(locale));
   const today = useToday(todayProp);
   const [view, setView] = useControlledState(viewProp, defaultView, onViewChange);

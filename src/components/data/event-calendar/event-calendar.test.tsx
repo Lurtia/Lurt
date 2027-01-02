@@ -102,7 +102,8 @@ describe('EventCalendar', () => {
   });
 
   it('says that events are loading', () => {
-    render(<Planner loading />);
+    render(<Planner loading events={[]} />);
+    expect(screen.queryByText('No events')).not.toBeInTheDocument();
     expect(screen.getByText('Loading events')).toHaveAttribute('role', 'status');
   });
 
