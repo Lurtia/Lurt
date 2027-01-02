@@ -19,7 +19,7 @@ import { Skeleton } from '../../feedback/skeleton';
 import { createFade } from '../popover/popover-fade';
 import { fitPopup } from '../popover/popover-layout';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 
 // `id` marks the triggers of one card: Base UI links them to it with no attribute.
 const HoverCardContext = createContext<{
@@ -91,7 +91,7 @@ export interface HoverCardContentProps extends Omit<BasePreviewCard.Popup.Props,
    * changes does not move it to another side.
    * @default 'top'
    */
-  placement?: Extract<OverlayPlacement, 'top' | 'bottom'>;
+  side?: Extract<OverlaySide, 'top' | 'bottom'>;
   /** `start` and `end` follow the writing direction. @default 'center' */
   align?: BasePreviewCard.Positioner.Props['align'];
   /** Distance from the trigger to the card; the arrow takes 7 of it. @default 15 */
@@ -183,7 +183,7 @@ export function HoverCardContent({
   className,
   loading = false,
   loadingLabel = 'Loading',
-  placement = 'top',
+  side = 'top',
   align = 'center',
   sideOffset = 15,
   alignOffset,
@@ -193,10 +193,10 @@ export function HoverCardContent({
 }: HoverCardContentProps) {
   const { id, actions } = use(HoverCardContext);
   // The side the card holds on to once its content has changed.
-  const [held, setHeld] = useState<OverlayPlacement>();
-  const [asked, setAsked] = useState(placement);
-  if (asked !== placement) {
-    setAsked(placement);
+  const [held, setHeld] = useState<OverlaySide>();
+  const [asked, setAsked] = useState(side);
+  if (asked !== side) {
+    setAsked(side);
     setHeld(undefined);
   }
   const [fade] = useState(() => createFade(shown));
@@ -224,7 +224,7 @@ export function HoverCardContent({
       <BasePreviewCard.Positioner
         // Its trigger scrolled out of sight: what is left of it stays out of the way.
         className="z-modal motion-popover-move data-anchor-hidden:pointer-events-none"
-        side={held ?? placement}
+        side={held ?? side}
         align={align}
         sideOffset={sideOffset}
         alignOffset={alignOffset}

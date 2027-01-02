@@ -38,7 +38,7 @@ export interface ToggleProps extends Omit<BaseToggle.Props<string>, 'className' 
   ref?: Ref<HTMLButtonElement>;
   /** Merged with the toggle's classes; a conflicting class wins over the built-in one. */
   className?: string;
-  /** In a `ToggleGroup` the group's `type` decides, and this is ignored. @default 'ghost' */
+  /** In a `ToggleGroup` the group's `variant` decides, and this is ignored. @default 'ghost' */
   variant?: ToggleVariant;
   /** In a `ToggleGroup` the group's `size` decides, and this is ignored. @default 'xs' */
   size?: ToggleSize;

@@ -6,7 +6,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { cn } from '../../../lib/cn';
 
 /** The Figma "Direction" of a stack. */
-export type StackDirection = 'vertical' | 'horizontal';
+export type StackOrientation = 'vertical' | 'horizontal';
 /** The Figma "Gap" of a stack, in pixels at the default root font size. */
 export type StackGap = 4 | 8 | 12 | 16 | 24 | 32;
 /** Where the items sit across the direction of the stack. */
@@ -20,7 +20,7 @@ export interface StackProps extends useRender.ComponentProps<'div'> {
    * `horizontal` follows the reading direction, so it mirrors right to left.
    * @default 'vertical'
    */
-  direction?: StackDirection;
+  orientation?: StackOrientation;
   /**
    * The space between two items. A new value eases into place while the stack
    * stays mounted.
@@ -74,9 +74,9 @@ const shrinkable = '[:where(&>*)]:max-w-full [:where(&>*)]:min-w-0';
  * meaning of its content with `render`, as `render={<ul />}`.
  */
 export function Stack({
-  direction = 'vertical',
+  orientation = 'vertical',
   gap = 4,
-  align = direction === 'vertical' ? 'stretch' : 'start',
+  align = orientation === 'vertical' ? 'stretch' : 'start',
   justify = 'start',
   wrap = true,
   className,
@@ -84,7 +84,7 @@ export function Stack({
   ref,
   ...props
 }: StackProps) {
-  const horizontal = direction === 'horizontal';
+  const horizontal = orientation === 'horizontal';
   return useRender({
     defaultTagName: 'div',
     render,

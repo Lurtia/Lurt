@@ -49,18 +49,18 @@ const escape = async (page: Page) => {
   await expect(popup(page)).toHaveCount(0);
 };
 
-for (const placement of ['top', 'bottom', 'left', 'right'] as const) {
+for (const side of ['top', 'bottom', 'left', 'right'] as const) {
   for (const slowDown of [1, 4]) {
-    test(`opens and closes smoothly on the ${placement}, slowed ${slowDown} times`, async ({
+    test(`opens and closes smoothly on the ${side}, slowed ${slowDown} times`, async ({
       page,
     }) => {
-      await openStory(page, playground, { args: { placement } });
+      await openStory(page, playground, { args: { side } });
       for (const action of [() => open(page), () => escape(page)]) {
         await expectSmooth(await recordMotion(page, { targets, action, slowDown }));
       }
       await open(page);
       await settle(page);
-      await expect(popup(page)).toHaveAttribute('data-side', placement);
+      await expect(popup(page)).toHaveAttribute('data-side', side);
     });
   }
 }
@@ -95,10 +95,10 @@ test('turns around halfway, again and again, without a jump', async ({ page }) =
   await expect(popup(page)).toHaveCSS('opacity', '1');
 });
 
-for (const placement of ['top', 'bottom'] as const) {
+for (const side of ['top', 'bottom'] as const) {
   for (const slowDown of [1, 4]) {
-    test(`eases to new content on the ${placement}, slowed ${slowDown} times`, async ({ page }) => {
-      await openStory(page, motion, { args: { placement } });
+    test(`eases to new content on the ${side}, slowed ${slowDown} times`, async ({ page }) => {
+      await openStory(page, motion, { args: { side } });
       await open(page);
       await settle(page);
       const short = await boxOf(popup(page));
@@ -113,15 +113,15 @@ for (const placement of ['top', 'bottom'] as const) {
         // so where it is is checked on painted frames, below.
         await expectSmooth(
           recording,
-          placement === 'top' ? { properties: ['width', 'height', 'opacity'] } : {},
+          side === 'top' ? { properties: ['width', 'height', 'opacity'] } : {},
         );
         // It eased: more than a step between the two heights.
         const heights = new Set(recording.frames.map((frame) => frame.targets.popup!.height));
         expect(heights.size).toBeGreaterThan(5);
         await settle(page);
         const box = await boxOf(popup(page));
-        const fixed = placement === 'top' ? box.y + box.height : box.y;
-        expect(fixed).toBeCloseTo(placement === 'top' ? short.y + short.height : short.y, 0);
+        const fixed = side === 'top' ? box.y + box.height : box.y;
+        expect(fixed).toBeCloseTo(side === 'top' ? short.y + short.height : short.y, 0);
       }
       expect((await boxOf(popup(page))).height).toBeCloseTo(short.height, 0);
       await expect(body(page)).not.toHaveAttribute('data-clipped');
@@ -130,7 +130,7 @@ for (const placement of ['top', 'bottom'] as const) {
 }
 
 test('holds its lower edge on every painted frame as it grows upwards', async ({ page }) => {
-  await openStory(page, motion, { args: { placement: 'top' } });
+  await openStory(page, motion, { args: { side: 'top' } });
   await open(page);
   await settle(page);
   // Read after each paint, at full speed: the recorder reads a frame before Base
@@ -151,7 +151,7 @@ test('holds its lower edge on every painted frame as it grows upwards', async ({
 });
 
 test('turns around halfway through a change of content', async ({ page }) => {
-  await openStory(page, motion, { args: { placement: 'bottom' } });
+  await openStory(page, motion, { args: { side: 'bottom' } });
   await open(page);
   await settle(page);
   const short = await boxOf(popup(page));
@@ -206,7 +206,7 @@ test('turns back halfway to its other trigger', async ({ page }) => {
 });
 
 test('slides to its other trigger first, then eases to what changed with it', async ({ page }) => {
-  await openStory(page, motion, { args: { placement: 'top' } });
+  await openStory(page, motion, { args: { side: 'top' } });
   await open(page);
   await settle(page);
   const recording = await recordMotion(page, {
@@ -233,7 +233,7 @@ test('slides to its other trigger first, then eases to what changed with it', as
 
 test('eases all the way as content outgrows the screen, and back', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await openStory(page, motion, { args: { placement: 'bottom' } });
+  await openStory(page, motion, { args: { side: 'bottom' } });
   await page.locator('.py-70').evaluate((element) => (element.style.paddingBlock = '40px'));
   await open(page);
   await settle(page);
@@ -374,7 +374,7 @@ test('cross-fades again from where it is when it changes again halfway', async (
 
 test('follows a scrolling page without trailing behind', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 400 });
-  await openStory(page, motion, { args: { placement: 'bottom' } });
+  await openStory(page, motion, { args: { side: 'bottom' } });
   await open(page);
   await settle(page);
   // After a move from trigger to trigger too.

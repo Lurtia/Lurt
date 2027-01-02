@@ -20,13 +20,13 @@ import { Crossfade } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button';
 import { EaseHeight } from '../modal/ease-height';
 import { FocusRescue } from '../modal/focus-rescue';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { useFocusKeeper } from './use-focus-keeper';
 import { useScrollTabStop } from './use-scroll-tab-stop';
 import { useSheetHeight } from './use-sheet-height';
 
 /** The Figma "Side" property: the edge, physical, so it does not flip in RTL. */
-export type DrawerSide = OverlayPlacement;
+export type DrawerSide = OverlaySide;
 /** The Figma "Style" property. */
 export type DrawerVariant = 'edge' | 'floating';
 

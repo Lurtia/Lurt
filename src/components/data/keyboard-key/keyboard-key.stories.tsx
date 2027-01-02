@@ -8,7 +8,7 @@ const sizes: KeyboardKeySize[] = ['sm', 'md'];
 const meta = {
   title: 'Data/Keyboard key',
   component: KeyboardKey,
-  args: { children: 'K', size: 'sm', pressed: false, accessibleLabel: '' },
+  args: { children: 'K', size: 'sm', pressed: false, label: '' },
   argTypes: { size: { control: 'inline-radio', options: sizes } },
 } satisfies Meta<typeof KeyboardKey>;
 
@@ -62,7 +62,7 @@ export const Examples: Story = {
             {/* A shortcut keeps its order right to left. */}
             <span dir="ltr" className="flex gap-1">
               {keys.map((key) => (
-                <KeyboardKey key={key} accessibleLabel={names[key]}>
+                <KeyboardKey key={key} label={names[key]}>
                   {key}
                 </KeyboardKey>
               ))}
@@ -92,8 +92,8 @@ export const Content: Story = {
       </div>
       {/* Text, a symbol, an icon and nothing sit level in a sentence. */}
       <p data-testid="sentence">
-        <KeyboardKey>K</KeyboardKey> or <KeyboardKey accessibleLabel="Command">⌘</KeyboardKey> or{' '}
-        <KeyboardKey accessibleLabel="Arrow up">
+        <KeyboardKey>K</KeyboardKey> or <KeyboardKey label="Command">⌘</KeyboardKey> or{' '}
+        <KeyboardKey label="Arrow up">
           <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor">
             <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
           </svg>

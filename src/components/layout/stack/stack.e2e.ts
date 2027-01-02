@@ -107,7 +107,7 @@ test('follows the reading order with Tab', async ({ page }) => {
 test('mirrors a row right to left', async ({ page }) => {
   await openStory(page, 'layout-stack--playground', {
     dir: 'rtl',
-    args: { direction: 'horizontal', gap: 16 },
+    args: { orientation: 'horizontal', gap: 16 },
   });
   const stack = page.getByTestId('stack');
   const outer = await box(stack);
@@ -212,7 +212,7 @@ for (const direction of ['horizontal', 'vertical'] as const) {
 
 test('closes the gap of a dismissed item as it folds', async ({ page }) => {
   await openStory(page, 'layout-stack--dismissing-an-item');
-  const dismiss = page.getByRole('button', { name: 'Dismiss' });
+  const dismiss = page.getByRole('button', { name: 'Close' });
   const after = page.getByTestId('after');
   const start = await box(after);
 

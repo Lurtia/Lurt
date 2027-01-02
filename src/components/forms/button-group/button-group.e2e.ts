@@ -105,7 +105,7 @@ test.describe('shape', () => {
   test('keeps its shape while the popups of its buttons open', async ({ page }) => {
     await openStory(page, 'forms-buttongroup--with-popups');
     // Open popups hide or inert the page around them, so no roles here.
-    const buttons = page.locator('[data-layout] > button');
+    const buttons = page.locator('[data-orientation] > button');
     const shape = async () => ({
       corners: await Promise.all((await buttons.all()).map(corners)),
       widths: await buttons.evaluateAll((all) => all.map((b) => (b as HTMLElement).offsetWidth)),
@@ -165,7 +165,7 @@ test.describe('motion', () => {
   });
 
   test('a column folds too', async ({ page }) => {
-    await openStory(page, 'forms-buttongroup--motion', { args: { layout: 'vertical' } });
+    await openStory(page, 'forms-buttongroup--motion', { args: { orientation: 'vertical' } });
     for (const which of ['middle', 'middle', 'last', 'last'] as const) {
       await smoothToggle(page, toggle(page, which));
     }
@@ -442,7 +442,7 @@ test.describe('layout', () => {
           await openStory(page, story, { dir });
           await expectNoHorizontalScroll(page);
           // Also next to a label that has wrapped, the buttons of a row line up.
-          for (const row of await page.locator('[data-layout=horizontal]').all()) {
+          for (const row of await page.locator('[data-orientation=horizontal]').all()) {
             const heights = await row
               .locator('> button')
               .evaluateAll((all) => all.map((button) => button.getBoundingClientRect().height));

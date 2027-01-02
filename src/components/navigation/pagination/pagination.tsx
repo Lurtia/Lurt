@@ -22,7 +22,7 @@ import { TransitionList } from '../transition-list';
 import { paginationRange } from './pagination-range';
 
 /** What a pager item is: a page number or one of the arrows. */
-export type PaginationItemType = 'number' | 'previous' | 'next';
+export type PaginationItemVariant = 'number' | 'previous' | 'next';
 
 /**
  * An element to draw a link with, such as a router's link, or a function that
@@ -44,7 +44,7 @@ export interface PaginationItemProps extends Omit<
    * "Previous page" and "Next page"; pass `aria-label` to translate them.
    * @default 'number'
    */
-  type?: PaginationItemType;
+  variant?: PaginationItemVariant;
   /** Marks the page being shown, with `aria-current="page"`. @default false */
   current?: boolean;
   /**
@@ -89,14 +89,14 @@ const itemClasses = (current: boolean) =>
 /** One round item of a pager: a page number or an arrow. */
 export function PaginationItem({
   className,
-  type = 'number',
+  variant = 'number',
   current = false,
   href,
   render,
   children,
   ...props
 }: PaginationItemProps) {
-  const arrow = type === 'number' ? undefined : arrows[type];
+  const arrow = variant === 'number' ? undefined : arrows[variant];
   const look = {
     className: cn(itemClasses(current), className),
     children: children ?? arrow?.icon,
@@ -311,7 +311,7 @@ const slotItem = cn(
 export interface PaginationLinkState {
   /** The page the link leads to. */
   page: number;
-  type: PaginationItemType;
+  variant: PaginationItemVariant;
   current: boolean;
   disabled: boolean;
 }
@@ -356,7 +356,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
    * The name of a page's button. Keep the number in it, so that it can be asked
    * for by what it shows. @default (page) => `Page ${page}`
    */
-  getPageLabel?: (page: number) => string;
+  pageLabel?: (page: number) => string;
 }
 
 // In rem: between two items, what a digit of label-md takes in one, the least it
@@ -448,7 +448,7 @@ export function Pagination({
   disabled = false,
   previousLabel = arrows.previous.label,
   nextLabel = arrows.next.label,
-  getPageLabel = (number) => `Page ${number}`,
+  pageLabel = (number) => `Page ${number}`,
   className,
   style,
   ...props
@@ -479,7 +479,7 @@ export function Pagination({
   };
 
   // What makes an item a link to `to`.
-  const link = (to: number, type: PaginationItemType, off: boolean) =>
+  const link = (to: number, type: PaginationItemVariant, off: boolean) =>
     getPageHref && {
       href: getPageHref(to),
       render:
@@ -487,7 +487,7 @@ export function Pagination({
           ? (props: ComponentProps<'a'>) =>
               renderLink(props, {
                 page: to,
-                type,
+                variant: type,
                 current: type === 'number' && to === current,
                 disabled: off,
               })
@@ -589,7 +589,7 @@ export function Pagination({
           </li>
           <li className="min-w-0">
             <PaginationItem
-              type="previous"
+              variant="previous"
               aria-label={previousLabel}
               className={layered}
               disabled={atStart}
@@ -607,7 +607,7 @@ export function Pagination({
                 <PaginationItem
                   key={slot}
                   data-slot=""
-                  aria-label={gap ? undefined : getPageLabel(value)}
+                  aria-label={gap ? undefined : pageLabel(value)}
                   aria-hidden={gap || undefined}
                   current={value === current}
                   disabled={disabled || gap}
@@ -644,7 +644,7 @@ export function Pagination({
           </TransitionList>
           <li className="min-w-0">
             <PaginationItem
-              type="next"
+              variant="next"
               aria-label={nextLabel}
               className={layered}
               disabled={atEnd}

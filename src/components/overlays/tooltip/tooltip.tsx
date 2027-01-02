@@ -15,7 +15,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { tooltipBubble } from './tooltip-styles';
 import { useLabelTransition } from './use-label-transition';
 
@@ -54,7 +54,7 @@ export interface TooltipProps extends Omit<BaseTooltip.Popup.Props, 'className' 
    * The side of the trigger. A side with no room gives way to another one.
    * @default 'top'
    */
-  placement?: OverlayPlacement;
+  side?: OverlaySide;
   /**
    * The element the tooltip describes. It must forward `ref` and props to the
    * DOM, and has its own accessible name: a tooltip does not name it. Nothing
@@ -108,7 +108,7 @@ export function Tooltip({
   className,
   label,
   variant = 'inverse',
-  placement = 'top',
+  side = 'top',
   children,
   open,
   defaultOpen = false,
@@ -204,7 +204,7 @@ export function Tooltip({
         <BaseTooltip.Positioner
           // Its trigger scrolled out of sight: what is left of it stays out of the way.
           className="z-modal data-anchor-hidden:pointer-events-none"
-          side={placement}
+          side={side}
           sideOffset={sideOffset}
           arrowPadding={12}
           collisionPadding={8}

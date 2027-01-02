@@ -85,7 +85,7 @@ export function LinkPopover({
     >
       <PopoverContent
         arrow={false}
-        placement="bottom"
+        side="bottom"
         align="start"
         anchor={anchor}
         aria-label={labels.link}

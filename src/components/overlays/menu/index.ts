@@ -23,7 +23,7 @@ export {
   type MenuGroupProps,
   type MenuHeaderProps,
   type MenuItemProps,
-  type MenuItemVariant,
+  type MenuItemTone,
   type MenuLinkItemProps,
   type MenuRadioGroupProps,
   type MenuRadioItemProps,
@@ -33,4 +33,4 @@ export {
   type MenuSubmenuProps,
   type MenuTriggerProps,
 } from './menu';
-export type { OverlayPlacement } from '../types';
+export type { OverlaySide } from '../types';

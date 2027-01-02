@@ -73,7 +73,7 @@ export function ScatterChart({
   height: heightProp = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -194,7 +194,7 @@ export function ScatterChart({
       height={height}
       fill={fill}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyMessage={emptyMessage}
       legend={series ? painted.map((each) => ({ ...each, shape: 'dot' })) : []}
       legendLabel={legendLabel}
       cursor={cursor}

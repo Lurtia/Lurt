@@ -30,18 +30,18 @@ const Example = (props: NavigationMenuProps) => (
         </NavigationMenuContent>
       </NavigationMenuItem>
       <NavigationMenuItem value="resources">
-        <NavigationMenuTrigger active>Resources</NavigationMenuTrigger>
-        <NavigationMenuContent type="featured">
+        <NavigationMenuTrigger current>Resources</NavigationMenuTrigger>
+        <NavigationMenuContent variant="featured">
           <NavigationMenuFeature href="#new" description="Sixteen new components">
             What is new
           </NavigationMenuFeature>
-          <NavigationMenuLink href="#guides" active>
+          <NavigationMenuLink href="#guides" current>
             Guides
           </NavigationMenuLink>
         </NavigationMenuContent>
       </NavigationMenuItem>
       <NavigationMenuItem>
-        <NavigationMenuLink href="#pricing" active>
+        <NavigationMenuLink href="#pricing" current>
           Pricing
         </NavigationMenuLink>
       </NavigationMenuItem>
@@ -230,7 +230,7 @@ describe('NavigationMenu', () => {
               ref={refs.trigger}
               className="trigger-class"
               data-x="2"
-              showChevron={false}
+              chevron={false}
               onClick={onClick}
             >
               Products
@@ -254,7 +254,7 @@ describe('NavigationMenu', () => {
     expect(onClick).toHaveBeenCalled();
     expect(refs.link.current).toHaveClass('link-class');
     expect(refs.link.current).toHaveAttribute('data-x', '3');
-    expect(refs.link.current!.closest('[data-type]')).toHaveClass('content-class');
+    expect(refs.link.current!.closest('[data-variant]')).toHaveClass('content-class');
   });
 
   it('closes only its own panel with Escape inside a dialog', async () => {

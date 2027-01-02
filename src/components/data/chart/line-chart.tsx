@@ -93,7 +93,7 @@ export function LineChart({
   height: heightProp = 240,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -209,7 +209,7 @@ export function LineChart({
       height={height}
       fill={fill}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyMessage={emptyMessage}
       legend={painted.map((each) => ({ ...each, shape: each.dashed ? 'dashed' : 'line' }))}
       legendLabel={legendLabel}
       cursor={cursor}

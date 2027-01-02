@@ -444,7 +444,7 @@ export function PictureField({
                   <Button
                     ref={setButton}
                     variant={value === null ? 'primary' : 'secondary'}
-                    leftIcon={value === null ? <Upload /> : undefined}
+                    leadingIcon={value === null ? <Upload /> : undefined}
                     disabled={disabled}
                     {...(unavailable && { unavailable })}
                     onClick={open}

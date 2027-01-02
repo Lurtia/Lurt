@@ -22,7 +22,7 @@ export interface InputAddonProps extends ComponentProps<'span'> {
    * screen readers. `icon` is a decorative icon.
    * @default 'text'
    */
-  type?: 'text' | 'icon';
+  variant?: 'text' | 'icon';
   /** The text, or the icon. A new one cross-fades in. */
   children?: ReactNode;
 }
@@ -30,10 +30,10 @@ export interface InputAddonProps extends ComponentProps<'span'> {
 const iconPadding = { sm: 'px-1', md: 'px-2', lg: 'px-3' };
 
 /** A text or an icon inside the pill of an `InputGroup`. */
-export function InputAddon({ type = 'text', className, children, ...props }: InputAddonProps) {
+export function InputAddon({ variant = 'text', className, children, ...props }: InputAddonProps) {
   const { size, disabled, inField } = useContext(InputGroupContext);
 
-  if (type === 'icon') {
+  if (variant === 'icon') {
     return (
       <span
         aria-hidden

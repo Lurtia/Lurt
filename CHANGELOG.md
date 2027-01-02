@@ -2,6 +2,77 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## Unreleased
+
+One concept now has one name across the whole API. The old names are gone, with no aliases: TypeScript reports every place to change, except the words inside `data` of a toast and your own CSS or tests that select the attributes below.
+
+### ⚠ Changes to check when updating
+
+**Props**
+
+| Component | Before | After |
+|---|---|---|
+| Tooltip, MenuContent, PopoverContent, HoverCardContent, Picker | `placement` | `side` |
+| Alert | `dismiss` | `closeButton` |
+| Alert | `dismissLabel` (default `'Dismiss'`) | `closeLabel` (default `'Close'`) |
+| Alert | `message` | `description` |
+| Toast `data` | `close` | `closeButton` |
+| Modal, Carousel, CodeBlock, EmptyState, ToggleGroup, InputAddon, PaginationItem, NavigationMenuContent | `type` | `variant` |
+| `state` of the `renderLink` of Pagination | `type` | `variant` |
+| TimePicker, TimeField | `type` | `mode` |
+| MenuItem | `variant` (`default`, `danger`) | `tone` (`neutral`, `danger`) |
+| EmptyState | `size` | `density` |
+| Stack | `direction` | `orientation` |
+| ButtonGroup, Field | `layout` | `orientation` |
+| Divider | `variant="vertical"` | `orientation="vertical"` |
+| Field | `state` | `status` |
+| AlertDialogContent | `pending` | `loading` |
+| TimeField | `popup="sheet"` | `sheet` |
+| TabLink, NavigationMenuLink, NavigationMenuTrigger, DockedDrawerItem | `active` | `current` |
+| NavigationMenuTrigger | `showChevron` | `chevron` |
+| Button, SplitButton, InputAddonButton | `leftIcon`, `rightIcon` | `leadingIcon`, `trailingIcon` |
+| BarChart, LineChart, ScatterChart | `emptyLabel` | `emptyMessage` |
+| `labels` of EmojiPicker, and `labels.picker` of Reactions | `empty` | `emptyMessage` |
+| Pagination | `getPageLabel` | `pageLabel` |
+| DatePicker, DateRangePicker | `formatOptions` | `format` |
+| KeyboardKey | `accessibleLabel` | `label` |
+| CommandPalette | `escapeKey` | `escapeKeyLabel` |
+| SidebarHeader | `subtitle` | `description` |
+| SidebarAccount | `email` | `description` |
+
+**Values**
+
+| Component | Before | After |
+|---|---|---|
+| Card `variant` | `outlined` | `outline` |
+| Table, NativeTable, DataTable `variant` | `tiled`, `simple` | `tiles`, `plain` |
+
+**Types**
+
+| Before | After |
+|---|---|
+| `OverlayPlacement` | `OverlaySide` |
+| `ModalType` | `ModalVariant` |
+| `CarouselType` | `CarouselVariant` |
+| `CodeBlockType` | `CodeBlockVariant` |
+| `EmptyStateType`, `EmptyStateSize` | `EmptyStateVariant`, `EmptyStateDensity` |
+| `ToggleGroupType` | `ToggleGroupVariant` |
+| `PaginationItemType` | `PaginationItemVariant` |
+| `NavigationMenuPanelType` | `NavigationMenuPanelVariant` |
+| `TimePickerType` | `TimePickerMode` |
+| `MenuItemVariant` | `MenuItemTone` |
+| `StackDirection` | `StackOrientation` |
+| `FieldLayout`, `FieldState` | `FieldOrientation`, `FieldStatus` |
+
+**Attributes**
+
+| Element | Before | After |
+|---|---|---|
+| EmptyState | `data-type`, `data-size` | `data-variant`, `data-density` |
+| NavigationMenuContent | `data-type` | `data-variant` |
+| ButtonGroup, Field | `data-layout` | `data-orientation` |
+| Table, NativeTable, DataTable | `data-variant="tiled"`, `"simple"` | `data-variant="tiles"`, `"plain"` |
+
 ## [0.4.0](https://github.com/Lurtia/Lurt/compare/v0.3.2...v0.4.0) (2027-01-02)
 
 ### ⚠ Changes to check when updating

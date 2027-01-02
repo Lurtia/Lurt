@@ -266,7 +266,7 @@ export interface SidebarHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
   /** The name of the app or workspace. */
   title?: ReactNode;
   /** A second line under the title. */
-  subtitle?: ReactNode;
+  description?: ReactNode;
   /** Usually a `SidebarTrigger`. In the rail it shows over the mark on hover. */
   action?: ReactNode;
 }
@@ -274,7 +274,7 @@ export interface SidebarHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
 export function SidebarHeader({
   mark,
   title,
-  subtitle,
+  description,
   action,
   className,
   ...props
@@ -316,8 +316,8 @@ export function SidebarHeader({
               {title}
             </span>
           ) : null}
-          {subtitle ? (
-            <span className="overflow-hidden text-body-xs text-text-muted">{subtitle}</span>
+          {description ? (
+            <span className="overflow-hidden text-body-xs text-text-muted">{description}</span>
           ) : null}
         </span>
       </span>
@@ -1171,7 +1171,7 @@ export interface SidebarAccountProps extends Omit<ComponentProps<'div'>, 'childr
   /** Who is signed in. */
   name: ReactNode;
   /** A second line under the name. */
-  email?: ReactNode;
+  description?: ReactNode;
   /** A 32px icon button, such as sign out. Hidden in the rail. */
   action?: ReactNode;
 }
@@ -1179,7 +1179,7 @@ export interface SidebarAccountProps extends Omit<ComponentProps<'div'>, 'childr
 export function SidebarAccount({
   avatar,
   name,
-  email,
+  description,
   action,
   className,
   ...props
@@ -1227,8 +1227,8 @@ export function SidebarAccount({
         )}
       >
         <span className="overflow-hidden text-body-sm-semibold">{name}</span>
-        {email ? (
-          <span className="overflow-hidden text-body-xs text-text-muted">{email}</span>
+        {description ? (
+          <span className="overflow-hidden text-body-xs text-text-muted">{description}</span>
         ) : null}
       </span>
       <Presence present={Boolean(action)}>

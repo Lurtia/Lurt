@@ -651,7 +651,7 @@
 
   /* The edge of a row, for where its fill is the one of what it lies on. A row
      is its cells: each draws its top and bottom, the outer two the ends too. */
-  :where(&[data-variant='tiled'] tbody > tr > *) {
+  :where(&[data-variant='tiles'] tbody > tr > *) {
     --edge-start: 0px;
     --edge-end: 0px;
     box-shadow:
@@ -661,19 +661,19 @@
       inset var(--edge-end) 0 var(--lurt-row-edge);
   }
 
-  :where(&[data-variant='tiled'] tbody > tr > :first-child) {
+  :where(&[data-variant='tiles'] tbody > tr > :first-child) {
     --edge-start: 1px;
   }
 
-  :where(&[data-variant='tiled'] tbody > tr > :last-child) {
+  :where(&[data-variant='tiles'] tbody > tr > :last-child) {
     --edge-end: -1px;
   }
 
-  :where(&[data-variant='tiled']:dir(rtl) tbody > tr > :first-child) {
+  :where(&[data-variant='tiles']:dir(rtl) tbody > tr > :first-child) {
     --edge-start: -1px;
   }
 
-  :where(&[data-variant='tiled']:dir(rtl) tbody > tr > :last-child) {
+  :where(&[data-variant='tiles']:dir(rtl) tbody > tr > :last-child) {
     --edge-end: 1px;
   }
 
@@ -716,12 +716,12 @@
     height: --spacing(12);
   }
 
-  &:where([data-variant='simple']) {
+  &:where([data-variant='plain']) {
     border-spacing: 0 5px;
     margin-block: -5px;
   }
 
-  :where(&[data-variant='simple'] thead > tr > *) {
+  :where(&[data-variant='plain'] thead > tr > *) {
     --edge-start: 0px;
     --edge-end: 0px;
     height: --spacing(10);
@@ -733,52 +733,52 @@
       inset var(--edge-end) 0 var(--lurt-row-edge);
   }
 
-  :where(&[data-variant='simple'] thead > tr > :first-child) {
+  :where(&[data-variant='plain'] thead > tr > :first-child) {
     --edge-start: 1px;
   }
 
-  :where(&[data-variant='simple'] thead > tr > :last-child) {
+  :where(&[data-variant='plain'] thead > tr > :last-child) {
     --edge-end: -1px;
   }
 
-  :where(&[data-variant='simple']:dir(rtl) thead > tr > :first-child) {
+  :where(&[data-variant='plain']:dir(rtl) thead > tr > :first-child) {
     --edge-start: -1px;
   }
 
-  :where(&[data-variant='simple']:dir(rtl) thead > tr > :last-child) {
+  :where(&[data-variant='plain']:dir(rtl) thead > tr > :last-child) {
     --edge-end: 1px;
   }
 
-  :where(&[data-variant='simple'] thead > tr > :first-child) {
+  :where(&[data-variant='plain'] thead > tr > :first-child) {
     @apply rounded-s-lg;
   }
 
-  :where(&[data-variant='simple'] thead > tr > :last-child) {
+  :where(&[data-variant='plain'] thead > tr > :last-child) {
     @apply rounded-e-lg;
   }
 
-  :where(&[data-variant='simple'] tbody > tr > *) {
+  :where(&[data-variant='plain'] tbody > tr > *) {
     position: relative;
     height: --spacing(12);
     color: var(--lurt-text);
     background-color: transparent;
   }
 
-  :where(&[data-variant='simple'] tbody > tr > :first-child) {
+  :where(&[data-variant='plain'] tbody > tr > :first-child) {
     border-radius: 0;
     @apply rounded-s-xs;
   }
 
-  :where(&[data-variant='simple'] tbody > tr > :last-child) {
+  :where(&[data-variant='plain'] tbody > tr > :last-child) {
     @apply rounded-e-xs;
   }
 
-  :where(&[data-variant='simple'][data-density='compact'] tbody > tr > *) {
+  :where(&[data-variant='plain'][data-density='compact'] tbody > tr > *) {
     height: --spacing(10);
   }
 
   /* A line between rows, 2px away from each. */
-  :where(&[data-variant='simple'] tbody > tr > *)::before {
+  :where(&[data-variant='plain'] tbody > tr > *)::before {
     content: '';
     position: absolute;
     inset-inline: 0;
@@ -788,7 +788,7 @@
     transition: opacity var(--lurt-duration-quick) var(--lurt-ease-standard);
   }
 
-  :where(&[data-variant='simple'] tbody > tr:first-child > *)::before {
+  :where(&[data-variant='plain'] tbody > tr:first-child > *)::before {
     opacity: 0;
   }
 
@@ -798,8 +798,8 @@
     }
 
     /* The lines above and under the hovered row fade out. */
-    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *)::before,
-    :where(&[data-variant='simple'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover + tr > *)::before {
+    :where(&[data-variant='plain'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover > *)::before,
+    :where(&[data-variant='plain'] tbody > tr:not([data-disabled], [aria-disabled='true']):hover + tr > *)::before {
       opacity: 0;
     }
   }
@@ -839,11 +839,11 @@
       border-inline-end: 2px solid Canvas;
     }
 
-    :where(&[data-variant='tiled'] tbody > tr > *) {
+    :where(&[data-variant='tiles'] tbody > tr > *) {
       border-color: CanvasText;
     }
 
-    :where(&[data-variant='simple'] tbody > tr > *)::before {
+    :where(&[data-variant='plain'] tbody > tr > *)::before {
       background-color: CanvasText;
     }
 

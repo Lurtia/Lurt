@@ -29,11 +29,11 @@ const actions = ['Copy', 'Duplicate', 'Archive'];
 const meta = {
   title: 'Forms/ButtonGroup',
   component: ButtonGroup,
-  args: { variant: 'primary', size: 'sm', layout: 'horizontal', disabled: false },
+  args: { variant: 'primary', size: 'sm', orientation: 'horizontal', disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
     size: { control: 'inline-radio', options: sizes },
-    layout: { control: 'inline-radio', options: layouts },
+    orientation: { control: 'inline-radio', options: layouts },
     children: { control: false },
   },
 } satisfies Meta<typeof ButtonGroup>;
@@ -69,7 +69,7 @@ export const Matrix: Story = {
                 <ButtonGroup
                   variant={variant}
                   size={size}
-                  layout="vertical"
+                  orientation="vertical"
                   aria-label={`${variant} ${size} column`}
                   className="w-40"
                 >
@@ -111,7 +111,7 @@ export const Examples: Story = {
           </IconButton>
         </ButtonGroup>
         <ButtonGroup variant="secondary" size="md" aria-label="Pages">
-          <Button leftIcon={<ChevronLeft className="rtl:rotate-180" />}>Previous</Button>
+          <Button leadingIcon={<ChevronLeft className="rtl:rotate-180" />}>Previous</Button>
           <Button>Next</Button>
         </ButtonGroup>
         <SplitButton
@@ -123,7 +123,7 @@ export const Examples: Story = {
         </SplitButton>
       </div>
 
-      <ButtonGroup variant="secondary" size="md" layout="vertical" aria-label="Zoom">
+      <ButtonGroup variant="secondary" size="md" orientation="vertical" aria-label="Zoom">
         <IconButton aria-label="Zoom in">
           <Plus />
         </IconButton>
@@ -143,11 +143,11 @@ export const Examples: Story = {
           ))}
         </ButtonGroup>
         <ButtonGroup variant="secondary" size="md" aria-label="Format">
-          <Button leftIcon={<FileText />}>CSV</Button>
-          <Button leftIcon={<File />}>JSON</Button>
-          <Button leftIcon={<File />}>PDF</Button>
+          <Button leadingIcon={<FileText />}>CSV</Button>
+          <Button leadingIcon={<File />}>JSON</Button>
+          <Button leadingIcon={<File />}>PDF</Button>
         </ButtonGroup>
-        <Button size="md" className="w-full" leftIcon={<Download />}>
+        <Button size="md" className="w-full" leadingIcon={<Download />}>
           Download
         </Button>
       </div>
@@ -236,7 +236,7 @@ export const LongContent: Story = {
         <Button>Donaudampfschifffahrtsgesellschaft</Button>
         <Button>OK</Button>
       </ButtonGroup>
-      <ButtonGroup {...args} layout="vertical" aria-label="Long labels in a column">
+      <ButtonGroup {...args} orientation="vertical" aria-label="Long labels in a column">
         <Button>Save the changes to this document and close the window afterwards</Button>
         <Button>Discard</Button>
       </ButtonGroup>

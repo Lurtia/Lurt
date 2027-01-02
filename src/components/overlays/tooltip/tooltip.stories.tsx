@@ -4,11 +4,11 @@ import { Fragment, useState } from 'react';
 
 import { Button, IconButton } from '../../forms/button';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { Tooltip, TooltipProvider, type TooltipVariant } from './tooltip';
 
 const variants: TooltipVariant[] = ['inverse', 'accent'];
-const placements: OverlayPlacement[] = ['top', 'bottom', 'left', 'right'];
+const sides: OverlaySide[] = ['top', 'bottom', 'left', 'right'];
 
 const meta = {
   title: 'Overlays/Tooltip',
@@ -16,7 +16,7 @@ const meta = {
   args: {
     label: 'Copy link',
     variant: 'inverse',
-    placement: 'top',
+    side: 'top',
     children: (
       <IconButton variant="secondary" size="md" aria-label="Copy link">
         <Copy />
@@ -26,7 +26,7 @@ const meta = {
   argTypes: {
     label: { control: 'text' },
     variant: { control: 'inline-radio', options: variants },
-    placement: { control: 'inline-radio', options: placements },
+    side: { control: 'inline-radio', options: sides },
     children: { control: false },
     container: { control: false },
   },
@@ -49,21 +49,21 @@ export const AllStates: Story = {
         <h2 className="mb-5 text-body-lg-semibold">Tooltip</h2>
         <div className="grid grid-cols-[100px_repeat(4,128px)] items-center gap-y-6">
           <span />
-          {placements.map((placement) => (
-            <span key={placement} className="text-body-xs-semibold text-text-muted capitalize">
-              {placement}
+          {sides.map((side) => (
+            <span key={side} className="text-body-xs-semibold text-text-muted capitalize">
+              {side}
             </span>
           ))}
           {variants.map((variant) => (
             <Fragment key={variant}>
               <span className="text-body-2xs text-text-muted capitalize">{variant}</span>
-              {placements.map((placement) => (
-                <div key={placement} className="flex h-16 items-center justify-center">
+              {sides.map((side) => (
+                <div key={side} className="flex h-16 items-center justify-center">
                   {container ? (
                     <Tooltip
                       label="Tooltip"
                       variant={variant}
-                      placement={placement}
+                      side={side}
                       container={container}
                       sideOffset={6}
                       open
@@ -96,7 +96,7 @@ export const Examples: Story = {
             <Trash2 />
           </IconButton>
         </Tooltip>
-        <Tooltip label="Share" variant="accent" placement="bottom">
+        <Tooltip label="Share" variant="accent" side="bottom">
           <IconButton variant="secondary" size="md" aria-label="Share">
             <Share2 />
           </IconButton>
@@ -113,7 +113,7 @@ export const Examples: Story = {
 export const LongContent: Story = {
   render: () => (
     <div className="flex w-full justify-between gap-2 pt-40">
-      <Tooltip label="Copies a public link that anyone in your organisation can open" placement="left">
+      <Tooltip label="Copies a public link that anyone in your organisation can open" side="left">
         <Button variant="secondary">Sentence</Button>
       </Tooltip>
       <Tooltip label={'Pneumonoultramicroscopicsilicovolcanoconiosis'}>
@@ -125,7 +125,7 @@ export const LongContent: Story = {
             Copies the <strong>whole</strong> link
           </>
         }
-        placement="right"
+        side="right"
       >
         <Button variant="secondary">Markup</Button>
       </Tooltip>

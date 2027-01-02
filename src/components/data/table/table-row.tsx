@@ -145,13 +145,13 @@ const columnFloor = '8rem';
 const edge = 'shadow-[inset_0_0_0_1px_var(--lurt-row-edge)]';
 
 const headerRow = {
-  tiled: 'min-h-11',
-  simple: ['min-h-10 rounded-lg bg-table-header', edge],
+  tiles: 'min-h-11',
+  plain: ['min-h-10 rounded-lg bg-table-header', edge],
 };
 
 const bodyRowHeight = {
-  tiled: { default: 'min-h-17', compact: 'min-h-12' },
-  simple: { default: 'min-h-12', compact: 'min-h-10' },
+  tiles: { default: 'min-h-17', compact: 'min-h-12' },
+  plain: { default: 'min-h-12', compact: 'min-h-10' },
 };
 
 const bodyRow = [
@@ -173,7 +173,7 @@ const bodyRow = [
 ];
 
 const bodyRowVariant = {
-  tiled: [
+  tiles: [
     'bg-row first:rounded-t-lg last:rounded-b-lg',
     edge,
     // The fill of a selected row stands out by itself.
@@ -181,7 +181,7 @@ const bodyRowVariant = {
     // The tile's edge, where its fill is dropped.
     'forced-colors:[outline:1px_solid_CanvasText] forced-colors:[outline-offset:-1px]',
   ],
-  simple: [
+  plain: [
     'forced-colors:[outline:none]',
     // A line between rows, 2px away from each. The first row has one too, out of
     // sight, so that a row becoming first fades its line.

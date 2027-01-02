@@ -8,7 +8,7 @@ import { cn } from '../../../lib/cn';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
 import { usePositionMethod } from '../position-method';
 import { sheetBackdrop, useKeyboardInset, useSheetOnPhones } from '../sheet/sheet-on-phones';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { createFade } from './popover-fade';
 import { fitPopup } from './popover-layout';
 
@@ -57,7 +57,7 @@ export interface PopoverContentProps extends Omit<
    * side. `left` and `right` are the sides of the screen in right-to-left too.
    * @default 'top'
    */
-  placement?: OverlayPlacement;
+  side?: OverlaySide;
   /** `start` and `end` follow the writing direction. @default 'center' */
   align?: BasePopover.Positioner.Props['align'];
   /**
@@ -100,7 +100,7 @@ export function PopoverContent({
   className,
   title,
   description,
-  placement = 'top',
+  side = 'top',
   align = 'center',
   arrow = true,
   sideOffset = arrow ? 14 : 8,
@@ -114,10 +114,10 @@ export function PopoverContent({
   const sheet = useSheetOnPhones(sheetOnPhones);
   const { positionMethod, positionerRef } = usePositionMethod(useKeyboardInset(sheet));
   // The side the panel holds on to once its content has changed.
-  const [held, setHeld] = useState<OverlayPlacement>();
-  const [asked, setAsked] = useState(placement);
-  if (asked !== placement) {
-    setAsked(placement);
+  const [held, setHeld] = useState<OverlaySide>();
+  const [asked, setAsked] = useState(side);
+  if (asked !== side) {
+    setAsked(side);
     setHeld(undefined);
   }
   const [fade] = useState(createFade);
@@ -137,7 +137,7 @@ export function PopoverContent({
           sheet && 'sheet-positioner',
         )}
         positionMethod={positionMethod}
-        side={held ?? placement}
+        side={held ?? side}
         anchor={anchor}
         align={align}
         sideOffset={sideOffset}

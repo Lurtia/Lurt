@@ -26,7 +26,7 @@ import { createPortal } from 'react-dom';
 import { cn } from '../../../lib/cn';
 import { Presence } from '../../../lib/presence';
 import { ArrowShape, arrowStyles } from '../popup-arrow';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { tooltipBubble } from './tooltip-styles';
 
 /** As a tooltip waits under a resting pointer. */
@@ -42,7 +42,7 @@ const arrowPadding = 19;
 const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
 /** A side, or the one where a line of text ends. */
-type Placement = OverlayPlacement | 'inline-end';
+type Placement = OverlaySide | 'inline-end';
 
 /** Where the bubble goes: on the side asked for, unless only another has room. */
 function place(anchor: Element, bubble: HTMLElement, placement: Placement) {
@@ -56,11 +56,11 @@ function place(anchor: Element, bubble: HTMLElement, placement: Placement) {
     left: at.left,
     right: clientWidth - at.right,
   };
-  const fits = (side: OverlayPlacement) =>
+  const fits = (side: OverlaySide) =>
     room[side] >= (side === 'top' || side === 'bottom' ? height : width) + gap + edge;
 
   const rtl = placement === 'inline-end' && getComputedStyle(anchor).direction === 'rtl';
-  let side: OverlayPlacement = placement === 'inline-end' ? (rtl ? 'left' : 'right') : placement;
+  let side: OverlaySide = placement === 'inline-end' ? (rtl ? 'left' : 'right') : placement;
   if (!fits(side)) {
     if (fits(opposite[side])) side = opposite[side];
     else if (side === 'left' || side === 'right') side = fits('top') ? 'top' : 'bottom';

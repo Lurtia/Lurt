@@ -47,7 +47,7 @@ describe('swapKey', () => {
 
 describe('Alert', () => {
   it('shows its title, message and action', () => {
-    render(<Alert title="Saved" message="All good." action={<button>Undo</button>} />);
+    render(<Alert title="Saved" description="All good." action={<button>Undo</button>} />);
     const alert = screen.getByRole('status');
     expect(alert).toHaveTextContent('Saved');
     expect(alert).toHaveTextContent('All good.');
@@ -76,7 +76,7 @@ describe('Alert', () => {
     it.each(['info', 'success'] as const)('from a region that was empty, for %s', (tone) => {
       vi.useFakeTimers();
       render(
-        <Alert tone={tone} title="Saved" message="All good." action={<button>Undo</button>} />,
+        <Alert tone={tone} title="Saved" description="All good." action={<button>Undo</button>} />,
       );
       act(() => vi.advanceTimersByTime(0));
       expect(said()).toEqual(['']);
@@ -141,7 +141,7 @@ describe('Alert', () => {
   it('closes itself when dismissed', async () => {
     const onOpenChange = vi.fn();
     render(<Alert title="Title" onOpenChange={onOpenChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
@@ -156,7 +156,7 @@ describe('Alert', () => {
   it('stays open when controlled until the owner closes it', async () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(<Alert open title="Title" onOpenChange={onOpenChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.getByRole('status')).toBeInTheDocument();
 
@@ -181,7 +181,7 @@ describe('Alert', () => {
   });
 
   it('can be left without a dismiss button', () => {
-    render(<Alert title="Title" dismiss={false} />);
+    render(<Alert title="Title" closeButton={false} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -201,9 +201,9 @@ describe('Alert', () => {
         tone="danger"
         variant="card"
         title="Błąd"
-        message={<a href="#help">Pomoc</a>}
+        description={<a href="#help">Pomoc</a>}
         icon={<svg />}
-        dismissLabel="Zamknij"
+        closeLabel="Zamknij"
       />,
     );
     expect(screen.getByRole('button', { name: 'Zamknij' })).toBeInTheDocument();
@@ -242,15 +242,15 @@ describe('Alert', () => {
   });
 
   it('draws 0 as content and leaves empty strings out', () => {
-    const { rerender } = render(<Alert title="Errors" message={0} action="" />);
+    const { rerender } = render(<Alert title="Errors" description={0} action="" />);
     expect(screen.getByRole('status')).toHaveTextContent('Errors0');
-    rerender(<Alert title="Errors" message="" action={false} />);
+    rerender(<Alert title="Errors" description="" action={false} />);
     expect(screen.getByRole('status')).not.toHaveTextContent('0');
   });
 
   it('keeps one copy of the text when it changes', async () => {
-    const { rerender } = render(<Alert title="Uploading" message="Three left." />);
-    rerender(<Alert title="Done" tone="success" message="All there." />);
+    const { rerender } = render(<Alert title="Uploading" description="Three left." />);
+    rerender(<Alert title="Done" tone="success" description="All there." />);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^DoneAll there\.$/));
     rerender(<Alert title="Done" tone="success" />);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Done$/));
@@ -258,9 +258,9 @@ describe('Alert', () => {
 
   it('keeps focus on the action when the text around it changes', async () => {
     const action = <button type="button">Retry</button>;
-    const { rerender } = render(<Alert title="Failed" message="Once." action={action} />);
+    const { rerender } = render(<Alert title="Failed" description="Once." action={action} />);
     await userEvent.tab();
-    rerender(<Alert title="Failed again" message="Twice." action={action} />);
+    rerender(<Alert title="Failed again" description="Twice." action={action} />);
     expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus();
   });
 
@@ -289,7 +289,7 @@ describe('Alert', () => {
         {names[1] ? <button type="button">{names[1]}</button> : null}
       </>,
     );
-    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    act(() => screen.getByRole('button', { name: 'Close' }).focus());
     await userEvent.keyboard(' ');
     expect(screen.getByRole('button', { name: expected })).toHaveFocus();
   });
@@ -318,7 +318,7 @@ describe('Alert', () => {
         <button type="button">Outside</button>
       </>,
     );
-    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    act(() => screen.getByRole('button', { name: 'Close' }).focus());
     await userEvent.keyboard('{Enter}');
     expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
@@ -351,13 +351,13 @@ describe('Alert', () => {
     const { rerender } = render(<Alert title="Title" action={<button>Undo</button>} />);
     await userEvent.tab();
     rerender(<Alert title="Title" />);
-    expect(screen.getByRole('button', { name: 'Dismiss' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
   it.each([
     ['action', { action: <button type="button">Retry</button> }, { action: <a href="#a">Why</a> }],
-    ['link in the message', { message: <a href="#a">Why</a> }, { message: 'Fixed.' }],
-    ['link in a removed message', { message: <a href="#a">Why</a> }, {}],
+    ['link in the description', { description: <a href="#a">Why</a> }, { description: 'Fixed.' }],
+    ['link in a removed description', { description: <a href="#a">Why</a> }, {}],
   ])('holds focus when the focused %s is replaced', async (_, before, after) => {
     const { rerender } = render(<Alert title="Title" {...before} />);
     await userEvent.tab();
@@ -453,7 +453,7 @@ describe('Alert in a shadow root', () => {
     );
     const before = view.getByRole('button', { name: 'Before' });
     act(() => before.focus());
-    act(() => view.getByRole('button', { name: 'Dismiss' }).focus());
+    act(() => view.getByRole('button', { name: 'Close' }).focus());
     await userEvent.keyboard('{Enter}');
     expect(hasFocus(before)).toBe(true);
   });

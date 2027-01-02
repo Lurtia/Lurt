@@ -134,7 +134,7 @@ function OutsideAttach() {
       <MarkdownEditor label="Comment" actionsRef={actions} onUpload={upload} toolbar={false} />
       <Button
         variant="secondary"
-        leftIcon={<Paperclip />}
+        leadingIcon={<Paperclip />}
         className="self-start"
         onClick={() => actions.current?.openFilePicker()}
       >
@@ -205,7 +205,7 @@ function Composer() {
             >
               <Paperclip />
             </IconButton>
-            <Button size="sm" leftIcon={<Send />} disabled={!value.trim()} onClick={send}>
+            <Button size="sm" leadingIcon={<Send />} disabled={!value.trim()} onClick={send}>
               Send
             </Button>
           </>
@@ -233,7 +233,7 @@ function Reply() {
       onValueChange={setValue}
       actions={
         value.trim() ? (
-          <Button size="sm" leftIcon={<Send />} onClick={() => setValue('')}>
+          <Button size="sm" leadingIcon={<Send />} onClick={() => setValue('')}>
             Send
           </Button>
         ) : null

@@ -47,7 +47,7 @@ interface State {
   working: boolean;
   /** The same from the moment it is returned, before anything is drawn. */
   running: RefObject<boolean>;
-  /** The `pending` of the content, for the Escape key. */
+  /** The `loading` of the content, for the Escape key. */
   pending: RefObject<boolean>;
   opener: RefObject<Element | null>;
   /**
@@ -230,7 +230,7 @@ export interface AlertDialogContentProps extends Omit<
    * cancel button, and Escape does nothing. A returned promise sets it by itself.
    * @default false
    */
-  pending?: boolean;
+  loading?: boolean;
   /** Disables the confirm button, such as until a name is typed. @default false */
   confirmDisabled?: boolean;
   /** Passed to the cancel button. */
@@ -282,7 +282,7 @@ export function AlertDialogContent({
   cancelLabel = 'Cancel',
   confirmLabel = 'Continue',
   onConfirm,
-  pending = false,
+  loading = false,
   confirmDisabled = false,
   cancelProps,
   confirmProps,
@@ -294,7 +294,7 @@ export function AlertDialogContent({
   const state = useContext(AlertDialogContext);
   const { open, running, opener } = state;
   const centered = layout === 'centered';
-  const busy = pending || state.working;
+  const busy = loading || state.working;
 
   // What it showed last while open: a dialog that closes does not change under
   // the fade, when the parent resets its state in the same breath.
@@ -306,11 +306,11 @@ export function AlertDialogContent({
 
   const pendingRef = state.pending;
   useLayoutEffect(() => {
-    pendingRef.current = pending;
+    pendingRef.current = loading;
     return () => {
       pendingRef.current = false;
     };
-  }, [pendingRef, pending]);
+  }, [pendingRef, loading]);
 
   const cancelRef = useRef<HTMLButtonElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
@@ -530,7 +530,7 @@ export function AlertDialogContent({
                   two wrap the same way before and while it is there. */}
               <div
                 key="cancel"
-                data-pending={shown.busy || confirmProps?.leftIcon ? '' : undefined}
+                data-pending={shown.busy || confirmProps?.leadingIcon ? '' : undefined}
                 className="flex max-w-full justify-end alert-dialog-spinner-room"
               >
                 {cancelButton}

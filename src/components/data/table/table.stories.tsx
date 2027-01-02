@@ -160,7 +160,7 @@ type State = 'rows' | 'loading' | 'error';
 
 function MembersTable({
   initialState = 'rows',
-  variant = 'tiled',
+  variant = 'tiles',
 }: {
   initialState?: State;
   variant?: TableVariant;
@@ -201,7 +201,7 @@ function MembersTable({
       <TableContainer>
         <TableToolbar title="Members" description="People with access to this workspace.">
           <SearchField value={query} onValueChange={setQuery} className="w-70" />
-          <Button size="md" leftIcon={<Plus />}>
+          <Button size="md" leadingIcon={<Plus />}>
             Invite
           </Button>
         </TableToolbar>
@@ -281,9 +281,9 @@ function MembersTable({
 const meta = {
   title: 'Data/Table',
   component: Table,
-  args: { variant: 'tiled' },
-  argTypes: { variant: { control: 'inline-radio', options: ['tiled', 'simple'] } },
-  render: ({ variant }) => <Playable variant={variant ?? 'tiled'} />,
+  args: { variant: 'tiles' },
+  argTypes: { variant: { control: 'inline-radio', options: ['tiles', 'plain'] } },
+  render: ({ variant }) => <Playable variant={variant ?? 'tiles'} />,
 } satisfies Meta<typeof Table>;
 
 export default meta;
@@ -325,17 +325,17 @@ function Playable({ variant, density }: { variant: TableVariant; density?: Table
   );
   return (
     <div className="w-230.5 max-w-full">
-      {variant === 'tiled' ? <TableContainer>{table}</TableContainer> : table}
+      {variant === 'tiles' ? <TableContainer>{table}</TableContainer> : table}
     </div>
   );
 }
 
 export const Playground: Story = {};
 
-export const Simple: Story = {
+export const Plain: Story = {
   render: () => (
     <div className="rounded-xl bg-surface p-6">
-      <Playable variant="simple" />
+      <Playable variant="plain" />
     </div>
   ),
 };
@@ -349,7 +349,7 @@ export const Compact: Story = {
         <Button variant="secondary" aria-pressed={compact} onClick={() => setCompact(!compact)}>
           Compact rows
         </Button>
-        <Playable variant={variant ?? 'tiled'} density={compact ? 'compact' : 'default'} />
+        <Playable variant={variant ?? 'tiles'} density={compact ? 'compact' : 'default'} />
       </div>
     );
   },
@@ -357,7 +357,7 @@ export const Compact: Story = {
 
 /** Sort, select, search, remove members and switch states. */
 export const Members: Story = {
-  render: ({ variant }) => <MembersTable variant={variant ?? 'tiled'} />,
+  render: ({ variant }) => <MembersTable variant={variant ?? 'tiles'} />,
 };
 
 export const Loading: Story = { render: () => <MembersTable initialState="loading" /> };
@@ -737,7 +737,7 @@ export const RowActions: Story = {
             ))}
           </TableBody>
         </Table>
-        <Modal type="danger" open={asked !== null} onOpenChange={() => setAsked(null)}>
+        <Modal variant="danger" open={asked !== null} onOpenChange={() => setAsked(null)}>
           <ModalContent
             title={`Remove ${asked?.name ?? 'member'}?`}
             actions={
@@ -846,7 +846,7 @@ export const OnSurfaceInset: Story = {
           At any time.
         </AccordionItem>
       </Accordion>
-      {(['tiled', 'simple'] as const).map((variant) => (
+      {(['tiles', 'plain'] as const).map((variant) => (
         <Table key={variant} aria-label={`Seats, ${variant}`} variant={variant} density="compact">
           <TableHeader>
             <TableRow>

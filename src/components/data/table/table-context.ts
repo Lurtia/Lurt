@@ -5,7 +5,7 @@ import { createContext } from 'react';
 import type { TableSelection } from './table-selection';
 
 /** Tiles, or plain rows with lines between them. */
-export type TableVariant = 'tiled' | 'simple';
+export type TableVariant = 'tiles' | 'plain';
 
 /** How high the rows of the body are. */
 export type TableDensity = 'default' | 'compact';
@@ -36,7 +36,7 @@ export interface TableContextValue {
 }
 
 export const TableContext = createContext<TableContextValue>({
-  variant: 'tiled',
+  variant: 'tiles',
   density: 'default',
   columns: undefined,
   sort: null,

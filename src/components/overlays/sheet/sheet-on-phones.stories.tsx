@@ -56,7 +56,7 @@ export const Playground: Story = {
             </MenuSubmenu>
             <MenuSeparator />
             <MenuItem icon={<Archive />}>Archive</MenuItem>
-            <MenuItem icon={<Trash2 />} variant="danger">
+            <MenuItem icon={<Trash2 />} tone="danger">
               Delete
             </MenuItem>
           </MenuContent>

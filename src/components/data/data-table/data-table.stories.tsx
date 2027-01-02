@@ -88,9 +88,9 @@ function Invoices(props: Partial<DataTableProps<Invoice>>) {
 const meta = {
   title: 'Data/DataTable',
   component: Invoices,
-  args: { variant: 'tiled', density: 'default', selectable: true },
+  args: { variant: 'tiles', density: 'default', selectable: true },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['tiled', 'simple'] },
+    variant: { control: 'inline-radio', options: ['tiles', 'plain'] },
     density: { control: 'inline-radio', options: ['default', 'compact'] },
     selectable: { control: 'boolean' },
   },
@@ -111,7 +111,7 @@ export const BulkActions: Story = {
         rows={rows}
         rowActions={more}
         actions={
-          <Button size="md" leftIcon={<Plus />} onClick={() => setRows(invoices)}>
+          <Button size="md" leadingIcon={<Plus />} onClick={() => setRows(invoices)}>
             Restore
           </Button>
         }

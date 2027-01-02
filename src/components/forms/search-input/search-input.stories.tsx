@@ -195,8 +195,8 @@ function NoResults() {
         onValueChange={setQuery}
       />
       <EmptyState
-        size="compact"
-        type="no-results"
+        density="compact"
+        variant="no-results"
         title={query ? `No results for “${query}”` : 'No results'}
         description="Check the spelling or try a shorter word."
       />
@@ -217,10 +217,10 @@ export const Examples: Story = {
           shortcut="⌘K"
           shortcutLabel="Command K"
         />
-        <Button size="md" variant="ghost" leftIcon={<Funnel />}>
+        <Button size="md" variant="ghost" leadingIcon={<Funnel />}>
           Filter
         </Button>
-        <Button size="md" leftIcon={<Plus />}>
+        <Button size="md" leadingIcon={<Plus />}>
           Add customer
         </Button>
       </div>

@@ -35,7 +35,7 @@ export type ToastPosition =
 /** What `add({ data })` understands. */
 export interface ToastData {
   /** Shows the X. An update keeps the last value it was given. @default true */
-  close?: boolean;
+  closeButton?: boolean;
 }
 
 type BaseManager<Data extends object> = ReturnType<typeof Toast.createToastManager<Data>>;
@@ -291,7 +291,7 @@ function ToastList({
                   style={
                     {
                       '--toast-action-end':
-                        toast.data?.close === false ? '0.875rem' : '2.625rem',
+                        toast.data?.closeButton === false ? '0.875rem' : '2.625rem',
                     } as CSSProperties
                   }
                   className={cn(
@@ -315,7 +315,7 @@ function ToastList({
               </Presence>
             }
             close={
-              <Presence present={toast.data?.close !== false}>
+              <Presence present={toast.data?.closeButton !== false}>
                 {/* 32px to aim at, 16px in the layout, as drawn. The text takes or
                     gives up the room at once; only the X fades. */}
                 <span className="-m-2 w-8 shrink-0 motion-fade [&[inert]]:absolute [&[inert]]:end-1.5">
@@ -374,7 +374,7 @@ function ToastList({
  *     toast.add({ type: 'success', title: 'Project created', description: 'Lurt is ready.' })
  *
  * `type` is the Figma tone: `success`, `warning`, `danger` (or `error`), `info`,
- * `loading`, and neutral when left out. `data: { close: false }` drops the X.
+ * `loading`, and neutral when left out. `data: { closeButton: false }` drops the X.
  *
  * `actionProps` adds a button, such as "Undo" or "Open": its `children` is the
  * label. Pressing it runs its `onClick` and closes the toast, unless that calls

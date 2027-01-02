@@ -248,13 +248,18 @@ export const InForm: Story = { render: () => <OrderForm /> };
 export const InField: Story = {
   render: () => (
     <div className="flex w-90 max-w-full flex-col gap-4">
-      <Field label="Seats" description="People with access." message="Saved." state="valid">
+      <Field label="Seats" description="People with access." message="Saved." status="valid">
         <NumberInput size="md" defaultValue={4} />
       </Field>
-      <Field label="Projects" message="Checking your plan." state="validating">
+      <Field label="Projects" message="Checking your plan." status="validating">
         <NumberInput size="md" defaultValue={2} />
       </Field>
-      <Field label="History" message="Too long for your plan." state="invalid" layout="horizontal">
+      <Field
+        label="History"
+        message="Too long for your plan."
+        status="invalid"
+        orientation="horizontal"
+      >
         <NumberInput size="md" defaultValue={36} />
       </Field>
       <Field label="Archive" disabled>

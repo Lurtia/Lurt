@@ -99,7 +99,7 @@ export const Examples: Story = {
         <Toggle variant="outline" size="md" icon={<Folder />}>
           Archived
         </Toggle>
-        <Button size="md" leftIcon={<Plus />}>
+        <Button size="md" leadingIcon={<Plus />}>
           New
         </Button>
       </div>
@@ -108,7 +108,7 @@ export const Examples: Story = {
         <h2 className="text-heading-h4">Repeat every week</h2>
         <ToggleGroup
           aria-label="Days"
-          type="separate"
+          variant="separate"
           size="lg"
           multiple
           defaultValue={['Monday', 'Wednesday', 'Friday']}

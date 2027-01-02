@@ -58,7 +58,7 @@ const meta = {
   args: {
     label: 'Change status',
     options: statuses,
-    placement: 'bottom',
+    side: 'bottom',
     align: 'start',
     loading: false,
     searchPlaceholder: 'Search…',
@@ -67,7 +67,7 @@ const meta = {
     label: { control: 'text' },
     searchPlaceholder: { control: 'text' },
     loading: { control: 'boolean' },
-    placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
+    side: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
     trigger: { control: false },
     anchor: { control: false },
@@ -89,7 +89,7 @@ function Status(args: Story['args']) {
   return (
     <div className="flex h-96 items-start justify-center pt-6">
       <Picker
-        {...(args?.placement && { placement: args.placement })}
+        {...(args?.side && { side: args.side })}
         {...(args?.align && { align: args.align })}
         loading={args?.loading ?? false}
         searchPlaceholder={args?.searchPlaceholder ?? 'Search…'}
@@ -98,7 +98,7 @@ function Status(args: Story['args']) {
         value={value}
         onValueChange={setValue}
         trigger={
-          <Button variant="secondary" size="md" leftIcon={current.leading}>
+          <Button variant="secondary" size="md" leadingIcon={current.leading}>
             {current.label}
           </Button>
         }

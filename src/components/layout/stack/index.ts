@@ -1,7 +1,7 @@
 export {
   Stack,
   type StackAlign,
-  type StackDirection,
+  type StackOrientation,
   type StackGap,
   type StackJustify,
   type StackProps,

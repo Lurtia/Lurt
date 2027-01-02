@@ -76,7 +76,7 @@ describe('Toast', () => {
 
   it('can be left without a close button', () => {
     const manager = setup();
-    act(() => void manager.add({ title: 'Title', data: { close: false } }));
+    act(() => void manager.add({ title: 'Title', data: { closeButton: false } }));
     expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
@@ -95,8 +95,8 @@ describe('Toast', () => {
     let resolve = () => {};
     act(() => {
       void manager.promise(new Promise<void>((done) => (resolve = done)), {
-        loading: { title: 'Uploading', data: { close: false } },
-        success: { title: 'Uploaded', data: { close: true } },
+        loading: { title: 'Uploading', data: { closeButton: false } },
+        success: { title: 'Uploaded', data: { closeButton: true } },
         error: 'Failed',
       });
     });
@@ -306,7 +306,7 @@ describe('Toast', () => {
       let id = '';
       act(() => void (id = manager.add({ title: 'One' })));
       act(() => closeOf('One').focus());
-      act(() => manager.update(id, { data: { close: false } }));
+      act(() => manager.update(id, { data: { closeButton: false } }));
       expect(screen.getByRole('dialog')).toHaveFocus();
     });
   });

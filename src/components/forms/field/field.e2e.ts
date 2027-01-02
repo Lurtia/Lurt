@@ -280,7 +280,7 @@ test.describe('layout', () => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openStory(page, 'forms-field--long-content');
     await expectNoHorizontalScroll(page);
-    const root = page.locator('[data-layout=horizontal]');
+    const root = page.locator('[data-orientation=horizontal]');
     const label = (await root.locator('> :first-child').boundingBox())!;
     const control = (await root.locator('> :last-child').boundingBox())!;
     expect(control.y).toBeGreaterThanOrEqual(label.y + label.height);

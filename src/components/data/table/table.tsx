@@ -37,7 +37,7 @@ import { useTableSelection, type TableSelectionProps } from './table-selection';
 import { useControlledState } from './use-controlled-state';
 
 export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
-  /** Rows are tiles, or plain with lines and no card around them. @default 'tiled' */
+  /** Rows are tiles, or plain with lines and no card around them. @default 'tiles' */
   variant?: TableVariant;
   /**
    * How high the body rows are at least. `'compact'` is for long lists, such as
@@ -72,7 +72,7 @@ export interface TableProps extends ComponentProps<'div'>, TableSelectionProps {
  * box. On a phone, consider `TableStackedRow` instead.
  */
 export function Table({
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   columns,
   sort: sortProp,
@@ -274,11 +274,11 @@ export function TableHeader({ className, children, ...props }: TableHeaderProps)
 
 function Rows({ children }: { children: ReactNode }) {
   const { variant } = useContext(TableContext);
-  // In the simple table the gap holds the line and 2px either side of it, and
+  // In the plain table the gap holds the line and 2px either side of it, and
   // a collapsing row keeps drawing that line.
   const list = useListMotion<HTMLDivElement>(
     children,
-    variant === 'simple' ? { overhang: 3 } : {},
+    variant === 'plain' ? { overhang: 3 } : {},
   );
   return (
     <div
@@ -286,7 +286,7 @@ function Rows({ children }: { children: ReactNode }) {
       // As wide as the widest row, so that every row is, when the table scrolls.
       className={cn(
         'relative flex min-w-min flex-col',
-        variant === 'simple' ? 'gap-[5px]' : 'gap-0.5',
+        variant === 'plain' ? 'gap-[5px]' : 'gap-0.5',
       )}
     >
       {list.children}

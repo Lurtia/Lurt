@@ -14,7 +14,7 @@ const items = (
     <MenuItem>Schedule</MenuItem>
     <MenuItem>Save as draft</MenuItem>
     <MenuSeparator />
-    <MenuItem variant="danger">Discard</MenuItem>
+    <MenuItem tone="danger">Discard</MenuItem>
   </>
 );
 
@@ -36,8 +36,8 @@ const meta = {
     menu: { control: false },
     menuProps: { control: false },
     groupProps: { control: false },
-    leftIcon: { control: false },
-    rightIcon: { control: false },
+    leadingIcon: { control: false },
+    trailingIcon: { control: false },
   },
 } satisfies Meta<typeof SplitButton>;
 

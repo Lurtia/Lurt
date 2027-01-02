@@ -10,7 +10,11 @@ import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a
 import { Divider, type DividerVariant } from './divider';
 import * as stories from './divider.stories';
 
-const variants: DividerVariant[] = ['full', 'inset', 'label', 'vertical'];
+const variants = ['full', 'inset', 'label'] as const satisfies readonly DividerVariant[];
+const looks = [...variants, 'vertical'] as const;
+/** The props that draw a look: the vertical line is an orientation, not a variant. */
+const propsOf = (look: (typeof looks)[number]) =>
+  look === 'vertical' ? { orientation: look } : { variant: look };
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -30,7 +34,7 @@ describe('Divider', () => {
   });
 
   it('can be vertical', () => {
-    render(<Divider variant="vertical" />);
+    render(<Divider orientation="vertical" />);
     expect(screen.getByRole('separator')).toHaveAttribute('aria-orientation', 'vertical');
     expect(screen.getByRole('separator')).toHaveClass('w-px', 'h-10', 'bg-divider');
   });
@@ -101,12 +105,12 @@ describe('Divider', () => {
     },
   );
 
-  it.each(['full', 'inset', 'vertical'] as const)('shows no words when %s', (variant) => {
-    render(<Divider variant={variant}>Hidden</Divider>);
+  it.each(['full', 'inset', 'vertical'] as const)('shows no words when %s', (look) => {
+    render(<Divider {...propsOf(look)}>Hidden</Divider>);
     expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
   });
 
-  describe.each(variants)('%s', (variant) => {
+  describe.each(looks)('%s', (variant) => {
     const label = variant === 'label' ? 'or' : null;
 
     it('forwards the ref, attributes, class, style and handlers', () => {
@@ -114,7 +118,7 @@ describe('Divider', () => {
       const onClick = vi.fn();
       render(
         <Divider
-          variant={variant}
+          {...propsOf(variant)}
           ref={ref}
           id="rule"
           data-testid="rule"
@@ -143,7 +147,7 @@ describe('Divider', () => {
       const elementClick = vi.fn();
       const { rerender } = render(
         <Divider
-          variant={variant}
+          {...propsOf(variant)}
           ref={ref}
           data-testid="rule"
           className="my-4"
@@ -164,7 +168,10 @@ describe('Divider', () => {
       expect(elementClick).toHaveBeenCalledOnce();
 
       rerender(
-        <Divider variant={variant} render={(props) => <article {...props} data-testid="rule" />}>
+        <Divider
+          {...propsOf(variant)}
+          render={(props) => <article {...props} data-testid="rule" />}
+        >
           {label}
         </Divider>,
       );
@@ -172,9 +179,9 @@ describe('Divider', () => {
     });
   });
 
-  it.each(['full', 'inset', 'vertical'] as const)('can be an <hr> when %s', (variant) => {
+  it.each(['full', 'inset', 'vertical'] as const)('can be an <hr> when %s', (look) => {
     const error = vi.spyOn(console, 'error');
-    render(<Divider variant={variant} render={<hr />} />);
+    render(<Divider {...propsOf(look)} render={<hr />} />);
     expect(screen.getByRole('separator').tagName).toBe('HR');
     expect(error).not.toHaveBeenCalled();
   });

@@ -34,7 +34,7 @@ const box = (page: Page, selector: string) =>
   page.locator('#storybook-root').locator(selector).boundingBox();
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const story of ['playground', 'simple', 'row-states']) {
+  for (const story of ['playground', 'plain', 'row-states']) {
     test(`${story} has no accessibility violations, ${theme}`, async ({ page }) => {
       await open(page, story, { theme });
       await expectNoAxeViolations(page);
@@ -54,7 +54,7 @@ test('rows are as high as those of Table', async ({ page }) => {
   expect((await box(page, rows.second))!.height).toBe(68);
   await open(page, 'compact');
   expect((await box(page, rows.second))!.height).toBe(48);
-  await open(page, 'playground', { args: { variant: 'simple', density: 'compact' } });
+  await open(page, 'playground', { args: { variant: 'plain', density: 'compact' } });
   expect((await box(page, rows.second))!.height).toBe(40);
 });
 

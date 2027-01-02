@@ -24,10 +24,10 @@ describe('Stack', () => {
   });
 
   it('wraps a row unless told not to, and hugs the top of it', () => {
-    const { rerender } = render(<Stack data-testid="stack" direction="horizontal" />);
+    const { rerender } = render(<Stack data-testid="stack" orientation="horizontal" />);
     expect(stack()).toHaveClass('flex-wrap', 'items-start');
     expect(stack()).not.toHaveClass('flex-col');
-    rerender(<Stack data-testid="stack" direction="horizontal" wrap={false} />);
+    rerender(<Stack data-testid="stack" orientation="horizontal" wrap={false} />);
     expect(stack()).not.toHaveClass('flex-wrap');
   });
 
@@ -85,7 +85,7 @@ describe('Stack', () => {
 
   it('keeps the order of its items for the keyboard, empty ones and all', async () => {
     render(
-      <Stack direction="horizontal">
+      <Stack orientation="horizontal">
         <button>First</button>
         {null}
         {false}

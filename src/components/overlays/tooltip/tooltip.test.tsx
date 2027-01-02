@@ -152,9 +152,9 @@ describe('Tooltip', () => {
     expect(screen.getByRole('tooltip')).toHaveClass(fill, text, 'motion-pop', 'text-label-sm');
   });
 
-  it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (placement) => {
-    render(<Example placement={placement} open />);
-    expect(screen.getByRole('tooltip')).toHaveAttribute('data-side', placement);
+  it.each(['top', 'bottom', 'left', 'right'] as const)('opens on the %s side', (side) => {
+    render(<Example side={side} open />);
+    expect(screen.getByRole('tooltip')).toHaveAttribute('data-side', side);
   });
 
   it('can start open', async () => {

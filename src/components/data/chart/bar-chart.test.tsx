@@ -236,7 +236,7 @@ describe('BarChart', () => {
   });
 
   it('takes its own words for nothing, one category and many', () => {
-    const { rerender } = render(<Example data={[]} emptyLabel="Nic" />);
+    const { rerender } = render(<Example data={[]} emptyMessage="Nic" />);
     expect(screen.getByText('Nic')).toBeInTheDocument();
     rerender(<Example data={data.slice(0, 1)} />);
     expect(bars()).toHaveLength(1);

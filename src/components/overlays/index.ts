@@ -8,4 +8,4 @@ export * from './picker';
 export * from './popover';
 export * from './sheet';
 export * from './tooltip';
-export type { OverlayPlacement } from './types';
+export type { OverlaySide } from './types';

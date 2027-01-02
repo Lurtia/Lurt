@@ -10,7 +10,7 @@ export {
   type NavigationMenuFeatureProps,
   type NavigationMenuLinkProps,
   type NavigationMenuListProps,
-  type NavigationMenuPanelType,
+  type NavigationMenuPanelVariant,
   type NavigationMenuProps,
   type NavigationMenuTriggerProps,
   type NavigationMenuItemProps,

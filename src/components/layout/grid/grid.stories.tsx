@@ -95,11 +95,11 @@ export const Dashboard: Story = {
   render: () => (
     <Container size="lg" className="max-w-252 rounded-2xl bg-bg py-6">
       <Stack gap={16}>
-        <Stack direction="horizontal" gap={8} align="center" justify="between">
+        <Stack orientation="horizontal" gap={8} align="center" justify="between">
           <h2 className="text-heading-h3">Overview</h2>
-          <Stack direction="horizontal" gap={8}>
+          <Stack orientation="horizontal" gap={8}>
             <Button variant="ghost">Export</Button>
-            <Button leftIcon={<Plus />}>New report</Button>
+            <Button leadingIcon={<Plus />}>New report</Button>
           </Stack>
         </Stack>
         <Grid render={<ul />} columns={{ base: 1, sm: 2, lg: 4 }} gap={16}>
@@ -107,17 +107,17 @@ export const Dashboard: Story = {
             <Card key={stat.label} render={<li />} variant="soft" className="shadow-soft-4">
               <span className="text-body-xs text-text-muted">{stat.label}</span>
               <span className="text-display-xs">{stat.value}</span>
-              <Stack direction="horizontal" gap={8} align="center">
+              <Stack orientation="horizontal" gap={8} align="center">
                 <Badge tone={stat.tone}>{stat.change}</Badge>
                 <span className="text-body-2xs text-text-muted">vs last month</span>
               </Stack>
             </Card>
           ))}
         </Grid>
-        <Stack direction="horizontal" gap={16} align="stretch">
+        <Stack orientation="horizontal" gap={16} align="stretch">
           <Card className="min-w-0 flex-[1_1_39.5rem] gap-4 p-6">
             <h3 className="text-heading-h5">Signups per week</h3>
-            <Stack direction="horizontal" gap={12} align="end" justify="between" wrap={false}>
+            <Stack orientation="horizontal" gap={12} align="end" justify="between" wrap={false}>
               {bars.map((height, index) => (
                 <div
                   key={index}
@@ -133,7 +133,7 @@ export const Dashboard: Story = {
                 <Stack
                   key={initials}
                   render={<li />}
-                  direction="horizontal"
+                  orientation="horizontal"
                   align="center"
                   wrap={false}
                   className="min-h-10 gap-2.5 rounded-full bg-row ps-2 pe-3"
@@ -177,7 +177,7 @@ function GapDemo() {
   const [gap, setGap] = useState<GridGap>(8);
   return (
     <Stack gap={16} className="w-102 max-w-full rounded-xl bg-surface p-6">
-      <Stack direction="horizontal" gap={8}>
+      <Stack orientation="horizontal" gap={8}>
         {gaps.map((value) => (
           <Button key={value} variant="ghost" onClick={() => setGap(value)}>
             Gap {value}

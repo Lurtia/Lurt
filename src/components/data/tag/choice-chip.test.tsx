@@ -108,7 +108,7 @@ describe('ChoiceChip', () => {
   it('leaves a ToggleGroup only after folding away, and hands focus on', async () => {
     const user = userEvent.setup();
     const list = (teams: string[]) => (
-      <LurtToggleGroup type="separate" aria-label="Teams">
+      <LurtToggleGroup variant="separate" aria-label="Teams">
         {teams.map((team) => (
           <ChoiceChip key={team} value={team}>
             {team}

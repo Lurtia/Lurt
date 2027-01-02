@@ -2,7 +2,7 @@ export {
   Pagination,
   PaginationItem,
   type PaginationItemProps,
-  type PaginationItemType,
+  type PaginationItemVariant,
   type PaginationLinkState,
   type PaginationProps,
   type PaginationRender,

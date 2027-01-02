@@ -64,7 +64,7 @@ export const Custom: Story = {
       search: 'Szukaj emoji',
       placeholder: 'Szukaj',
       grid: 'Emoji',
-      empty: 'Nie ma takiego emoji',
+      emptyMessage: 'Nie ma takiego emoji',
       found: (count) => `Znaleziono: ${count}`,
     },
   },

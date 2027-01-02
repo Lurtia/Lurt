@@ -13,7 +13,7 @@ import { Select } from '../select';
 import { Switch } from '../switch';
 import { TextField } from '../text-field';
 import { Textarea } from '../textarea';
-import { Field, type FieldState } from './field';
+import { Field, type FieldStatus } from './field';
 import * as stories from './field.stories';
 import { Form } from './form';
 
@@ -151,7 +151,7 @@ describe('Field', () => {
     expect(phone).toHaveAccessibleName('Telefon Opcjonalne');
   });
 
-  it.each<[FieldState, boolean]>([
+  it.each<[FieldStatus, boolean]>([
     ['default', false],
     ['invalid', true],
     ['valid', false],
@@ -159,7 +159,7 @@ describe('Field', () => {
     ['validating', false],
   ])('%s: marks the control invalid: %s', async (state, invalid) => {
     render(
-      <Field label="Email" message="Message." state={state}>
+      <Field label="Email" message="Message." status={state}>
         <TextField />
       </Field>,
     );
@@ -185,9 +185,9 @@ describe('Field', () => {
         <TextField />
       </Field>,
     );
-    const show = async (state: FieldState, message: string) => {
+    const show = async (state: FieldStatus, message: string) => {
       rerender(
-        <Field label="Address" state={state} message={message}>
+        <Field label="Address" status={state} message={message}>
           <TextField />
         </Field>,
       );
@@ -265,7 +265,7 @@ describe('Field', () => {
         <Field
           label={value ? 'Your email' : 'Email'}
           description={value ? undefined : 'Work address.'}
-          state={value.includes('@') ? 'valid' : value ? 'invalid' : 'default'}
+          status={value.includes('@') ? 'valid' : value ? 'invalid' : 'default'}
           message={value ? 'Checked.' : undefined}
           required={value.length > 1}
         >
@@ -546,7 +546,7 @@ describe('Form', () => {
     const user = userEvent.setup();
     render(
       <Form>
-        <Field name="name" label="Name" state="invalid" message="Mine.">
+        <Field name="name" label="Name" status="invalid" message="Mine.">
           <TextField required />
         </Field>
         <Button type="submit">Create</Button>

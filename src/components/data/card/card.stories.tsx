@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '../../forms/button/button';
 import { Card, CardActions, CardDescription, CardTitle, type CardVariant } from './card';
 
-const variants: CardVariant[] = ['elevated', 'soft', 'outlined', 'flat'];
+const variants: CardVariant[] = ['elevated', 'soft', 'outline', 'flat'];
 
 const meta = {
   title: 'Data/Card',
@@ -136,7 +136,7 @@ export const LongContent: Story = {
           <Button variant="ghost">Dismiss</Button>
         </CardActions>
       </Card>
-      <Card interactive variant="outlined">
+      <Card interactive variant="outline">
         <CardTitle>{word}</CardTitle>
         <CardDescription>{sentence.repeat(2)}</CardDescription>
       </Card>

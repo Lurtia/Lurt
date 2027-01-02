@@ -524,7 +524,7 @@ function Controlled() {
 describe('invalid', () => {
   it('is invalid as the Field around it is, and not otherwise', () => {
     const { rerender } = render(
-      <LurtField state="invalid" message="Accept the terms.">
+      <LurtField status="invalid" message="Accept the terms.">
         <Checkbox label="I accept" />
       </LurtField>,
     );

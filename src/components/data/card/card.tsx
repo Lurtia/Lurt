@@ -8,7 +8,7 @@ import { cn } from '../../../lib/cn';
 import { cardVariants } from './card-variants';
 
 /** The Figma "Type" of a card. */
-export type CardVariant = 'elevated' | 'soft' | 'outlined' | 'flat';
+export type CardVariant = 'elevated' | 'soft' | 'outline' | 'flat';
 
 // A button may only hold phrasing content, so its title and text are spans.
 const InButtonContext = createContext(false);

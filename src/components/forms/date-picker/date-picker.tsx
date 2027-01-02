@@ -58,7 +58,7 @@ export function DatePicker({
   locale,
   labels: ownLabels,
   today: todayDate,
-  formatOptions,
+  format,
   popupClassName,
   placeholder = 'Select a date',
   ref,
@@ -66,7 +66,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const labels = withDefaults(ownLabels);
   const used = useLocale(locale);
-  const format = dateFormat(used, formatOptions);
+  const dates = dateFormat(used, format);
   const today = useToday(todayDate);
   const min = toDay(minDate);
   const max = toDay(maxDate);
@@ -79,8 +79,8 @@ export function DatePicker({
   const draft = useDateDraft({
     valueKey: String(day),
     emptyKey: String(null),
-    formatted: day === null ? '' : format.format(day),
-    parse: (text) => format.parse(text, today!),
+    formatted: day === null ? '' : dates.format(day),
+    parse: (text) => dates.parse(text, today!),
     refusal: (typed) => (available(typed) ? null : 'unavailable'),
     yearOf: (typed) => dayParts(typed).year,
   });
@@ -153,9 +153,7 @@ export function DatePicker({
       committed={day}
       open={open}
       onOpenChange={changeOpen}
-      triggerLabel={
-        day === null ? labels.chooseDate : `${labels.changeDate}, ${format.format(day)}`
-      }
+      triggerLabel={day === null ? labels.chooseDate : `${labels.changeDate}, ${dates.format(day)}`}
       dialogLabel={labels.chooseDate}
       clearLabel={labels.clearDate}
       onClear={() => {

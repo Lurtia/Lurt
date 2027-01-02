@@ -15,10 +15,10 @@ import { cn } from '../../../lib/cn';
 import type { TransitionStatus } from '../../../lib/presence';
 
 /** One slide at a time, one with its neighbours in view, or one with thumbnails. */
-export type CarouselType = 'single' | 'peek' | 'gallery';
+export type CarouselVariant = 'single' | 'peek' | 'gallery';
 
 export interface CarouselSlideState {
-  type: CarouselType;
+  type: CarouselVariant;
   /** How many slides it is from the one shown. */
   offset: number;
   current: boolean;

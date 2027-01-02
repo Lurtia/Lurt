@@ -3,7 +3,7 @@ import { TabLink, TabLinks } from './tab-links';
 
 const links = () => (
   <TabLinks aria-label="Project">
-    <TabLink key="issues" href="/issues" active>
+    <TabLink key="issues" href="/issues" current>
       Issues
     </TabLink>
   </TabLinks>

@@ -82,22 +82,22 @@ const expectCrossFade = (recording: Recording) => {
   for (const [entering, leaving] of both) expect(entering + leaving).toBeCloseTo(1, 1);
 };
 
-for (const placement of ['top', 'bottom'] as const) {
+for (const side of ['top', 'bottom'] as const) {
   for (const slowDown of [1, 4]) {
-    test(`opens and closes smoothly on the ${placement}, slowed ${slowDown} times`, async ({
+    test(`opens and closes smoothly on the ${side}, slowed ${slowDown} times`, async ({
       page,
     }) => {
-      await openStory(page, playground, { args: { placement } });
+      await openStory(page, playground, { args: { side } });
       for (const action of [() => open(page), () => leave(page)]) {
         await expectSmooth(await recordMotion(page, { targets, action, slowDown }));
       }
       await open(page);
       await settle(page);
-      await expect(card(page)).toHaveAttribute('data-side', placement);
+      await expect(card(page)).toHaveAttribute('data-side', side);
       // The design's 8px between the link and the tip of the arrow.
       const [panel, anchor] = [await boxOf(card(page)), await boxOf(link(page))];
       const gap =
-        placement === 'top'
+        side === 'top'
           ? anchor.y - (panel.y + panel.height)
           : panel.y - (anchor.y + anchor.height);
       expect(gap).toBeCloseTo(15, 0);
@@ -151,14 +151,14 @@ test('turns around halfway, again and again, without a jump', async ({ page }) =
   await expect(card(page)).toHaveCount(0);
 });
 
-for (const placement of ['top', 'bottom'] as const) {
+for (const side of ['top', 'bottom'] as const) {
   for (const slowDown of [1, 4]) {
-    test(`cross-fades to what has loaded on the ${placement}, slowed ${slowDown} times`, async ({
+    test(`cross-fades to what has loaded on the ${side}, slowed ${slowDown} times`, async ({
       page,
     }) => {
-      await openStory(page, motion, { args: { placement } });
+      await openStory(page, motion, { args: { side } });
       // Room above for the card.
-      if (placement === 'top') {
+      if (side === 'top') {
         await page.locator('.pt-10').evaluate((element) => (element.style.paddingTop = '300px'));
       }
       await open(page, 'Anna');

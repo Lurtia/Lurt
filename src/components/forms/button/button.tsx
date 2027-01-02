@@ -45,13 +45,13 @@ export interface ButtonProps extends Omit<BaseButton.Props, 'className'> {
    * Icon before the label, which is on the right in right-to-left text. Another
    * icon cross-fades in; give two icons of the same component a `key` each.
    */
-  leftIcon?: ReactNode;
+  leadingIcon?: ReactNode;
   /**
    * Icon after the label, which is on the left in right-to-left text. Mirror one
    * that points somewhere yourself, with `rtl:rotate-180`. Another icon
-   * cross-fades in, as with `leftIcon`.
+   * cross-fades in, as with `leadingIcon`.
    */
-  rightIcon?: ReactNode;
+  trailingIcon?: ReactNode;
   /**
    * Why the button cannot be used now, such as `Needs a connection`. It then
    * looks disabled and does nothing, but stays in the Tab order; the reason is
@@ -79,8 +79,8 @@ export function Button({
   className,
   variant: ownVariant,
   size: ownSize,
-  leftIcon,
-  rightIcon,
+  leadingIcon,
+  trailingIcon,
   loading = false,
   loadingLabel = 'Loading',
   disabled,
@@ -118,14 +118,14 @@ export function Button({
       aria-busy={loading || busy}
       data-loading={loading ? '' : undefined}
     >
-      <Presence present={loading || Boolean(leftIcon)}>
+      <Presence present={loading || Boolean(leadingIcon)}>
         <span
           aria-hidden
           className={cn(iconSlot[size], 'motion-collapse-x')}
-          style={slotStyle(hasLabel || Boolean(rightIcon))}
+          style={slotStyle(hasLabel || Boolean(trailingIcon))}
         >
           <span className="motion-swap" data-inactive={loading || undefined}>
-            <IconSwap>{leftIcon}</IconSwap>
+            <IconSwap>{leadingIcon}</IconSwap>
           </span>
           <Presence present={loading}>
             <span ref={spinner} className="motion-swap">
@@ -135,13 +135,13 @@ export function Button({
         </span>
       </Presence>
       {children}
-      <Presence present={Boolean(rightIcon)}>
+      <Presence present={Boolean(trailingIcon)}>
         <span
           aria-hidden
           className={cn(iconSlot[size], 'motion-collapse-x')}
-          style={slotStyle(hasLabel || loading || Boolean(leftIcon))}
+          style={slotStyle(hasLabel || loading || Boolean(leadingIcon))}
         >
-          <IconSwap>{rightIcon}</IconSwap>
+          <IconSwap>{trailingIcon}</IconSwap>
         </span>
       </Presence>
       {why.description}

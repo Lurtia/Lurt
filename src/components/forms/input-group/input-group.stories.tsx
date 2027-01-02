@@ -114,7 +114,7 @@ function addon(type: (typeof types)[number]) {
   if (type === 'Text') return <InputAddon>https://</InputAddon>;
   if (type === 'Icon') {
     return (
-      <InputAddon type="icon">
+      <InputAddon variant="icon">
         <Mail />
       </InputAddon>
     );
@@ -183,7 +183,7 @@ export const Examples: Story = {
             defaultValue="anna"
             leadingAddon={<InputAddon>lurt.dev/</InputAddon>}
             trailingAddon={
-              <InputAddon type="icon">
+              <InputAddon variant="icon">
                 <CircleCheck />
               </InputAddon>
             }
@@ -234,7 +234,7 @@ export const Examples: Story = {
             type="email"
             placeholder="you@company.com"
             leadingAddon={
-              <InputAddon type="icon">
+              <InputAddon variant="icon">
                 <Mail />
               </InputAddon>
             }
@@ -258,7 +258,7 @@ export const Examples: Story = {
             value={query}
             onValueChange={setQuery}
             leadingAddon={
-              <InputAddon type="icon">
+              <InputAddon variant="icon">
                 <Search />
               </InputAddon>
             }
@@ -372,7 +372,7 @@ export const NativeValidation: Story = {
         }
       />
       <div className="flex gap-2">
-        <Button size="md" type="submit" leftIcon={<Check />}>
+        <Button size="md" type="submit" leadingIcon={<Check />}>
           Save
         </Button>
         <Button size="md" type="reset" variant="secondary">

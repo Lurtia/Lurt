@@ -39,9 +39,9 @@ import {
 const meta = {
   title: 'Overlays/Menu',
   component: MenuContent,
-  args: { placement: 'bottom', align: 'start' },
+  args: { side: 'bottom', align: 'start' },
   argTypes: {
-    placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
+    side: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
     container: { control: false },
   },
@@ -70,7 +70,7 @@ function FileItems() {
         Download
       </MenuItem>
       <MenuSeparator />
-      <MenuItem variant="danger" icon={<Trash2 />} shortcut={<Delete className="size-3.5" />}>
+      <MenuItem tone="danger" icon={<Trash2 />} shortcut={<Delete className="size-3.5" />}>
         Delete
       </MenuItem>
     </>
@@ -82,7 +82,7 @@ export const Playground: Story = {
     <div className="flex h-96 items-start justify-center pt-24">
       <Menu>
         <MenuTrigger
-          render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}
+          render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}
         >
           Options
         </MenuTrigger>
@@ -124,7 +124,7 @@ function StateColumn({ state }: { state: 'default' | 'hover' | 'disabled' }) {
                   Menu item
                 </MenuSubmenuTrigger>
               </MenuSubmenu>
-              <MenuItem variant="danger" icon={<File />} {...forced}>
+              <MenuItem tone="danger" icon={<File />} {...forced}>
                 Menu item
               </MenuItem>
             </MenuContent>
@@ -152,7 +152,7 @@ export const Examples: Story = {
     <div className="flex h-110 w-max items-start gap-10 rounded-xl bg-surface p-6">
       <Menu>
         <MenuTrigger
-          render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}
+          render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}
         >
           Options
         </MenuTrigger>
@@ -269,7 +269,7 @@ function Files() {
             </MenuTrigger>
             <MenuContent>
               <MenuItem
-                variant="danger"
+                tone="danger"
                 icon={<Trash2 />}
                 onClick={() => setFiles((all) => all.filter((other) => other !== file))}
               >
@@ -403,7 +403,7 @@ function GroupedMenu() {
         {offline ? 'Go online' : 'Go offline'}
       </Button>
       <Menu>
-        <MenuTrigger render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}>
+        <MenuTrigger render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}>
           Issue
         </MenuTrigger>
         <MenuContent>
@@ -433,7 +433,7 @@ function GroupedMenu() {
             </MenuSubmenu>
           </MenuGroup>
           <MenuSeparator />
-          <MenuItem variant="danger" icon={<Trash2 />} unavailable={reason}>
+          <MenuItem tone="danger" icon={<Trash2 />} unavailable={reason}>
             Delete
           </MenuItem>
         </MenuContent>

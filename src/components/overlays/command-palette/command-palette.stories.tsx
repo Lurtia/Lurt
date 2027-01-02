@@ -267,7 +267,7 @@ export const Behaviours: Story = {
           ...pinned.map((label) => ({ value: label, label, icon: <Folder /> })),
         ]}
       >
-        <Modal open={creating} onOpenChange={setCreating} type="form">
+        <Modal open={creating} onOpenChange={setCreating} variant="form">
           <ModalContent
             title="New project"
             actions={<ModalClose render={<Button size="md" />}>Create</ModalClose>}

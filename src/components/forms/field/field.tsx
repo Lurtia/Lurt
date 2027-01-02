@@ -23,10 +23,10 @@ import { useErrorAnnouncement } from './use-error-announcement';
 import { withoutCounts } from './without-counts';
 
 /** What the message under the control says about its value. */
-export type FieldState = 'default' | 'invalid' | 'valid' | 'warning' | 'validating';
+export type FieldStatus = 'default' | 'invalid' | 'valid' | 'warning' | 'validating';
 
 /** The label above the control, or beside it. */
-export type FieldLayout = 'vertical' | 'horizontal';
+export type FieldOrientation = 'vertical' | 'horizontal';
 
 export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'children'> {
   /** The name of the control. */
@@ -34,7 +34,7 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
   /** A line under the label that says what to put in. */
   description?: ReactNode;
   /**
-   * A line under the control. `state` gives it its colour and icon. An error
+   * A line under the control. `status` gives it its colour and icon. An error
    * from `validate`, from the browser or from a `Form` takes its place.
    */
   message?: ReactNode;
@@ -42,10 +42,10 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
    * `invalid` also marks the control. `validating` shows the loading line in a
    * Lurt text field, select, tags input or input group, and the loading wave of
    * an OTP input, and marks it busy, unless its own `loading` says otherwise. A
-   * disabled field is `disabled`, not a state.
+   * disabled field is `disabled`, not a status.
    * @default 'default'
    */
-  state?: FieldState;
+  status?: FieldStatus;
   /**
    * Marks the label with an asterisk. It is only the mark: give the control
    * `required` too.
@@ -61,7 +61,7 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
    * turns vertical where there is no room for both.
    * @default 'vertical'
    */
-  layout?: FieldLayout;
+  orientation?: FieldOrientation;
   /** Goes on the outermost element, as the other attributes do. */
   className?: string;
   /**
@@ -76,13 +76,13 @@ export interface FieldProps extends Omit<BaseField.Root.Props, 'className' | 'ch
 const present = (node: ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== '';
 
-const icons: Partial<Record<FieldState, LucideIcon>> = {
+const icons: Partial<Record<FieldStatus, LucideIcon>> = {
   invalid: CircleX,
   valid: CircleCheck,
   warning: TriangleAlert,
 };
 
-const tones: Record<FieldState, string> = {
+const tones: Record<FieldStatus, string> = {
   default: 'text-text-muted',
   invalid: 'text-danger',
   valid: 'text-success',
@@ -103,7 +103,7 @@ const disabledText = [
  * The message in the colour of its state. Another text or state cross-fades; a
  * count that changes does not.
  */
-function Message({ state, children }: { state: FieldState; children: ReactNode }) {
+function Message({ state, children }: { state: FieldStatus; children: ReactNode }) {
   const Icon = icons[state];
   const text = typeof children === 'string' ? withoutCounts(children) : '';
   return (
@@ -137,11 +137,11 @@ export function Field({
   label,
   description,
   message,
-  state = 'default',
+  status = 'default',
   required = false,
   optional = false,
   optionalLabel = 'Optional',
-  layout = 'vertical',
+  orientation = 'vertical',
   disabled = false,
   invalid,
   name,
@@ -152,7 +152,7 @@ export function Field({
   children,
   ...props
 }: FieldProps) {
-  const horizontal = layout === 'horizontal';
+  const horizontal = orientation === 'horizontal';
   // What the control has to say takes the place of the field's own.
   const [own, report] = useState<ControlReport>({});
   const value = useRef<unknown>(undefined);
@@ -166,7 +166,7 @@ export function Field({
   };
   const formValues = useContext(FormValues);
   const refused = present(own.error);
-  const shownState = refused ? 'invalid' : state;
+  const shownState = refused ? 'invalid' : status;
   const shownMessage = refused ? own.error : message;
   const hasMessage = present(shownMessage);
   // An error of your own takes over from the browser's message and hands back to
@@ -183,7 +183,7 @@ export function Field({
       actionsRef={actions}
       {...(validationMode && { validationMode })}
       data-field=""
-      data-layout={layout}
+      data-orientation={orientation}
       disabled={disabled}
       invalid={shownState === 'invalid' || invalid}
       name={name ?? own.name}
@@ -262,8 +262,8 @@ export function Field({
             value={{
               labelId,
               disabled,
-              loading: state === 'validating',
-              said: state === 'validating' && hasMessage,
+              loading: status === 'validating',
+              said: status === 'validating' && hasMessage,
               value,
               report,
               changed,

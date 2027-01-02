@@ -108,7 +108,7 @@ describe('TimeField', () => {
 
   it('closes once a slot is clicked, but not while the arrows choose', async () => {
     const user = userEvent.setup();
-    render(<TimeField label="Start" type="slots" slots={['09:00', '10:00', '11:00']} />);
+    render(<TimeField label="Start" mode="slots" slots={['09:00', '10:00', '11:00']} />);
     await user.click(clock());
     await waitFor(() => expect(screen.getByRole('radio', { name: '09:00' })).toHaveFocus());
     await user.keyboard('{ArrowRight}');
@@ -443,7 +443,7 @@ describe('TimeField', () => {
       render(
         <Form onFormSubmit={onFormSubmit}>
           <Field label="Start" name="start">
-            <TimeField type="slots" slots={['09:00', '10:00']} />
+            <TimeField mode="slots" slots={['09:00', '10:00']} />
           </Field>
           <button type="submit">Send</button>
         </Form>,
@@ -457,7 +457,7 @@ describe('TimeField', () => {
   });
 
   describe('as a sheet', () => {
-    const sheet = () => <TimeField popup="sheet" label="Start" popupTitle="Reminder time" />;
+    const sheet = () => <TimeField sheet label="Start" popupTitle="Reminder time" />;
 
     it('opens by a press of the field, with a title and "Done"', async () => {
       const user = userEvent.setup();
@@ -488,7 +488,7 @@ describe('TimeField', () => {
     });
 
     it('invents no time for boxes left empty', async () => {
-      render(<TimeField popup="sheet" type="typed" label="Start" />);
+      render(<TimeField sheet mode="typed" label="Start" />);
       await act(async () => fireEvent.click(clock()));
       fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
       expect(input()).toHaveValue('');
@@ -559,7 +559,7 @@ describe('TimeField after a change that was not typed', () => {
     await userEvent.click(await screen.findByRole('radio', { name: '09:00' }));
     await userEvent.keyboard('{Escape}');
   };
-  const field = <TimeField type="slots" slots={['09:00', '10:00']} />;
+  const field = <TimeField mode="slots" slots={['09:00', '10:00']} />;
 
   it('is judged again by a Field that validates on blur', async () => {
     render(

@@ -155,7 +155,7 @@ export interface DockedDrawerItemProps extends Omit<useRender.ComponentProps<'bu
   /** The label, and the accessible name of the item. */
   children: ReactNode;
   /** The current page. @default false */
-  active?: boolean;
+  current?: boolean;
 }
 
 /** A navigation item. Render a link with `render={<a href="…" />}`. */
@@ -163,7 +163,7 @@ export function DockedDrawerItem({
   className,
   icon,
   children,
-  active = false,
+  current = false,
   disabled,
   render,
   ref,
@@ -188,7 +188,7 @@ export function DockedDrawerItem({
         disabled,
         // A link has no disabled state of its own.
         ...(render && disabled && { 'aria-disabled': true }),
-        'aria-current': active ? 'page' : undefined,
+        'aria-current': current ? 'page' : undefined,
         className: cn(
           'group/rail-item absolute top-0 start-0 flex h-11 select-none items-center',
           'rounded-control px-3 text-body-md-medium motion-state',
@@ -213,7 +213,7 @@ export function DockedDrawerItem({
                 ],
               ]
             : 'w-full',
-          active
+          current
             ? [
                 'bg-accent text-on-accent forced-color-adjust-none',
                 'forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',

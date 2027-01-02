@@ -9,10 +9,10 @@ import { TextField } from '../../forms/text-field';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../menu';
 import { Modal, ModalContent, ModalTrigger } from '../modal';
 import { Picker } from '../picker';
-import type { OverlayPlacement } from '../types';
+import type { OverlaySide } from '../types';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover';
 
-const placements: OverlayPlacement[] = ['top', 'bottom', 'left', 'right'];
+const sides: OverlaySide[] = ['top', 'bottom', 'left', 'right'];
 
 const meta = {
   title: 'Overlays/Popover',
@@ -20,14 +20,14 @@ const meta = {
   args: {
     title: 'Popover title',
     description: 'Short help or a few controls.',
-    placement: 'top',
+    side: 'top',
     align: 'center',
     arrow: true,
   },
   argTypes: {
     title: { control: 'text' },
     description: { control: 'text' },
-    placement: { control: 'inline-radio', options: placements },
+    side: { control: 'inline-radio', options: sides },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
     arrow: { control: 'boolean' },
     container: { control: false },
@@ -56,21 +56,21 @@ export const AllStates: Story = {
       <section ref={setContainer} className="relative w-max rounded-xl bg-surface p-6">
         <h2 className="mb-5 text-body-lg-semibold">Popover</h2>
         <div className="grid grid-cols-4">
-          {placements.map((placement) => (
-            <div key={placement} className="flex w-65 flex-col">
-              <span className="text-body-xs-semibold text-text-muted capitalize">{placement}</span>
+          {sides.map((side) => (
+            <div key={side} className="flex w-65 flex-col">
+              <span className="text-body-xs-semibold text-text-muted capitalize">{side}</span>
               <div className="flex h-44 items-center justify-center">
                 {container ? (
                   <Popover open>
                     {/* Only something to hang the panel on. */}
                     <PopoverTrigger
-                      aria-label={`Anchor of the ${placement} panel`}
+                      aria-label={`Anchor of the ${side} panel`}
                       tabIndex={-1}
                       nativeButton={false}
-                      render={<span className={anchor[placement]} />}
+                      render={<span className={anchor[side]} />}
                     />
                     <PopoverContent
-                      placement={placement}
+                      side={side}
                       title="Popover title"
                       description="Short help or a few controls."
                       sideOffset={7}
@@ -89,7 +89,7 @@ export const AllStates: Story = {
 };
 
 // Puts each anchor where the panel ends up centred in its cell.
-const anchor: Record<OverlayPlacement, string> = {
+const anchor: Record<OverlaySide, string> = {
   top: 'mt-24 h-px w-px',
   bottom: 'mb-24 h-px w-px',
   left: 'ml-57 h-px w-px',
@@ -112,11 +112,11 @@ export const Examples: Story = {
     <div className="flex h-90 w-max items-start gap-10 rounded-xl bg-surface p-6">
       <Popover>
         <PopoverTrigger
-          render={<Button variant="secondary" size="md" leftIcon={<ListFilter />} />}
+          render={<Button variant="secondary" size="md" leadingIcon={<ListFilter />} />}
         >
           Filter
         </PopoverTrigger>
-        <PopoverContent placement="bottom" align="start" arrow={false} title="Filter" className="gap-3.5">
+        <PopoverContent side="bottom" align="start" arrow={false} title="Filter" className="gap-3.5">
           <Setting label="Show completed" defaultChecked />
           <Setting label="Only mine" />
           <Setting label="Include archived" />
@@ -135,7 +135,7 @@ export const Examples: Story = {
         >
           {avatar}
         </PopoverTrigger>
-        <PopoverContent placement="bottom" arrow={false} aria-label="Marek Kowal">
+        <PopoverContent side="bottom" arrow={false} aria-label="Marek Kowal">
           <div className="flex items-center gap-3">
             {avatar}
             <div className="flex flex-col gap-0.5">
@@ -156,14 +156,14 @@ export const Examples: Story = {
       <Popover>
         <PopoverTrigger render={<Button size="md" />}>Share</PopoverTrigger>
         <PopoverContent
-          placement="bottom"
+          side="bottom"
           align="end"
           arrow={false}
           title="Share this project"
           className="w-80"
         >
           <TextField size="md" aria-label="Project link" readOnly value="lurt.dev/p/8f2k" />
-          <Button variant="secondary" size="md" leftIcon={<Copy />} className="self-start">
+          <Button variant="secondary" size="md" leadingIcon={<Copy />} className="self-start">
             Copy link
           </Button>
         </PopoverContent>
@@ -234,7 +234,7 @@ export const Changing: Story = {
                   Jan
                 </PopoverTrigger>
                 <PopoverContent
-                  placement="bottom"
+                  side="bottom"
                   title={followed ? `Following ${person.name}` : person.name}
                   description={person.role}
                 >
@@ -264,7 +264,7 @@ export const Removing: Story = {
       <div className="flex justify-center px-40 pt-10 pb-60">
         <Popover>
           <PopoverTrigger render={button}>Invited</PopoverTrigger>
-          <PopoverContent placement="bottom" arrow={false} title="Invited">
+          <PopoverContent side="bottom" arrow={false} title="Invited">
             {names.map((name) => (
               <div key={name} className="flex items-center justify-between gap-2 text-body-md">
                 {name}
@@ -294,7 +294,7 @@ export const LongContent: Story = {
       <Popover>
         <PopoverTrigger render={button}>Long text</PopoverTrigger>
         <PopoverContent
-          placement="bottom"
+          side="bottom"
           title="Donaudampfschifffahrtsgesellschaftskapitänsmütze and a title that goes on"
           description={'A sentence that says the same thing once more. '.repeat(20)}
         >
@@ -306,7 +306,7 @@ export const LongContent: Story = {
       </Popover>
       <Popover>
         <PopoverTrigger render={button}>Long list</PopoverTrigger>
-        <PopoverContent placement="bottom" title="Members">
+        <PopoverContent side="bottom" title="Members">
           <ul className="text-body-md">
             {Array.from({ length: 200 }, (_, index) => (
               <li key={index}>Member {index + 1}</li>
@@ -324,7 +324,7 @@ export const Empty: Story = {
     <div className="flex justify-center gap-4 p-40">
       <Popover>
         <PopoverTrigger render={button}>Title only</PopoverTrigger>
-        <PopoverContent placement="left" title="Saved" description="" />
+        <PopoverContent side="left" title="Saved" description="" />
       </Popover>
       <Popover>
         <PopoverTrigger render={button}>Text only</PopoverTrigger>
@@ -352,7 +352,7 @@ export const InScrollArea: Story = {
         <div className="flex h-[480px] items-start justify-center pt-24">
           <Popover>
             <PopoverTrigger render={button}>Open</PopoverTrigger>
-            <PopoverContent placement="bottom" title="Popover title">
+            <PopoverContent side="bottom" title="Popover title">
               <PopoverClose render={<Button className="self-start" />}>Done</PopoverClose>
             </PopoverContent>
           </Popover>
@@ -372,7 +372,7 @@ export const InModal: Story = {
           <PopoverTrigger render={<Button variant="secondary" size="md" className="self-start" />}>
             Open
           </PopoverTrigger>
-          <PopoverContent placement="bottom" title="Popover title">
+          <PopoverContent side="bottom" title="Popover title">
             <PopoverClose render={<Button className="self-start" />}>Apply</PopoverClose>
           </PopoverContent>
         </Popover>
@@ -394,11 +394,11 @@ export const InContainer: Story = {
         <div className="flex gap-2">
           <Popover>
             <PopoverTrigger render={button}>Open</PopoverTrigger>
-            <PopoverContent container={container} placement="bottom" title="Popover title">
+            <PopoverContent container={container} side="bottom" title="Popover title">
               {/* With no container of its own, it goes where the one around it is. */}
               <Popover>
                 <PopoverTrigger render={<Button className="self-start" />}>More</PopoverTrigger>
-                <PopoverContent placement="bottom" title="More of it">
+                <PopoverContent side="bottom" title="More of it">
                   <PopoverClose render={<Button className="self-start" />}>Done</PopoverClose>
                 </PopoverContent>
               </Popover>

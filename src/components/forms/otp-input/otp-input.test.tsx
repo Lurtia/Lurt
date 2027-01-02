@@ -379,7 +379,7 @@ describe('OtpInput', () => {
 
     it('follows the validating state of a Field', () => {
       render(
-        <Field label="Code" state="validating" message="Checking…">
+        <Field label="Code" status="validating" message="Checking…">
           <OtpInput />
         </Field>,
       );
@@ -488,7 +488,7 @@ describe('OtpInput', () => {
 
   it('takes its label, description and state from a Field', async () => {
     render(
-      <Field label="Code" description="Sent by email." state="invalid" message="Wrong code.">
+      <Field label="Code" description="Sent by email." status="invalid" message="Wrong code.">
         <OtpInput />
       </Field>,
     );

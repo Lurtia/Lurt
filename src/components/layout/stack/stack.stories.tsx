@@ -9,12 +9,12 @@ import { Presence } from '../../../lib/presence';
 import {
   Stack,
   type StackAlign,
-  type StackDirection,
+  type StackOrientation,
   type StackGap,
   type StackJustify,
 } from './stack';
 
-const directions: StackDirection[] = ['vertical', 'horizontal'];
+const directions: StackOrientation[] = ['vertical', 'horizontal'];
 const gaps: StackGap[] = [4, 8, 12, 16, 24, 32];
 const aligns: StackAlign[] = ['start', 'center', 'end', 'stretch'];
 const justifications: StackJustify[] = ['start', 'center', 'between'];
@@ -27,9 +27,9 @@ const Slot = ({ className }: { className: string }) => (
 const meta = {
   title: 'Layout/Stack',
   component: Stack,
-  args: { direction: 'vertical', gap: 4, justify: 'start', wrap: true },
+  args: { orientation: 'vertical', gap: 4, justify: 'start', wrap: true },
   argTypes: {
-    direction: { control: 'inline-radio', options: directions },
+    orientation: { control: 'inline-radio', options: directions },
     gap: { control: 'inline-radio', options: gaps },
     align: { control: 'inline-radio', options: aligns },
     justify: { control: 'inline-radio', options: justifications },
@@ -39,7 +39,7 @@ const meta = {
     <div className="w-120 max-w-full rounded-xl bg-surface p-6">
       <Stack {...args} data-testid="stack" className="min-h-30">
         {['first', 'second', 'third'].map((name) => (
-          <Slot key={name} className={args.direction === 'horizontal' ? 'size-12' : 'h-8 w-30'} />
+          <Slot key={name} className={args.orientation === 'horizontal' ? 'size-12' : 'h-8 w-30'} />
         ))}
       </Stack>
     </div>
@@ -68,7 +68,7 @@ export const Variants: Story = {
               <Stack
                 key={gap}
                 data-testid={`${direction}-${gap}`}
-                direction={direction}
+                orientation={direction}
                 gap={gap}
                 align="start"
               >
@@ -97,12 +97,12 @@ const alignments: [string, StackAlign, StackJustify][] = [
 
 export const Alignment: Story = {
   render: () => (
-    <Stack direction="horizontal" gap={24} className="rounded-xl bg-surface p-6">
+    <Stack orientation="horizontal" gap={24} className="rounded-xl bg-surface p-6">
       {alignments.map(([name, align, justify]) => (
         <Stack key={name} gap={8} align="center" className="w-50 max-w-full">
           <Stack
             data-testid={name}
-            direction="horizontal"
+            orientation="horizontal"
             gap={8}
             align={align}
             justify={justify}
@@ -125,21 +125,21 @@ export const Examples: Story = {
       <Stack
         render={<header />}
         data-testid="header"
-        direction="horizontal"
+        orientation="horizontal"
         gap={8}
         align="center"
         justify="between"
       >
         <h2 className="text-heading-h3">Overview</h2>
-        <Stack direction="horizontal" gap={8}>
+        <Stack orientation="horizontal" gap={8}>
           <Button variant="ghost">Export</Button>
-          <Button leftIcon={<Plus />}>New report</Button>
+          <Button leadingIcon={<Plus />}>New report</Button>
         </Stack>
       </Stack>
       <Stack render={<form onSubmit={(event) => event.preventDefault()} />} gap={16}>
         <TextField label="Name" name="name" />
         <TextField label="Email" name="email" type="email" />
-        <Stack direction="horizontal" gap={8}>
+        <Stack orientation="horizontal" gap={8}>
           <Button type="submit">Save</Button>
           <Button type="reset" variant="ghost">
             Reset
@@ -159,7 +159,7 @@ export const LongContent: Story = {
         <span>{unbroken}</span>
         <span>A sentence that is long enough to need more than the one line it has here.</span>
       </Stack>
-      <Stack data-testid="row" direction="horizontal" gap={8}>
+      <Stack data-testid="row" orientation="horizontal" gap={8}>
         <span className="rounded-full bg-row px-3">{unbroken}</span>
         {Array.from({ length: 40 }, (_, index) => (
           <span key={index} className="rounded-full bg-row px-3">
@@ -167,7 +167,7 @@ export const LongContent: Story = {
           </span>
         ))}
       </Stack>
-      <Stack data-testid="beside" direction="horizontal" gap={12} align="center">
+      <Stack data-testid="beside" orientation="horizontal" gap={12} align="center">
         <Slot className="size-12" />
         <span className="flex-1">
           Text beside a picture shrinks and wraps inside its own column when it takes the rest of
@@ -179,18 +179,18 @@ export const LongContent: Story = {
   ),
 };
 
-function GapDemo({ direction }: { direction: StackDirection }) {
+function GapDemo({ direction }: { direction: StackOrientation }) {
   const [gap, setGap] = useState<StackGap>(4);
   return (
     <Stack gap={16} align="start">
-      <Stack direction="horizontal" gap={8}>
+      <Stack orientation="horizontal" gap={8}>
         {gaps.map((value) => (
           <Button key={value} variant="ghost" onClick={() => setGap(value)}>
             Gap {value}
           </Button>
         ))}
       </Stack>
-      <Stack data-testid={direction} direction={direction} gap={gap}>
+      <Stack data-testid={direction} orientation={direction} gap={gap}>
         {[1, 2, 3].map((slot) => (
           <Slot key={slot} className={direction === 'horizontal' ? 'size-12' : 'h-8 w-30'} />
         ))}
@@ -220,8 +220,8 @@ export const ChangingGapInAColumn: Story = {
 export const DismissingAnItem: Story = {
   render: () => (
     <Stack gap={24} className="w-110 max-w-full rounded-xl bg-surface p-6">
-      <Alert title="First message" message="Dismiss me." appear={false} />
-      <Alert title="Second message" message="Or me." appear={false} />
+      <Alert title="First message" description="Dismiss me." appear={false} />
+      <Alert title="Second message" description="Or me." appear={false} />
       <p data-testid="after" className="text-body-md">
         What follows moves up smoothly.
       </p>
@@ -236,7 +236,7 @@ function FoldingDemo() {
       <Button variant="ghost" onClick={() => setPresent((shown) => !shown)}>
         Toggle the middle item
       </Button>
-      <Stack direction="horizontal" gap={16}>
+      <Stack orientation="horizontal" gap={16}>
         <Slot className="size-12" />
         <Presence present={present}>
           <div className="size-12 shrink-0 rounded-lg bg-neutral-soft motion-collapse-x" />

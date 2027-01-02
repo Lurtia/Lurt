@@ -36,10 +36,53 @@ A component with a heavy dependency does not join `src/index.ts`: it gets an ent
 
 ## API
 
-- File names in `kebab-case`, components in `PascalCase`. Prop names follow the Figma properties (`variant`, `size`), values in lower case; defaults are the Figma defaults.
+- File names in `kebab-case`, components in `PascalCase`. Values are the Figma ones in lower case, and defaults are the Figma defaults. Prop names follow [the table below](#names), which wins where the Figma property is called something else (`Type` is `variant`).
 - Start from the Base UI part when there is one, and pass its props through. `className` is a string, merged last with `cn`.
 - Put `'use client'` on files that use hooks or Base UI. Functions a Server Component may call, such as `cva` variants, go in a file without it. Import with relative paths.
 - Control it both ways where it holds state (`value` / `defaultValue` / `onValueChange`), as Base UI does.
+
+### Names
+
+One concept has one name, in every component. Look here before naming a prop, a type or a value; add a row when you bring in a new concept. Types are named after their prop (`variant` → `ModalVariant`), and `data-*` attributes that repeat a prop after it too (`data-orientation`).
+
+| Concept | Name | Not |
+|---|---|---|
+| The side of an anchor, a screen or a panel that something sits on | `side` (`top`, `bottom`, `left`, `right`), with `align`, `sideOffset` and `alignOffset` as in Base UI | `placement` |
+| A fixed place on the screen, both axes at once | `position` (`bottom-right`), of `ToastProvider` | `placement`, `side` |
+| One of a component's forms: its look, its parts or a preset | `variant` | `type`, `kind` |
+| The colour of a meaning | `tone` (`neutral`, `accent`, `success`, `warning`, `danger`, `info`) | `color`, `variant` |
+| One of the ways a component works | `mode` (`range`, `typed`, `preview`) | `type` |
+| The axis it runs along | `orientation` (`horizontal`, `vertical`) | `direction` (that is `ltr` and `rtl`), `layout` |
+| A named arrangement that says more than the axis | `layout` (`nested`, `centered`) | `variant` |
+| How big it is | `size` (`xs` … `2xl`) | |
+| How tightly the same thing is packed | `density` (`default`, `compact`) | `size` |
+| Where something stands at the moment | `status` (`online`, `uploading`, `invalid`) | `state` |
+| Waiting for something | `loading`, and `loadingLabel` for what is heard | `pending`, `busy` |
+| The item of where the user is (`aria-current`) | `current` | `active` |
+| The item the pointer or the keyboard is on | `active` (`activeKey`, `activeIndex`) | `current` |
+| What the user has chosen | `value`, `selected`, `checked`, `pressed` | |
+| The name of something | `label`; `name` for a person or a file | |
+| Its heading, and the line under the heading or under a label | `title`, `description` | `message`, `subtitle` |
+| Under a form control: help, and what is wrong | `helper`, `error`; `message` on `Field`, coloured by its `status` | |
+| The text or name of a built-in control | `<what>Label` (`closeLabel`); a function where it depends on data (`pageLabel(page)`) | `get<What>Label` |
+| A sentence that is shown or announced | `<what>Message` | `<what>Label` |
+| Many built-in words | `labels`, one object | |
+| Nothing to show: one line, a title with a line, or your own node | `emptyMessage`; `emptyTitle` and `emptyDescription`; `empty` | `emptyLabel` |
+| An X on a surface that can be shut, possibly in other ways too | `closeButton`, `closeLabel`, `open` and `onOpenChange` | `dismiss`, `closable` |
+| An item that can be taken out of a collection | `removable`, `onRemove`, `removeLabel` | `closable` |
+| A value that can be emptied | `clearable`, `clearLabel` | `removable` |
+| Something else the user is offered | `<verb>able` (`copyable`, `searchable`) | `allow<Verb>` |
+| A part that can be turned on or off | the name of the part (`arrow`, `chevron`, `handle`, `toolbar`); `show<Part>` only where that name is taken (`showValue`) | |
+| Icons and other things before and after the words | `icon`, `leadingIcon`, `trailingIcon`, `leadingAddon`, `trailingAddon` | `left…`, `right…` (they swap in right-to-left) |
+| One control beside something, and a row of them | `action`, `actions` | `footer` |
+| A popup as a sheet from the bottom edge | `sheetOnPhones` on a phone, `sheet` on every screen | `popup` |
+| `Intl` options, and your own writing of a value | `format`; `format<What>` for a function | `formatOptions` |
+| What identifies an item | `value` for a choice, `id` for a record, `key` for a series of data | |
+| A heading inside a component, and a text style of one | `headingLevel` (1 … 6); `level` of `Heading` and `EditableTitle` | |
+| Reading something out of your data | `get<What>` (`getRowKey`, `getPageHref`) | |
+| The same look or shape, in any component | the same value: `outline`, `plain`, `tiles`, `soft`, `compact` | `outlined`, `simple`, `tiled` |
+
+`type` stays only where it belongs to the platform or to Base UI: the `type` of a button or an input, the MIME type of a file, the `type` of a toast. The state of what a component holds is `x`, `defaultX` and `onXChange`.
 
 ## Styling
 

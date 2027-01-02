@@ -67,16 +67,16 @@ function Buttons() {
         size="md"
         onClick={() => {
           void toast.promise(wait(2500), {
-            loading: { title: 'Uploading', description: '3 of 8 files.', data: { close: false } },
+            loading: { title: 'Uploading', description: '3 of 8 files.', data: { closeButton: false } },
             success: {
               title: 'Upload finished',
               description: 'All 8 files are in.',
-              data: { close: true },
+              data: { closeButton: true },
             },
             error: {
               title: 'Could not save',
               description: 'Check your connection.',
-              data: { close: true },
+              data: { closeButton: true },
             },
           });
         }}

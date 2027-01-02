@@ -19,8 +19,8 @@ const meta = {
   argTypes: {
     variant: { control: 'select', options: [...variants, 'ghost-neutral', 'ghost-danger'] },
     size: { control: 'inline-radio', options: ['2xs', 'xs', ...sizes] },
-    leftIcon: { control: false },
-    rightIcon: { control: false },
+    leadingIcon: { control: false },
+    trailingIcon: { control: false },
   },
 } satisfies Meta<typeof Button>;
 
@@ -60,10 +60,10 @@ export const Examples: Story = {
       <Button size="md" variant="secondary">
         Cancel
       </Button>
-      <Button size="md" leftIcon={<Plus />}>
+      <Button size="md" leadingIcon={<Plus />}>
         New project
       </Button>
-      <Button size="md" variant="outline" rightIcon={<ArrowRight className="rtl:rotate-180" />}>
+      <Button size="md" variant="outline" trailingIcon={<ArrowRight className="rtl:rotate-180" />}>
         Continue
       </Button>
       <Button size="md" variant="danger">
@@ -107,7 +107,7 @@ export const CompactAndGhost: Story = {
         // Each a child of the cell, which is where the forced states are aimed.
         return (
           <>
-            <Button {...props} leftIcon={<Plus />}>
+            <Button {...props} leadingIcon={<Plus />}>
               Button
             </Button>
             <IconButton {...props} aria-label="Add" className="ms-1">
@@ -156,7 +156,7 @@ export const Loading: Story = {
         <Button
           size="md"
           variant="secondary"
-          leftIcon={<Plus />}
+          leadingIcon={<Plus />}
           loading={loading}
           onClick={toggle}
         >
@@ -197,7 +197,7 @@ export const Motion: Story = {
             data-testid="with-icon"
             size="md"
             variant="secondary"
-            leftIcon={done ? <Check /> : <Plus />}
+            leadingIcon={done ? <Check /> : <Plus />}
             loading={loading}
           >
             New project
@@ -206,8 +206,8 @@ export const Motion: Story = {
             data-testid="optional-icons"
             size="md"
             variant="outline"
-            leftIcon={icons ? <Plus /> : null}
-            rightIcon={icons ? <ArrowRight className="rtl:rotate-180" /> : null}
+            leadingIcon={icons ? <Plus /> : null}
+            trailingIcon={icons ? <ArrowRight className="rtl:rotate-180" /> : null}
           >
             Continue
           </Button>
@@ -231,10 +231,10 @@ export const LongContent: Story = {
   render: () => (
     <div className="flex w-full max-w-72 flex-col items-start gap-2 rounded-xl bg-surface p-4">
       <Button size="sm">Save the changes and notify everyone who follows this project</Button>
-      <Button size="md" variant="secondary" leftIcon={<Plus />}>
+      <Button size="md" variant="secondary" leadingIcon={<Plus />}>
         Create a new project from the current template
       </Button>
-      <Button size="lg" variant="outline" rightIcon={<ArrowRight className="rtl:rotate-180" />}>
+      <Button size="lg" variant="outline" trailingIcon={<ArrowRight className="rtl:rotate-180" />}>
         Benachrichtigungseinstellungenverwaltungsübersicht
       </Button>
       <Button size="md" variant="soft" loading>

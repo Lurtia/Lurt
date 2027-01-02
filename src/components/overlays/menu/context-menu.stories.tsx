@@ -66,7 +66,7 @@ export const Playground: Story = {
             Favourite
           </MenuCheckboxItem>
           <MenuSeparator />
-          <MenuItem variant="danger" icon={<Trash2 />}>
+          <MenuItem tone="danger" icon={<Trash2 />}>
             Delete
           </MenuItem>
         </MenuContent>

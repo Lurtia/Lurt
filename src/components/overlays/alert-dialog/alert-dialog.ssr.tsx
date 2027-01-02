@@ -4,7 +4,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from './alert-dia
 const alertDialog = () => (
   <AlertDialog defaultOpen>
     <AlertDialogTrigger>Delete</AlertDialogTrigger>
-    <AlertDialogContent tone="danger" title="Delete?" description="You cannot undo it." pending />
+    <AlertDialogContent tone="danger" title="Delete?" description="You cannot undo it." loading />
   </AlertDialog>
 );
 

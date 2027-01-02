@@ -374,7 +374,7 @@ describe('Switch', () => {
 describe('invalid', () => {
   it('is invalid as the Field around it is', () => {
     const { rerender } = render(
-      <LurtField state="invalid" message="Turn it on.">
+      <LurtField status="invalid" message="Turn it on.">
         <Switch label="Two-step sign-in" />
       </LurtField>,
     );

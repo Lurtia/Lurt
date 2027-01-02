@@ -17,7 +17,7 @@ function Example({ onClick, ...props }: Partial<DockedDrawerProps> & { onClick?:
       account={{ avatar: <span>AK</span>, name: 'Anna Kowalska' }}
       {...props}
     >
-      <DockedDrawerItem icon={<House />} active>
+      <DockedDrawerItem icon={<House />} current>
         Home
       </DockedDrawerItem>
       <DockedDrawerItem icon={<Folder />} onClick={onClick}>

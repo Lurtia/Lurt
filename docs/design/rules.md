@@ -17,7 +17,7 @@ The values below are the defaults of [the theme variables](../theming.md). They 
 - No 1px outline around a card. The outlined card is there for who asks for it.
 - A multi-line field (textarea, wrapped combobox) uses a fixed radius (24px), not a pill. This holds for the textarea too, although the Figma component says 20px.
 - Segmented tiles (tables, tile tab bar, grouped lists): 2px between items, small inner corners (6px), large outer corners (16px).
-- Items with a background are always separated by a gap, never by a 1px line. Exception: the "table simple" variant uses lines, has no surrounding card, and its rows have 6px radius with 2px from the line.
+- Items with a background are always separated by a gap, never by a 1px line. Exception: the plain table (`variant="plain"`) uses lines, has no surrounding card, and its rows have 6px radius with 2px from the line.
 - File tiles are 6px apart.
 - Button groups: full pill outside, 6px inner corners, 2px between buttons. This holds for vertical and split groups.
 - A tags input stays on one line as a pill; one that wraps to more lines uses the fixed 24px radius.

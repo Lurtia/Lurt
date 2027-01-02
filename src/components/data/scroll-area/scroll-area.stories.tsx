@@ -263,7 +263,7 @@ export const Examples: Story = {
               ))}
             </ul>
           </ScrollArea>
-          <Button variant="soft" leftIcon={<UserPlus />}>
+          <Button variant="soft" leadingIcon={<UserPlus />}>
             Invite people
           </Button>
         </Card>

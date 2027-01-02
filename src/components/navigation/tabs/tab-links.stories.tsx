@@ -26,7 +26,7 @@ function Project({
         <TabLink
           key={name}
           href={`#${name.toLowerCase()}`}
-          active={name === open}
+          current={name === open}
           onClick={(event: MouseEvent) => {
             event.preventDefault();
             setOpen(name);

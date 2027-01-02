@@ -2,7 +2,7 @@ export {
   EmptyState,
   type EmptyStateHeadingLevel,
   type EmptyStateProps,
-  type EmptyStateSize,
+  type EmptyStateDensity,
   type EmptyStateTone,
-  type EmptyStateType,
+  type EmptyStateVariant,
 } from './empty-state';

@@ -306,7 +306,7 @@ describe('API', () => {
         aria-label="Paginierung"
         previousLabel="Zurück"
         nextLabel="Weiter"
-        getPageLabel={(number) => `Seite ${number}`}
+        pageLabel={(number) => `Seite ${number}`}
       />,
     );
     expect(screen.getByRole('navigation', { name: 'Paginierung' })).toBeInTheDocument();
@@ -393,7 +393,7 @@ describe('PaginationItem', () => {
   it('names the arrows and marks the current item', () => {
     render(
       <>
-        <PaginationItem type="previous" />
+        <PaginationItem variant="previous" />
         <PaginationItem current>7</PaginationItem>
       </>,
     );
@@ -480,8 +480,8 @@ describe('links', () => {
     );
     const slots = () => Array.from(container.querySelectorAll('[data-slot]'));
     expect(container.querySelectorAll('a[data-router]')).toHaveLength(9);
-    expect(states).toContainEqual({ page: 2, type: 'number', current: false, disabled: false });
-    expect(states).toContainEqual({ page: 1, type: 'previous', current: false, disabled: true });
+    expect(states).toContainEqual({ page: 2, variant: 'number', current: false, disabled: false });
+    expect(states).toContainEqual({ page: 1, variant: 'previous', current: false, disabled: true });
     expect(link('Previous page')).toHaveAttribute('aria-disabled', 'true');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     fireEvent(link('Previous page'), click);

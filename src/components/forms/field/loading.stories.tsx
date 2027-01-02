@@ -155,7 +155,7 @@ function ToggleDemo() {
       <div data-testid="validating">
         <Field
           label="Email"
-          state={loading ? 'validating' : 'default'}
+          status={loading ? 'validating' : 'default'}
           message={loading ? 'Checking availability…' : 'We only use it to sign you in.'}
         >
           <TextField size="md" defaultValue="anna@lurt.dev" />

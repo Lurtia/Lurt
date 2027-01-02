@@ -4,9 +4,9 @@ import { useState } from 'react';
 
 import { Button } from '../button';
 import { Toggle } from './toggle';
-import { ToggleGroup, type ToggleGroupSize, type ToggleGroupType } from './toggle-group';
+import { ToggleGroup, type ToggleGroupSize, type ToggleGroupVariant } from './toggle-group';
 
-const types: ToggleGroupType[] = ['joined', 'separate'];
+const types: ToggleGroupVariant[] = ['joined', 'separate'];
 const sizes: ToggleGroupSize[] = ['sm', 'md', 'lg'];
 const orientations = ['horizontal', 'vertical'] as const;
 
@@ -29,14 +29,14 @@ const meta = {
   component: ToggleGroup,
   args: {
     'aria-label': 'View',
-    type: 'joined',
+    variant: 'joined',
     size: 'sm',
     orientation: 'horizontal',
     multiple: false,
     disabled: false,
   },
   argTypes: {
-    type: { control: 'inline-radio', options: types },
+    variant: { control: 'inline-radio', options: types },
     size: { control: 'inline-radio', options: sizes },
     orientation: { control: 'inline-radio', options: orientations },
   },
@@ -63,7 +63,7 @@ export const AllTypes: Story = {
               <ToggleGroup
                 key={`${type} ${size}`}
                 aria-label={`${type} ${size} ${orientation}`}
-                type={type}
+                variant={type}
                 size={size}
                 orientation={orientation}
                 defaultValue={['board']}
@@ -85,7 +85,7 @@ export const Disabled: Story = {
         <ToggleGroup
           key={type}
           aria-label={`Disabled ${type}`}
-          type={type}
+          variant={type}
           size="md"
           defaultValue={['board']}
           disabled
@@ -122,7 +122,7 @@ export const LongContent: Story = {
           <Toggle value="one">A</Toggle>
         </ToggleGroup>
       ))}
-      <ToggleGroup aria-label="Many" type="separate" multiple>
+      <ToggleGroup aria-label="Many" variant="separate" multiple>
         {many.map((tag) => (
           <Toggle key={tag} value={tag}>
             {tag}
@@ -137,7 +137,7 @@ export const LongContent: Story = {
   ),
 };
 
-function MotionDemo({ type }: { type: ToggleGroupType }) {
+function MotionDemo({ type }: { type: ToggleGroupVariant }) {
   const [table, setTable] = useState(false);
   const [board, setBoard] = useState(true);
   const [long, setLong] = useState(false);
@@ -159,7 +159,7 @@ function MotionDemo({ type }: { type: ToggleGroupType }) {
         <ToggleGroup
           key={orientation}
           aria-label={`View, ${orientation}`}
-          type={type}
+          variant={type}
           size="md"
           orientation={orientation}
           defaultValue={['list']}
@@ -188,5 +188,5 @@ function MotionDemo({ type }: { type: ToggleGroupType }) {
 }
 
 export const Motion: Story = {
-  render: (args) => <MotionDemo type={args.type ?? 'joined'} />,
+  render: (args) => <MotionDemo type={args.variant ?? 'joined'} />,
 };

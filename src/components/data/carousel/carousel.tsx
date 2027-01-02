@@ -28,13 +28,13 @@ import {
   CarouselSlideContext,
   type CarouselSlideProps,
   type CarouselSlideState,
-  type CarouselType,
+  type CarouselVariant,
 } from './carousel-slide';
 
 /** How the Carousel says which slide is shown. */
 export type CarouselIndicator = 'dots' | 'bars' | 'counter' | 'none';
 
-const indicators: Record<CarouselType, CarouselIndicator> = {
+const indicators: Record<CarouselVariant, CarouselIndicator> = {
   single: 'dots',
   peek: 'bars',
   gallery: 'counter',
@@ -43,7 +43,7 @@ const indicators: Record<CarouselType, CarouselIndicator> = {
 /** Besides these, takes every prop of a `<div>`. Name it with `aria-label`. */
 export interface CarouselProps extends Omit<ComponentProps<'div'>, 'defaultValue'> {
   /** @default 'single' */
-  type?: CarouselType;
+  variant?: CarouselVariant;
   /** The index of the slide shown, when controlled. */
   value?: number;
   /** The index of the slide shown first, when uncontrolled. @default 0 */
@@ -130,12 +130,12 @@ function SlidePresence({
  * added or removed later animate in and out.
  */
 export function Carousel({
-  type = 'single',
+  variant = 'single',
   value,
   defaultValue = 0,
   onValueChange,
-  indicator = indicators[type],
-  arrows = type === 'single',
+  indicator = indicators[variant],
+  arrows = variant === 'single',
   previousLabel = 'Previous slide',
   nextLabel = 'Next slide',
   pickerLabel = 'Choose slide',
@@ -303,7 +303,7 @@ export function Carousel({
   // A neighbour in view takes no pointer of its own, so the press lands here. Not
   // one on what is in the slide shown: made with a key it has no place.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (type !== 'peek' || event.target !== event.currentTarget) return;
+    if (variant !== 'peek' || event.target !== event.currentTarget) return;
     const shown = event.currentTarget.querySelector(':scope > [data-current]');
     const box = shown?.getBoundingClientRect();
     if (!box) return;
@@ -334,7 +334,7 @@ export function Carousel({
 
   const picker = indicator === 'dots' || indicator === 'bars';
   const counter = indicator === 'counter';
-  const thumbnails = type === 'gallery';
+  const thumbnails = variant === 'gallery';
   const overlaid = thumbnails && counter;
   const row = picker || (counter && !overlaid) || arrows;
 
@@ -363,7 +363,7 @@ export function Carousel({
       role="region"
       aria-roledescription={roleDescription}
       {...props}
-      data-carousel={type}
+      data-carousel={variant}
       onKeyDown={keyDown}
       className={cn('flex w-full min-w-0 flex-col items-center gap-3', className)}
     >
@@ -374,7 +374,7 @@ export function Carousel({
           aria-label={slidesLabel}
           tabIndex={0}
           data-carousel-viewport=""
-          data-carousel-stacked={type === 'peek' ? undefined : ''}
+          data-carousel-stacked={variant === 'peek' ? undefined : ''}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={(event) => release(event, true)}
@@ -392,7 +392,7 @@ export function Carousel({
           className={cn(
             'grid w-full touch-pan-y grid-cols-[minmax(0,1fr)] overflow-clip select-none',
             // The neighbours in view run to the edge and are cut straight.
-            type !== 'peek' && 'rounded-xl',
+            variant !== 'peek' && 'rounded-xl',
             'motion-state [--carousel-direction:1] rtl:[--carousel-direction:-1]',
             rowFocusRing,
           )}
@@ -408,7 +408,7 @@ export function Carousel({
                 present={entry.present}
                 appear={started.current}
                 state={{
-                  type,
+                  type: variant,
                   offset,
                   current: at === index,
                   label: slideLabel(at + 1, count),
@@ -444,7 +444,7 @@ export function Carousel({
             <div
               className={cn(
                 'flex min-h-6 items-center gap-3',
-                type === 'single' && arrows ? 'justify-between' : 'justify-center',
+                variant === 'single' && arrows ? 'justify-between' : 'justify-center',
               )}
             >
               {picker ? (
@@ -460,7 +460,7 @@ export function Carousel({
                 counterPill
               ) : null}
               {arrows ? (
-                <span className={cn('flex shrink-0 gap-2', type === 'single' && 'ms-auto')}>
+                <span className={cn('flex shrink-0 gap-2', variant === 'single' && 'ms-auto')}>
                   <IconButton
                     variant="secondary"
                     aria-label={previousLabel}

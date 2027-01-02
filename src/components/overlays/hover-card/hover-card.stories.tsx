@@ -16,9 +16,9 @@ import { HoverCardLinkPreview, HoverCardProfile, HoverCardProject } from './hove
 const meta = {
   title: 'Overlays/HoverCard',
   component: HoverCardContent,
-  args: { placement: 'top', align: 'center', loading: false },
+  args: { side: 'top', align: 'center', loading: false },
   argTypes: {
-    placement: { control: 'inline-radio', options: ['top', 'bottom'] },
+    side: { control: 'inline-radio', options: ['top', 'bottom'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
     loading: { control: 'boolean' },
     loadingLabel: { control: 'text' },
@@ -115,12 +115,12 @@ export const AllStates: Story = {
     return (
       <section ref={setContainer} className="relative w-max rounded-xl bg-surface p-6">
         <h2 className="mb-5 text-body-lg-semibold">Hover card</h2>
-        {(['top', 'bottom'] as const).map((placement) => (
-          <div key={placement} className="grid grid-cols-4">
+        {(['top', 'bottom'] as const).map((side) => (
+          <div key={side} className="grid grid-cols-4">
             {types.map(([type, content]) => (
               <div key={type} className="flex w-85 flex-col">
                 <span className="text-body-xs-semibold text-text-muted">
-                  {type}, {placement}
+                  {type}, {side}
                 </span>
                 <div className="flex h-78 items-center justify-center">
                   {container ? (
@@ -129,12 +129,12 @@ export const AllStates: Story = {
                       <HoverCardTrigger
                         aria-hidden
                         tabIndex={-1}
-                        className={placement === 'top' ? 'mt-72 h-px w-px' : 'mb-72 h-px w-px'}
+                        className={side === 'top' ? 'mt-72 h-px w-px' : 'mb-72 h-px w-px'}
                       />
                       <HoverCardContent
-                        aria-label={`${type} card on the ${placement}`}
+                        aria-label={`${type} card on the ${side}`}
                         role="group"
-                        placement={placement}
+                        side={side}
                         sideOffset={7}
                         loading={content === null}
                         container={container}
@@ -160,7 +160,7 @@ export const Examples: Story = {
         Reviewed by{' '}
         <HoverCard>
           <TextLink>Anna Kowalska</TextLink>
-          <HoverCardContent placement="bottom">{profile()}</HoverCardContent>
+          <HoverCardContent side="bottom">{profile()}</HoverCardContent>
         </HoverCard>{' '}
         yesterday.
       </p>
@@ -175,7 +175,7 @@ export const Examples: Story = {
         Start with{' '}
         <HoverCard>
           <TextLink href="#colour-guide">the colour guide</TextLink>
-          <HoverCardContent placement="bottom">{linkPreview}</HoverCardContent>
+          <HoverCardContent side="bottom">{linkPreview}</HoverCardContent>
         </HoverCard>{' '}
         before theming.
       </p>
@@ -185,7 +185,7 @@ export const Examples: Story = {
 
 /** The card opens with skeletons, and its content takes their place. */
 export const Loading: Story = {
-  args: { placement: 'bottom' },
+  args: { side: 'bottom' },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     const [loaded, setLoaded] = useState(false);
@@ -223,7 +223,7 @@ const people = {
  * cross-fades. The buttons above change it while it is held open.
  */
 export const Motion: Story = {
-  args: { placement: 'bottom' },
+  args: { side: 'bottom' },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     const [triggerId, setTriggerId] = useState<string | null>(null);
@@ -295,7 +295,7 @@ export const LongContent: Story = {
     <div className="flex justify-center p-10">
       <HoverCard>
         <TextLink>Long text</TextLink>
-        <HoverCardContent placement="bottom">
+        <HoverCardContent side="bottom">
           <HoverCardProfile
             avatar={<Avatar size="lg" initials="DD" />}
             name="Donaudampfschifffahrtsgesellschaftskapitänsmütze"
@@ -348,7 +348,7 @@ export const InScrollArea: Story = {
         <div className="flex h-[480px] items-start justify-center pt-4">
           <HoverCard>
             <TextLink>Anna Kowalska</TextLink>
-            <HoverCardContent placement="bottom">{profile()}</HoverCardContent>
+            <HoverCardContent side="bottom">{profile()}</HoverCardContent>
           </HoverCard>
         </div>
       </div>
@@ -367,7 +367,7 @@ export const InModal: Story = {
           Owned by{' '}
           <HoverCard>
             <TextLink>Anna Kowalska</TextLink>
-            <HoverCardContent placement="bottom">{profile()}</HoverCardContent>
+            <HoverCardContent side="bottom">{profile()}</HoverCardContent>
           </HoverCard>
         </p>
       </ModalContent>

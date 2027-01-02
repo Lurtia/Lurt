@@ -22,7 +22,7 @@ export const cardVariants = cva(
       variant: {
         elevated: 'bg-surface-raised shadow-elevation-1',
         soft: 'bg-surface-raised shadow-soft-3',
-        outlined: 'border border-line bg-surface-raised',
+        outline: 'border border-line bg-surface-raised',
         flat: 'bg-surface-hover',
       },
       // The Figma "State=Hover" belongs to a card that can be clicked.
@@ -60,7 +60,7 @@ export const cardVariants = cva(
       },
       {
         interactive: true,
-        variant: 'outlined',
+        variant: 'outline',
         class: [
           'not-disabled:hover:border-line-input not-disabled:active:bg-surface-hover',
           // Insets are measured from inside the border.

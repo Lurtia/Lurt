@@ -89,7 +89,7 @@ describe('Modal', () => {
   });
 
   it('is an alert dialog with a mark, and stays on a press outside, when dangerous', async () => {
-    render(<Example type="danger" />);
+    render(<Example variant="danger" />);
     await open();
     const dialog = screen.getByRole('alertdialog', { name: 'Delete project?' });
     expect(dialog.querySelector('.bg-danger-soft .lucide-trash-2')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('Modal', () => {
   });
 
   it('focuses the first field of a form', async () => {
-    render(<Example type="form" content={{ children: <input aria-label="Name" /> }} />);
+    render(<Example variant="form" content={{ children: <input aria-label="Name" /> }} />);
     await open();
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus());
   });
@@ -110,7 +110,7 @@ describe('Modal', () => {
     const onSubmit = vi.fn();
     render(
       <Example
-        type="form"
+        variant="form"
         content={{
           render: (
             <form
@@ -135,7 +135,7 @@ describe('Modal', () => {
   it.each(['info', 'confirm', 'danger', 'form'] as const)(
     'is accessible when open, %s',
     async (type) => {
-      render(<Example type={type} defaultOpen content={{ children: <input aria-label="Name" /> }} />);
+      render(<Example variant={type} defaultOpen content={{ children: <input aria-label="Name" /> }} />);
       await screen.findByRole(type === 'danger' ? 'alertdialog' : 'dialog');
       await expectNoA11yViolations();
     },
@@ -155,7 +155,7 @@ describe('Modal', () => {
   });
 
   it('starts on the X, the least destructive control', async () => {
-    render(<Example type="danger" />);
+    render(<Example variant="danger" />);
     await open();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus());
   });
@@ -236,7 +236,7 @@ describe('Modal', () => {
   });
 
   it('leaves the mark out when the icon is null', () => {
-    render(<Example type="danger" defaultOpen content={{ icon: null }} />);
+    render(<Example variant="danger" defaultOpen content={{ icon: null }} />);
     expect(screen.getByRole('alertdialog').querySelector('.bg-danger-soft')).toBeNull();
   });
 
@@ -301,7 +301,7 @@ describe('Modal', () => {
   it('skips the hidden inputs of custom controls when it looks for the first field', async () => {
     render(
       <Example
-        type="form"
+        variant="form"
         content={{
           children: (
             <>
@@ -319,7 +319,7 @@ describe('Modal', () => {
   it('takes a checkbox for a field, and leaves a disabled one out', async () => {
     render(
       <Example
-        type="form"
+        variant="form"
         content={{
           children: (
             <>
@@ -413,7 +413,7 @@ describe('Modal', () => {
         defaultOpen
         content={{
           children: (
-            <Modal type="danger">
+            <Modal variant="danger">
               <ModalTrigger>Delete</ModalTrigger>
               <ModalContent title="Sure?" />
             </Modal>

@@ -86,7 +86,7 @@ describe('Menu', () => {
     const onClick = vi.fn();
     render(
       <Example>
-        <MenuItem variant="danger">Delete</MenuItem>
+        <MenuItem tone="danger">Delete</MenuItem>
         <MenuItem disabled onClick={onClick}>
           Download
         </MenuItem>

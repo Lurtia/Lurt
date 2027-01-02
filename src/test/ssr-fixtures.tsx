@@ -262,7 +262,7 @@ const card = () => (
 export const fixtures: Fixtures = {
   Accordion: accordion,
   AccordionItem: accordion,
-  Alert: () => <Alert title="Saved" message="All good." dismiss />,
+  Alert: () => <Alert title="Saved" description="All good." closeButton />,
   Avatar: avatar,
   AvatarGroup: () => <AvatarGroup>{avatar()}</AvatarGroup>,
   Badge: () => <Badge dot>New</Badge>,
@@ -293,7 +293,7 @@ export const fixtures: Fixtures = {
   Divider: () => <Divider variant="label">or</Divider>,
   DockedDrawer: () => (
     <DockedDrawer aria-label="Main" mode="rail">
-      <DockedDrawerItem icon={<svg />} active>
+      <DockedDrawerItem icon={<svg />} current>
         Home
       </DockedDrawerItem>
     </DockedDrawer>
@@ -303,7 +303,7 @@ export const fixtures: Fixtures = {
   DrawerClose: drawer,
   DrawerContent: drawer,
   DrawerTrigger: drawer,
-  EmptyState: () => <EmptyState type="error" />,
+  EmptyState: () => <EmptyState variant="error" />,
   IconButton: () => <IconButton aria-label="Add">+</IconButton>,
   KeyboardKey: () => <KeyboardKey>K</KeyboardKey>,
   Menu: () => menu(<MenuItem>Copy</MenuItem>),

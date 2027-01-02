@@ -22,7 +22,7 @@ import {
 } from '../../../test/browser';
 
 const story = (name: string) => `feedback-empty-state--${name}`;
-const root = '#storybook-root [data-type]';
+const root = '#storybook-root [data-variant]';
 const emptyState = (page: Page) => page.locator(root);
 // Not the one on its way out.
 const heading = (page: Page) => page.locator(`${root} h3:not([inert] *)`);
