@@ -8,6 +8,7 @@ export * from './chat-composer';
 export * from './code-block';
 export * from './collapsible';
 export * from './color-dot';
+export * from './data-table';
 export * from './divider';
 export * from './emoji-picker';
 export * from './filter-bar';

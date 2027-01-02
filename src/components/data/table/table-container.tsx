@@ -134,7 +134,7 @@ export function TableFooter({ summary, className, children, ref, ...props }: Tab
           // Out of the way until then, at full width: its text never grows from nothing.
           // Clipped while it narrows to its place, so it never covers the rest.
           kept
-            ? 'min-w-0 flex-1 [overflow-clip-margin:4px] [overflow:clip]'
+            ? 'min-w-32 flex-1 [overflow-clip-margin:4px] [overflow:clip]'
             : 'absolute inset-x-0',
         )}
       >

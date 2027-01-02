@@ -62,7 +62,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Radio, SegmentedControl, SwatchPicker | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
-| Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
+| Table, NativeTable, DataTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
 | Card | a link or button when interactive, otherwise no role |
 | BarChart, LineChart, ScatterChart | one focusable [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) that moves over the points; the values also in a table for screen readers |
 | VirtualList | a list with `aria-posinset` and `aria-setsize`, or table rows with `aria-rowindex`; one Tab stop moved with the arrow keys |
