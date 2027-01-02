@@ -389,7 +389,7 @@ export const InAField: Story = {
       <Field label="Verification code" description="Sent to anna@lurt.dev." required>
         <OtpInput required defaultValue="48" />
       </Field>
-      <Field label="Backup code" state="validating" message="Checking the code…">
+      <Field label="Backup code" status="validating" message="Checking the code…">
         <OtpInput defaultValue="482913" />
       </Field>
       <Field label="Recovery code" disabled>

@@ -9,7 +9,7 @@ import { foldRows } from '../../overlays/menu/fold-rows';
 import { usePanelGlide } from './use-panel-glide';
 
 /** The Figma "Type" property of a panel. */
-export type NavigationMenuPanelType = 'list' | 'grid' | 'featured';
+export type NavigationMenuPanelVariant = 'list' | 'grid' | 'featured';
 
 export interface NavigationMenuProps extends Omit<
   BaseNavigationMenu.Root.Props,
@@ -172,23 +172,23 @@ export interface NavigationMenuTriggerProps extends Omit<
    * The current page is in this section: the trigger takes the accent.
    * @default false
    */
-  active?: boolean;
+  current?: boolean;
   /** The Figma "Show chevron" property. @default true */
-  showChevron?: boolean;
+  chevron?: boolean;
 }
 
 /** Opens the panel of its item, under the pointer, on a press or with the keyboard. */
 export function NavigationMenuTrigger({
   className,
-  active = false,
-  showChevron = true,
+  current = false,
+  chevron = true,
   children,
   ...props
 }: NavigationMenuTriggerProps) {
   return (
     <BaseNavigationMenu.Trigger
-      aria-current={active || undefined}
-      data-active={active ? '' : undefined}
+      aria-current={current || undefined}
+      data-active={current ? '' : undefined}
       {...props}
       className={cn(
         pill,
@@ -197,7 +197,7 @@ export function NavigationMenuTrigger({
       )}
     >
       {children}
-      {showChevron ? (
+      {chevron ? (
         <span
           aria-hidden
           className="grid size-3.5 shrink-0 place-items-center motion-state group-data-popup-open/pill:rotate-180"
@@ -214,7 +214,7 @@ const PanelContext = createContext(false);
 /** Whether there is anything to draw: `0` is content, `''` and `false` are not. */
 const has = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
 
-const panels: Record<NavigationMenuPanelType, { panel: string; list: string }> = {
+const panels: Record<NavigationMenuPanelVariant, { panel: string; list: string }> = {
   list: { panel: 'w-70', list: 'flex flex-col' },
   // Columns of at least 264px: one of them when there is no room for two.
   grid: { panel: 'w-137', list: 'columns-[16.5rem_2] gap-x-1' },
@@ -232,15 +232,15 @@ const fold = (list: HTMLUListElement) => foldRows(list, () => {});
 
 /** The rows of a panel. Not exported from the package: stories show it at rest. */
 export function NavigationMenuPanel({
-  type = 'list',
+  variant = 'list',
   children,
 }: {
-  type?: NavigationMenuPanelType;
+  variant?: NavigationMenuPanelVariant;
   children: ReactNode;
 }) {
   return (
     <PanelContext value={true}>
-      <ul ref={fold} className={cn('px-2 py-1.5', panels[type].list)}>
+      <ul ref={fold} className={cn('px-2 py-1.5', panels[variant].list)}>
         {children}
       </ul>
     </PanelContext>
@@ -257,7 +257,7 @@ export interface NavigationMenuContentProps extends Omit<
    * `NavigationMenuFeature` beside a column of links.
    * @default 'list'
    */
-  type?: NavigationMenuPanelType;
+  variant?: NavigationMenuPanelVariant;
   /** `NavigationMenuLink`s, and for `featured` one `NavigationMenuFeature` before them. */
   children?: ReactNode;
 }
@@ -265,27 +265,30 @@ export interface NavigationMenuContentProps extends Omit<
 /** The panel of an item. It scrolls when the window has no room for it. */
 export function NavigationMenuContent({
   className,
-  type = 'list',
+  variant = 'list',
   children,
   ...props
 }: NavigationMenuContentProps) {
   return (
     <BaseNavigationMenu.Content
       {...props}
-      data-type={type}
+      data-variant={variant}
       className={cn(
         'max-h-(--available-height) max-w-[min(calc(100vw-1rem),var(--available-width,100vw))]',
         'overflow-y-auto overscroll-contain motion-navigation-content',
-        panels[type].panel,
+        panels[variant].panel,
         className,
       )}
     >
-      <NavigationMenuPanel type={type}>{children}</NavigationMenuPanel>
+      <NavigationMenuPanel variant={variant}>{children}</NavigationMenuPanel>
     </BaseNavigationMenu.Content>
   );
 }
 
-export interface NavigationMenuLinkProps extends Omit<BaseNavigationMenu.Link.Props, 'className'> {
+export interface NavigationMenuLinkProps extends Omit<
+  BaseNavigationMenu.Link.Props,
+  'className' | 'active'
+> {
   className?: string;
   /** The Figma "Title" in a panel, the label in the bar. */
   children?: ReactNode;
@@ -297,7 +300,7 @@ export interface NavigationMenuLinkProps extends Omit<BaseNavigationMenu.Link.Pr
    * The link to the current page: it takes the accent and `aria-current="page"`.
    * @default false
    */
-  active?: boolean;
+  current?: boolean;
   /**
    * Keeps it focusable, without going anywhere.
    * @default false
@@ -324,6 +327,7 @@ export function NavigationMenuLink({
   className,
   icon,
   description,
+  current,
   disabled,
   closeOnClick = true,
   onClick,
@@ -334,6 +338,7 @@ export function NavigationMenuLink({
   const panel = useContext(PanelContext);
   const shared = {
     closeOnClick,
+    active: current,
     // A router link would navigate with its own address.
     render: disabled ? undefined : render,
     ...props,

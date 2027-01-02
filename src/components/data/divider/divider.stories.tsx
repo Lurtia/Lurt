@@ -7,7 +7,7 @@ import { IconButton } from '../../forms/button/icon-button';
 import { Card } from '../card/card';
 import { Divider, type DividerVariant } from './divider';
 
-const variants: DividerVariant[] = ['full', 'inset', 'label', 'vertical'];
+const variants: DividerVariant[] = ['full', 'inset', 'label'];
 
 const meta = {
   title: 'Data/Divider',
@@ -15,6 +15,7 @@ const meta = {
   args: { variant: 'full', children: 'Label' },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     children: { control: 'text' },
   },
   render: ({ children, ...args }) => (
@@ -38,6 +39,10 @@ export const Variants: Story = {
           <Divider variant={variant}>{variant === 'label' ? 'Label' : null}</Divider>
         </div>
       ))}
+      <div className="flex w-60 max-w-full flex-col gap-5">
+        <span className="text-body-xs-semibold text-text-muted">Vertical</span>
+        <Divider orientation="vertical" />
+      </div>
     </div>
   ),
 };
@@ -74,7 +79,7 @@ export const Examples: Story = {
         <IconButton size="md" variant="ghost" aria-label="Share" className="text-text">
           <Share2 />
         </IconButton>
-        <Divider variant="vertical" />
+        <Divider orientation="vertical" />
         <IconButton size="md" variant="ghost" aria-label="Delete" className="text-text">
           <Trash2 />
         </IconButton>

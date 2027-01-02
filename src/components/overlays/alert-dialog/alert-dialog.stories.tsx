@@ -51,19 +51,19 @@ interface PlaygroundArgs {
   tone: AlertDialogTone;
   layout: AlertDialogLayout;
   showIcon: boolean;
-  pending: boolean;
+  loading: boolean;
   title: string;
   description: string;
 }
 
-function Playable({ tone, layout, showIcon, pending, title, description }: PlaygroundArgs) {
+function Playable({ tone, layout, showIcon, loading, title, description }: PlaygroundArgs) {
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="secondary" size="md" />}>Ask</AlertDialogTrigger>
       <Content
         tone={tone}
         layout={layout}
-        pending={pending}
+        loading={loading}
         title={title}
         description={description}
         {...(!showIcon && { icon: null })}
@@ -85,7 +85,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     tone: 'neutral',
     layout: 'default',
     showIcon: true,
-    pending: false,
+    loading: false,
     title: question,
     description: consequence,
   },
@@ -118,11 +118,11 @@ export const Tones: Story = {
 function Frame({
   tone,
   layout,
-  pending,
+  loading,
 }: {
   tone: AlertDialogTone;
   layout: AlertDialogLayout;
-  pending: boolean;
+  loading: boolean;
 }) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   return (
@@ -137,7 +137,7 @@ function Frame({
           <Content
             tone={tone}
             layout={layout}
-            pending={pending}
+            loading={loading}
             container={container}
             initialFocus={false}
             finalFocus={false}
@@ -148,15 +148,15 @@ function Frame({
   );
 }
 
-const rows = layouts.flatMap((layout) => [false, true].map((pending) => ({ layout, pending })));
+const rows = layouts.flatMap((layout) => [false, true].map((loading) => ({ layout, loading })));
 
 /** The Figma matrix. */
 export const AllStates: Story = {
   render: () => (
     <div className="grid w-max grid-cols-3 gap-6 rounded-xl bg-surface p-6">
-      {rows.flatMap(({ layout, pending }) =>
+      {rows.flatMap(({ layout, loading }) =>
         tones.map((tone) => (
-          <Frame key={`${tone} ${layout} ${pending}`} tone={tone} layout={layout} pending={pending} />
+          <Frame key={`${tone} ${layout} ${loading}`} tone={tone} layout={layout} loading={loading} />
         )),
       )}
     </div>
@@ -364,7 +364,7 @@ export const TransferOwnership: Story = {
   },
 };
 
-/** The parent holds both states: `open` and `pending`. */
+/** The parent holds both states: `open` and `loading`. */
 export const Controlled: Story = {
   render: function Render() {
     const [open, setOpen] = useState(false);
@@ -380,7 +380,7 @@ export const Controlled: Story = {
             title="Publish changes?"
             description="Everyone with access will see the new version."
             confirmLabel="Publish"
-            pending={pending}
+            loading={pending}
             onConfirm={(event) => {
               event.preventDefault();
               setPending(true);
@@ -415,7 +415,7 @@ function Changing() {
         title={wordy ? 'Are you completely sure that you want to go on with this?' : question}
         description={bare ? undefined : wordy ? `${consequence} ${consequence}` : consequence}
         confirmLabel={wordy ? 'Delete everything' : 'Delete'}
-        pending={pending}
+        loading={pending}
         onConfirm={(event) => event.preventDefault()}
         {...(!icon && { icon: null })}
       >
@@ -461,7 +461,7 @@ export const CentredChanges: Story = {
         <Content
           tone="danger"
           layout="centered"
-          pending={pending}
+          loading={pending}
           onConfirm={(event) => event.preventDefault()}
           {...(!icon && { icon: null })}
         >
@@ -517,7 +517,7 @@ export const TightActions: Story = {
           tone="danger"
           title="Delete workspace?"
           confirmLabel="Delete workspace"
-          pending={pending}
+          loading={pending}
           onConfirm={(event) => event.preventDefault()}
         >
           <Button variant="soft" onClick={() => setPending(!pending)}>

@@ -107,7 +107,7 @@ test('follows the reading order with Tab', async ({ page }) => {
 test('mirrors a row right to left', async ({ page }) => {
   await openStory(page, 'layout-stack--playground', {
     dir: 'rtl',
-    args: { direction: 'horizontal', gap: 16 },
+    args: { orientation: 'horizontal', gap: 16 },
   });
   const stack = page.getByTestId('stack');
   const outer = await box(stack);

@@ -293,7 +293,7 @@ describe('AlertDialog', () => {
 
   it('can be told it is pending', async () => {
     const onConfirm = vi.fn();
-    render(<Example content={{ pending: true, onConfirm }} />);
+    render(<Example content={{ loading: true, onConfirm }} />);
     await open();
     expect(button('Continue')).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(button('Continue'));
@@ -320,7 +320,7 @@ describe('AlertDialog', () => {
           >
             Done
           </button>
-          <Example open={open} content={{ pending }} />
+          <Example open={open} content={{ loading: pending }} />
         </>
       );
     }
@@ -860,7 +860,7 @@ describe('AlertDialog', () => {
             onOpenChange={setOpen}
             content={{
               ...submits,
-              pending: isPending,
+              loading: isPending,
               children: (
                 <Tag id="name" action={action} {...(kind === 'Form' && { errors })}>
                   <TextField label="Name" name="name" defaultValue="Atlas" />
@@ -1056,7 +1056,7 @@ describe('AlertDialog', () => {
   });
 
   it('is accessible while pending', async () => {
-    render(<Example defaultOpen content={{ pending: true }} />);
+    render(<Example defaultOpen content={{ loading: true }} />);
     await expectNoA11yViolations();
   });
 });

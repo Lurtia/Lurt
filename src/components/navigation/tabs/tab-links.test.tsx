@@ -10,7 +10,7 @@ function Links({ open, names = ['Overview', 'Issues'] }: { open: string; names?:
   return (
     <TabLinks aria-label="Project">
       {names.map((name) => (
-        <TabLink key={name} href={`/${name}`} active={name === open}>
+        <TabLink key={name} href={`/${name}`} current={name === open}>
           {name}
         </TabLink>
       ))}

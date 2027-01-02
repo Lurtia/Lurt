@@ -30,7 +30,7 @@ function Example({ mode, className }: { mode?: DockedDrawerMode; className?: str
         <DockedDrawerItem
           key={label}
           icon={<Icon />}
-          active={page === label}
+          current={page === label}
           onClick={() => setPage(label)}
         >
           {label}
@@ -116,7 +116,7 @@ export const ChangingItems: Story = {
           brand={{ mark: 'L', name: 'Lurt' }}
           account={signedIn ? { avatar, name: 'Anna Kowalska' } : undefined}
         >
-          <DockedDrawerItem icon={<House />} active>
+          <DockedDrawerItem icon={<House />} current>
             Home
           </DockedDrawerItem>
           {admin ? <DockedDrawerItem icon={<Users />}>Team</DockedDrawerItem> : null}
@@ -141,7 +141,7 @@ export const Links: Story = {
   render: ({ mode }) => (
     <div className="h-130">
       <DockedDrawer aria-label="Documentation" mode={mode} brand={{ mark: 'L', name: 'Lurt' }}>
-        <DockedDrawerItem icon={<House />} active render={<a href="#home" />}>
+        <DockedDrawerItem icon={<House />} current render={<a href="#home" />}>
           Home
         </DockedDrawerItem>
         <DockedDrawerItem icon={<Folder />} render={<a href="#projects" />}>

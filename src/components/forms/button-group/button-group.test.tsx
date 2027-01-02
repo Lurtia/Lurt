@@ -36,7 +36,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
     expect(screen.getByRole('group', { name: 'File' })).toHaveAttribute(
-      'data-layout',
+      'data-orientation',
       'horizontal',
     );
     await userEvent.tab();
@@ -119,7 +119,7 @@ describe('ButtonGroup', () => {
         data-testid="group"
         aria-describedby="help"
         onClick={onClick}
-        layout="vertical"
+        orientation="vertical"
       >
         <Button>Copy</Button>
       </ButtonGroup>,

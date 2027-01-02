@@ -75,7 +75,7 @@ describe('NumberInput', () => {
 
     it('joins a Field: its name, description, disabled and validating', () => {
       const { rerender } = render(
-        <Field label="Seats" description="People with access." state="validating">
+        <Field label="Seats" description="People with access." status="validating">
           <NumberInput />
         </Field>,
       );

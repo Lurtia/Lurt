@@ -29,11 +29,11 @@ const actions = ['Copy', 'Duplicate', 'Archive'];
 const meta = {
   title: 'Forms/ButtonGroup',
   component: ButtonGroup,
-  args: { variant: 'primary', size: 'sm', layout: 'horizontal', disabled: false },
+  args: { variant: 'primary', size: 'sm', orientation: 'horizontal', disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
     size: { control: 'inline-radio', options: sizes },
-    layout: { control: 'inline-radio', options: layouts },
+    orientation: { control: 'inline-radio', options: layouts },
     children: { control: false },
   },
 } satisfies Meta<typeof ButtonGroup>;
@@ -69,7 +69,7 @@ export const Matrix: Story = {
                 <ButtonGroup
                   variant={variant}
                   size={size}
-                  layout="vertical"
+                  orientation="vertical"
                   aria-label={`${variant} ${size} column`}
                   className="w-40"
                 >
@@ -123,7 +123,7 @@ export const Examples: Story = {
         </SplitButton>
       </div>
 
-      <ButtonGroup variant="secondary" size="md" layout="vertical" aria-label="Zoom">
+      <ButtonGroup variant="secondary" size="md" orientation="vertical" aria-label="Zoom">
         <IconButton aria-label="Zoom in">
           <Plus />
         </IconButton>
@@ -236,7 +236,7 @@ export const LongContent: Story = {
         <Button>Donaudampfschifffahrtsgesellschaft</Button>
         <Button>OK</Button>
       </ButtonGroup>
-      <ButtonGroup {...args} layout="vertical" aria-label="Long labels in a column">
+      <ButtonGroup {...args} orientation="vertical" aria-label="Long labels in a column">
         <Button>Save the changes to this document and close the window afterwards</Button>
         <Button>Discard</Button>
       </ButtonGroup>

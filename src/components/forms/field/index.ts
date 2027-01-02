@@ -1,2 +1,2 @@
-export { Field, type FieldLayout, type FieldProps, type FieldState } from './field';
+export { Field, type FieldOrientation, type FieldProps, type FieldStatus } from './field';
 export { Form, type FormProps } from './form';

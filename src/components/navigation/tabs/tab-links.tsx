@@ -252,12 +252,12 @@ export interface TabLinkProps extends useRender.ComponentProps<'a'> {
    * given to `render` may set that itself.
    * @default false
    */
-  active?: boolean;
+  current?: boolean;
 }
 
 /** One link of `TabLinks`. Give your router's link as `render`. */
 export function TabLink({
-  active = false,
+  current = false,
   render,
   className,
   ref,
@@ -271,7 +271,7 @@ export function TabLink({
     ref,
     props: mergeProps<'a'>(
       {
-        ...(active && { 'aria-current': 'page' as const }),
+        ...(current && { 'aria-current': 'page' as const }),
         className: cn(link, look[variant], className),
         children: (
           <>

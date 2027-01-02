@@ -12,12 +12,12 @@ import { Select } from '../select';
 import { Switch } from '../switch';
 import { TextField } from '../text-field';
 import { Textarea } from '../textarea';
-import { Field, type FieldState } from './field';
+import { Field, type FieldStatus } from './field';
 import { Form } from './form';
 
 const states = ['default', 'invalid', 'valid', 'warning', 'validating'] as const;
 
-const messages: Record<FieldState, { value: string; message: string }> = {
+const messages: Record<FieldStatus, { value: string; message: string }> = {
   default: { value: '', message: 'We only use it to sign you in.' },
   invalid: { value: 'anna@lurt', message: 'Enter a valid email address.' },
   valid: { value: 'anna@lurt.dev', message: 'This address is available.' },
@@ -32,8 +32,8 @@ const meta = {
     label: 'Email',
     description: 'Your work address.',
     message: 'We only use it to sign you in.',
-    state: 'default',
-    layout: 'vertical',
+    status: 'default',
+    orientation: 'vertical',
     required: false,
     optional: false,
     disabled: false,
@@ -43,8 +43,8 @@ const meta = {
     label: { control: 'text' },
     description: { control: 'text' },
     message: { control: 'text' },
-    state: { control: 'select', options: states },
-    layout: { control: 'radio', options: ['vertical', 'horizontal'] },
+    status: { control: 'select', options: states },
+    orientation: { control: 'radio', options: ['vertical', 'horizontal'] },
     required: { control: 'boolean' },
     optional: { control: 'boolean' },
     disabled: { control: 'boolean' },
@@ -63,9 +63,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  render: ({ layout, ...args }) => (
-    <div className={layout === 'horizontal' ? 'w-130 max-w-full' : 'w-70 max-w-full'}>
-      <Field {...args} layout={layout} />
+  render: ({ orientation, ...args }) => (
+    <div className={orientation === 'horizontal' ? 'w-130 max-w-full' : 'w-70 max-w-full'}>
+      <Field {...args} orientation={orientation} />
     </div>
   ),
 };
@@ -88,8 +88,8 @@ export const States: Story = {
                   label="Email"
                   description="Your work address."
                   message={message}
-                  state={state}
-                  layout={layout}
+                  status={state}
+                  orientation={layout}
                   disabled={disabled}
                 >
                   <TextField size="md" placeholder="you@company.com" defaultValue={value} />
@@ -164,7 +164,7 @@ export const Forms: Story = {
               <TextField size="md" required defaultValue="Kowalska" />
             </Field>
           </div>
-          <Field label="Work email" required state="valid" message="This address is available.">
+          <Field label="Work email" required status="valid" message="This address is available.">
             <TextField size="md" type="email" required defaultValue="anna@lurt.dev" />
           </Field>
           <PasswordInput
@@ -191,10 +191,10 @@ export const Forms: Story = {
           <Field label="Team name">
             <TextField size="md" defaultValue="Design crew" />
           </Field>
-          <Field label="Email" state="invalid" message="Enter a valid email address.">
+          <Field label="Email" status="invalid" message="Enter a valid email address.">
             <TextField size="md" defaultValue="anna@lurt" />
           </Field>
-          <Field label="Team size" state="invalid" message="Pick a number from 1 to 500.">
+          <Field label="Team size" status="invalid" message="Pick a number from 1 to 500.">
             <TextField size="md" type="number" defaultValue={0} />
           </Field>
           <div className="flex flex-wrap justify-end gap-2">
@@ -210,32 +210,32 @@ export const Forms: Story = {
           <h2 id="workspace" className="text-heading-h4">
             Workspace
           </h2>
-          <Field layout="horizontal" label="Name" description="Shown in the sidebar.">
+          <Field orientation="horizontal" label="Name" description="Shown in the sidebar.">
             <TextField size="md" defaultValue="Lurt" />
           </Field>
           <Divider />
           <Field
-            layout="horizontal"
+            orientation="horizontal"
             label="Address"
             description="Your public link."
-            state="validating"
+            status="validating"
             message="Checking availability…"
           >
             <TextField size="md" defaultValue="lurt.dev/team" />
           </Field>
           <Divider />
           <Field
-            layout="horizontal"
+            orientation="horizontal"
             label="Billing email"
             description="Gets the invoices."
-            state="warning"
+            status="warning"
             message="This address is outside your workspace."
           >
             <TextField size="md" defaultValue="anna@gmail.com" />
           </Field>
           <Divider />
           <Field
-            layout="horizontal"
+            orientation="horizontal"
             label="Region"
             description="Set when created."
             message="Set by your administrator."
@@ -308,7 +308,7 @@ export const InForm: Story = {
 /** Change the state and the texts; what is below moves smoothly. */
 export const Motion: Story = {
   render: function Render() {
-    const [state, setState] = useState<FieldState>('default');
+    const [state, setState] = useState<FieldStatus>('default');
     const [message, setMessage] = useState<'none' | 'short' | 'long'>('short');
     const [description, setDescription] = useState(true);
     const [required, setRequired] = useState(false);
@@ -355,7 +355,7 @@ export const Motion: Story = {
             message={
               message === 'none' ? undefined : message === 'long' ? long : messages[state].message
             }
-            state={state}
+            status={state}
             required={required}
             optional={optional}
             disabled={disabled}
@@ -404,12 +404,12 @@ export const LongContent: Story = {
       {(['vertical', 'horizontal'] as const).map((layout) => (
         <Field
           key={layout}
-          layout={layout}
+          orientation={layout}
           label={long}
           optional
           description={long}
           message={long}
-          state="warning"
+          status="warning"
         >
           <TextField defaultValue={long} />
         </Field>

@@ -675,28 +675,28 @@
     border-end-end-radius: var(--button-group-outer);
   }
 
-  &[data-layout='horizontal']
+  &[data-orientation='horizontal']
     > :nth-child(
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
     border-end-start-radius: var(--button-group-outer);
   }
 
-  &[data-layout='horizontal']
+  &[data-orientation='horizontal']
     > :nth-last-child(
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
     border-start-end-radius: var(--button-group-outer);
   }
 
-  &[data-layout='vertical']
+  &[data-orientation='vertical']
     > :nth-child(
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
     border-start-end-radius: var(--button-group-outer);
   }
 
-  &[data-layout='vertical']
+  &[data-orientation='vertical']
     > :nth-last-child(
       1 of :not([data-base-ui-focus-guard], [aria-owns], input, [data-button-group-ghost])
     ) {
@@ -706,12 +706,12 @@
   /* On a touch screen, buttons side by side would take taps off each other: a
      group widens their hit areas only across itself. */
   @media (pointer: coarse) {
-    &[data-layout='horizontal'] > *::after {
+    &[data-orientation='horizontal'] > *::after {
       left: 0 !important;
       right: 0 !important;
     }
 
-    &[data-layout='vertical'] > *::after {
+    &[data-orientation='vertical'] > *::after {
       top: 0 !important;
       bottom: 0 !important;
     }

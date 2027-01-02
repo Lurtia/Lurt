@@ -89,11 +89,11 @@ const Site = (props: NavigationMenuProps) => (
       <NavigationMenuList>
         <NavigationMenuItem value="products">
           <NavigationMenuTrigger>Products</NavigationMenuTrigger>
-          <NavigationMenuContent type="grid">{links(6)}</NavigationMenuContent>
+          <NavigationMenuContent variant="grid">{links(6)}</NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem value="resources">
           <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-          <NavigationMenuContent type="featured">
+          <NavigationMenuContent variant="featured">
             {feature}
             {links(3)}
           </NavigationMenuContent>
@@ -132,9 +132,9 @@ export const CurrentPage: Story = {
       <NavigationMenu {...args} defaultValue="resources">
         <NavigationMenuList>
           <NavigationMenuItem value="products">
-            <NavigationMenuTrigger active>Products</NavigationMenuTrigger>
+            <NavigationMenuTrigger current>Products</NavigationMenuTrigger>
             <NavigationMenuContent>
-              <NavigationMenuLink href="#components" active icon={<LayoutGrid />}>
+              <NavigationMenuLink href="#components" current icon={<LayoutGrid />}>
                 Components
               </NavigationMenuLink>
               <NavigationMenuLink href="#templates" icon={<FileText />}>
@@ -144,13 +144,13 @@ export const CurrentPage: Story = {
           </NavigationMenuItem>
           <NavigationMenuItem value="resources">
             <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-            <NavigationMenuContent type="featured">
+            <NavigationMenuContent variant="featured">
               {feature}
               {links(3)}
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavigationMenuLink href="#pricing" active>
+            <NavigationMenuLink href="#pricing" current>
               Pricing
             </NavigationMenuLink>
           </NavigationMenuItem>
@@ -197,7 +197,7 @@ export const AllStates: Story = {
             <NavigationMenuItem>
               <NavigationMenuTrigger
                 data-popup-open={state === 'Open' ? '' : undefined}
-                active={state === 'Active'}
+                current={state === 'Active'}
                 disabled={state === 'Disabled'}
               >
                 Products
@@ -218,7 +218,7 @@ export const AllStates: Story = {
                 href="#components"
                 icon={<LayoutGrid />}
                 description="Buttons, fields and more"
-                active={state === 'Active'}
+                current={state === 'Active'}
                 disabled={state === 'Disabled'}
               >
                 Components
@@ -232,10 +232,10 @@ export const AllStates: Story = {
           <NavigationMenuPanel>{links(3)}</NavigationMenuPanel>
         </div>
         <div className={`${surface} w-137`}>
-          <NavigationMenuPanel type="grid">{links(6)}</NavigationMenuPanel>
+          <NavigationMenuPanel variant="grid">{links(6)}</NavigationMenuPanel>
         </div>
         <div className={`${surface} w-126`}>
-          <NavigationMenuPanel type="featured">
+          <NavigationMenuPanel variant="featured">
             {feature}
             {links(3)}
           </NavigationMenuPanel>
@@ -302,7 +302,7 @@ export const Motion: Story = {
             </NavigationMenuItem>
             <NavigationMenuItem value="resources">
               <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-              <NavigationMenuContent type="grid">{links(6)}</NavigationMenuContent>
+              <NavigationMenuContent variant="grid">{links(6)}</NavigationMenuContent>
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>

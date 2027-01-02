@@ -151,7 +151,7 @@ export const Invalid: Story = {
     return (
       <div className="flex w-72 max-w-full flex-col items-start gap-4">
         <Field
-          state={invalid ? 'invalid' : 'default'}
+          status={invalid ? 'invalid' : 'default'}
           {...(invalid && { message: 'Accept the terms to go on.' })}
         >
           <Checkbox

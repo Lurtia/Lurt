@@ -27,7 +27,7 @@ const motion = 'navigation-navigationmenu--motion';
 
 const trigger = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const popup = (page: Page) => page.locator('.motion-navigation-popup');
-const panel = (page: Page, type: string) => page.locator(`[data-type=${type}]`);
+const panel = (page: Page, type: string) => page.locator(`[data-variant=${type}]`);
 
 const targets = { popup: '.motion-navigation-popup' };
 
@@ -74,7 +74,7 @@ for (const slowDown of [1, 4]) {
       ['Solutions', 'list'],
     ] as const) {
       const recording = await recordMotion(page, {
-        targets: { ...targets, content: `[data-type=${type}]` },
+        targets: { ...targets, content: `[data-variant=${type}]` },
         slowDown,
         action: async () => {
           await choose(page, name);
@@ -133,7 +133,7 @@ test('turns around halfway, again and again, without a jump', async ({ page }) =
   await expectSmooth(recording, { ignore: ['jitter', 'backward', 'overshoot'] });
   await settle(page);
   await expect(panel(page, 'grid')).toHaveCSS('opacity', '1');
-  await expect(page.locator('[data-type]')).toHaveCount(1);
+  await expect(page.locator('[data-variant]')).toHaveCount(1);
   expect((await boxOf(popup(page))).width).toBe(548);
 });
 
@@ -181,7 +181,7 @@ test('folds a link away, and no link vanishes at once', async ({ page }) => {
   await settle(page);
   // The last of the five, which "Show less" takes away.
   const recording = await recordMotion(page, {
-    targets: { ...targets, row: '[data-type=list] li:nth-child(5)' },
+    targets: { ...targets, row: '[data-variant=list] li:nth-child(5)' },
     action: () => page.getByRole('button', { name: 'Show less' }).click(),
   });
   await expectSmooth(recording, { ignore: ['abrupt-exit', 'missing', 'jump'] });
@@ -330,7 +330,7 @@ test('mirrors in right-to-left', async ({ page }) => {
   ] as const) {
     await expectSmooth(
       await recordMotion(page, {
-        targets: { ...targets, content: `[data-type=${type}]` },
+        targets: { ...targets, content: `[data-variant=${type}]` },
         action: async () => {
           await choose(page, name);
           await panel(page, type).waitFor();
@@ -373,7 +373,7 @@ test.describe('reduced motion', () => {
       ['Products', 'grid'],
     ] as const) {
       const recording = await recordMotion(page, {
-        targets: { content: `[data-type=${type}]` },
+        targets: { content: `[data-variant=${type}]` },
         action: async () => {
           await choose(page, name);
           await panel(page, type).waitFor();
@@ -486,7 +486,7 @@ for (const [name, size] of [
         ['Products', 'grid'],
       ] as const) {
         const recording = await recordMotion(page, {
-          targets: { ...targets, content: `[data-type=${type}]` },
+          targets: { ...targets, content: `[data-variant=${type}]` },
           action: async () => {
             await choose(page, item);
             await panel(page, type).waitFor();

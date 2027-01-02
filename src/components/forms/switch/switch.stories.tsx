@@ -126,7 +126,7 @@ function Refused() {
   return (
     <div className="flex w-72 max-w-full flex-col items-start gap-4">
       <Field
-        state={invalid ? 'invalid' : 'default'}
+        status={invalid ? 'invalid' : 'default'}
         {...(invalid && { message: 'Turn it on to go on.' })}
       >
         <Switch size="lg" label="Two-step sign-in" checked={checked} onCheckedChange={setChecked} />

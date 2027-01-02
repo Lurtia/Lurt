@@ -303,7 +303,7 @@ describe('InputGroup', () => {
 
   it('is named, described and marked by a Field around it', () => {
     render(
-      <Field label="Price" description="Before tax." state="invalid" message="Too high.">
+      <Field label="Price" description="Before tax." status="invalid" message="Too high.">
         <InputGroup leadingAddon={<InputAddon>$</InputAddon>} trailingAddon={currency()} />
       </Field>,
     );

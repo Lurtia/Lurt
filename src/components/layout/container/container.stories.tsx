@@ -74,7 +74,7 @@ function SizeDemo() {
   const [size, setSize] = useState<ContainerSize>('xs');
   return (
     <Stack gap={16} className="bg-surface py-6">
-      <Stack direction="horizontal" gap={8} justify="center">
+      <Stack orientation="horizontal" gap={8} justify="center">
         {sizes.map((value) => (
           <Button key={value} variant="ghost" onClick={() => setSize(value)}>
             {value.toUpperCase()}

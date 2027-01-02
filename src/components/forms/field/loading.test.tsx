@@ -100,7 +100,7 @@ describe('a loading field', () => {
 
 describe('a field that is validating', () => {
   const field = (message?: string, control = <TextField />) => (
-    <Field label="Email" state="validating" message={message}>
+    <Field label="Email" status="validating" message={message}>
       {control}
     </Field>
   );

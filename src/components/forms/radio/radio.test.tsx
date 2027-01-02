@@ -196,7 +196,7 @@ describe('invalid', () => {
 
   it('marks every radio of a group in an invalid Field', () => {
     const { rerender } = render(
-      <Field state="invalid" message="Pick a plan.">
+      <Field status="invalid" message="Pick a plan.">
         {group()}
       </Field>,
     );

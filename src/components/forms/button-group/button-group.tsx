@@ -26,7 +26,7 @@ export interface ButtonGroupProps extends ComponentPropsWithRef<'div'> {
    * A row, or a column of buttons as wide as the group.
    * @default 'horizontal'
    */
-  layout?: 'horizontal' | 'vertical';
+  orientation?: 'horizontal' | 'vertical';
   /**
    * Disables every button in the group.
    * @default false
@@ -46,7 +46,7 @@ export interface ButtonGroupProps extends ComponentPropsWithRef<'div'> {
 export function ButtonGroup({
   variant = 'primary',
   size = 'sm',
-  layout = 'horizontal',
+  orientation = 'horizontal',
   disabled = false,
   className,
   ref,
@@ -67,7 +67,7 @@ export function ButtonGroup({
     },
     [ref],
   );
-  const vertical = layout === 'vertical';
+  const vertical = orientation === 'vertical';
   useMemberMotion(group, vertical, size);
   const context = useMemo(() => ({ variant, size, disabled }), [variant, size, disabled]);
 
@@ -77,7 +77,7 @@ export function ButtonGroup({
         role="group"
         {...props}
         ref={setRefs}
-        data-layout={layout}
+        data-orientation={orientation}
         data-size={size}
         className={cn(
           'button-group isolate inline-flex w-fit max-w-full gap-0.5 align-middle',

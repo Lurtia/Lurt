@@ -573,7 +573,7 @@ describe('Combobox', () => {
 
     it('takes the loading of a Field', () => {
       render(
-        <Field label="People" state="validating">
+        <Field label="People" status="validating">
           <Combobox options={options} />
         </Field>,
       );

@@ -543,7 +543,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`is accessible centred and pending, ${tone}, ${theme}`, async ({ page }) => {
       await openStory(page, story('playground'), {
         theme,
-        args: { tone, layout: 'centered', pending: true },
+        args: { tone, layout: 'centered', loading: true },
       });
       await button(page, 'Ask').click();
       await opened(page);
@@ -668,7 +668,7 @@ test.describe('forced colours', () => {
   });
 
   test('tells a pending dialog apart', async ({ page }) => {
-    await openStory(page, story('playground'), { args: { pending: true } });
+    await openStory(page, story('playground'), { args: { loading: true } });
     await tabTo(page, button(page, 'Ask'));
     await page.keyboard.press('Enter');
     await opened(page);

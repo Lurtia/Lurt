@@ -293,7 +293,7 @@ export const fixtures: Fixtures = {
   Divider: () => <Divider variant="label">or</Divider>,
   DockedDrawer: () => (
     <DockedDrawer aria-label="Main" mode="rail">
-      <DockedDrawerItem icon={<svg />} active>
+      <DockedDrawerItem icon={<svg />} current>
         Home
       </DockedDrawerItem>
     </DockedDrawer>

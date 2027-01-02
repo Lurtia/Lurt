@@ -5,7 +5,13 @@ import { Form } from './form';
 
 export const fixtures: Fixtures = {
   Field: () => (
-    <Field label="Email" description="Your work address." message="Taken." state="invalid" required>
+    <Field
+      label="Email"
+      description="Your work address."
+      message="Taken."
+      status="invalid"
+      required
+    >
       <TextField />
     </Field>
   ),

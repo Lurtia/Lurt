@@ -15,7 +15,7 @@ const menu = () => (
       <NavigationMenuItem value="products">
         <NavigationMenuTrigger>Products</NavigationMenuTrigger>
         {/* Kept mounted, so that the links are in the server's HTML. */}
-        <NavigationMenuContent type="featured" keepMounted>
+        <NavigationMenuContent variant="featured" keepMounted>
           <NavigationMenuFeature href="#new">New</NavigationMenuFeature>
           <NavigationMenuLink href="#icons" description="Glyphs">
             Icons
