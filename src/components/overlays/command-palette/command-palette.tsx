@@ -801,7 +801,8 @@ export function CommandPalette({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const base = event as KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void };
-    if (event.nativeEvent.isComposing) return;
+    // Safari ends a composition before its last key, which says only 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Backspace' && event.currentTarget.value === '' && canGoBack) {
       // Held down to clear the text, it does not go on to leave the step.
       event.preventDefault();
