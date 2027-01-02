@@ -530,7 +530,7 @@ export function AlertDialogContent({
                   two wrap the same way before and while it is there. */}
               <div
                 key="cancel"
-                data-pending={shown.busy || confirmProps?.leftIcon ? '' : undefined}
+                data-pending={shown.busy || confirmProps?.leadingIcon ? '' : undefined}
                 className="flex max-w-full justify-end alert-dialog-spinner-room"
               >
                 {cancelButton}

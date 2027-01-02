@@ -111,7 +111,7 @@ export const BulkActions: Story = {
         rows={rows}
         rowActions={more}
         actions={
-          <Button size="md" leftIcon={<Plus />} onClick={() => setRows(invoices)}>
+          <Button size="md" leadingIcon={<Plus />} onClick={() => setRows(invoices)}>
             Restore
           </Button>
         }

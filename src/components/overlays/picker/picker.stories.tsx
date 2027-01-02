@@ -98,7 +98,7 @@ function Status(args: Story['args']) {
         value={value}
         onValueChange={setValue}
         trigger={
-          <Button variant="secondary" size="md" leftIcon={current.leading}>
+          <Button variant="secondary" size="md" leadingIcon={current.leading}>
             {current.label}
           </Button>
         }

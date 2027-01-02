@@ -201,7 +201,7 @@ function MembersTable({
       <TableContainer>
         <TableToolbar title="Members" description="People with access to this workspace.">
           <SearchField value={query} onValueChange={setQuery} className="w-70" />
-          <Button size="md" leftIcon={<Plus />}>
+          <Button size="md" leadingIcon={<Plus />}>
             Invite
           </Button>
         </TableToolbar>

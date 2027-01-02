@@ -133,7 +133,7 @@ export const Examples: Story = {
         <h2 className="text-heading-h3">Overview</h2>
         <Stack direction="horizontal" gap={8}>
           <Button variant="ghost">Export</Button>
-          <Button leftIcon={<Plus />}>New report</Button>
+          <Button leadingIcon={<Plus />}>New report</Button>
         </Stack>
       </Stack>
       <Stack render={<form onSubmit={(event) => event.preventDefault()} />} gap={16}>

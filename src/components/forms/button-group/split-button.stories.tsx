@@ -36,8 +36,8 @@ const meta = {
     menu: { control: false },
     menuProps: { control: false },
     groupProps: { control: false },
-    leftIcon: { control: false },
-    rightIcon: { control: false },
+    leadingIcon: { control: false },
+    trailingIcon: { control: false },
   },
 } satisfies Meta<typeof SplitButton>;
 

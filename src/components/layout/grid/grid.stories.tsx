@@ -99,7 +99,7 @@ export const Dashboard: Story = {
           <h2 className="text-heading-h3">Overview</h2>
           <Stack direction="horizontal" gap={8}>
             <Button variant="ghost">Export</Button>
-            <Button leftIcon={<Plus />}>New report</Button>
+            <Button leadingIcon={<Plus />}>New report</Button>
           </Stack>
         </Stack>
         <Grid render={<ul />} columns={{ base: 1, sm: 2, lg: 4 }} gap={16}>

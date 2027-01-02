@@ -185,7 +185,7 @@ export const Examples: Story = {
           defaultValue={addresses}
           validate={(tag) => (tag.includes('@') ? null : `“${tag}” is not an address.`)}
         />
-        <Button size="md" leftIcon={<Send />}>
+        <Button size="md" leadingIcon={<Send />}>
           Send invites
         </Button>
       </div>

@@ -178,7 +178,7 @@ export const DeleteProject: Story = {
       <div className="flex max-w-190 flex-col gap-5 rounded-xl bg-bg p-4">
         <div className="flex h-14 items-center justify-between gap-3 rounded-full bg-surface-raised ps-6 pe-3 shadow-soft-4">
           <span className="text-heading-h5">Projects</span>
-          <Button leftIcon={<Plus />}>New project</Button>
+          <Button leadingIcon={<Plus />}>New project</Button>
         </div>
         <ul className="flex flex-col">
           {projects.map(([name, details]) => (
@@ -307,7 +307,7 @@ export const PasswordToConfirm: Story = {
 export const SignOutEverywhere: Story = {
   render: () => (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="secondary" size="md" leftIcon={<LogOut />} />}>
+      <AlertDialogTrigger render={<Button variant="secondary" size="md" leadingIcon={<LogOut />} />}>
         Sign out everywhere
       </AlertDialogTrigger>
       <AlertDialogContent

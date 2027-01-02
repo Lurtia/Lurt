@@ -72,7 +72,7 @@ describe('Button', () => {
 
   it('renders icons around the label', () => {
     render(
-      <Button leftIcon={<Plus />} rightIcon={<ArrowRight />}>
+      <Button leadingIcon={<Plus />} trailingIcon={<ArrowRight />}>
         New
       </Button>,
     );
@@ -145,7 +145,7 @@ describe('Button', () => {
 
   it('swaps the left icon for the spinner in the same slot', () => {
     render(
-      <Button loading leftIcon={<Plus />}>
+      <Button loading leadingIcon={<Plus />}>
         Save
       </Button>,
     );
@@ -342,7 +342,7 @@ describe('Button swapping icons', () => {
     delete (Element.prototype as Partial<Element>).getAnimations;
   });
 
-  it.each(['leftIcon', 'rightIcon'] as const)('fades from one %s to the next', (slot) => {
+  it.each(['leadingIcon', 'trailingIcon'] as const)('fades from one %s to the next', (slot) => {
     const { rerender } = render(<Button {...{ [slot]: <Plus /> }}>Copy</Button>);
     rerender(<Button {...{ [slot]: <ArrowRight /> }}>Copy</Button>);
     expect(layers(screen.getByRole('button'))).toEqual(
@@ -355,14 +355,14 @@ describe('Button swapping icons', () => {
 
   it('tells two icons of the same component apart by their keys', () => {
     const icon = (name: string) => <svg key={name} data-name={name} />;
-    const { rerender } = render(<Button leftIcon={icon('play')}>Play</Button>);
-    rerender(<Button leftIcon={icon('pause')}>Play</Button>);
+    const { rerender } = render(<Button leadingIcon={icon('play')}>Play</Button>);
+    rerender(<Button leadingIcon={icon('pause')}>Play</Button>);
     expect(screen.getByRole('button').querySelectorAll('svg')).toHaveLength(2);
   });
 
   it('keeps one icon that only changes its props', () => {
-    const { rerender } = render(<Button leftIcon={<Plus />}>Add</Button>);
-    rerender(<Button leftIcon={<Plus strokeWidth={3} />}>Add</Button>);
+    const { rerender } = render(<Button leadingIcon={<Plus />}>Add</Button>);
+    rerender(<Button leadingIcon={<Plus strokeWidth={3} />}>Add</Button>);
     expect(screen.getByRole('button').querySelectorAll('svg')).toHaveLength(1);
   });
 });
@@ -391,7 +391,7 @@ describe('Button edge cases', () => {
   });
 
   it('unmounts in the middle of a change', () => {
-    const { rerender, unmount } = render(<Button rightIcon={<ArrowRight />}>Save</Button>);
+    const { rerender, unmount } = render(<Button trailingIcon={<ArrowRight />}>Save</Button>);
     rerender(<Button loading>Save</Button>);
     expect(unmount).not.toThrow();
   });
@@ -412,13 +412,13 @@ describe('Button edge cases', () => {
   });
 
   it('removes the right icon once it has left', async () => {
-    const { rerender } = render(<Button rightIcon={<ArrowRight />}>Next</Button>);
+    const { rerender } = render(<Button trailingIcon={<ArrowRight />}>Next</Button>);
     rerender(<Button>Next</Button>);
     await waitFor(() => expect(icons(screen.getByRole('button'))).toEqual([]));
   });
 
   it('has no spinner until it loads', () => {
-    render(<Button leftIcon={<Plus />}>Save</Button>);
+    render(<Button leadingIcon={<Plus />}>Save</Button>);
     expect(icons(screen.getByRole('button'))).toEqual(['plus']);
   });
 

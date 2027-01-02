@@ -82,7 +82,7 @@ export const Playground: Story = {
     <div className="flex h-96 items-start justify-center pt-24">
       <Menu>
         <MenuTrigger
-          render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}
+          render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}
         >
           Options
         </MenuTrigger>
@@ -152,7 +152,7 @@ export const Examples: Story = {
     <div className="flex h-110 w-max items-start gap-10 rounded-xl bg-surface p-6">
       <Menu>
         <MenuTrigger
-          render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}
+          render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}
         >
           Options
         </MenuTrigger>
@@ -403,7 +403,7 @@ function GroupedMenu() {
         {offline ? 'Go online' : 'Go offline'}
       </Button>
       <Menu>
-        <MenuTrigger render={<Button variant="secondary" size="md" rightIcon={<ChevronDown />} />}>
+        <MenuTrigger render={<Button variant="secondary" size="md" trailingIcon={<ChevronDown />} />}>
           Issue
         </MenuTrigger>
         <MenuContent>

@@ -432,7 +432,7 @@ export function DataTable<Row>({
       <Menu>
         <MenuTrigger
           render={
-            <Button variant="secondary" size="sm" leftIcon={<ArrowDownUp />}>
+            <Button variant="secondary" size="sm" leadingIcon={<ArrowDownUp />}>
               {sortedBy && sort
                 ? `${labels.sort}: ${sortedBy.header}, ${labels[sort.direction]}`
                 : labels.sort}

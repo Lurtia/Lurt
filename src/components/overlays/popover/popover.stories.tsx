@@ -112,7 +112,7 @@ export const Examples: Story = {
     <div className="flex h-90 w-max items-start gap-10 rounded-xl bg-surface p-6">
       <Popover>
         <PopoverTrigger
-          render={<Button variant="secondary" size="md" leftIcon={<ListFilter />} />}
+          render={<Button variant="secondary" size="md" leadingIcon={<ListFilter />} />}
         >
           Filter
         </PopoverTrigger>
@@ -163,7 +163,7 @@ export const Examples: Story = {
           className="w-80"
         >
           <TextField size="md" aria-label="Project link" readOnly value="lurt.dev/p/8f2k" />
-          <Button variant="secondary" size="md" leftIcon={<Copy />} className="self-start">
+          <Button variant="secondary" size="md" leadingIcon={<Copy />} className="self-start">
             Copy link
           </Button>
         </PopoverContent>

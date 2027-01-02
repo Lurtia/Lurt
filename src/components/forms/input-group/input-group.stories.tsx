@@ -372,7 +372,7 @@ export const NativeValidation: Story = {
         }
       />
       <div className="flex gap-2">
-        <Button size="md" type="submit" leftIcon={<Check />}>
+        <Button size="md" type="submit" leadingIcon={<Check />}>
           Save
         </Button>
         <Button size="md" type="reset" variant="secondary">

@@ -145,7 +145,7 @@ export const Examples: Story = {
               Due 1 June 2027
             </Text>
           </div>
-          <Button variant="soft" size="md" leftIcon={<Download />}>
+          <Button variant="soft" size="md" leadingIcon={<Download />}>
             Download invoice
           </Button>
         </Card>

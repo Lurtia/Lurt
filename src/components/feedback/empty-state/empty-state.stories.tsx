@@ -39,7 +39,7 @@ const actions = {
 function Action({ type, size }: { type: EmptyStateType; size: EmptyStateSize }) {
   const { label, icon, variant } = actions[type];
   return (
-    <Button size={size === 'compact' ? 'sm' : 'md'} variant={variant} leftIcon={icon}>
+    <Button size={size === 'compact' ? 'sm' : 'md'} variant={variant} leadingIcon={icon}>
       {label}
     </Button>
   );
@@ -145,7 +145,7 @@ export const CustomContent: Story = {
           title="No files yet"
           description="These formats work."
           action={
-            <Button size="md" leftIcon={<Upload />}>
+            <Button size="md" leadingIcon={<Upload />}>
               Upload
             </Button>
           }
@@ -315,7 +315,7 @@ export const Appearing: Story = {
           <EmptyState
             {...copy['no-data']}
             action={
-              <Button size="md" leftIcon={<Plus />} onClick={() => setShown(false)}>
+              <Button size="md" leadingIcon={<Plus />} onClick={() => setShown(false)}>
                 New project
               </Button>
             }
@@ -351,11 +351,11 @@ export const Retrying: Story = {
           }
           action={
             state === 'error' ? (
-              <Button variant="secondary" size="md" leftIcon={<RefreshCw />} onClick={retry}>
+              <Button variant="secondary" size="md" leadingIcon={<RefreshCw />} onClick={retry}>
                 Try again
               </Button>
             ) : state === 'no-data' ? (
-              <Button size="md" leftIcon={<Plus />} onClick={() => setState('error')}>
+              <Button size="md" leadingIcon={<Plus />} onClick={() => setState('error')}>
                 New project
               </Button>
             ) : null

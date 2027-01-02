@@ -111,7 +111,7 @@ export const Examples: Story = {
           </IconButton>
         </ButtonGroup>
         <ButtonGroup variant="secondary" size="md" aria-label="Pages">
-          <Button leftIcon={<ChevronLeft className="rtl:rotate-180" />}>Previous</Button>
+          <Button leadingIcon={<ChevronLeft className="rtl:rotate-180" />}>Previous</Button>
           <Button>Next</Button>
         </ButtonGroup>
         <SplitButton
@@ -143,11 +143,11 @@ export const Examples: Story = {
           ))}
         </ButtonGroup>
         <ButtonGroup variant="secondary" size="md" aria-label="Format">
-          <Button leftIcon={<FileText />}>CSV</Button>
-          <Button leftIcon={<File />}>JSON</Button>
-          <Button leftIcon={<File />}>PDF</Button>
+          <Button leadingIcon={<FileText />}>CSV</Button>
+          <Button leadingIcon={<File />}>JSON</Button>
+          <Button leadingIcon={<File />}>PDF</Button>
         </ButtonGroup>
-        <Button size="md" className="w-full" leftIcon={<Download />}>
+        <Button size="md" className="w-full" leadingIcon={<Download />}>
           Download
         </Button>
       </div>
