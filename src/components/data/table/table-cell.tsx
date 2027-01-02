@@ -23,7 +23,7 @@ export function TableCell({ align = 'start', className, ...props }: TableCellPro
       className={cn(
         cell,
         'text-body-md',
-        variant === 'simple' ? 'text-text' : 'text-text-muted',
+        variant === 'plain' ? 'text-text' : 'text-text-muted',
         align === 'end' && 'justify-end',
         className,
       )}

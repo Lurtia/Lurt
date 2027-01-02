@@ -36,7 +36,7 @@ describe('Card', () => {
   it.each([
     [undefined, 'shadow-elevation-1'],
     ['soft', 'shadow-soft-3'],
-    ['outlined', 'border-line'],
+    ['outline', 'border-line'],
     ['flat', 'bg-surface-hover'],
   ] as const)('styles the %s variant', (variant, expected) => {
     render(
@@ -57,7 +57,7 @@ describe('Card', () => {
   it.each([
     ['elevated', 'not-disabled:hover:shadow-elevation-4'],
     ['soft', 'not-disabled:hover:shadow-soft-5'],
-    ['outlined', 'not-disabled:hover:border-line-input'],
+    ['outline', 'not-disabled:hover:border-line-input'],
     ['flat', 'not-disabled:hover:bg-surface-pressed'],
   ] as const)('gives an interactive %s card a hover', (variant, expected) => {
     render(

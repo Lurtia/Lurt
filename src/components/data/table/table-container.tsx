@@ -18,7 +18,7 @@ import { contentKey } from './content-key';
 /** The props of a `div`. */
 export type TableContainerProps = ComponentProps<'div'>;
 
-/** The card around a tiled table and its toolbar, selection bar and footer. */
+/** The card around a table of tiles and its toolbar, selection bar and footer. */
 export function TableContainer({ className, ...props }: TableContainerProps) {
   return (
     <div

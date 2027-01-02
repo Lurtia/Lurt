@@ -17,7 +17,7 @@ type Issue = (typeof issues)[number];
 type Column = 'title' | 'points';
 
 function Issues({
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
 }: {
   variant?: TableVariant;
@@ -93,7 +93,7 @@ function Issues({
 
   return (
     <div className="flex w-230.5 max-w-full flex-col items-start gap-3">
-      {variant === 'tiled' ? (
+      {variant === 'tiles' ? (
         <TableContainer>{table}</TableContainer>
       ) : (
         <div className="w-full rounded-xl bg-surface p-6">{table}</div>
@@ -108,12 +108,12 @@ function Issues({
 const meta = {
   title: 'Data/NativeTable',
   component: NativeTable,
-  args: { variant: 'tiled', density: 'default' },
+  args: { variant: 'tiles', density: 'default' },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['tiled', 'simple'] },
+    variant: { control: 'inline-radio', options: ['tiles', 'plain'] },
     density: { control: 'inline-radio', options: ['default', 'compact'] },
   },
-  render: ({ variant = 'tiled', density = 'default' }) => (
+  render: ({ variant = 'tiles', density = 'default' }) => (
     <Issues variant={variant} density={density} />
   ),
 } satisfies Meta<typeof NativeTable>;
@@ -123,14 +123,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Simple: Story = { args: { variant: 'simple' } };
+export const Plain: Story = { args: { variant: 'plain' } };
 
 export const Compact: Story = { args: { density: 'compact' } };
 
 export const RowStates: Story = {
-  render: ({ variant = 'tiled' }) => (
+  render: ({ variant = 'tiles' }) => (
     <div className="flex w-160 max-w-full flex-col gap-6">
-      {(variant === 'tiled' ? (['tiled', 'simple'] as const) : [variant]).map((look) => (
+      {(variant === 'tiles' ? (['tiles', 'plain'] as const) : [variant]).map((look) => (
         <div key={look} className="rounded-xl bg-surface-raised p-3">
           <NativeTable variant={look}>
             <caption>Row states, {look}</caption>

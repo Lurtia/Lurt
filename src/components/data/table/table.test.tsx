@@ -63,13 +63,13 @@ describe('Table', () => {
     expect(within(row('Anna')).getAllByRole('cell')).toHaveLength(2);
   });
 
-  it('is tiled by default', () => {
+  it('is tiles by default', () => {
     render(<Members />);
     expect(row('Anna')).toHaveClass('bg-row', 'min-h-17', 'motion-row');
   });
 
-  it('can be simple', () => {
-    render(<Members variant="simple" />);
+  it('can be plain', () => {
+    render(<Members variant="plain" />);
     expect(row('Anna')).toHaveClass('min-h-12');
     expect(row('Anna')).not.toHaveClass('bg-row');
     expect(screen.getAllByRole('row')[0]).toHaveClass('bg-table-header');
@@ -81,13 +81,13 @@ describe('Table', () => {
     expect(row('Anna')).not.toHaveClass('min-h-17');
     expect(screen.getAllByRole('row')[0]).toHaveClass('min-h-11');
 
-    rerender(<Members density="compact" variant="simple" />);
+    rerender(<Members density="compact" variant="plain" />);
     expect(row('Anna')).toHaveClass('min-h-10');
     expect(screen.getAllByRole('row')[0]).toHaveClass('min-h-10');
   });
 
-  it('fades out the lines next to a hovered row in the simple table', () => {
-    render(<Members variant="simple" />);
+  it('fades out the lines next to a hovered row in the plain table', () => {
+    render(<Members variant="plain" />);
     expect(row('Anna')).toHaveClass(
       'before:motion-tile',
       // The first row has no line to show.

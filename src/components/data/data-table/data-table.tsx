@@ -132,7 +132,7 @@ export interface DataTableProps<Row> extends Omit<ComponentProps<'div'>, 'title'
   rowActions?: (row: Row) => ReactNode;
   /** Makes rows pressable, with a pointer, Enter or Space. */
   onRowClick?: (row: Row, event: MouseEvent<HTMLElement>) => void;
-  /** @default 'tiled' */
+  /** @default 'tiles' */
   variant?: TableVariant;
   /** @default 'default' */
   density?: TableDensity;
@@ -225,7 +225,7 @@ export function DataTable<Row>({
   actions,
   rowActions,
   onRowClick,
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   searchable: searchableProp,
   query: queryProp,

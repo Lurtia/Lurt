@@ -20,7 +20,7 @@ import {
 // border), the focus ring and disabling. It holds no state, so there is nothing
 // to control, and its content changes size as the page's own content does.
 
-const variants = ['elevated', 'soft', 'outlined', 'flat'] as const;
+const variants = ['elevated', 'soft', 'outline', 'flat'] as const;
 const themes = ['light', 'dark'] as const;
 
 const card = (page: Page, id: string) => page.locator(`[data-testid=${id}]`);
@@ -160,7 +160,7 @@ test.describe('motion', () => {
   const surface = {
     elevated: 'box-shadow',
     soft: 'box-shadow',
-    outlined: 'border-top-color',
+    outline: 'border-top-color',
     flat: 'background-color',
   };
 
@@ -420,8 +420,8 @@ test.describe('pointer', () => {
       await expect.poll(() => target.evaluate((node) => node.matches(':hover')), id).toBe(true);
       await settle(page);
       expect(await readStyles(target), id).toEqual(hovered);
-      // The border of an outlined card stays in its hover colour.
-      if (id === 'outlined') {
+      // The border of an outline card stays in its hover colour.
+      if (id === 'outline') {
         expect(new Set(frames.slice(-10).map((frame) => frame[2])).size).toBe(1);
       }
       expect(await target.evaluate((node) => node.matches(':hover')), id).toBe(true);
@@ -487,7 +487,7 @@ test.describe('keyboard and focus', () => {
       'Toggle',
       'elevatedHover,',
       'softHover,',
-      'outlinedHover,',
+      'outlineHover,',
       'flatHover,',
       'LinkThe',
     ]);
@@ -555,7 +555,7 @@ test.describe('forced colours', () => {
 
   test('greys out a disabled card, text included', async ({ page }) => {
     await openStory(page, 'data-card--motion', { forcedColors: true });
-    const target = card(page, 'outlined');
+    const target = card(page, 'outline');
     const colors = () =>
       target.evaluate((node) =>
         [node, ...node.children].map((element) => getComputedStyle(element).color),
@@ -615,7 +615,7 @@ test.describe('layout', () => {
         const box = node.getBoundingClientRect();
         return [text.left - box.left, box.right - text.right];
       });
-      const padding = id === 'outlined' ? 21 : 20;
+      const padding = id === 'outline' ? 21 : 20;
       expect(Math.abs(right! - padding), id).toBeLessThanOrEqual(1);
       expect(left, id).toBeGreaterThan(40);
     }

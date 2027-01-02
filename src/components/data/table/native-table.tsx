@@ -23,7 +23,7 @@ import { focusRescue, leaving, whenPopupDrops } from './table-focus';
 import { SortHeaderButton } from './table-sort';
 
 export interface NativeTableProps extends ComponentProps<'table'> {
-  /** Rows are tiles, or plain with lines. @default 'tiled' */
+  /** Rows are tiles, or plain with lines. @default 'tiles' */
   variant?: TableVariant;
   /** How high the body rows are, as in `Table`. @default 'default' */
   density?: TableDensity;
@@ -67,7 +67,7 @@ function useScrollingBox() {
  * content changes: give the headers widths to keep them still.
  */
 export function NativeTable({
-  variant = 'tiled',
+  variant = 'tiles',
   density = 'default',
   id,
   className,

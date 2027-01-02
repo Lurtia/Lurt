@@ -32,7 +32,7 @@ describe('NativeTable', () => {
     render(<Table names={['Anna', 'Marek']} />);
     const table = screen.getByRole('table', { name: 'Members' });
     expect(table.tagName).toBe('TABLE');
-    expect(table).toHaveAttribute('data-variant', 'tiled');
+    expect(table).toHaveAttribute('data-variant', 'tiles');
     expect(table).toHaveAttribute('data-density', 'default');
     expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('scope', 'col');
     expect(cells()).toEqual(['Anna', 'Marek']);
@@ -41,14 +41,14 @@ describe('NativeTable', () => {
   it('forwards to the table and merges the class', () => {
     const ref = createRef<HTMLTableElement>();
     render(
-      <NativeTable ref={ref} id="t" className="table-fixed" variant="simple" density="compact">
+      <NativeTable ref={ref} id="t" className="table-fixed" variant="plain" density="compact">
         <caption>Members</caption>
       </NativeTable>,
     );
     expect(ref.current).toBe(screen.getByRole('table', { name: 'Members' }));
     expect(ref.current).toHaveClass('native-table', 'table-fixed');
     expect(ref.current).toHaveAttribute('id', 't');
-    expect(ref.current).toHaveAttribute('data-variant', 'simple');
+    expect(ref.current).toHaveAttribute('data-variant', 'plain');
     expect(ref.current).toHaveAttribute('data-density', 'compact');
   });
 

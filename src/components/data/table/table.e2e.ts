@@ -408,8 +408,8 @@ test.describe('the check column of stacked rows', () => {
   });
 });
 
-test.describe('motion in the simple table', () => {
-  test.beforeEach(({ page }) => members(page, { args: { variant: 'simple' } }));
+test.describe('motion in the plain table', () => {
+  test.beforeEach(({ page }) => members(page, { args: { variant: 'plain' } }));
 
   test('removes and adds rows', async ({ page }) => {
     await smooth(page, rows, () => search(page, 'a k'));
@@ -660,8 +660,8 @@ test.describe('forced colours', () => {
     await expect(button(page, 'Role')).toHaveCSS('outline-style', 'solid');
   });
 
-  test('draws the lines of the simple table', async ({ page }) => {
-    await openStory(page, 'data-table--simple');
+  test('draws the lines of the plain table', async ({ page }) => {
+    await openStory(page, 'data-table--plain');
     const line = await page
       .getByRole('row', { name: /John Smith/ })
       .evaluate((row) => getComputedStyle(row, '::before').backgroundColor);
@@ -751,7 +751,7 @@ test.describe('320px', () => {
   }
 
   test('keeps the columns readable', async ({ page }) => {
-    await openStory(page, 'data-table--simple');
+    await openStory(page, 'data-table--plain');
     const cell = await page.getByRole('cell', { name: 'Kate Moore' }).boundingBox();
     expect(cell!.width).toBeGreaterThanOrEqual(96);
   });
@@ -868,8 +868,8 @@ test.describe('on surface-inset', () => {
         parts: {
           track: look('[role=radiogroup]'),
           accordion: look('[data-list-key]'),
-          row: look('[data-variant=tiled] [data-slot=table-row][data-list-key]'),
-          header: look('[data-variant=simple] [role=row]'),
+          row: look('[data-variant=tiles] [data-slot=table-row][data-list-key]'),
+          header: look('[data-variant=plain] [role=row]'),
           cell: look('table tbody td'),
         },
       };
@@ -898,7 +898,7 @@ test.describe('on surface-inset', () => {
 
   test('a selected row needs no edge, and the focus ring takes its place', async ({ page }) => {
     await openStory(page, 'data-table--on-surface-inset', { theme: 'dark' });
-    const selected = page.getByTestId('inset').locator('[data-variant=tiled] [data-selected]');
+    const selected = page.getByTestId('inset').locator('[data-variant=tiles] [data-selected]');
     await expect(selected).not.toHaveCSS('box-shadow', /26, 29, 36/);
     const tile = page.locator('[data-list-key]').filter({ hasText: 'Can I change my plan?' });
     await tabTo(page, tile.getByRole('button'));
