@@ -525,7 +525,7 @@ function Results({
         // Reached with the arrows, not with Tab.
         tabIndex={-1}
         // The padding keeps a heading in view above the row scrolled to.
-        className="relative min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-hidden data-stepping:overflow-hidden"
+        className="relative min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-none data-stepping:overflow-hidden"
       >
         <FoldRow name="message" present={count === 0} className={listRow} ghost={message}>
           {message}
