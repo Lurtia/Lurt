@@ -58,7 +58,7 @@ export default function Page() {
         </Card>
         <Badge>New</Badge>
         <Avatar initials="AL" />
-        <Alert title="Saved" dismiss />
+        <Alert title="Saved" closeButton />
         <Accordion>
           <AccordionItem value="a" title="Question">
             Answer

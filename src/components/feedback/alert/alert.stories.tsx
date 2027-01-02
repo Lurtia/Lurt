@@ -17,10 +17,10 @@ const meta = {
   component: Alert,
   args: {
     title: 'Alert title',
-    message: 'A short explanation of what happened and what to do.',
+    description: 'A short explanation of what happened and what to do.',
     variant: 'tinted',
     tone: 'info',
-    dismiss: true,
+    closeButton: true,
   },
   argTypes: {
     variant: { control: 'inline-radio', options: variants },
@@ -53,7 +53,7 @@ export const Variants: Story = {
               variant={variant}
               tone={tone}
               title="Alert title"
-              message="A short explanation of what happened and what to do."
+              description="A short explanation of what happened and what to do."
               action={learnMore(variant)}
             />
           )),
@@ -69,14 +69,14 @@ export const Examples: Story = {
       <Alert
         tone="warning"
         title="Trial ends in 3 days"
-        message="Add a payment method to keep your projects."
+        description="Add a payment method to keep your projects."
         action={learnMore('tinted')}
       />
       <Alert
         variant="card"
         tone="success"
         title="Changes saved"
-        message="Your profile is up to date."
+        description="Your profile is up to date."
       />
     </div>
   ),
@@ -105,7 +105,7 @@ export const Dismissible: Story = {
           appear={false}
           variant="card"
           title="A new version is ready"
-          message="Reload to get it."
+          description="Reload to get it."
         />
         <p className="text-body-md text-text-muted">The rest of the page moves with it.</p>
       </div>
@@ -117,8 +117,8 @@ export const TitleOnly: Story = {
   render: () => (
     <div className="flex w-110 flex-col gap-3">
       <Alert title="Saved" />
-      <Alert title="Saved" dismiss={false} />
-      <Alert variant="card" tone="warning" title="You are offline" message="" />
+      <Alert title="Saved" closeButton={false} />
+      <Alert variant="card" tone="warning" title="You are offline" description="" />
     </div>
   ),
 };
@@ -130,7 +130,7 @@ export const LongContent: Story = {
       <Alert
         tone="danger"
         title="The export of Quarterly_revenue_by_region_and_product_line_final_v3.csv failed"
-        message={`The server answered with ${'internal_server_error_'.repeat(5)}while it was writing the file. Nothing was changed. Try again in a few minutes, or export fewer rows at a time if it keeps happening.`}
+        description={`The server answered with ${'internal_server_error_'.repeat(5)}while it was writing the file. Nothing was changed. Try again in a few minutes, or export fewer rows at a time if it keeps happening.`}
         action={
           <>
             <Button variant="secondary">Try the export again</Button>
@@ -142,12 +142,12 @@ export const LongContent: Story = {
   ),
 };
 
-const steps: Pick<AlertProps, 'tone' | 'title' | 'message' | 'action' | 'dismiss'>[] = [
-  { tone: 'info', title: 'Uploading', message: 'Three files left.', dismiss: false },
+const steps: Pick<AlertProps, 'tone' | 'title' | 'description' | 'action' | 'closeButton'>[] = [
+  { tone: 'info', title: 'Uploading', description: 'Three files left.', closeButton: false },
   {
     tone: 'success',
     title: 'Upload complete',
-    message:
+    description:
       'All three files are in the project. Everyone with access can open them now, and you will find them under Files.',
     action: learnMore('tinted'),
   },
@@ -187,32 +187,38 @@ export const ReplacedContent: Story = {
         Show the queue
       </a>
     );
-    const states: Pick<AlertProps, 'title' | 'message' | 'action' | 'icon' | 'dismiss'>[] = [
-      {
-        title: 'Upload failed',
-        message: 'The connection dropped.',
-        action: <Button onClick={next}>Retry</Button>,
-      },
-      {
-        title: 'Uploading',
-        message: (
-          <>
-            Keep this tab open until every file has arrived, or{' '}
-            <a href="#background" className="underline" onClick={next}>
-              carry on in the background
-            </a>
-            . Large files can take a few minutes, and you will get an email when the last one is
-            there.
-          </>
-        ),
-        icon: <CloudUpload />,
-        dismiss: false,
-        action: queue,
-      },
-      { title: 'Uploading', message: <b>Almost there.</b>, icon: <Hourglass />, action: queue },
-      { title: 'Not saved', message: unsaved, action: queue },
-      { title: 'Not saved', message: unsaved, action: queue, dismiss: false },
-    ];
+    const states: Pick<AlertProps, 'title' | 'description' | 'action' | 'icon' | 'closeButton'>[] =
+      [
+        {
+          title: 'Upload failed',
+          description: 'The connection dropped.',
+          action: <Button onClick={next}>Retry</Button>,
+        },
+        {
+          title: 'Uploading',
+          description: (
+            <>
+              Keep this tab open until every file has arrived, or{' '}
+              <a href="#background" className="underline" onClick={next}>
+                carry on in the background
+              </a>
+              . Large files can take a few minutes, and you will get an email when the last one is
+              there.
+            </>
+          ),
+          icon: <CloudUpload />,
+          closeButton: false,
+          action: queue,
+        },
+        {
+          title: 'Uploading',
+          description: <b>Almost there.</b>,
+          icon: <Hourglass />,
+          action: queue,
+        },
+        { title: 'Not saved', description: unsaved, action: queue },
+        { title: 'Not saved', description: unsaved, action: queue, closeButton: false },
+      ];
     return (
       <div className="flex w-110 flex-col items-start gap-3">
         <Button variant="secondary" size="md" onClick={next}>

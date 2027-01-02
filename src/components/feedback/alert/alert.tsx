@@ -49,7 +49,7 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'child
   /** The first line. A change of plain text, or of the element, cross-fades. */
   title: ReactNode;
   /** The explanation under the title. */
-  message?: ReactNode;
+  description?: ReactNode;
   /** The Figma "Style" property. @default 'tinted' */
   variant?: AlertVariant;
   /** `warning` and `danger` interrupt a screen reader, the others wait. @default 'info' */
@@ -57,9 +57,9 @@ export interface AlertProps extends Omit<ComponentProps<'div'>, 'title' | 'child
   /** Usually a small Button: `secondary` on a tinted alert, `soft` on a card. */
   action?: ReactNode;
   /** Shows the X that closes the alert. @default true */
-  dismiss?: boolean;
+  closeButton?: boolean;
   /** The accessible name of the X. @default 'Dismiss' */
-  dismissLabel?: string;
+  closeLabel?: string;
   /** Replaces the icon of the tone. Decorative: say what matters in the text. */
   icon?: ReactNode;
   /** Whether the alert is shown. Change this rather than unmounting, so it can animate out. */
@@ -109,12 +109,12 @@ function fitGap(element: HTMLElement) {
  */
 export function Alert({
   title,
-  message,
+  description,
   variant = 'tinted',
   tone = 'info',
   action,
-  dismiss = true,
-  dismissLabel = 'Dismiss',
+  closeButton = true,
+  closeLabel = 'Close',
   icon,
   open,
   defaultOpen = true,
@@ -166,7 +166,7 @@ export function Alert({
   useLayoutEffect(() => {
     if (!shown && root.current) focusElsewhere(root.current, cameFrom.current);
     else if (!hasAction && actionBox.current) focusElsewhere(actionBox.current);
-    else if (!dismiss && dismissBox.current) focusElsewhere(dismissBox.current);
+    else if (!closeButton && dismissBox.current) focusElsewhere(dismissBox.current);
 
     // Content that was replaced is still fading out: the alert takes its focus,
     // so the next Tab reaches what is there now.
@@ -240,11 +240,11 @@ export function Alert({
                       {title}
                     </Crossfade>
                   </div>
-                  <Presence present={has(message)}>
+                  <Presence present={has(description)}>
                     <div className="motion-reflow self-stretch [--collapse-gap:4px] [--reflow-slide:0px]">
                       <div data-alert-text="" className="text-body-sm leading-4 text-text-muted">
-                        <Crossfade as="div" resize swapKey={swapKey(message)}>
-                          {message}
+                        <Crossfade as="div" resize swapKey={swapKey(description)}>
+                          {description}
                         </Crossfade>
                       </div>
                     </div>
@@ -263,17 +263,17 @@ export function Alert({
                   </Presence>
                 </div>
                 {/* The X narrows the text from outside: tell the measure. */}
-                {dismiss ? <span aria-hidden className="absolute" /> : null}
+                {closeButton ? <span aria-hidden className="absolute" /> : null}
               </EaseHeight>
             </div>
             {/* The text takes or gives up the room at once, so that its height is
                 measured at its final width; only the X fades. */}
-            <Presence present={dismiss}>
+            <Presence present={closeButton}>
               <span
                 ref={dismissBox}
                 className="shrink-0 motion-fade [&[inert]]:absolute [&[inert]]:end-3 [&[inert]]:top-3"
               >
-                <BaseButton aria-label={dismissLabel} onClick={close} className={cn(dismissStyles)}>
+                <BaseButton aria-label={closeLabel} onClick={close} className={cn(dismissStyles)}>
                   <X aria-hidden />
                 </BaseButton>
               </span>

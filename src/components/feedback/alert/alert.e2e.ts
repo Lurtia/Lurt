@@ -28,7 +28,7 @@ const targets = {
 
 const toggle = (page: Page) => page.getByRole('button', { name: /(Hide|Show) alert/ });
 const next = (page: Page) => page.getByRole('button', { name: 'Next step' });
-const x = (page: Page) => page.getByRole('button', { name: 'Dismiss' });
+const x = (page: Page) => page.getByRole('button', { name: 'Close' });
 const alertIn = (page: Page) => page.locator('#storybook-root [data-variant]');
 
 for (const slowDown of [1, 4]) {
@@ -131,7 +131,7 @@ test('keeps one copy of the content when it changes faster than it fades', async
   await settle(page);
   await expect(alertIn(page)).toContainText('Upload complete');
   await expect(alertIn(page).getByRole('button', { name: 'Learn more' })).toHaveCount(1);
-  await expect(alertIn(page).getByRole('button', { name: 'Dismiss' })).toHaveCount(1);
+  await expect(alertIn(page).getByRole('button', { name: 'Close' })).toHaveCount(1);
   await expect(alertIn(page).getByText('Upload failed')).toHaveCount(0);
 });
 
@@ -244,7 +244,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('never drops focus on <body>', async ({ page }) => {
   await openStory(page, 'feedback-alert--variants');
-  const buttons = page.getByRole('button', { name: 'Dismiss' });
+  const buttons = page.getByRole('button', { name: 'Close' });
   await buttons.first().focus();
   await page.keyboard.press('Enter');
   // The next Tab stop: the action of the alert beside it.

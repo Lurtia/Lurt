@@ -87,7 +87,7 @@ export function DateRangePicker({
   locale,
   labels: ownLabels,
   today: todayDate,
-  formatOptions,
+  format,
   popupClassName,
   placeholder = 'Select dates',
   ref,
@@ -95,7 +95,7 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const labels = withDefaults(ownLabels);
   const used = useLocale(locale);
-  const format = dateFormat(used, formatOptions);
+  const dates = dateFormat(used, format);
   const today = useToday(todayDate);
   const min = toDay(minDate);
   const max = toDay(maxDate);
@@ -119,8 +119,8 @@ export function DateRangePicker({
   const draft = useDateDraft({
     valueKey: key,
     emptyKey: keyOf(null),
-    formatted: days ? format.formatRange(...days) : '',
-    parse: (text) => format.parseRange(text, today!),
+    formatted: days ? dates.formatRange(...days) : '',
+    parse: (text) => dates.parseRange(text, today!),
     refusal,
     yearOf: (typed) => dayParts(typed[1]).year,
   });
@@ -220,7 +220,7 @@ export function DateRangePicker({
       open={open}
       onOpenChange={changeOpen}
       triggerLabel={
-        days ? `${labels.changeDates}, ${format.formatRange(...days)}` : labels.chooseDates
+        days ? `${labels.changeDates}, ${dates.formatRange(...days)}` : labels.chooseDates
       }
       dialogLabel={labels.chooseDates}
       clearLabel={labels.clearDates}

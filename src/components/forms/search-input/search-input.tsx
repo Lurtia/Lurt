@@ -175,7 +175,7 @@ export function SearchInput({
             ) : end === 'shortcut' ? (
               // Left to right in any layout, or ⌘K would read K⌘.
               <span dir="ltr" className="me-1.5 flex">
-                <KeyboardKey accessibleLabel={shortcutLabel}>{shortcut}</KeyboardKey>
+                <KeyboardKey label={shortcutLabel}>{shortcut}</KeyboardKey>
               </span>
             ) : null}
           </Crossfade>

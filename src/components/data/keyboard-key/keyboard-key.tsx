@@ -17,7 +17,7 @@ export interface KeyboardKeyProps extends ComponentProps<'kbd'> {
    * What screen readers say instead of the cap, for a key that shows a symbol
    * or an icon: `⌘` as "Command". Translate it like any other text.
    */
-  accessibleLabel?: string;
+  label?: string;
 }
 
 function isText(node: ReactNode): boolean {
@@ -36,7 +36,7 @@ export function KeyboardKey({
   className,
   size = 'sm',
   pressed = false,
-  accessibleLabel,
+  label,
   children,
   ...props
 }: KeyboardKeyProps) {
@@ -63,13 +63,13 @@ export function KeyboardKey({
         className,
       )}
     >
-      {accessibleLabel ? (
+      {label ? (
         // `aria-label` is not allowed on a kbd, so the name is text.
         <>
           <span aria-hidden="true" className="flex min-w-0 items-center">
             {cap}
           </span>
-          <span className="sr-only select-none">{accessibleLabel}</span>
+          <span className="sr-only select-none">{label}</span>
         </>
       ) : (
         cap

@@ -235,7 +235,7 @@ export interface CommandPaletteProps extends Omit<
    */
   closeLabel?: string;
   /** The key that closes, as written on the button and in the footer. @default 'esc' */
-  escapeKey?: string;
+  escapeKeyLabel?: string;
   /** After `↑↓` in the footer. @default 'to move' */
   moveHint?: ReactNode;
   /** After `↵` in the footer. @default 'to open' */
@@ -619,7 +619,7 @@ export function CommandPalette({
   loadingMessage = 'Searching…',
   resultsMessage = results,
   closeLabel = 'Close',
-  escapeKey = 'esc',
+  escapeKeyLabel = 'esc',
   moveHint = 'to move',
   openHint = 'to open',
   closeHint = 'to close',
@@ -944,7 +944,7 @@ export function CommandPalette({
                 className="h-full w-0 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ellipsis text-text outline-none field-text-motion"
               />
               <BaseDialog.Close
-                aria-label={touch ? closeLabel : `${closeLabel}, ${escapeKey}`}
+                aria-label={touch ? closeLabel : `${closeLabel}, ${escapeKeyLabel}`}
                 className={cn(
                   'relative inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-control bg-key touch-target',
                   touch ? 'px-1.5' : 'px-2.5',
@@ -954,7 +954,7 @@ export function CommandPalette({
                 )}
               >
                 <Crossfade swapKey={touch ? 'mark' : 'key'}>
-                  {touch ? <X aria-hidden className="size-4" /> : <bdi>{escapeKey}</bdi>}
+                  {touch ? <X aria-hidden className="size-4" /> : <bdi>{escapeKeyLabel}</bdi>}
                 </Crossfade>
               </BaseDialog.Close>
               <LoadingLine loading={loading} label={loadingLabel} />
@@ -999,7 +999,7 @@ export function CommandPalette({
             </span>
             <span className="flex items-center gap-1.5">
               <kbd className={hintKey}>
-                <bdi>{escapeKey}</bdi>
+                <bdi>{escapeKeyLabel}</bdi>
               </kbd>
               <Crossfade swapKey={chipShown ? 'back' : 'close'}>
                 {chipShown ? backHint : closeHint}

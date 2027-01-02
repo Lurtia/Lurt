@@ -262,7 +262,7 @@ const card = () => (
 export const fixtures: Fixtures = {
   Accordion: accordion,
   AccordionItem: accordion,
-  Alert: () => <Alert title="Saved" message="All good." dismiss />,
+  Alert: () => <Alert title="Saved" description="All good." closeButton />,
   Avatar: avatar,
   AvatarGroup: () => <AvatarGroup>{avatar()}</AvatarGroup>,
   Badge: () => <Badge dot>New</Badge>,

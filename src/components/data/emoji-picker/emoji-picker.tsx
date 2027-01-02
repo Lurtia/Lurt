@@ -21,7 +21,7 @@ export interface EmojiPickerLabels {
   /** Names the grid of emoji. */
   grid: string;
   /** Shown when the search finds none. */
-  empty: string;
+  emptyMessage: string;
   /** Said to a screen reader as the search changes what is found. */
   found: (count: number) => string;
 }
@@ -30,7 +30,7 @@ const english: EmojiPickerLabels = {
   search: 'Search emoji',
   placeholder: 'Search or paste',
   grid: 'Emoji',
-  empty: 'No emoji found',
+  emptyMessage: 'No emoji found',
   found: (count) => (count === 1 ? '1 emoji found' : `${count} emoji found`),
 };
 
@@ -149,7 +149,7 @@ export function EmojiPicker({
       <CrossFade id={key} resize={false} className="h-50">
         <div className="h-50 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
           {found.length === 0 ? (
-            <p className="py-6 text-center text-body-sm text-text-muted">{text.empty}</p>
+            <p className="py-6 text-center text-body-sm text-text-muted">{text.emptyMessage}</p>
           ) : (
             <div
               role="grid"

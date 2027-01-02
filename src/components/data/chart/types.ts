@@ -54,7 +54,7 @@ export interface ChartBaseProps extends Omit<
   /** Writes a value on the value axis. @default formatValue */
   formatTick?: (value: number) => string;
   /** Shown in place of the plot when there is nothing to draw. @default 'No data' */
-  emptyLabel?: ReactNode;
+  emptyMessage?: ReactNode;
   /** Names the list of series. @default 'Legend' */
   legendLabel?: string;
   /**

@@ -186,7 +186,7 @@ export const Forms: Story = {
           <Alert
             tone="danger"
             title="Check 2 fields"
-            message="Email and team size need a change."
+            description="Email and team size need a change."
           />
           <Field label="Team name">
             <TextField size="md" defaultValue="Design crew" />

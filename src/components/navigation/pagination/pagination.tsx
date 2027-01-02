@@ -356,7 +356,7 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'children'>
    * The name of a page's button. Keep the number in it, so that it can be asked
    * for by what it shows. @default (page) => `Page ${page}`
    */
-  getPageLabel?: (page: number) => string;
+  pageLabel?: (page: number) => string;
 }
 
 // In rem: between two items, what a digit of label-md takes in one, the least it
@@ -448,7 +448,7 @@ export function Pagination({
   disabled = false,
   previousLabel = arrows.previous.label,
   nextLabel = arrows.next.label,
-  getPageLabel = (number) => `Page ${number}`,
+  pageLabel = (number) => `Page ${number}`,
   className,
   style,
   ...props
@@ -607,7 +607,7 @@ export function Pagination({
                 <PaginationItem
                   key={slot}
                   data-slot=""
-                  aria-label={gap ? undefined : getPageLabel(value)}
+                  aria-label={gap ? undefined : pageLabel(value)}
                   aria-hidden={gap || undefined}
                   current={value === current}
                   disabled={disabled || gap}

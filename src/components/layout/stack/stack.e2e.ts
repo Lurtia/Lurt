@@ -212,7 +212,7 @@ for (const direction of ['horizontal', 'vertical'] as const) {
 
 test('closes the gap of a dismissed item as it folds', async ({ page }) => {
   await openStory(page, 'layout-stack--dismissing-an-item');
-  const dismiss = page.getByRole('button', { name: 'Dismiss' });
+  const dismiss = page.getByRole('button', { name: 'Close' });
   const after = page.getByTestId('after');
   const start = await box(after);
 

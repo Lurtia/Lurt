@@ -20,7 +20,7 @@ export interface ChartFrameProps extends Omit<ComponentProps<'div'>, 'children'>
   /** The least a filling plot gets. @default 120 */
   minHeight?: number | undefined;
   empty: boolean;
-  emptyLabel: ReactNode;
+  emptyMessage: ReactNode;
   legendLabel: string;
   legend: LegendItem[];
   cursor: ChartCursor;
@@ -43,7 +43,7 @@ export function ChartFrame({
   fill,
   minHeight = floor,
   empty,
-  emptyLabel,
+  emptyMessage,
   legendLabel,
   legend,
   cursor,
@@ -103,7 +103,7 @@ export function ChartFrame({
             </div>
             <Presence present={empty}>
               <div className="motion-fade absolute inset-0 flex items-center justify-center p-4 text-center text-body-sm text-text-muted">
-                {emptyLabel}
+                {emptyMessage}
               </div>
             </Presence>
           </div>

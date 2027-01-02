@@ -306,7 +306,7 @@ describe('API', () => {
         aria-label="Paginierung"
         previousLabel="Zurück"
         nextLabel="Weiter"
-        getPageLabel={(number) => `Seite ${number}`}
+        pageLabel={(number) => `Seite ${number}`}
       />,
     );
     expect(screen.getByRole('navigation', { name: 'Paginierung' })).toBeInTheDocument();

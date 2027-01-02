@@ -55,7 +55,7 @@ export function BarChart({
   height: heightProp,
   formatValue = formatNumber,
   formatTick = formatValue,
-  emptyLabel = 'No data',
+  emptyMessage = 'No data',
   legendLabel = 'Legend',
   activeIndex,
   defaultActiveIndex,
@@ -282,7 +282,7 @@ export function BarChart({
       // Bars that lie are not squeezed into one another.
       minHeight={horizontal && count ? height : undefined}
       empty={empty}
-      emptyLabel={emptyLabel}
+      emptyMessage={emptyMessage}
       legend={painted.map((each) => ({ ...each, shape: 'dot' }))}
       legendLabel={legendLabel}
       cursor={cursor}

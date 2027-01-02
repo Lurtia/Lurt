@@ -161,7 +161,7 @@ describe('EmojiPicker', () => {
         ref={ref}
         className="mine"
         emojis={[{ emoji: '👍', name: 'tak' }]}
-        labels={{ search: 'Szukaj', empty: 'Nic' }}
+        labels={{ search: 'Szukaj', emptyMessage: 'Nic' }}
       />,
     );
     expect(ref.current).toHaveClass('mine');

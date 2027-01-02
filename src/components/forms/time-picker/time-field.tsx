@@ -68,9 +68,9 @@ export interface TimeFieldProps
   /** Called when the picker asks to open or close. */
   onOpenChange?: (open: boolean) => void;
   /**
-   * A popup by the field, or a sheet from the bottom of the screen with a "Done"
-   * button, for phones.
-   * @default 'popover'
+   * Comes up as a sheet from the bottom of the screen, with a "Done" button, in
+   * place of the popup by the field: on every screen, not only on a phone.
+   * @default false
    */
   sheet?: boolean;
   /**

@@ -610,7 +610,7 @@ describe('CommandPalette', () => {
       label: 'Paleta poleceń',
       placeholder: 'Szukaj…',
       closeLabel: 'Zamknij',
-      escapeKey: 'Esc',
+      escapeKeyLabel: 'Esc',
       moveHint: 'przesuń',
       openHint: 'otwórz',
       closeHint: 'zamknij',

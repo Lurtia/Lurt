@@ -52,7 +52,7 @@ const App = (props: SidebarProps) => (
     <SidebarHeader
       mark="L"
       title="Lurt"
-      subtitle="Design system"
+      description="Design system"
       action={
         <SidebarTrigger
           render={<IconButton variant="ghost" className="text-text" aria-label="Toggle sidebar" />}
@@ -78,7 +78,7 @@ const App = (props: SidebarProps) => (
     <SidebarAccount
       avatar={avatar}
       name="Anna Kowalska"
-      email="anna@lurt.dev"
+      description="anna@lurt.dev"
       action={
         <IconButton variant="ghost" className="text-text" aria-label="Sign out">
           <LogOut />
@@ -150,7 +150,12 @@ function MotionExample(props: SidebarProps) {
   return (
     <div className="flex w-max items-start gap-40">
       <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
-        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarHeader
+          mark="L"
+          title="Lurt"
+          description="Design system"
+          action={<SidebarTrigger />}
+        />
         <SidebarSearch />
         <SidebarNav>
           <SidebarGroup label="Workspace">
@@ -200,7 +205,7 @@ function MotionExample(props: SidebarProps) {
         <SidebarAccount
           avatar={avatar}
           name="Anna Kowalska"
-          email="anna@lurt.dev"
+          description="anna@lurt.dev"
           action={
             signedIn ? (
               <IconButton variant="ghost" className="text-text" aria-label="Sign out">
@@ -244,7 +249,12 @@ function SectionsExample(props: SidebarProps) {
   return (
     <div className="flex w-max items-start gap-40">
       <Sidebar aria-label="Workspace" defaultValue="Home" {...props}>
-        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarHeader
+          mark="L"
+          title="Lurt"
+          description="Design system"
+          action={<SidebarTrigger />}
+        />
         <SidebarNav dividers={dividers}>
           {pinned ? (
             <SidebarGroup data-testid="pinned" label="Pinned">
@@ -289,7 +299,7 @@ export const LongContent: Story = {
       <SidebarHeader
         mark="L"
         title="A workspace with a very long name indeed"
-        subtitle="Design system, research and everything else"
+        description="Design system, research and everything else"
         action={<SidebarTrigger />}
       />
       <SidebarSearch>Search every project, file and person</SidebarSearch>
@@ -304,7 +314,7 @@ export const LongContent: Story = {
       <SidebarAccount
         avatar={avatar}
         name="Anna Maria Kowalska-Wiśniewska of the Design Team"
-        email="anna.maria.kowalska-wisniewska@example.lurt.dev"
+        description="anna.maria.kowalska-wisniewska@example.lurt.dev"
         action={
           <IconButton variant="ghost" className="text-text" aria-label="Sign out">
             <LogOut />
@@ -322,7 +332,12 @@ function TreeExample(props: SidebarProps) {
   return (
     <div className="flex w-max items-start gap-40">
       <Sidebar aria-label="Workspace" {...props}>
-        <SidebarHeader mark="L" title="Lurt" subtitle="Design system" action={<SidebarTrigger />} />
+        <SidebarHeader
+          mark="L"
+          title="Lurt"
+          description="Design system"
+          action={<SidebarTrigger />}
+        />
         <SidebarNav>
           <SidebarGroup label="Teams">
             <SidebarItem
@@ -602,7 +617,7 @@ function DockedExample({ defaultMode = 'expanded', ...props }: SidebarProps) {
             <SidebarItem data-testid="api">Public API</SidebarItem>
           </SidebarGroup>
         </SidebarNav>
-        <SidebarAccount avatar={avatar} name="Anna Kowalska" email="anna@lurt.dev" />
+        <SidebarAccount avatar={avatar} name="Anna Kowalska" description="anna@lurt.dev" />
       </Sidebar>
       <SidebarContent>
         <div className="flex flex-col gap-5 p-6">

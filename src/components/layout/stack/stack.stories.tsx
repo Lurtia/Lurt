@@ -220,8 +220,8 @@ export const ChangingGapInAColumn: Story = {
 export const DismissingAnItem: Story = {
   render: () => (
     <Stack gap={24} className="w-110 max-w-full rounded-xl bg-surface p-6">
-      <Alert title="First message" message="Dismiss me." appear={false} />
-      <Alert title="Second message" message="Or me." appear={false} />
+      <Alert title="First message" description="Dismiss me." appear={false} />
+      <Alert title="Second message" description="Or me." appear={false} />
       <p data-testid="after" className="text-body-md">
         What follows moves up smoothly.
       </p>

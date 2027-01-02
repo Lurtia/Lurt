@@ -875,7 +875,7 @@ describe('DatePicker', () => {
         label="Due date"
         today={today}
         locale="en-US"
-        formatOptions={{ day: '2-digit', month: '2-digit', year: 'numeric' }}
+        format={{ day: '2-digit', month: '2-digit', year: 'numeric' }}
         onValueChange={onValueChange}
       />,
     );

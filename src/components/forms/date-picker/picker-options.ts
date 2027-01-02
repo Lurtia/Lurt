@@ -14,7 +14,7 @@ export interface DatePickerOptions extends CalendarOptions, DateFieldTextProps {
    * How the field writes a date. What it writes, it reads back when typed.
    * @default { day: 'numeric', month: 'long', year: 'numeric' }
    */
-  formatOptions?: Intl.DateTimeFormatOptions;
+  format?: Intl.DateTimeFormatOptions;
   /**
    * A button in the field that empties it, there while the field has something
    * in it and can be changed. Its name is `labels.clearDate`, or `clearDates`

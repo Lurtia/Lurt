@@ -114,7 +114,7 @@ describe('KeyboardKey', () => {
   });
 
   it('says its label in place of a symbol', () => {
-    render(<KeyboardKey accessibleLabel="Command">⌘</KeyboardKey>);
+    render(<KeyboardKey label="Command">⌘</KeyboardKey>);
     const key = cap('⌘');
     expect(screen.getByText('⌘').closest('[aria-hidden="true"]')).not.toBeNull();
     expect(screen.getByText('Command')).toHaveClass('sr-only');
@@ -123,7 +123,7 @@ describe('KeyboardKey', () => {
   });
 
   it('adds nothing for an empty label', () => {
-    render(<KeyboardKey accessibleLabel="">K</KeyboardKey>);
+    render(<KeyboardKey label="">K</KeyboardKey>);
     expect(cap('K').querySelector('[aria-hidden], .sr-only')).toBeNull();
   });
 
@@ -141,7 +141,7 @@ describe('KeyboardKey', () => {
   it('works in Strict Mode', () => {
     render(
       <StrictMode>
-        <KeyboardKey accessibleLabel="Shift">⇧</KeyboardKey>
+        <KeyboardKey label="Shift">⇧</KeyboardKey>
       </StrictMode>,
     );
     expect(screen.getAllByText('Shift')).toHaveLength(1);
@@ -151,7 +151,7 @@ describe('KeyboardKey', () => {
     render(
       <>
         <button type="button">
-          Search <KeyboardKey accessibleLabel="Command">⌘</KeyboardKey>
+          Search <KeyboardKey label="Command">⌘</KeyboardKey>
           <KeyboardKey>K</KeyboardKey>
         </button>
         <p>
