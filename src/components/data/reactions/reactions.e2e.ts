@@ -4,6 +4,7 @@ import {
   emulate,
   expect,
   expectFocusReturns,
+  expectOneEdge,
   expectFocusVisible,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
@@ -252,5 +253,13 @@ test.describe('forced colours', () => {
     expect(await background('👍')).not.toBe(await background('🎉'));
     await tabTo(page, pill(page, '👍'));
     await expectFocusVisible(pill(page, '👍'));
+  });
+
+  test('a pill shows one edge at rest, not a ring', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+    await openStory(page, 'data-reactions--playground', { forcedColors: true });
+    for (const control of [pill(page, '🎉'), page.locator('[data-slot=reaction-add]')]) {
+      await expectOneEdge(control, () => tabTo(page, control));
+    }
   });
 });
