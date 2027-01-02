@@ -28,7 +28,7 @@ const checkSize: Record<ChoiceChipSize, { slot: string; icon: string }> = {
 
 /**
  * A small on/off filter: a toggle button, selected when `pressed`. In a
- * `ToggleGroup` of `type="separate"`, give each a `value`; a chip that joins or
+ * `ToggleGroup` of `variant="separate"`, give each a `value`; a chip that joins or
  * leaves the group unfolds or folds away. A wrapping group whose chips come and
  * go should also `render={<TagGroup />}`, so that none jumps between lines.
  */

@@ -195,8 +195,8 @@ function NoResults() {
         onValueChange={setQuery}
       />
       <EmptyState
-        size="compact"
-        type="no-results"
+        density="compact"
+        variant="no-results"
         title={query ? `No results for “${query}”` : 'No results'}
         description="Check the spelling or try a shorter word."
       />

@@ -110,7 +110,7 @@ test.describe('design', () => {
       page,
     }) => {
       await openStory(page, 'forms-timepicker--playground', {
-        args: { type: 'typed', hourCycle: 'h12', locale },
+        args: { mode: 'typed', hourCycle: 'h12', locale },
       });
       const presets = page.getByRole('group', { name: 'Suggested times' }).getByRole('button');
       await expect(presets).toHaveCount(3);
@@ -131,7 +131,7 @@ test.describe('design', () => {
 
   test('keeps the preset times of a 24-hour clock in one row', async ({ page }) => {
     await openStory(page, 'forms-timepicker--playground', {
-      args: { type: 'typed', locale: 'en-US' },
+      args: { mode: 'typed', locale: 'en-US' },
     });
     const presets = page.getByRole('group', { name: 'Suggested times' }).getByRole('button');
     await expect(presets).toHaveCount(3);
@@ -587,7 +587,7 @@ test('fades in what is wrong with typed text, and takes it back', async ({ page 
 
 test.describe('typed', () => {
   test('keeps only the keys it takes from the browser', async ({ page }) => {
-    await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
+    await openStory(page, 'forms-timepicker--playground', { args: { mode: 'typed' } });
     await hour(page).focus();
     await page.evaluate(() => {
       const kept: string[] = [];
@@ -607,7 +607,7 @@ test.describe('typed', () => {
   });
 
   test('cross-fades its digits and the box that is active', async ({ page }) => {
-    await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
+    await openStory(page, 'forms-timepicker--playground', { args: { mode: 'typed' } });
     await hour(page).focus();
     await expectSmooth(
       await recordMotion(page, {
@@ -623,7 +623,7 @@ test.describe('typed', () => {
   });
 
   test('shows which box has the focus, and the presets theirs', async ({ page }) => {
-    await openStory(page, 'forms-timepicker--playground', { args: { type: 'typed' } });
+    await openStory(page, 'forms-timepicker--playground', { args: { mode: 'typed' } });
     await tabTo(page, hour(page));
     await expectFocusVisible(hour(page), page.locator('[data-time-box=hour]'));
     await tabTo(page, minute(page));

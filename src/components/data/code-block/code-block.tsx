@@ -14,7 +14,7 @@ import { quietButton } from '../chat-composer/quiet-button';
 import { highlight, type TokenKind } from './highlight';
 
 /** The Figma `Type` of a code block. */
-export type CodeBlockType = 'file' | 'tabs' | 'command';
+export type CodeBlockVariant = 'file' | 'tabs' | 'command';
 
 /** One of the alternatives of a tabbed block, such as a package manager. */
 export interface CodeBlockTab {
@@ -38,7 +38,7 @@ export interface CodeBlockProps extends Omit<
   /**
    * What the code is written in, such as `tsx` or `bash`, which colors it. A
    * language it does not know is shown plain.
-   * @default 'bash' for `type="command"`
+   * @default 'bash' for `variant="command"`
    */
   language?: string;
   /** The file name or another title above the code. Without it the language is named. */
@@ -50,7 +50,7 @@ export interface CodeBlockProps extends Omit<
    * `command` is one line with no title.
    * @default 'tabs' when `tabs` is given, else 'file'
    */
-  type?: CodeBlockType;
+  variant?: CodeBlockVariant;
   /** The alternatives of a `tabs` block. */
   tabs?: readonly CodeBlockTab[];
   /** The selected tab. */
@@ -61,7 +61,7 @@ export interface CodeBlockProps extends Omit<
   onValueChange?: (value: string, eventDetails: BaseTabs.Root.ChangeEventDetails) => void;
   /** Names the list of tabs. @default 'Variants' */
   tabsLabel?: string;
-  /** Numbers the lines. @default true for `type="file"` */
+  /** Numbers the lines. @default true for `variant="file"` */
   lineNumbers?: boolean;
   /** Offers the copy button. @default true */
   copyable?: boolean;
@@ -169,7 +169,7 @@ export function CodeBlock({
   language,
   title,
   icon,
-  type: typeProp,
+  variant: variantProp,
   tabs,
   value: valueProp,
   defaultValue,
@@ -185,12 +185,13 @@ export function CodeBlock({
   className,
   ...props
 }: CodeBlockProps) {
-  const type = typeProp ?? (tabs ? 'tabs' : 'file');
+  const variant = variantProp ?? (tabs ? 'tabs' : 'file');
   const [ownValue, setOwnValue] = useState(defaultValue ?? tabs?.[0]?.value);
   const value = valueProp ?? ownValue;
-  const active = type === 'tabs' ? (tabs?.find((tab) => tab.value === value) ?? tabs?.[0]) : null;
+  const active =
+    variant === 'tabs' ? (tabs?.find((tab) => tab.value === value) ?? tabs?.[0]) : null;
   const shown = active ? active.code : code;
-  const numbered = lineNumbers ?? type === 'file';
+  const numbered = lineNumbers ?? variant === 'file';
 
   const [result, setResult] = useState<{ copied: boolean; on: boolean }>({
     copied: true,
@@ -223,14 +224,14 @@ export function CodeBlock({
   return (
     <div
       {...props}
-      data-code-block={type}
+      data-code-block={variant}
       className={cn(
         'relative flex w-full min-w-0 flex-col gap-surface rounded-xl bg-surface-raised p-surface text-start shadow-soft-4',
         'forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]',
         className,
       )}
     >
-      {type === 'tabs' && tabs ? (
+      {variant === 'tabs' && tabs ? (
         <Tabs
           variant="pill"
           value={active?.value}
@@ -263,7 +264,7 @@ export function CodeBlock({
             </TabsPanel>
           ))}
         </Tabs>
-      ) : type === 'command' ? (
+      ) : variant === 'command' ? (
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <Code
@@ -305,7 +306,7 @@ export function CodeBlock({
           role="status"
           className={cn(
             'pointer-events-none absolute end-2 z-10 flex justify-end',
-            type === 'command' ? 'top-full mt-1' : 'top-12',
+            variant === 'command' ? 'top-full mt-1' : 'top-12',
           )}
         >
           <Presence present={result.on}>

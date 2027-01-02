@@ -25,7 +25,7 @@ import { ContextRequestContext, MenuKindContext } from './menu-context';
 import { sheetBackdrop, useSheetOnPhones } from '../sheet/sheet-on-phones';
 
 /** `danger` marks a destructive action. */
-export type MenuItemVariant = 'default' | 'danger';
+export type MenuItemTone = 'neutral' | 'danger';
 
 const itemBase = [
   // One line is 40px high; the reason of an unavailable item adds a second.
@@ -40,13 +40,13 @@ const itemBase = [
   'data-disabled:focus-visible:bg-surface-hover',
 ];
 
-const itemVariants: Record<MenuItemVariant, string> = {
-  default: 'text-text data-highlighted:not-data-disabled:bg-surface-hover',
+const itemTones: Record<MenuItemTone, string> = {
+  neutral: 'text-text data-highlighted:not-data-disabled:bg-surface-hover',
   danger: 'text-danger data-highlighted:not-data-disabled:bg-alert-danger',
 };
 
-const itemClass = (variant: MenuItemVariant, className?: string) =>
-  cn(itemBase, itemVariants[variant], className);
+const itemClass = (tone: MenuItemTone, className?: string) =>
+  cn(itemBase, itemTones[tone], className);
 
 const slot = 'grid size-4 shrink-0 place-items-center [&_svg]:size-4';
 const trailingIcon = [
@@ -310,14 +310,14 @@ export function MenuContent({
 export interface MenuItemProps extends Omit<BaseMenu.Item.Props, 'className'>, ItemContentProps {
   /** Added to the item's classes. */
   className?: string;
-  /** @default 'default' */
-  variant?: MenuItemVariant;
+  /** @default 'neutral' */
+  tone?: MenuItemTone;
 }
 
 /** An action. It closes the menu unless `closeOnClick` is false. */
 export function MenuItem({
   className,
-  variant = 'default',
+  tone = 'neutral',
   icon,
   shortcut,
   unavailable,
@@ -332,7 +332,7 @@ export function MenuItem({
       {...props}
       disabled={disabled || Boolean(unavailable)}
       aria-describedby={reason.describedBy}
-      className={itemClass(variant, className)}
+      className={itemClass(tone, className)}
     >
       <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
@@ -385,7 +385,7 @@ export function MenuLinkItem({
         else onClick?.(event);
       }}
       aria-describedby={reason.describedBy}
-      className={itemClass('default', className)}
+      className={itemClass('neutral', className)}
     >
       <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
@@ -417,7 +417,7 @@ export function MenuCheckboxItem({
       {...props}
       disabled={disabled || Boolean(unavailable)}
       aria-describedby={reason.describedBy}
-      className={itemClass('default', className)}
+      className={itemClass('neutral', className)}
     >
       <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
@@ -526,7 +526,7 @@ export function MenuRadioItem({
       {...props}
       disabled={disabled || Boolean(unavailable)}
       aria-describedby={reason.describedBy}
-      className={itemClass('default', className)}
+      className={itemClass('neutral', className)}
     >
       <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}
@@ -575,7 +575,7 @@ export function MenuSubmenuTrigger({
       {...props}
       disabled={disabled || Boolean(unavailable)}
       aria-describedby={reason.describedBy}
-      className={itemClass('default', cn('data-popup-open:bg-surface-hover', className))}
+      className={itemClass('neutral', cn('data-popup-open:bg-surface-hover', className))}
     >
       <ItemContent icon={icon} shortcut={shortcut} unavailable={unavailable} reasonId={reason.id}>
         {children}

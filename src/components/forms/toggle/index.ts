@@ -3,6 +3,6 @@ export {
   ToggleGroup,
   type ToggleGroupProps,
   type ToggleGroupSize,
-  type ToggleGroupType,
+  type ToggleGroupVariant,
 } from './toggle-group';
 export type { ToggleSize, ToggleVariant } from './toggle-variants';

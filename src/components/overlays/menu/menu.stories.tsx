@@ -70,7 +70,7 @@ function FileItems() {
         Download
       </MenuItem>
       <MenuSeparator />
-      <MenuItem variant="danger" icon={<Trash2 />} shortcut={<Delete className="size-3.5" />}>
+      <MenuItem tone="danger" icon={<Trash2 />} shortcut={<Delete className="size-3.5" />}>
         Delete
       </MenuItem>
     </>
@@ -124,7 +124,7 @@ function StateColumn({ state }: { state: 'default' | 'hover' | 'disabled' }) {
                   Menu item
                 </MenuSubmenuTrigger>
               </MenuSubmenu>
-              <MenuItem variant="danger" icon={<File />} {...forced}>
+              <MenuItem tone="danger" icon={<File />} {...forced}>
                 Menu item
               </MenuItem>
             </MenuContent>
@@ -269,7 +269,7 @@ function Files() {
             </MenuTrigger>
             <MenuContent>
               <MenuItem
-                variant="danger"
+                tone="danger"
                 icon={<Trash2 />}
                 onClick={() => setFiles((all) => all.filter((other) => other !== file))}
               >
@@ -433,7 +433,7 @@ function GroupedMenu() {
             </MenuSubmenu>
           </MenuGroup>
           <MenuSeparator />
-          <MenuItem variant="danger" icon={<Trash2 />} unavailable={reason}>
+          <MenuItem tone="danger" icon={<Trash2 />} unavailable={reason}>
             Delete
           </MenuItem>
         </MenuContent>

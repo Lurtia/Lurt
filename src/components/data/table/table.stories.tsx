@@ -737,7 +737,7 @@ export const RowActions: Story = {
             ))}
           </TableBody>
         </Table>
-        <Modal type="danger" open={asked !== null} onOpenChange={() => setAsked(null)}>
+        <Modal variant="danger" open={asked !== null} onOpenChange={() => setAsked(null)}>
           <ModalContent
             title={`Remove ${asked?.name ?? 'member'}?`}
             actions={

@@ -9,9 +9,9 @@ import { CarouselSlide } from './carousel-slide';
 const meta = {
   title: 'Data/Carousel',
   component: Carousel,
-  args: { type: 'single' },
+  args: { variant: 'single' },
   argTypes: {
-    type: { control: 'inline-radio', options: ['single', 'peek', 'gallery'] },
+    variant: { control: 'inline-radio', options: ['single', 'peek', 'gallery'] },
     indicator: { control: 'inline-radio', options: ['dots', 'bars', 'counter', 'none'] },
     arrows: { control: 'boolean' },
   },
@@ -68,21 +68,21 @@ const Example = ({ names = five, ...props }: CarouselProps & { names?: string[] 
 export const Playground: Story = { render: (args) => <Example {...args} /> };
 
 export const Peek: Story = {
-  args: { type: 'peek', defaultValue: 1 },
+  args: { variant: 'peek', defaultValue: 1 },
   render: (args) => <Example {...args} />,
 };
 
 export const Gallery: Story = {
-  args: { type: 'gallery', defaultValue: 1 },
+  args: { variant: 'gallery', defaultValue: 1 },
   render: (args) => <Example {...args} />,
 };
 
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-8 rounded-xl bg-surface p-6">
-      <Example aria-label="Single" type="single" defaultValue={1} />
-      <Example aria-label="Peek" type="peek" defaultValue={1} />
-      <Example aria-label="Gallery" type="gallery" defaultValue={4} />
+      <Example aria-label="Single" variant="single" defaultValue={1} />
+      <Example aria-label="Peek" variant="peek" defaultValue={1} />
+      <Example aria-label="Gallery" variant="gallery" defaultValue={4} />
       <Example aria-label="Dots with no arrows" arrows={false} defaultValue={1} />
       <Example aria-label="Bars with arrows" indicator="bars" />
       <Example aria-label="Counter with arrows" indicator="counter" />

@@ -544,7 +544,7 @@ export const Bare: Story = {
 /** Asked from inside a modal: Escape closes the question only. */
 export const Nested: Story = {
   render: () => (
-    <Modal type="form">
+    <Modal variant="form">
       <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit project</ModalTrigger>
       <ModalContent title="Edit project">
         <TextField size="md" label="Name" />

@@ -23,7 +23,7 @@ import { ToggleGroupContext } from './toggle-group-context';
 import type { ToggleSize } from './toggle-variants';
 
 /** `joined` sets the toggles in one tinted pill; `separate` keeps them apart. */
-export type ToggleGroupType = 'joined' | 'separate';
+export type ToggleGroupVariant = 'joined' | 'separate';
 /** The height of a joined group: 32, 40 or 48px. Its toggles are one size down. */
 export type ToggleGroupSize = 'sm' | 'md' | 'lg';
 
@@ -48,7 +48,7 @@ export interface ToggleGroupProps extends Omit<BaseToggleGroup.Props<string>, 'c
   /** Added to the group's classes. */
   className?: string;
   /** @default 'joined' */
-  type?: ToggleGroupType;
+  variant?: ToggleGroupVariant;
   /** @default 'sm' */
   size?: ToggleGroupSize;
   /** A vertical group is at least 140px wide when its toggles have labels. @default 'horizontal' */
@@ -64,13 +64,13 @@ export interface ToggleGroupProps extends Omit<BaseToggleGroup.Props<string>, 'c
 export function ToggleGroup({
   ref: forwardedRef,
   className,
-  type = 'joined',
+  variant = 'joined',
   size = 'sm',
   orientation = 'horizontal',
   children,
   ...props
 }: ToggleGroupProps) {
-  const joined = type === 'joined';
+  const joined = variant === 'joined';
   const vertical = orientation === 'vertical';
   const look = useMemo(
     () => ({

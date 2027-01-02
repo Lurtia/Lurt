@@ -30,7 +30,7 @@ const meta = {
     code: { control: 'text' },
     language: { control: 'text' },
     title: { control: 'text' },
-    type: { control: 'inline-radio', options: ['file', 'tabs', 'command'] },
+    variant: { control: 'inline-radio', options: ['file', 'tabs', 'command'] },
     lineNumbers: { control: 'boolean' },
     copyable: { control: 'boolean' },
   },
@@ -53,7 +53,7 @@ export const Types: Story = {
     <div className="flex flex-col gap-6">
       <CodeBlock title="save.tsx" language="tsx" code={component} />
       <CodeBlock tabs={tabs} language="bash" />
-      <CodeBlock type="command" code="pnpm add @lurtia/lurt" />
+      <CodeBlock variant="command" code="pnpm add @lurtia/lurt" />
       <CodeBlock title="Terminal" icon={<Terminal />} code="pnpm build" lineNumbers={false} />
       <CodeBlock language="css" code=".card {\n  padding: 8px;\n}" />
     </div>

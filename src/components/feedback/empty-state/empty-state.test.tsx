@@ -28,7 +28,7 @@ describe('EmptyState', () => {
     ['no-results', 'search'],
     ['error', 'triangle-exclamation-point'],
   ] as const)('has the icon of type %s', (type, name) => {
-    const { container } = render(<EmptyState type={type} title="Title" />);
+    const { container } = render(<EmptyState variant={type} title="Title" />);
     expect(icon(container)).toBe(name);
   });
 
@@ -42,12 +42,12 @@ describe('EmptyState', () => {
     ['no-results', 'bg-row'],
     ['error', 'bg-danger-soft'],
   ] as const)('tones the icon of type %s by default', (type, className) => {
-    const { container } = render(<EmptyState type={type} title="Title" />);
+    const { container } = render(<EmptyState variant={type} title="Title" />);
     expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(className);
   });
 
   it('takes a tone apart from the type', () => {
-    const { container } = render(<EmptyState type="error" tone="success" title="Title" />);
+    const { container } = render(<EmptyState variant="error" tone="success" title="Title" />);
     const circle = container.querySelector('[aria-hidden="true"]');
     expect(circle).toHaveClass('bg-success-soft', 'text-success');
     expect(circle).not.toHaveClass('bg-danger-soft');
@@ -119,14 +119,14 @@ describe('EmptyState', () => {
     const { rerender } = render(<EmptyState data-testid="empty" title="Title" />);
     expect(screen.getByTestId('empty')).toHaveClass('p-8');
     expect(screen.getByRole('heading', { name: 'Title' })).toHaveClass('text-heading-h4');
-    rerender(<EmptyState data-testid="empty" size="compact" title="Title" />);
+    rerender(<EmptyState data-testid="empty" density="compact" title="Title" />);
     expect(screen.getByTestId('empty')).toHaveClass('p-5');
     expect(screen.getByRole('heading', { name: 'Title' })).toHaveClass('text-body-md-semibold');
   });
 
   it('leaves only the new content after a change of type', async () => {
-    const { rerender } = render(<EmptyState type="no-data" title="No projects yet" />);
-    rerender(<EmptyState type="error" title="Something went wrong" />);
+    const { rerender } = render(<EmptyState variant="no-data" title="No projects yet" />);
+    rerender(<EmptyState variant="error" title="Something went wrong" />);
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('No projects yet')).not.toBeInTheDocument());
   });
@@ -345,7 +345,7 @@ describe('EmptyState', () => {
       return (
         <EmptyState
           data-testid="empty"
-          type={failed ? 'error' : 'no-data'}
+          variant={failed ? 'error' : 'no-data'}
           title={failed ? 'Failed' : 'No projects'}
           action={<button onClick={() => setFailed(false)}>{failed ? 'Try again' : 'New'}</button>}
         />
@@ -427,7 +427,7 @@ describe('EmptyState', () => {
     const error = vi.spyOn(console, 'error');
     const view = (type: 'error' | 'no-data') => (
       <StrictMode>
-        <EmptyState type={type} title={type} action={<button>Act</button>} />
+        <EmptyState variant={type} title={type} action={<button>Act</button>} />
       </StrictMode>
     );
     const { rerender, unmount } = render(view('no-data'));

@@ -108,7 +108,7 @@ export const Examples: Story = {
         <h2 className="text-heading-h4">Repeat every week</h2>
         <ToggleGroup
           aria-label="Days"
-          type="separate"
+          variant="separate"
           size="lg"
           multiple
           defaultValue={['Monday', 'Wednesday', 'Friday']}

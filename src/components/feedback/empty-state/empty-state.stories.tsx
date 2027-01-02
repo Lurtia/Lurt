@@ -6,16 +6,16 @@ import { Presence } from '../../../lib/presence';
 import { Button } from '../../forms/button';
 import {
   EmptyState,
-  type EmptyStateSize,
+  type EmptyStateDensity,
   type EmptyStateTone,
-  type EmptyStateType,
+  type EmptyStateVariant,
 } from './empty-state';
 
-const sizes: EmptyStateSize[] = ['default', 'compact'];
-const types: EmptyStateType[] = ['no-data', 'no-results', 'error'];
+const sizes: EmptyStateDensity[] = ['default', 'compact'];
+const types: EmptyStateVariant[] = ['no-data', 'no-results', 'error'];
 const tones: EmptyStateTone[] = ['neutral', 'success', 'warning', 'danger', 'info'];
 
-const copy: Record<EmptyStateType, { title: string; description: string }> = {
+const copy: Record<EmptyStateVariant, { title: string; description: string }> = {
   'no-data': {
     title: 'No projects yet',
     description: 'Create your first project to see it here.',
@@ -36,7 +36,7 @@ const actions = {
   error: { label: 'Try again', icon: <RefreshCw />, variant: 'secondary' },
 } as const;
 
-function Action({ type, size }: { type: EmptyStateType; size: EmptyStateSize }) {
+function Action({ type, size }: { type: EmptyStateVariant; size: EmptyStateDensity }) {
   const { label, icon, variant } = actions[type];
   return (
     <Button size={size === 'compact' ? 'sm' : 'md'} variant={variant} leadingIcon={icon}>
@@ -45,17 +45,22 @@ function Action({ type, size }: { type: EmptyStateType; size: EmptyStateSize }) 
   );
 }
 
-const example = (type: EmptyStateType, size: EmptyStateSize = 'default') => (
-  <EmptyState size={size} type={type} {...copy[type]} action={<Action type={type} size={size} />} />
+const example = (type: EmptyStateVariant, size: EmptyStateDensity = 'default') => (
+  <EmptyState
+    density={size}
+    variant={type}
+    {...copy[type]}
+    action={<Action type={type} size={size} />}
+  />
 );
 
 const meta = {
   title: 'Feedback/Empty state',
   component: EmptyState,
-  args: { size: 'default', type: 'no-data', ...copy['no-data'] },
+  args: { density: 'default', variant: 'no-data', ...copy['no-data'] },
   argTypes: {
-    size: { control: 'inline-radio', options: sizes },
-    type: { control: 'inline-radio', options: types },
+    density: { control: 'inline-radio', options: sizes },
+    variant: { control: 'inline-radio', options: types },
     tone: { control: 'inline-radio', options: tones },
     iconColor: { control: 'color' },
     action: { control: false },
@@ -74,7 +79,7 @@ export const Playground: Story = {
     <div className="w-90">
       <EmptyState
         {...args}
-        action={<Action type={args.type ?? 'no-data'} size={args.size ?? 'default'} />}
+        action={<Action type={args.variant ?? 'no-data'} size={args.density ?? 'default'} />}
       />
     </div>
   ),
@@ -118,12 +123,12 @@ export const Tones: Story = {
     <div className="grid w-max grid-cols-[repeat(3,280px)] items-start gap-6 rounded-xl bg-surface p-6">
       {tones.map((tone) => (
         <div key={tone} className={card}>
-          <EmptyState size="compact" tone={tone} title={tone} description="A preset tone." />
+          <EmptyState density="compact" tone={tone} title={tone} description="A preset tone." />
         </div>
       ))}
       <div className={card}>
         <EmptyState
-          size="compact"
+          density="compact"
           iconColor="var(--lurt-avatar-violet-fg)"
           icon={<Rocket />}
           title="Own colour"
@@ -213,7 +218,7 @@ export const ChangingCustom: Story = {
 /** A change of type cross-fades. */
 export const Changing: Story = {
   render: function Render() {
-    const [type, setType] = useState<EmptyStateType>('no-data');
+    const [type, setType] = useState<EmptyStateVariant>('no-data');
     return (
       <div className="flex w-90 flex-col items-center gap-4">
         <div className="flex gap-2">
@@ -340,7 +345,7 @@ export const Retrying: Story = {
         <Button variant="secondary">Before</Button>
         <EmptyState
           role="status"
-          type={state === 'error' ? 'error' : 'no-data'}
+          variant={state === 'error' ? 'error' : 'no-data'}
           swapKey={state}
           title={
             state === 'error'
@@ -374,8 +379,8 @@ export const LongContent: Story = {
       {sizes.map((size) => (
         <div key={size} className={`${card} w-full max-w-90`}>
           <EmptyState
-            size={size}
-            type="no-results"
+            density={size}
+            variant="no-results"
             title="Nothing found for Donaudampfschifffahrtsgesellschaftskapitaensmuetze"
             description="Try another word, clear the filters, or ask somebody who knows where the projects of https://example.com/a-very-long-address-without-a-single-space-in-it are kept."
             action={

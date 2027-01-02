@@ -29,7 +29,7 @@ describe('CodeBlock', () => {
   });
 
   it('has no line numbers as a command, and is colored as a shell', () => {
-    render(<CodeBlock data-testid="block" type="command" code="pnpm build" />);
+    render(<CodeBlock data-testid="block" variant="command" code="pnpm build" />);
     expect(block().querySelector('.w-7')).not.toBeInTheDocument();
     expect(block().querySelector('[data-token=keyword]')).toHaveTextContent('pnpm');
   });

@@ -6,11 +6,11 @@ import { Button } from '../../forms/button';
 import { Checkbox } from '../../forms/checkbox';
 import { Select } from '../../forms/select';
 import { TextField } from '../../forms/text-field';
-import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalType } from './modal';
+import { Modal, ModalClose, ModalContent, ModalTrigger, type ModalVariant } from './modal';
 
-const types: ModalType[] = ['info', 'confirm', 'danger', 'form'];
+const types: ModalVariant[] = ['info', 'confirm', 'danger', 'form'];
 
-const examples: Record<ModalType, { title: string; description: string; action: string }> = {
+const examples: Record<ModalVariant, { title: string; description: string; action: string }> = {
   info: {
     title: 'What is new',
     description: 'We added dark mode and twelve new components.',
@@ -33,7 +33,7 @@ const examples: Record<ModalType, { title: string; description: string; action: 
   },
 };
 
-function Content({ type, container }: { type: ModalType; container?: HTMLElement | null }) {
+function Content({ variant: type, container }: { variant: ModalVariant; container?: HTMLElement | null }) {
   const { title, description, action } = examples[type];
   return (
     <ModalContent
@@ -60,13 +60,13 @@ function Content({ type, container }: { type: ModalType; container?: HTMLElement
   );
 }
 
-function Demo({ type }: { type: ModalType }) {
+function Demo({ type }: { type: ModalVariant }) {
   return (
-    <Modal type={type}>
+    <Modal variant={type}>
       <ModalTrigger render={<Button variant="secondary" size="md" className="capitalize" />}>
         {type}
       </ModalTrigger>
-      <Content type={type} />
+      <Content variant={type} />
     </Modal>
   );
 }
@@ -74,15 +74,15 @@ function Demo({ type }: { type: ModalType }) {
 const meta = {
   title: 'Overlays/Modal',
   component: Modal,
-  argTypes: { type: { control: 'inline-radio', options: types } },
+  argTypes: { variant: { control: 'inline-radio', options: types } },
 } satisfies Meta<typeof Modal>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  args: { type: 'info' },
-  render: ({ type = 'info' }) => <Demo type={type} />,
+  args: { variant: 'info' },
+  render: ({ variant = 'info' }) => <Demo type={variant} />,
 };
 
 /** Open and close each type. */
@@ -97,7 +97,7 @@ export const Types: Story = {
 };
 
 /** The Figma matrix: each dialog is held open over its own patch of page. */
-function Frame({ type }: { type: ModalType }) {
+function Frame({ type }: { type: ModalVariant }) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   return (
     <figure className="flex flex-col gap-2">
@@ -105,8 +105,8 @@ function Frame({ type }: { type: ModalType }) {
       {/* The transform keeps the fixed backdrop inside the frame. */}
       <div ref={setContainer} className="h-90 w-130 transform-gpu overflow-hidden rounded-xl">
         {container ? (
-          <Modal type={type} modal={false} open disablePointerDismissal>
-            <Content type={type} container={container} />
+          <Modal variant={type} modal={false} open disablePointerDismissal>
+            <Content variant={type} container={container} />
           </Modal>
         ) : null}
       </div>
@@ -129,7 +129,7 @@ const unbroken = 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(2);
 /** Long words, more text than fits the screen and labels that wrap. */
 export const LongContent: Story = {
   render: () => (
-    <Modal type="form">
+    <Modal variant="form">
       <ModalTrigger render={<Button variant="secondary" size="md" />}>Long content</ModalTrigger>
       <ModalContent
         title={`Rename the project ${unbroken}`}
@@ -170,7 +170,7 @@ function Steps() {
   const { title, description, action } = steps[step]!;
   return (
     <Modal
-      type="form"
+      variant="form"
       onOpenChangeComplete={(open) => {
         if (open) return;
         setStep(0);
@@ -302,7 +302,7 @@ export const ShownInPlace: Story = { render: () => <Reveals /> };
 /** A select and a second modal inside a modal. Escape closes the top one only. */
 export const Nested: Story = {
   render: () => (
-    <Modal type="form">
+    <Modal variant="form">
       <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit project</ModalTrigger>
       <ModalContent
         title="Edit project"
@@ -317,7 +317,7 @@ export const Nested: Story = {
             { value: 'public', label: 'Public' },
           ]}
         />
-        <Modal type="danger">
+        <Modal variant="danger">
           <ModalTrigger render={<Button variant="soft" className="self-start" />}>
             Delete project
           </ModalTrigger>
@@ -345,7 +345,7 @@ function Projects({ wait = 0 }: { wait?: number }) {
   const [target, setTarget] = useState('');
   const [open, setOpen] = useState(false);
   return (
-    <Modal type="danger" open={open} onOpenChange={setOpen}>
+    <Modal variant="danger" open={open} onOpenChange={setOpen}>
       <ul className="flex flex-col gap-2">
         {projects.map((name) => (
           <Presence key={name} present={names.includes(name)}>
@@ -395,7 +395,7 @@ function Mounted() {
       </Button>
       {shown ? (
         <Modal defaultOpen onOpenChangeComplete={(open) => !open && setShown(false)}>
-          <Content type="confirm" />
+          <Content variant="confirm" />
         </Modal>
       ) : null}
     </>
@@ -410,7 +410,7 @@ function Rename() {
   const [saved, setSaved] = useState(0);
   return (
     <div className="flex items-center gap-3">
-      <Modal type="form" open={open} onOpenChange={setOpen}>
+      <Modal variant="form" open={open} onOpenChange={setOpen}>
         <ModalTrigger render={<Button variant="secondary" size="md" />}>Rename</ModalTrigger>
         <ModalContent
           title="Rename project"
@@ -444,7 +444,7 @@ function SaveAndClose() {
   const [saved, setSaved] = useState('');
   return (
     <div className="flex items-center gap-3">
-      <Modal type="form">
+      <Modal variant="form">
         <ModalTrigger render={<Button variant="secondary" size="md" />}>Edit</ModalTrigger>
         <ModalContent
           title="Edit name"

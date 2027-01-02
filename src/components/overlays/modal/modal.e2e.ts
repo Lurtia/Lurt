@@ -415,7 +415,7 @@ test('eases the danger mark in and out when the type changes', async ({ page }) 
         }
       ).__STORYBOOK_ADDONS_CHANNEL__.emit('updateStoryArgs', {
         storyId: 'overlays-modal--playground',
-        updatedArgs: { type: next },
+        updatedArgs: { variant: next },
       });
     }, type);
   for (const type of ['danger', 'info']) {
@@ -490,7 +490,7 @@ for (const theme of ['light', 'dark'] as const) {
 
   for (const type of ['info', 'confirm', 'danger', 'form']) {
     test(`is accessible when open, ${type}, ${theme}`, async ({ page }) => {
-      await openStory(page, 'overlays-modal--playground', { theme, args: { type } });
+      await openStory(page, 'overlays-modal--playground', { theme, args: { variant: type } });
       await button(page, type).click();
       await opened(page);
       await expectNoAxeViolations(page);
@@ -622,7 +622,7 @@ test('closes one layer at a time when nested', async ({ page }) => {
 });
 
 test('mirrors in right-to-left', async ({ page }) => {
-  await openStory(page, 'overlays-modal--playground', { dir: 'rtl', args: { type: 'danger' } });
+  await openStory(page, 'overlays-modal--playground', { dir: 'rtl', args: { variant: 'danger' } });
   await button(page, 'danger').click();
   await opened(page);
   const box = (await dialog(page).boundingBox())!;
@@ -728,7 +728,7 @@ test.describe('forced colours', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colours');
 
   test('keeps the edge of the dialog and the danger mark', async ({ page }) => {
-    await openStory(page, 'overlays-modal--playground', { args: { type: 'danger' } });
+    await openStory(page, 'overlays-modal--playground', { args: { variant: 'danger' } });
     await button(page, 'danger').click();
     await opened(page);
     expect(

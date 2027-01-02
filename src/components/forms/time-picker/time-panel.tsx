@@ -14,7 +14,7 @@ import { TimeTyped } from './time-typed';
 import { TimeWheel } from './time-wheel';
 
 /** The Figma "Type" property. */
-export type TimePickerType = 'wheel' | 'typed' | 'slots';
+export type TimePickerMode = 'wheel' | 'typed' | 'slots';
 
 /** What a `TimePicker` and a `TimeField` both take about the times they offer. */
 export interface TimeOptions extends TimeLimits {
@@ -22,7 +22,7 @@ export interface TimeOptions extends TimeLimits {
    * Scroll drums, type into two boxes, or choose one of a list.
    * @default 'wheel'
    */
-  type?: TimePickerType;
+  mode?: TimePickerMode;
   /** The earliest time, as "HH:mm". */
   min?: string;
   /** The latest time, as "HH:mm". Before `min`, the range runs over midnight. */
@@ -60,7 +60,7 @@ export interface TimeOptions extends TimeLimits {
 const defaultPresets = ['09:00', '12:00', '18:00'];
 
 /** The width of each type of panel in the design. */
-export const panelWidths: Record<TimePickerType, string> = {
+export const panelWidths: Record<TimePickerMode, string> = {
   wheel: 'w-60',
   typed: 'w-60',
   slots: 'w-75',
@@ -81,14 +81,14 @@ export interface TimePanelProps
 
 /** The panel itself, of a picker on the page or in the popup of a field. */
 export function TimePanel({
-  type = 'wheel',
+  mode = 'wheel',
   value,
   onChange,
   onCommit,
   min,
   max,
   isTimeDisabled,
-  minuteStep = type === 'slots' ? 30 : 5,
+  minuteStep = mode === 'slots' ? 30 : 5,
   hourCycle = 'h23',
   locale,
   slots,
@@ -131,15 +131,15 @@ export function TimePanel({
       }}
       role="group"
       aria-label={props['aria-labelledby'] ? undefined : (props['aria-label'] ?? labels.time)}
-      data-time-picker={type}
+      data-time-picker={mode}
       // A disabled slot is a disabled input, which a field frame would take for
       // itself and grey its text: what is in here does not speak for the field.
       data-field-addon=""
       data-disabled={disabled || undefined}
       className={cn(
         'max-w-full text-start text-text',
-        panelWidths[type],
-        type === 'typed' ? 'px-4.5 py-5' : 'p-4',
+        panelWidths[mode],
+        mode === 'typed' ? 'px-4.5 py-5' : 'p-4',
         variant === 'card' && [
           'rounded-xl bg-surface-raised shadow-soft-4',
           // Forced colours drop the shadow and the fill: an edge takes their place.
@@ -152,11 +152,11 @@ export function TimePanel({
           of radios would answer for its value. */}
       <Field.Root className="contents">
         <InField.Provider value={null}>
-          {type === 'slots' ? (
+          {mode === 'slots' ? (
             <TimeSlots {...shared} slots={slots}>
               {children}
             </TimeSlots>
-          ) : type === 'typed' ? (
+          ) : mode === 'typed' ? (
             <TimeTyped {...shared} presets={presets} />
           ) : (
             <TimeWheel {...shared} />

@@ -76,7 +76,7 @@ export const InToggleGroup: Story = {
           Toggle Engineering
         </Button>
         <ToggleGroup
-          type="separate"
+          variant="separate"
           multiple
           value={value}
           onValueChange={setValue}

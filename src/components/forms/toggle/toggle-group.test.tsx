@@ -161,7 +161,7 @@ describe('ToggleGroup', () => {
     'gives a toggle of a %s group its look, not the toggle’s own',
     (type) => {
       render(
-        <ToggleGroup aria-label="View" type={type} size="md">
+        <ToggleGroup aria-label="View" variant={type} size="md">
           <Toggle value="list">List</Toggle>
           <Toggle value="board" variant={type === 'joined' ? 'outline' : 'ghost'} size="lg">
             Board
@@ -173,7 +173,7 @@ describe('ToggleGroup', () => {
   );
 
   it('outlines the toggles of a separate group', () => {
-    render(<Views type="separate" />);
+    render(<Views variant="separate" />);
     expect(button('List')).toHaveClass('border', 'min-h-6');
     expect(screen.getByRole('group')).toHaveClass('gap-2');
     expect(screen.getByRole('group')).not.toHaveClass('bg-row');

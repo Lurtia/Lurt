@@ -20,9 +20,9 @@ import { swapKey as elementKey } from '../alert/swap-key';
 import { Crossfade } from '../shared/crossfade';
 
 /** The Figma "Size" property. */
-export type EmptyStateSize = 'default' | 'compact';
+export type EmptyStateDensity = 'default' | 'compact';
 /** The Figma "Type" property: what there is nothing of, and why. */
-export type EmptyStateType = 'no-data' | 'no-results' | 'error';
+export type EmptyStateVariant = 'no-data' | 'no-results' | 'error';
 /** The colours of the icon and its circle. */
 export type EmptyStateTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 /** The level of the heading the title is, `<h1>` to `<h6>`. */
@@ -61,9 +61,9 @@ const sizes = {
 
 export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** The Figma "Size" property. @default 'default' */
-  size?: EmptyStateSize;
+  density?: EmptyStateDensity;
   /** A preset for the icon and its tone. @default 'no-data' */
-  type?: EmptyStateType;
+  variant?: EmptyStateVariant;
   /** Colours the icon and its circle. @default 'danger' for `error`, else 'neutral' */
   tone?: EmptyStateTone;
   /**
@@ -103,7 +103,7 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   headingLevel?: EmptyStateHeadingLevel;
   /**
    * The content cross-fades, and the height follows, when this changes. Give it
-   * your own value to switch between states of one `type`. @default type
+   * your own value to switch between states of one `variant`. @default variant
    */
   swapKey?: string;
 }
@@ -135,7 +135,7 @@ const contentKey = (node: ReactNode) =>
 
 /**
  * What to show when there is nothing yet. It fades in by itself, cross-fades
- * when `type` (or `swapKey`) changes, and opens or closes the room for a part
+ * when `variant` (or `swapKey`) changes, and opens or closes the room for a part
  * that is added or removed.
  *
  * To fade all of it out, wrap it in `Presence`: it then opens and closes its own
@@ -149,9 +149,9 @@ const contentKey = (node: ReactNode) =>
  * `role="status"` and keep it mounted while its content changes.
  */
 export function EmptyState({
-  size = 'default',
-  type = 'no-data',
-  tone = type === 'error' ? 'danger' : 'neutral',
+  density = 'default',
+  variant = 'no-data',
+  tone = variant === 'error' ? 'danger' : 'neutral',
   iconColor,
   icon,
   title,
@@ -159,13 +159,13 @@ export function EmptyState({
   children,
   action,
   headingLevel = 3,
-  swapKey = type,
+  swapKey = variant,
   className,
   ref,
   ...props
 }: EmptyStateProps) {
-  const style = sizes[size];
-  const Icon = icons[type];
+  const style = sizes[density];
+  const Icon = icons[variant];
   const glyph = icon === undefined ? <Icon /> : icon;
   const Heading = `h${headingLevel}` as const;
 
@@ -180,8 +180,8 @@ export function EmptyState({
     <div
       {...props}
       ref={root}
-      data-size={size}
-      data-type={type}
+      data-density={density}
+      data-variant={variant}
       data-tone={tone}
       className={cn(
         'w-full rounded-xl text-center motion-empty-state focus-visible:shadow-focus-accent focus-visible:outline-hidden',

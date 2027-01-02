@@ -28,14 +28,14 @@ const meta = {
   title: 'Forms/TimePicker',
   component: TimePicker,
   args: {
-    type: 'wheel',
+    mode: 'wheel',
     variant: 'card',
     hourCycle: 'h23',
     defaultValue: '14:30',
     'aria-label': 'Meeting time',
   },
   argTypes: {
-    type: { control: 'inline-radio', options: types },
+    mode: { control: 'inline-radio', options: types },
     variant: { control: 'inline-radio', options: ['card', 'plain'] },
     hourCycle: { control: 'inline-radio', options: ['h23', 'h12'] },
     defaultValue: { control: 'text' },
@@ -55,7 +55,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  render: (args) => <TimePicker key={`${args.type}${args.defaultValue}`} {...args} />,
+  render: (args) => <TimePicker key={`${args.mode}${args.defaultValue}`} {...args} />,
 };
 
 /** The three types of the Figma page. */
@@ -63,8 +63,8 @@ export const Types: Story = {
   render: () => (
     <div data-matrix="" className="flex flex-wrap items-start gap-12">
       <TimePicker aria-label="Wheel" defaultValue="14:30" />
-      <TimePicker type="typed" aria-label="Typed" defaultValue="14:30" />
-      <TimePicker type="slots" aria-label="Slots" defaultValue="10:30" slots={slots} />
+      <TimePicker mode="typed" aria-label="Typed" defaultValue="14:30" />
+      <TimePicker mode="slots" aria-label="Slots" defaultValue="10:30" slots={slots} />
     </div>
   ),
 };
@@ -83,7 +83,7 @@ export const SlotStates: Story = {
         <div key={state} data-state-cell={state} className="flex w-22 flex-col gap-3">
           <span className="text-body-xs-semibold text-text-muted capitalize">{state}</span>
           <TimePicker
-            type="slots"
+            mode="slots"
             variant="plain"
             aria-label={`${state} slot`}
             defaultValue={state === 'selected' ? '10:30' : null}
@@ -109,7 +109,7 @@ export const Booking: Story = {
         </h3>
         <p className="text-body-sm text-text-muted">Tuesday, 29 December</p>
         <TimePicker
-          type="slots"
+          mode="slots"
           variant="plain"
           aria-labelledby="booking-title"
           slots={slots}
@@ -138,7 +138,7 @@ export const SlotsChange: Story = {
         <Button variant="secondary" onClick={() => setDay((day + 1) % days.length)}>
           Next day
         </Button>
-        <TimePicker type="slots" aria-label="Free times" slots={days[day]!} />
+        <TimePicker mode="slots" aria-label="Free times" slots={days[day]!} />
         <p className="text-body-sm text-text-muted">Text below the panel.</p>
       </div>
     );
@@ -148,7 +148,7 @@ export const SlotsChange: Story = {
 /** Every quarter of an hour: the list scrolls, and opens at the chosen time. */
 export const ManySlots: Story = {
   render: () => (
-    <TimePicker type="slots" aria-label="Time" minuteStep={15} defaultValue="14:30" />
+    <TimePicker mode="slots" aria-label="Time" minuteStep={15} defaultValue="14:30" />
   ),
 };
 
@@ -159,7 +159,7 @@ export const Limits: Story = {
       {types.map((type) => (
         <TimePicker
           key={type}
-          type={type}
+          mode={type}
           label={`Office hours, ${type}`}
           helper="09:00 to 17:30, closed for lunch"
           min="09:00"
@@ -180,7 +180,7 @@ export const TwelveHour: Story = {
       {types.map((type) => (
         <TimePicker
           key={type}
-          type={type}
+          mode={type}
           hourCycle="h12"
           locale="en-US"
           aria-label={type}
@@ -202,7 +202,7 @@ export const Locales: Story = {
     <div className="flex flex-wrap items-start gap-8">
       <TimePicker label="Arabic (Egypt)" locale="ar-EG" defaultValue="14:30" />
       <TimePicker label="Korean, 12 hours" locale="ko-KR" hourCycle="h12" defaultValue="14:30" />
-      <TimePicker label="Finnish" type="typed" locale="fi-FI" defaultValue="14:30" />
+      <TimePicker label="Finnish" mode="typed" locale="fi-FI" defaultValue="14:30" />
     </div>
   ),
 };
@@ -213,23 +213,23 @@ export const PanelStates: Story = {
     <div className="flex flex-col gap-8">
       {types.map((type) => (
         <div key={type} className="flex flex-wrap items-start gap-8">
-          <TimePicker type={type} label={`${type}, empty`} slots={slots} />
+          <TimePicker mode={type} label={`${type}, empty`} slots={slots} />
           <TimePicker
-            type={type}
+            mode={type}
             label={`${type}, disabled`}
             slots={slots}
             defaultValue="10:30"
             disabled
           />
           <TimePicker
-            type={type}
+            mode={type}
             label={`${type}, read only`}
             slots={slots}
             defaultValue="10:30"
             readOnly
           />
           <TimePicker
-            type={type}
+            mode={type}
             label={`${type}, invalid`}
             slots={slots}
             error="Pick a time"
@@ -252,7 +252,7 @@ export const FieldPlayground: Story = {
 export const FieldTypedPopup: Story = {
   render: () => (
     <div className="h-110 w-70 max-w-full">
-      <TimeField label="Start time" size="md" type="typed" defaultValue="14:30" />
+      <TimeField label="Start time" size="md" mode="typed" defaultValue="14:30" />
     </div>
   ),
 };
@@ -260,7 +260,7 @@ export const FieldTypedPopup: Story = {
 export const FieldSlotsPopup: Story = {
   render: () => (
     <div className="h-110 w-70 max-w-full">
-      <TimeField label="Start time" size="md" type="slots" slots={slots} />
+      <TimeField label="Start time" size="md" mode="slots" slots={slots} />
     </div>
   ),
 };
@@ -289,7 +289,7 @@ export const MobileSheet: Story = {
   render: () => (
     <div className="min-h-120 w-70 max-w-full">
       <TimeField
-        popup="sheet"
+        sheet
         size="md"
         label="Reminder"
         popupTitle="Reminder time"
@@ -302,8 +302,8 @@ export const MobileSheet: Story = {
 export const SheetTypes: Story = {
   render: () => (
     <div className="flex min-h-120 w-70 max-w-full flex-col gap-4">
-      <TimeField popup="sheet" type="typed" label="Typed" defaultValue="14:30" />
-      <TimeField popup="sheet" type="slots" label="Slots" slots={slots} />
+      <TimeField sheet mode="typed" label="Typed" defaultValue="14:30" />
+      <TimeField sheet mode="slots" label="Slots" slots={slots} />
     </div>
   ),
 };
@@ -319,8 +319,8 @@ export const InForm: Story = {
     return (
       <form onSubmit={submit} className="flex w-70 max-w-full flex-col items-start gap-4">
         <TimeField name="start" label="Start" required min="09:00" max="17:00" />
-        <TimePicker name="end" label="End" type="typed" defaultValue="17:00" />
-        <TimePicker name="call" label="Call" type="slots" slots={slots} required />
+        <TimePicker name="end" label="End" mode="typed" defaultValue="17:00" />
+        <TimePicker name="call" label="Call" mode="slots" slots={slots} required />
         <div className="flex gap-2">
           <Button type="submit">Send</Button>
           <Button type="reset" variant="secondary">
@@ -343,7 +343,7 @@ export const InBaseForm: Story = {
         onFormSubmit={(values) => setSent(JSON.stringify(values))}
       >
         <TimeField name="start" label="Start" required />
-        <TimePicker name="call" label="Call" type="slots" slots={slots} required />
+        <TimePicker name="call" label="Call" mode="slots" slots={slots} required />
         <Field label="Reminder" message="Optional" name="reminder">
           <TimeField min="09:00" />
         </Field>
@@ -362,8 +362,8 @@ export const InDialog: Story = {
       <ModalContent title="New meeting">
         <div className="flex flex-col gap-4">
           <TimeField label="Start time" defaultValue="14:30" />
-          <TimeField label="Reminder" popup="sheet" defaultValue="14:00" />
-          <TimePicker type="typed" variant="plain" label="End" defaultValue="15:00" />
+          <TimeField label="Reminder" sheet defaultValue="14:00" />
+          <TimePicker mode="typed" variant="plain" label="End" defaultValue="15:00" />
         </div>
       </ModalContent>
     </Modal>

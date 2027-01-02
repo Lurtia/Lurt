@@ -222,7 +222,7 @@ describe('TimePicker', () => {
     it('keeps a digit on its way while another window has the focus', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />);
       await user.click(hour());
       await user.keyboard('1');
       fireEvent.blur(hour());
@@ -235,7 +235,7 @@ describe('TimePicker', () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
       const { getByRole } = renderInShadow(
-        <TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />,
+        <TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />,
       );
       const box = getByRole('spinbutton', { name: 'Hour' });
       await user.click(box);
@@ -249,7 +249,7 @@ describe('TimePicker', () => {
     it('is two spinbuttons to type into, and shortcuts', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />);
       expect(hour()).toHaveValue('14');
       expect(hour()).toHaveAttribute('inputmode', 'numeric');
       const presets = screen.getByRole('group', { name: 'Suggested times' });
@@ -266,7 +266,7 @@ describe('TimePicker', () => {
     it('takes an hour and a minute, any minute, and moves on by itself', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" onValueChange={onValueChange} />);
       expect(hour()).toHaveValue('--');
       expect(hour()).toHaveAttribute('aria-valuetext', 'not selected');
       await user.tab();
@@ -283,7 +283,7 @@ describe('TimePicker', () => {
     it('takes a single digit when the box is left', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />);
       await user.tab();
       await user.keyboard('1');
       expect(onValueChange).not.toHaveBeenCalled();
@@ -294,7 +294,7 @@ describe('TimePicker', () => {
     it('steps with the arrows, to the grid from off it', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="23:32" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="23:32" onValueChange={onValueChange} />);
       await user.tab();
       await user.keyboard('{ArrowUp}');
       expect(onValueChange).toHaveBeenLastCalledWith('00:32');
@@ -314,7 +314,7 @@ describe('TimePicker', () => {
 
     it('leaves the browser the keys it does not take', () => {
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />);
       // `fireEvent` answers false for a key that was kept from the browser.
       const passed = (key: string) => fireEvent.keyDown(hour(), { key });
       for (const key of ['F1', 'F5', 'F11', 'F12', 'ContextMenu', 'Insert', 'Shift', 'Tab']) {
@@ -329,7 +329,7 @@ describe('TimePicker', () => {
 
     it('takes what a virtual keyboard leaves in the box', () => {
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" defaultValue="14:30" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" defaultValue="14:30" onValueChange={onValueChange} />);
       hour().focus();
       fireEvent.change(hour(), { target: { value: '0' } });
       fireEvent.change(hour(), { target: { value: '09' } });
@@ -342,7 +342,7 @@ describe('TimePicker', () => {
     it('takes a pasted time, and Backspace empties it', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="typed" onValueChange={onValueChange} />);
+      render(<TimePicker mode="typed" onValueChange={onValueChange} />);
       await user.tab();
       await user.paste('8:15');
       expect(onValueChange).toHaveBeenLastCalledWith('08:15');
@@ -356,7 +356,7 @@ describe('TimePicker', () => {
       const onValueChange = vi.fn();
       render(
         <TimePicker
-          type="typed"
+          mode="typed"
           min="09:00"
           max="17:00"
           defaultValue="10:30"
@@ -374,7 +374,7 @@ describe('TimePicker', () => {
       const onValueChange = vi.fn();
       render(
         <TimePicker
-          type="typed"
+          mode="typed"
           hourCycle="h12"
           locale="en-US"
           defaultValue="14:30"
@@ -398,7 +398,7 @@ describe('TimePicker', () => {
     it('is a radio group of times', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
-      render(<TimePicker type="slots" slots={list} onValueChange={onValueChange} />);
+      render(<TimePicker mode="slots" slots={list} onValueChange={onValueChange} />);
       const group = screen.getByRole('radiogroup', { name: 'Available times' });
       expect(within(group).getAllByRole('radio')).toHaveLength(4);
       expect(radio('09:30')).toHaveAttribute('aria-disabled', 'true');
@@ -424,7 +424,7 @@ describe('TimePicker', () => {
       const user = userEvent.setup();
       render(
         <>
-          <TimePicker type="slots" slots={list} defaultValue="10:00" />
+          <TimePicker mode="slots" slots={list} defaultValue="10:00" />
           <button type="button">After</button>
         </>,
       );
@@ -438,7 +438,7 @@ describe('TimePicker', () => {
       const user = userEvent.setup();
       render(
         <DirectionProvider direction="rtl">
-          <TimePicker type="slots" slots={list} defaultValue="10:00" />
+          <TimePicker mode="slots" slots={list} defaultValue="10:00" />
         </DirectionProvider>,
       );
       await user.tab();
@@ -447,7 +447,7 @@ describe('TimePicker', () => {
     });
 
     it('offers every half hour of the range without a list, or every step', () => {
-      const { rerender } = render(<TimePicker type="slots" min="09:00" max="11:00" />);
+      const { rerender } = render(<TimePicker mode="slots" min="09:00" max="11:00" />);
       expect(screen.getAllByRole('radio').map((slot) => slot.textContent)).toEqual([
         '09:00',
         '09:30',
@@ -455,15 +455,15 @@ describe('TimePicker', () => {
         '10:30',
         '11:00',
       ]);
-      rerender(<TimePicker type="slots" />);
+      rerender(<TimePicker mode="slots" />);
       expect(screen.getAllByRole('radio')).toHaveLength(48);
-      rerender(<TimePicker type="slots" minuteStep={1} />);
+      rerender(<TimePicker mode="slots" minuteStep={1} />);
       expect(screen.getAllByRole('radio')).toHaveLength(1440);
     });
 
     it('takes slots of your own', () => {
       render(
-        <TimePicker type="slots" defaultValue="10:00">
+        <TimePicker mode="slots" defaultValue="10:00">
           <TimeSlot value="10:00">Ten</TimeSlot>
           <TimeSlot value="11:00" />
         </TimePicker>,
@@ -473,7 +473,7 @@ describe('TimePicker', () => {
     });
 
     it('says that there are none', async () => {
-      render(<TimePicker type="slots" slots={[]} labels={{ noSlots: 'Fully booked' }} />);
+      render(<TimePicker mode="slots" slots={[]} labels={{ noSlots: 'Fully booked' }} />);
       expect(screen.getByText('Fully booked')).toBeInTheDocument();
       expect(screen.queryByRole('radio')).toBeNull();
       await expectNoA11yViolations();
@@ -481,18 +481,18 @@ describe('TimePicker', () => {
 
     it('announces that the times ran out, not that there were none to begin with', async () => {
       const spoken = () => screen.queryAllByRole('status').map((region) => region.textContent);
-      const { rerender } = render(<TimePicker type="slots" slots={['09:00']} />);
+      const { rerender } = render(<TimePicker mode="slots" slots={['09:00']} />);
       expect(spoken()).toEqual([]);
-      rerender(<TimePicker type="slots" slots={[]} />);
+      rerender(<TimePicker mode="slots" slots={[]} />);
       await waitFor(() => expect(spoken()).toEqual(['No times available']), { timeout: 2000 });
     });
 
     it('keeps the focus when another list takes its place', async () => {
       const user = userEvent.setup();
-      const { rerender } = render(<TimePicker type="slots" slots={['09:00', '10:00']} />);
+      const { rerender } = render(<TimePicker mode="slots" slots={['09:00', '10:00']} />);
       await user.tab();
       expect(radio('09:00')).toHaveFocus();
-      rerender(<TimePicker type="slots" slots={['15:00', '16:00']} />);
+      rerender(<TimePicker mode="slots" slots={['15:00', '16:00']} />);
       await waitFor(() => expect(radio('15:00')).toHaveFocus());
       expect(screen.getAllByRole('radio')).toHaveLength(2);
     });
@@ -622,7 +622,7 @@ describe('TimePicker', () => {
       const onFormSubmit = vi.fn();
       render(
         <Form onFormSubmit={onFormSubmit}>
-          <TimePicker name="time" type="slots" slots={['09:00', '10:00']} required />
+          <TimePicker name="time" mode="slots" slots={['09:00', '10:00']} required />
           <button type="submit">Send</button>
         </Form>,
       );
@@ -641,7 +641,7 @@ describe('TimePicker', () => {
       render(
         <Form onFormSubmit={onFormSubmit}>
           <Field label="Start" name="start">
-            <TimePicker type="slots" slots={['09:00', '10:00']} />
+            <TimePicker mode="slots" slots={['09:00', '10:00']} />
           </Field>
           <button type="submit">Send</button>
         </Form>,
@@ -661,7 +661,7 @@ describe('TimePicker', () => {
 
   it('keeps a disabled slot from greying the helper text', () => {
     render(
-      <TimePicker type="slots" helper="Local time" slots={[{ value: '09:00', disabled: true }]} />,
+      <TimePicker mode="slots" helper="Local time" slots={[{ value: '09:00', disabled: true }]} />,
     );
     expect(screen.getByRole('group', { name: 'Time' })).toHaveAttribute('data-field-addon');
   });
@@ -674,7 +674,7 @@ describe('TimePicker', () => {
           <button type="button" onClick={() => setType('typed')}>
             Type
           </button>
-          <TimePicker type={type} defaultValue="14:30" />
+          <TimePicker mode={type} defaultValue="14:30" />
         </>
       );
     }
@@ -693,7 +693,7 @@ describe('TimePicker picked on its panel', () => {
         validationMode="onBlur"
         validate={(value) => (value === '09:00' ? 'Too early.' : null)}
       >
-        <TimePicker type="slots" slots={['09:00', '10:00']} />
+        <TimePicker mode="slots" slots={['09:00', '10:00']} />
       </Field>,
     );
     await pick();
@@ -703,7 +703,7 @@ describe('TimePicker picked on its panel', () => {
   it('resets to the default it has by then', async () => {
     const view = (value: string) => (
       <form>
-        <TimePicker type="slots" slots={['09:00', '10:00']} name="time" defaultValue={value} />
+        <TimePicker mode="slots" slots={['09:00', '10:00']} name="time" defaultValue={value} />
       </form>
     );
     const { rerender } = render(view('09:00'));
@@ -716,9 +716,9 @@ describe('TimePicker picked on its panel', () => {
 
 describe('time slots in a shadow root', () => {
   it('keep the focus when another list takes their place', async () => {
-    const view = renderInShadow(<TimePicker type="slots" slots={['09:00', '10:00']} />);
+    const view = renderInShadow(<TimePicker mode="slots" slots={['09:00', '10:00']} />);
     view.getByRole('radio', { name: '09:00' }).focus();
-    view.rerender(<TimePicker type="slots" slots={['15:00', '16:00']} />);
+    view.rerender(<TimePicker mode="slots" slots={['15:00', '16:00']} />);
     await waitFor(() =>
       expect(hasFocus(view.getByRole('radio', { name: '15:00' }))).toBe(true),
     );

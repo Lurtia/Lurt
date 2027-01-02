@@ -21,10 +21,10 @@ import { EaseHeight } from './ease-height';
 import { useFocusKeeper } from './focus-rescue';
 
 /** The Figma "Type" property. */
-export type ModalType = 'info' | 'confirm' | 'danger' | 'form';
+export type ModalVariant = 'info' | 'confirm' | 'danger' | 'form';
 
 const ModalContext = createContext<{
-  type: ModalType;
+  type: ModalVariant;
   opener: RefObject<Element | null>;
 }>({ type: 'info', opener: { current: null } });
 
@@ -34,7 +34,7 @@ export interface ModalProps extends BaseDialog.Root.Props {
    * a press outside does not close it. `form` puts focus in its first field.
    * @default 'info'
    */
-  type?: ModalType;
+  variant?: ModalVariant;
 }
 
 /**
@@ -42,7 +42,7 @@ export interface ModalProps extends BaseDialog.Root.Props {
  * as `open`, `defaultOpen` and `onOpenChange`.
  */
 export function Modal({
-  type = 'info',
+  variant = 'info',
   disablePointerDismissal,
   onOpenChange,
   ...props
@@ -61,11 +61,11 @@ export function Modal({
   };
 
   return (
-    <ModalContext value={{ type, opener }}>
+    <ModalContext value={{ type: variant, opener }}>
       <BaseDialog.Root
         {...props}
         onOpenChange={change}
-        disablePointerDismissal={disablePointerDismissal ?? type === 'danger'}
+        disablePointerDismissal={disablePointerDismissal ?? variant === 'danger'}
       />
     </ModalContext>
   );

@@ -303,7 +303,7 @@ export const fixtures: Fixtures = {
   DrawerClose: drawer,
   DrawerContent: drawer,
   DrawerTrigger: drawer,
-  EmptyState: () => <EmptyState type="error" />,
+  EmptyState: () => <EmptyState variant="error" />,
   IconButton: () => <IconButton aria-label="Add">+</IconButton>,
   KeyboardKey: () => <KeyboardKey>K</KeyboardKey>,
   Menu: () => menu(<MenuItem>Copy</MenuItem>),

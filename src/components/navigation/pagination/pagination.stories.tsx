@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { FigmaMatrix } from '../story-matrix';
 import { Button } from '../../forms/button';
-import { Pagination, PaginationItem, type PaginationItemType } from './pagination';
+import { Pagination, PaginationItem, type PaginationItemVariant } from './pagination';
 
 const meta = {
   title: 'Navigation/Pagination',
@@ -22,10 +22,10 @@ export const AllStates: Story = {
     <FigmaMatrix
       title="Page item"
       columns={['Default', 'Hover', 'Current', 'Disabled']}
-      rows={['number', 'previous', 'next'] satisfies PaginationItemType[]}
+      rows={['number', 'previous', 'next'] satisfies PaginationItemVariant[]}
       render={(type, state) => (
         <PaginationItem
-          type={type}
+          variant={type}
           current={state === 'Current'}
           disabled={state === 'Disabled'}
           aria-label={type === 'number' ? `Page 1, ${state}` : `${type} page, ${state}`}

@@ -31,7 +31,7 @@ const named = Object.fromEntries(
 
 for (const type of ['joined', 'separate'] as const) {
   test(`a toggle joins and leaves a ${type} group smoothly`, async ({ page }) => {
-    await openStory(page, 'forms-togglegroup--motion', { args: { type } });
+    await openStory(page, 'forms-togglegroup--motion', { args: { variant: type } });
     for (const name of ['Toggle table', 'Toggle table', 'Toggle board', 'Toggle board']) {
       const button = page.getByRole('button', { name });
       await expectSmooth(

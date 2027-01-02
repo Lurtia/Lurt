@@ -8,12 +8,12 @@ export const fixtures: Fixtures = {
   TimePicker: () => (
     <>
       <TimePicker aria-label="Wheel" defaultValue="14:30" />
-      <TimePicker type="typed" label="Typed" defaultValue="14:30" />
-      <TimePicker type="slots" label="Slots" defaultValue="10:30" hourCycle="h12" />
+      <TimePicker mode="typed" label="Typed" defaultValue="14:30" />
+      <TimePicker mode="slots" label="Slots" defaultValue="10:30" hourCycle="h12" />
     </>
   ),
   TimeSlot: () => (
-    <TimePicker type="slots" aria-label="Slots">
+    <TimePicker mode="slots" aria-label="Slots">
       <TimeSlot value="10:30" />
     </TimePicker>
   ),

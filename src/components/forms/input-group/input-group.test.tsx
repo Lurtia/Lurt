@@ -64,7 +64,7 @@ describe('InputGroup', () => {
       <InputGroup
         label="Email"
         leadingAddon={
-          <InputAddon type="icon" data-testid="icon">
+          <InputAddon variant="icon" data-testid="icon">
             <Mail />
           </InputAddon>
         }

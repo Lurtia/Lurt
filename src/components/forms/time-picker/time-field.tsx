@@ -72,7 +72,7 @@ export interface TimeFieldProps
    * button, for phones.
    * @default 'popover'
    */
-  popup?: 'popover' | 'sheet';
+  sheet?: boolean;
   /**
    * The heading of the sheet, and the name of the popup.
    * @default the label, or 'Choose time'
@@ -83,7 +83,7 @@ export interface TimeFieldProps
   /**
    * The popup by the field comes up as a sheet from the bottom of the screen on a
    * phone, as other pickers do. Says otherwise than a `SheetOnPhonesProvider`
-   * around it. With `popup="sheet"` it is a sheet on every screen already.
+   * around it. With `sheet` it is a sheet on every screen already.
    * @default false, or what a `SheetOnPhonesProvider` around it says
    */
   sheetOnPhones?: boolean;
@@ -105,11 +105,11 @@ export function TimeField({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
-  popup = 'popover',
+  sheet = false,
   popupTitle,
   container,
   sheetOnPhones,
-  type = 'wheel',
+  mode = 'wheel',
   min,
   max,
   isTimeDisabled,
@@ -221,7 +221,6 @@ export function TimeField({
   const inField = useContext(InField);
   const locked = disabled || inField?.disabled || readOnly;
   const shown = open && !locked;
-  const sheet = popup === 'sheet';
   // Whether the popover by the field is a sheet on a phone.
   const onPhones = useSheetOnPhones(sheetOnPhones);
   const show = () => {
@@ -337,7 +336,7 @@ export function TimeField({
     <InField.Provider value={null}>
       <Field.Root className="contents">
         <TimePanel
-          type={type}
+          mode={mode}
           value={minutes}
           onChange={choose}
           onCommit={() => setOpen(false)}
@@ -377,7 +376,7 @@ export function TimeField({
                   className="w-full"
                   onClick={() => {
                     // A wheel shows a time even where none has been picked.
-                    if (minutes === null && type === 'wheel') {
+                    if (minutes === null && mode === 'wheel') {
                       choose(startTime(limits, minuteList(minuteStep ?? 5)));
                     }
                   }}
@@ -388,7 +387,7 @@ export function TimeField({
             </DrawerClose>
           }
         >
-          {panel(cn('w-full', type !== 'wheel' && 'p-0'))}
+          {panel(cn('w-full', mode !== 'wheel' && 'p-0'))}
         </DrawerContent>
       </Drawer>
     );
@@ -407,7 +406,7 @@ export function TimeField({
         sheetOnPhones={onPhones}
         className={cn('w-auto gap-0 rounded-xl p-0 shadow-soft-4', onPhones && 'max-sm:items-center')}
       >
-        {panel(panelWidths[type])}
+        {panel(panelWidths[mode])}
       </PopoverContent>
     </Popover>
   );

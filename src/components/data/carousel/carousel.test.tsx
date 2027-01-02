@@ -129,7 +129,7 @@ describe('Carousel', () => {
   });
 
   it('counts, and takes thumbnails, in a gallery', async () => {
-    render(<Example type="gallery" />);
+    render(<Example variant="gallery" />);
     expect(screen.queryByRole('button', { name: 'Next slide' })).not.toBeInTheDocument();
     expect(region().querySelector('[data-carousel-indicator=counter]')).toHaveTextContent('1 / 3');
     expect(pick(2)).toHaveTextContent('T');
@@ -236,7 +236,7 @@ describe('Carousel', () => {
   });
 
   it('stays where it is when something in the slide shown is pressed', () => {
-    render(<Example type="peek" defaultValue={1} />);
+    render(<Example variant="peek" defaultValue={1} />);
     // As a key presses it: with no place, so left of the slide.
     fireEvent.click(screen.getByRole('link', { name: 'Read Two' }), { clientX: -1 });
     expect(current()).toContain('Two');

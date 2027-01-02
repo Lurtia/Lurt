@@ -14,7 +14,7 @@ const items = (
     <MenuItem>Schedule</MenuItem>
     <MenuItem>Save as draft</MenuItem>
     <MenuSeparator />
-    <MenuItem variant="danger">Discard</MenuItem>
+    <MenuItem tone="danger">Discard</MenuItem>
   </>
 );
 
