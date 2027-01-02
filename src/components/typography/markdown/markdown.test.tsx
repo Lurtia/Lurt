@@ -140,6 +140,18 @@ describe('Markdown', () => {
     expect(onTaskToggle).toHaveBeenCalledWith('- [ ] one [ ]\n- [x] two\n\n```\n- [ ] code\n```');
   });
 
+  it('ticks the box of a text that starts with a byte order mark', async () => {
+    const user = userEvent.setup();
+    const onTaskToggle = vi.fn();
+    draw('\uFEFF- [ ] one\n- [ ] two', { onTaskToggle });
+    await user.click(screen.getByRole('checkbox', { name: 'one' }));
+    await user.click(screen.getByRole('checkbox', { name: 'two' }));
+    expect(onTaskToggle.mock.calls).toEqual([
+      ['\uFEFF- [x] one\n- [ ] two'],
+      ['\uFEFF- [ ] one\n- [x] two'],
+    ]);
+  });
+
   it('keeps its elements, and the focus, when the text changes', async () => {
     const user = userEvent.setup();
     function Tickable() {
