@@ -610,6 +610,7 @@ test.describe('forced colours', () => {
     await expect(page.locator(search)).toHaveCSS('outline-width', '2px');
     await expect(highlighted(page)).toHaveCSS('outline-style', 'solid');
     await expect(option(page, /Invite people/).first()).toHaveCSS('outline-style', 'none');
+    await expect(page.locator(viewport)).toHaveCSS('outline-style', 'none');
     await pressTab(page);
     await expectFocusVisible(page.getByRole('button', { name: 'Close, esc' }));
     await expect(page.locator(search)).toHaveCSS('outline-width', '1px');

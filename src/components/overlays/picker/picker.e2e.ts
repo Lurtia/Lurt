@@ -172,6 +172,8 @@ test.describe('forced colours', () => {
     await openPicker(page, 'Assign');
     await expect(dialog(page)).toHaveCSS('outline-style', 'solid');
     await expect(highlighted(page)).toHaveCSS('outline-style', 'solid');
+    // Square corners in a rounded popup, if the list had an edge of its own.
+    await expect(page.locator(viewport)).toHaveCSS('outline-style', 'none');
   });
 });
 

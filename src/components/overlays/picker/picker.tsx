@@ -398,7 +398,7 @@ function Results({
       data-picker-viewport=""
       // Reached with the arrows, not with Tab.
       tabIndex={-1}
-      className="min-h-0 shrink scroll-pb-1 overflow-y-auto overscroll-contain outline-hidden"
+      className="min-h-0 shrink scroll-pb-1 overflow-y-auto overscroll-contain outline-none"
     >
       <FoldRow name="message" present={empty} className={listRow} ghost={text}>
         {text}

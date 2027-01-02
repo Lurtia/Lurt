@@ -242,7 +242,7 @@ export function SuggestionMenu({ label, rect, context, ...list }: SuggestionMenu
               id={id}
               aria-label={label}
               tabIndex={-1}
-              className="flex min-h-0 flex-col overflow-y-auto outline-hidden"
+              className="flex min-h-0 flex-col overflow-y-auto outline-none"
             >
               <Rows {...list} />
             </div>
