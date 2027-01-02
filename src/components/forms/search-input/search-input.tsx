@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { KeyboardKey } from '../../data/keyboard-key';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { IconButton } from '../button/icon-button';
@@ -101,7 +102,8 @@ export function SearchInput({
   // The clear button leaves with focus when the value is emptied from outside.
   const slot = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    if (end !== 'clear' && slot.current?.contains(document.activeElement)) input.current?.focus();
+    const box = slot.current;
+    if (end !== 'clear' && box?.contains(activeElementOf(box))) input.current?.focus();
   }, [end]);
 
   /** Empties the field as typing would, so that every change handler hears of it. */
@@ -115,7 +117,8 @@ export function SearchInput({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event as Parameters<NonNullable<typeof onKeyDown>>[0]);
-    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    // Safari ends a composition before its last key, which says only 229.
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
     // With nothing to clear, Escape goes on to close a dialog around the field.
     if (event.key !== 'Escape' || !event.currentTarget.value || readOnly) return;
     event.preventDefault();

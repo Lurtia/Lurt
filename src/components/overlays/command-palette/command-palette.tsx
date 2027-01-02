@@ -2,6 +2,8 @@
 
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { createChangeEventDetails } from '@base-ui/react/internals/createBaseUIEventDetails';
+import type { BaseUIChangeEventDetails } from '@base-ui/react/types';
 import { ChevronRight, Search, X } from 'lucide-react';
 import {
   useCallback,
@@ -166,8 +168,15 @@ export interface CommandPaletteProps extends Omit<
   open?: boolean;
   /** Whether it is open at first. @default false */
   defaultOpen?: boolean;
-  /** Called when the palette should open or close. */
-  onOpenChange?: (open: boolean) => void;
+  /**
+   * Called when the palette should open or close. The reason is `'item-press'`
+   * where running a command closes it, and `'none'` for `hotkey`.
+   * `eventDetails.cancel()` refuses it.
+   */
+  onOpenChange?: (
+    open: boolean,
+    eventDetails: BaseUIChangeEventDetails<BaseDialog.Root.ChangeEventReason | 'item-press'>,
+  ) => void;
   /**
    * Called once the palette has finished opening or closing, its animation over.
    * On closing, the query and the path are on their way back to their defaults,
@@ -413,7 +422,7 @@ function CommandRow({
   command: CommandPaletteCommand;
   query: string;
   highlight: boolean;
-  run: (command: CommandPaletteCommand) => void;
+  run: (command: CommandPaletteCommand, event: MouseEvent) => void;
 }) {
   const detailId = useId();
   const { unavailable, description, disabled = false } = command;
@@ -426,7 +435,7 @@ function CommandRow({
       {...(blocked && { 'aria-disabled': true, 'data-disabled': '', 'data-unavailable': '' })}
       aria-describedby={unavailable || description ? detailId : undefined}
       aria-keyshortcuts={keysOf(command)}
-      onClick={() => run(command)}
+      onClick={(event) => run(command, event.nativeEvent)}
       className={row}
     >
       <CommandContent command={command} query={query} highlight={highlight} detailId={detailId} />
@@ -450,7 +459,7 @@ type ResultsProps = Pick<
   view: View;
   sections: Section[];
   highlighted: { current: string | undefined };
-  run: (command: CommandPaletteCommand) => void;
+  run: (command: CommandPaletteCommand, event: MouseEvent) => void;
   open: boolean;
   viewport: { current: HTMLDivElement | null };
   highlight: boolean;
@@ -525,7 +534,7 @@ function Results({
         // Reached with the arrows, not with Tab.
         tabIndex={-1}
         // The padding keeps a heading in view above the row scrolled to.
-        className="relative min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-hidden data-stepping:overflow-hidden"
+        className="relative min-h-0 shrink scroll-pt-9 scroll-pb-2 overflow-y-auto overscroll-contain px-3 pb-2 outline-none data-stepping:overflow-hidden"
       >
         <FoldRow name="message" present={count === 0} className={listRow} ghost={message}>
           {message}
@@ -663,12 +672,17 @@ export function CommandPalette({
     [ref],
   );
 
-  const changeOpen = (next: boolean) => {
+  const changeOpen = (
+    next: boolean,
+    details: Parameters<NonNullable<typeof onOpenChange>>[1],
+  ) => {
     if (next === open) return;
-    setOwnOpen(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, details);
+    if (!details.isCanceled) setOwnOpen(next);
   };
-  useHotkey(hotkey, popup, () => changeOpen(!open));
+  useHotkey(hotkey, popup, (event) =>
+    changeOpen(!open, createChangeEventDetails('none', event)),
+  );
 
   const changeQuery = (next: string) => {
     if (next === query) return;
@@ -773,19 +787,22 @@ export function CommandPalette({
     input.current?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
   });
 
-  const run = (command: CommandPaletteCommand) => {
+  const run = (command: CommandPaletteCommand, event: MouseEvent) => {
     if (command.unavailable) return;
     command.onSelect?.();
     onSelect?.(command);
     if (command.step !== undefined) {
       changePath([...path, command.step]);
       changeQuery('');
-    } else if (command.closeOnSelect !== false) changeOpen(false);
+    } else if (command.closeOnSelect !== false) {
+      changeOpen(false, createChangeEventDetails('item-press', event));
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const base = event as KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void };
-    if (event.nativeEvent.isComposing) return;
+    // Safari ends a composition before its last key, which says only 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Backspace' && event.currentTarget.value === '' && canGoBack) {
       // Held down to clear the text, it does not go on to leave the step.
       event.preventDefault();
@@ -822,7 +839,7 @@ export function CommandPalette({
           details.cancel();
           return;
         }
-        changeOpen(next);
+        changeOpen(next, details);
       }}
       onOpenChangeComplete={(next) => {
         if (!next) {

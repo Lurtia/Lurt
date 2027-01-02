@@ -16,6 +16,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { useListEntries } from '../../data/internal/list-motion';
 import { ToggleGroupContext } from './toggle-group-context';
@@ -156,7 +157,7 @@ function folded(element: HTMLElement, gap: number, vertical: boolean): [Keyframe
 
 /** Where focus goes when its toggle is removed: the next one, else the one before. */
 function focusNeighbour(element: HTMLElement, all: HTMLElement[]) {
-  if (!element.contains(element.ownerDocument.activeElement)) return;
+  if (!element.contains(activeElementOf(element))) return;
   const index = all.indexOf(element);
   const usable = (other: HTMLElement) => !other.matches('[data-exiting], :disabled');
   (all.slice(index + 1).find(usable) ?? all.slice(0, index).reverse().find(usable))?.focus();

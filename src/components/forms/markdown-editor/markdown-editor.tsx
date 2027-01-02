@@ -20,6 +20,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { useScrollTabStop } from '../../overlays/drawer/use-scroll-tab-stop';
 import { pastedFiles } from '../../data/chat-composer/files';
 import { Tab, Tabs, TabsList, TabsPanel } from '../../navigation/tabs';
@@ -352,7 +353,7 @@ export function MarkdownEditor({
     const element = textarea.current;
     const before = seen.current;
     if (!element || value === before.text) return;
-    if (document.activeElement === element) {
+    if (hasFocus(element)) {
       const start = mapOffset(before.text, value, before.start);
       element.setSelectionRange(start, Math.max(start, mapOffset(before.text, value, before.end)));
     }
@@ -365,7 +366,7 @@ export function MarkdownEditor({
     if (toolbar !== 'selection') return;
     const changed = () => {
       const element = textarea.current;
-      if (element && document.activeElement === element) remember(element);
+      if (element && hasFocus(element)) remember(element);
     };
     document.addEventListener('selectionchange', changed);
     return () => document.removeEventListener('selectionchange', changed);
@@ -399,7 +400,7 @@ export function MarkdownEditor({
       const at = visited.current ? element.selectionEnd : element.value.length;
       const edit = insertParagraph(element.value, at, fileMarkdown(result, file));
       // Someone typing on keeps their place; elsewhere the focus is left alone.
-      if (document.activeElement === element) {
+      if (hasFocus(element)) {
         const { start, end } = selectionOf(element);
         const moved = (at: number) => (at < edit.start ? at : at + edit.insert.length);
         type(element, { ...edit, selection: { start: moved(start), end: moved(end) } });

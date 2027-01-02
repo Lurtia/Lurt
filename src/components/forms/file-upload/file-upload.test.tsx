@@ -1,17 +1,11 @@
-import {
-  act,
-  createEvent,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { AlertDialog, AlertDialogContent } from '../../overlays/alert-dialog';
 import { Field, Form } from '../field';
 import { Dropzone } from './dropzone';
@@ -423,6 +417,14 @@ describe('FileRow', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove a.pdf' }));
     expect(onRemove).toHaveBeenCalledOnce();
     await expectNoA11yViolations();
+  });
+
+  it('announces an error made of elements as it is written', async () => {
+    const { rerender } = render(<FileRow name="a.pdf" />);
+    rerender(<FileRow name="a.pdf" status="failed" error={<span>Za duży plik</span>} />);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('a.pdf: Za duży plik'),
+    );
   });
 
   it('moves the focus on when the second button goes', async () => {
@@ -871,5 +873,36 @@ describe('files that change', () => {
     expect(shown).toBeInTheDocument();
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+});
+
+describe('files in a shadow root', () => {
+  it('moves the focus on when the second button of a row goes', () => {
+    const row = (failed: boolean) => (
+      <FileRow
+        name="a.pdf"
+        status={failed ? 'failed' : 'uploading'}
+        onRetry={() => {}}
+        onRemove={() => {}}
+      />
+    );
+    const view = renderInShadow(row(true));
+    view.getByRole('button', { name: 'Remove a.pdf' }).focus();
+    view.rerender(row(false));
+    expect(hasFocus(view.getByRole('button', { name: 'Cancel upload of a.pdf' }))).toBe(true);
+  });
+
+  it('hands the focus of a removed row to the next one', () => {
+    const list = (names: string[]) => (
+      <FileRowList>
+        {names.map((name) => (
+          <FileRow key={name} name={name} status="done" onRemove={() => {}} />
+        ))}
+      </FileRowList>
+    );
+    const view = renderInShadow(list(['a', 'b']));
+    view.getByRole('button', { name: 'Remove a' }).focus();
+    view.rerender(list(['b']));
+    expect(hasFocus(view.getByRole('button', { name: 'Remove b' }))).toBe(true);
   });
 });

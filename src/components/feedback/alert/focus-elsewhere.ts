@@ -1,3 +1,5 @@
+import { activeElementOf, hasFocus } from '../../../lib/has-focus';
+
 // Where focus goes when the element that has it is about to be removed, so that
 // it never falls back to <body>.
 
@@ -29,12 +31,14 @@ const usable = (element: HTMLElement) =>
  */
 export function focusElsewhere(leaving: HTMLElement, cameFrom: HTMLElement | null = null) {
   const document = leaving.ownerDocument;
-  const active = document.activeElement;
+  const active = activeElementOf(leaving);
   if (!active || !leaving.contains(active)) return;
 
   // Scroll to the new place only for someone who is following the focus ring.
   const preventScroll = !active.matches(':focus-visible');
-  const scope = leaving.closest('dialog, [role="dialog"], [role="alertdialog"]') ?? document;
+  const scope =
+    leaving.closest('dialog, [role="dialog"], [role="alertdialog"]') ??
+    (leaving.getRootNode() as Document | ShadowRoot);
 
   const stops = [...scope.querySelectorAll<HTMLElement>(focusable)].filter(
     (element) => element.tabIndex >= 0 && !leaving.contains(element),
@@ -50,7 +54,7 @@ export function focusElsewhere(leaving: HTMLElement, cameFrom: HTMLElement | nul
   for (const candidate of candidates) {
     if (!usable(candidate)) continue;
     candidate.focus({ preventScroll });
-    if (document.activeElement === candidate) return;
+    if (hasFocus(candidate)) return;
   }
 
   // Nothing else to focus on the page: the container stands in, for this once.

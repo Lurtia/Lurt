@@ -68,6 +68,31 @@ async function open(props: Partial<CommandPaletteProps> = {}) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('CommandPalette', () => {
+  it('says why it opens and closes, and can refuse either', async () => {
+    let refuse = false;
+    const onOpenChange = vi.fn((_: boolean, details: { cancel: () => void }) => {
+      if (refuse) details.cancel();
+    });
+    const reason = (name: string) => expect.objectContaining({ reason: name });
+    const { user } = await open({ onOpenChange });
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, reason('trigger-press'));
+    await user.keyboard('{Enter}');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('item-press'));
+    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+
+    refuse = true;
+    press();
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, reason('none'));
+    expect(dialog()).not.toBeInTheDocument();
+    refuse = false;
+    press();
+    await screen.findByRole('dialog');
+    refuse = true;
+    await waitFor(() => expect(input()).toHaveFocus());
+    await user.keyboard('{Enter}');
+    expect(dialog()).toBeInTheDocument();
+  });
+
   it('has accessible stories', () => expectStoriesAccessible(stories));
 
   it('restyles the headings of groups and divides them', () => {
@@ -338,12 +363,12 @@ describe('CommandPalette', () => {
       const onOpenChange = vi.fn();
       const { rerender } = render(<Palette open={false} onOpenChange={onOpenChange} />);
       press();
-      expect(onOpenChange).toHaveBeenLastCalledWith(true);
+      expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
       expect(dialog()).toBeNull();
       rerender(<Palette open onOpenChange={onOpenChange} />);
       await screen.findByRole('dialog');
       await user.keyboard('{Escape}');
-      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+      expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
       expect(dialog()).not.toBeNull();
     });
 

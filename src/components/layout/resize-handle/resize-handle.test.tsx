@@ -188,6 +188,31 @@ describe('ResizeHandle', () => {
     page.userSelect = '';
   });
 
+  it('gives the selection back after the last of two drags', () => {
+    render(
+      <>
+        <Example aria-label="Left" />
+        <Example aria-label="Right" />
+      </>,
+    );
+    const press = (name: string, type: string, pointerId: number) => {
+      const event = new MouseEvent(type, { bubbles: true, button: 0 });
+      Object.defineProperty(event, 'pointerId', { value: pointerId });
+      fireEvent(screen.getByRole('separator', { name }), event);
+    };
+    // jsdom knows no second pointer.
+    for (const one of screen.getAllByRole('separator')) one.setPointerCapture = vi.fn();
+    const page = document.documentElement.style;
+    page.userSelect = 'text';
+    press('Left', 'pointerdown', 1);
+    press('Right', 'pointerdown', 2);
+    press('Left', 'pointerup', 1);
+    expect(page.userSelect).toBe('none');
+    press('Right', 'pointerup', 2);
+    expect(page.userSelect).toBe('text');
+    page.userSelect = '';
+  });
+
   it('gives up a drag on Escape', async () => {
     const onValueCommitted = vi.fn();
     const onValueChange = vi.fn();

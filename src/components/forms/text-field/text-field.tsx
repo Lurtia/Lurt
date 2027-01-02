@@ -5,6 +5,7 @@ import { Input } from '@base-ui/react/input';
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { FieldFrame, type FieldProps } from '../field/field-frame';
@@ -70,9 +71,10 @@ function Adornment({ icon, size }: { icon: ReactNode; size: FieldSize }) {
   // A button that leaves or is replaced with focus, such as "clear", would drop
   // it on <body>.
   useLayoutEffect(() => {
-    const focused = document.activeElement;
-    if (!slot.current?.contains(focused) || (present && !focused?.closest('[inert]'))) return;
-    slot.current.parentElement?.querySelector('input')?.focus();
+    const box = slot.current;
+    const focused = box && activeElementOf(box);
+    if (!box?.contains(focused) || (present && !focused?.closest('[inert]'))) return;
+    box.parentElement?.querySelector('input')?.focus();
   }, [present, swapKey]);
 
   return (

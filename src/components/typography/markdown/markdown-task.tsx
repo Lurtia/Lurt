@@ -21,7 +21,7 @@ export function MarkdownTask({
   return (
     <Checkbox
       className="me-2 inline-flex translate-y-[3px] align-baseline"
-      aria-label={name || 'Task'}
+      aria-label={name}
       checked={checked}
       readOnly={!able}
       onCheckedChange={(next) => {

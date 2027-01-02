@@ -129,6 +129,18 @@ describe('Reactions', () => {
     for (const each of screen.getAllByRole('button')) expect(each).toBeDisabled();
   });
 
+  it.each(['disabled', 'readOnly'] as const)('closes the picker for good once %s', async (prop) => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Reactions defaultValue={some} />);
+    await user.click(button('Add reaction'));
+    await screen.findByRole('dialog');
+    rerender(<Reactions defaultValue={some} {...{ [prop]: true }} />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    rerender(<Reactions defaultValue={some} />);
+    expect(button('Add reaction')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('speaks other words and takes the row’s props', async () => {
     const ref = createRef<HTMLDivElement>();
     const user = userEvent.setup();

@@ -53,6 +53,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | OtpInput | native inputs in a named group |
 | DatePicker, DateRangePicker | [Date picker combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-datepicker/): a combobox that opens a dialog |
 | Calendar | [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/), with the keys of the [date picker dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) |
+| EventCalendar | month: [Grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) with the selected day's events listed under it; week: lists of buttons, the days one Tab stop |
 | DatePresets | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | TimeField | native input with a button that opens a [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) |
 | TimePicker, TimeSlot | [Spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) (wheel, typed); [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) (slots, AM or PM of typed) |
@@ -62,7 +63,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 | Radio, SegmentedControl, SwatchPicker | [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) |
 | Switch | [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) |
 | Accordion | [Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) |
-| Table, NativeTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
+| Table, NativeTable, DataTable | [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/); a grid only if cells are navigated with arrows |
 | Card | a link or button when interactive, otherwise no role |
 | BarChart, LineChart, ScatterChart | one focusable [Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) that moves over the points; the values also in a table for screen readers |
 | VirtualList | a list with `aria-posinset` and `aria-setsize`, or table rows with `aria-rowindex`; one Tab stop moved with the arrow keys |

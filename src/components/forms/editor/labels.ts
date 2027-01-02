@@ -28,6 +28,8 @@ export interface EditorLabels {
   numbered: string;
   /** @default 'Task list' */
   task: string;
+  /** Names the box of a task that has no text yet. @default 'Task' */
+  taskItem: string;
   /** @default 'Code block' */
   codeBlock: string;
   /** @default 'Divider' */
@@ -106,6 +108,7 @@ export const defaultEditorLabels: EditorLabels = {
   bullet: 'Bulleted list',
   numbered: 'Numbered list',
   task: 'Task list',
+  taskItem: 'Task',
   codeBlock: 'Code block',
   divider: 'Divider',
   table: 'Table',

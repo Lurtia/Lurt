@@ -4,6 +4,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Tag } from './tag';
 import * as stories from './tag.stories';
 import { TagGroup } from './tag-group';
@@ -315,5 +317,15 @@ describe('TagGroup', () => {
       </TagGroup>,
     );
     expect(labels()).toHaveLength(300);
+  });
+});
+
+describe('TagGroup in a shadow root', () => {
+  it('moves focus to the next tag when the focused one is removed', async () => {
+    const view = renderInShadow(<List />);
+    const remove = (name: string) => view.getByRole('button', { name: `Remove ${name}` });
+    remove('Two').focus();
+    await userEvent.click(remove('Two'));
+    await waitFor(() => expect(hasFocus(remove('Three'))).toBe(true));
   });
 });

@@ -12,3 +12,10 @@ export const focusedElement = (document: Document) => {
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
   return active;
 };
+
+/**
+ * What has the focus in the root of the element, the document or a shadow root,
+ * to ask whether it is in a part of that element.
+ */
+export const activeElementOf = (element: Node) =>
+  (element.getRootNode() as Document | ShadowRoot).activeElement ?? null;

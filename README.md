@@ -184,6 +184,37 @@ const editor = useRef<MarkdownEditorActions>(null);
 
 **Right to left.** Set `dir="rtl"` on `<html>` and wrap the app in `DirectionProvider` from `@lurtia/lurt` with `direction="rtl"`, so keyboard handling and popup placement mirror too. Not every component has been checked right to left yet.
 
+## Data table
+
+`DataTable` searches, filters, sorts, pages and selects the rows it is given. Where it is narrower than `stackBelow` (640px), each row becomes a card.
+
+```tsx
+<DataTable
+  aria-label="Invoices"
+  rows={invoices}
+  getRowKey={(row) => row.id}
+  columns={[
+    { id: 'customer', header: 'Customer', value: (row) => row.customer, sortable: true },
+    { id: 'status', header: 'Status', value: (row) => row.status, filter: true },
+    { id: 'amount', header: 'Amount', value: (row) => row.amount, sortable: true, align: 'end' },
+  ]}
+  selectable
+/>
+```
+
+With `manual`, the server does the work: keep `query`, `filters`, `sort` and `page` yourself, and pass the page of rows and `totalRows`.
+
+## Event calendar
+
+`EventCalendar` shows a month or a week of events. `view` and `date` can be controlled.
+
+```tsx
+<EventCalendar
+  events={[{ id: '1', title: 'Standup', start: new Date(2027, 2, 17, 9), color: 'violet' }]}
+  onEventClick={(event) => open(event.id)}
+/>
+```
+
 ## Develop
 
 The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`. Releases: `docs/releasing.md`.

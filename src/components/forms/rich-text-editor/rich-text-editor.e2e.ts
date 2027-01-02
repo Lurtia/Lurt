@@ -302,6 +302,15 @@ test('focus and a pressed format show in forced colours', async ({ page, browser
   await expect(page.getByRole('option').first()).toHaveCSS('outline-style', 'solid');
 });
 
+test('the box of a task shows its focus in forced colours', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit has no forced colours');
+  await openStory(page, 'forms-richtexteditor--filled', { forcedColors: true });
+  const box = page.getByRole('checkbox', { name: 'Write it' });
+  await tabTo(page, box);
+  await expect(box).toHaveCSS('outline-style', 'solid');
+  await expect(box).toHaveCSS('outline-color', await systemColor(page, 'Highlight'));
+});
+
 test.describe('touch', () => {
   test.use(emulate.touch);
 

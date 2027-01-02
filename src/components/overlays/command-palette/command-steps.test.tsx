@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -79,6 +79,17 @@ describe('CommandPalette steps', () => {
     await waitFor(() => expect(highlighted()).toHaveTextContent('Anna Kowalska'));
   });
 
+  it('stays in a step on the Backspace that ends a composition in Safari', async () => {
+    const onPathChange = vi.fn();
+    render(<Example onPathChange={onPathChange} />);
+    await open();
+    await userEvent.click(option('Assign to…'));
+    // After compositionend, Safari sends the key with isComposing unset.
+    fireEvent.keyDown(input(), { key: 'Backspace', keyCode: 229 });
+    expect(onPathChange).toHaveBeenCalledTimes(1);
+    expect(option('Anna Kowalska')).toBeInTheDocument();
+  });
+
   it('goes to a step and back with Backspace and Escape', async () => {
     const onPathChange = vi.fn();
     const onOpenChange = vi.fn();
@@ -114,7 +125,7 @@ describe('CommandPalette steps', () => {
     await waitFor(() => expect(chip()).not.toBeInTheDocument());
 
     await userEvent.keyboard('{Escape}');
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
   it('goes back by its chip and keeps focus in the field', async () => {
@@ -148,7 +159,7 @@ describe('CommandPalette steps', () => {
     await userEvent.keyboard('{Backspace}');
     expect(option('Anna Kowalska')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
   it('stays put when the parent refuses the path', async () => {

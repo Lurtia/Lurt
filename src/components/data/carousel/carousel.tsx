@@ -18,6 +18,7 @@ import {
 
 import { cn } from '../../../lib/cn';
 import { rowFocusRing } from '../../../lib/focus-ring';
+import { activeElementOf } from '../../../lib/has-focus';
 import { usePresence } from '../../../lib/presence';
 import { Crossfade } from '../../feedback/shared/crossfade';
 import { IconButton } from '../../forms/button';
@@ -77,6 +78,12 @@ export interface CarouselProps extends Omit<ComponentProps<'div'>, 'defaultValue
 // Arrow keys are theirs.
 const ownArrows =
   'input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=slider], [role=separator], [role=radiogroup], [role=tablist], [role=menu], [role=listbox], [role=grid]';
+
+/** Whether the press or key is for such a thing inside `box`, not for one around it. */
+function takenWithin(box: Element, target: EventTarget) {
+  const own = (target as Element).closest(ownArrows);
+  return own !== null && box.contains(own);
+}
 
 /** A drag shorter than this is still a press. */
 const slack = 8;
@@ -184,7 +191,7 @@ export function Carousel({
     const element = viewport.current;
     if (!element) return;
     const shown = [...element.querySelectorAll<HTMLElement>(':scope > [data-carousel-slide]')];
-    const focused = document.activeElement;
+    const focused = activeElementOf(element);
     // Focus leaves a slide before the slide leaves the reach of focus.
     if (shown.some((slide) => !slide.hasAttribute('data-current') && slide.contains(focused))) {
       element.focus();
@@ -230,7 +237,7 @@ export function Carousel({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     dragged.current = false;
-    if (event.button !== 0 || count < 2 || (event.target as Element).closest(ownArrows)) return;
+    if (event.button !== 0 || count < 2 || takenWithin(event.currentTarget, event.target)) return;
     gesture.current = {
       pointer: event.pointerId,
       x: event.clientX,
@@ -307,10 +314,8 @@ export function Carousel({
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (takenWithin(event.currentTarget, event.target)) return;
     const target = event.target as HTMLElement;
-    if (target.closest(ownArrows) && event.currentTarget.contains(target.closest(ownArrows))) {
-      return;
-    }
     let next: number;
     if (event.key === 'ArrowRight') next = index + direction();
     else if (event.key === 'ArrowLeft') next = index - direction();

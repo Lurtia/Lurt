@@ -2,6 +2,25 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
+## Unreleased
+
+### ⚠ Changes to check when updating
+
+* **Callbacks:** `onInputValueChange` of Combobox, `onValueChange` of CodeBlock and Picker, and `onOpenChange` of Picker, CommandPalette and TagsInput are called with a second argument, `eventDetails`. A function passed straight to one of them that has an optional second parameter of its own now receives it.
+* **Editor labels:** `EditorLabels` has one new key, `taskItem`. An object typed as the whole of it needs it.
+* **RichTextEditor:** `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop` now run, and `aria-invalid` and `aria-required` are on the text, not on the outermost element.
+* **Pagination:** its `nav` is no longer a grid: it holds a spacer and a box with the list, so styles that reached into it need a look. In a tight row it keeps its smallest width inside a box or a grid column too, and a wider one for long page numbers.
+
+### Features
+
+* **data-table:** `DataTable`, a table worked from `columns` and `rows`: search, filter chips, sorting, pages, selection with bulk actions, loading, error and empty states, server mode, and cards with a sort menu where it is narrow
+* **event-calendar:** `EventCalendar`, a month and a week of events: all-day and overlapping ones, full keyboard use, dots and a day list on a narrow screen
+
+### Bug Fixes
+
+* **table:** on a new set of rows with reduced motion, the old rows no longer stand beside the new ones for a moment
+* **table:** the summary of a narrow `TableFooter` wraps above the pagination instead of breaking letter by letter
+
 ## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
 
 0.3.0 and 0.3.1 never reached npm, so this is the first 0.3 release there. Coming from 0.2.0, read the lists of changes to check under 0.3.1 and 0.3.0, below, too.

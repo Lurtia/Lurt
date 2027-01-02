@@ -100,8 +100,14 @@ export interface ComboboxProps<Multiple extends boolean | undefined = true>
   inputValue?: string;
   /** The text at first, and after a form reset. @default '', or the label of the picked option */
   defaultInputValue?: string;
-  /** Called with the new text as it is typed, cleared or filled in. */
-  onInputValueChange?: (inputValue: string) => void;
+  /**
+   * Called with the new text as it is typed, cleared or filled in.
+   * `eventDetails.reason` says which, and `eventDetails.cancel()` refuses it.
+   */
+  onInputValueChange?: (
+    inputValue: string,
+    eventDetails: BaseCombobox.Root.ChangeEventDetails,
+  ) => void;
   /** Whether the menu is open. */
   open?: boolean;
   /** Whether it is open at first. @default false */
@@ -501,10 +507,13 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     labelOf,
   );
 
-  const setText = (next: string) => {
-    if (next === text) return;
+  /** False where the caller refused the text. */
+  const setText = (next: string, details: BaseCombobox.Root.ChangeEventDetails) => {
+    if (next === text) return true;
+    onInputValueChange?.(next, details);
+    if (details.isCanceled) return false;
     setOwnText(next);
-    onInputValueChange?.(next);
+    return true;
   };
 
   const changeOpen = (next: boolean, details: BaseCombobox.Root.ChangeEventDetails) => {
@@ -641,7 +650,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
     // The parent makes the value up: announced once it is there.
     request();
     onCreate?.(text.trim());
-    if (several) setText('');
+    if (several) setText('', createChangeEventDetails('item-press', details.event as MouseEvent));
     // Only a press on the create row gets here.
     changeOpen(false, createChangeEventDetails('item-press', details.event as MouseEvent));
   };
@@ -659,7 +668,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
       if (!text) return;
       event.preventDefault();
       event.stopPropagation();
-      setText('');
+      setText('', createChangeEventDetails('escape-key', event.nativeEvent));
     } else if (event.key === 'Backspace' && field.value === '') {
       // Held down, it stops at the text: it does not eat through the chips.
       const last = selected.at(-1);
@@ -725,8 +734,7 @@ export function Combobox<Multiple extends boolean | undefined = true>({
         onValueChange={handleValueChange}
         inputValue={text}
         onInputValueChange={(next, details) => {
-          setTyped(details.reason === 'input-change');
-          setText(next);
+          if (setText(next, details)) setTyped(details.reason === 'input-change');
         }}
         open={open}
         onOpenChange={changeOpen}

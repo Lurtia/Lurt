@@ -3,6 +3,7 @@
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
+import { createChangeEventDetails } from '@base-ui/react/internals/createBaseUIEventDetails';
 import {
   useCallback,
   useContext,
@@ -113,8 +114,8 @@ export interface TagsInputProps
   open?: boolean;
   /** Whether they are open at first. @default false */
   defaultOpen?: boolean;
-  /** Called when the suggestions should open or close. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the suggestions should open or close. `eventDetails.cancel()` refuses it. */
+  onOpenChange?: (open: boolean, eventDetails: Autocomplete.Root.ChangeEventDetails) => void;
   /** Goes on the menu of suggestions. */
   popupClassName?: string;
   /** The input you type in. */
@@ -390,9 +391,9 @@ export function TagsInput({
     ) ?? [];
   const open = (openProp ?? ownOpen) && matches.length > 0 && !locked;
 
-  const changeOpen = (next: boolean) => {
-    setOwnOpen(next);
-    onOpenChange?.(next);
+  const changeOpen = (next: boolean, details: Autocomplete.Root.ChangeEventDetails) => {
+    onOpenChange?.(next, details);
+    if (!details.isCanceled) setOwnOpen(next);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -433,7 +434,7 @@ export function TagsInput({
     if (hasFocus(event.currentTarget)) return;
     if (event.relatedTarget?.closest('[data-tags-menu]')) return;
     // Base UI leaves a controlled menu open when Tab takes focus away.
-    if (open) changeOpen(false);
+    if (open) changeOpen(false, createChangeEventDetails('focus-out', event.nativeEvent));
     if (addOnBlur && !control.current!.contains(event.relatedTarget)) commit();
   };
 
@@ -546,7 +547,10 @@ export function TagsInput({
           onValueChange={(next, details) => {
             if (details.reason === 'item-press') return setText(add([next]));
             // Escape clears a field whose menu had nothing to show: it stays shut.
-            if (details.reason === 'escape-key') changeOpen(false);
+            if (details.reason === 'escape-key') {
+              const event = details.event as globalThis.KeyboardEvent;
+              changeOpen(false, createChangeEventDetails('escape-key', event));
+            }
             handleText(next);
           }}
           open={open}

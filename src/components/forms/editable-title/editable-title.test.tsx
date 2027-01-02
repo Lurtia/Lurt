@@ -168,6 +168,14 @@ describe('EditableTitle', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('leaves the Enter that ends a composition in Safari alone', async () => {
+    const { user, onValueChange } = setup();
+    await rewrite(user, 'Changelog');
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    expect(field()).toHaveFocus();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('holds back a title from outside while another is being typed', async () => {
     const onValueChange = vi.fn();
     const user = userEvent.setup();
