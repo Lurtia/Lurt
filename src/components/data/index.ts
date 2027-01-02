@@ -11,6 +11,7 @@ export * from './color-dot';
 export * from './data-table';
 export * from './divider';
 export * from './emoji-picker';
+export * from './event-calendar';
 export * from './filter-bar';
 export * from './keyboard-key';
 export * from './reactions';

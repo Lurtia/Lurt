@@ -204,6 +204,17 @@ const editor = useRef<MarkdownEditorActions>(null);
 
 With `manual`, the server does the work: keep `query`, `filters`, `sort` and `page` yourself, and pass the page of rows and `totalRows`.
 
+## Event calendar
+
+`EventCalendar` shows a month or a week of events. `view` and `date` can be controlled.
+
+```tsx
+<EventCalendar
+  events={[{ id: '1', title: 'Standup', start: new Date(2027, 2, 17, 9), color: 'violet' }]}
+  onEventClick={(event) => open(event.id)}
+/>
+```
+
 ## Develop
 
 The design export is in `docs/design`, how a component is laid out in `docs/contributing.md`, and when one is done in `docs/quality.md`. Releases: `docs/releasing.md`.
