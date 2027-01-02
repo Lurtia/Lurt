@@ -29,6 +29,7 @@ Design values come from [the export](design/README.md), behaviour from [the rule
 
 ### API and behaviour
 - [ ] **Controlled and uncontrolled** for every piece of state (`value` / `defaultValue` / `onValueChange`, `open` / `defaultOpen` / `onOpenChange`), and a controlled value the parent refuses to change stays put.
+- [ ] **Names.** Props, types and values use [the names of the library](contributing.md#names): one concept, one name.
 - [ ] **Forwarding.** `ref` reaches the DOM element; `className`, `style`, `id`, `data-*`, `aria-*` and event handlers reach it too, and the caller's handler does not replace the component's.
 - [ ] **Forms.** A form control submits with its `name`, resets with the form, and supports `required` and validation.
 - [ ] **SSR.** No `window` or `document` during render, ids from `useId`, `'use client'` where needed. `src/ssr.test.tsx` renders every export; add new exports' fixtures in `<component>.ssr.tsx`. Functions a Server Component may call (`cva` variants) live in a module without `'use client'`.

@@ -51,7 +51,7 @@ import {
 export function Rename({ onRename }: { onRename: (name: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <Modal type="form" open={open} onOpenChange={setOpen}>
+    <Modal variant="form" open={open} onOpenChange={setOpen}>
       <ModalTrigger render={<Button variant="secondary" />}>Rename</ModalTrigger>
       <ModalContent
         title="Rename project"
