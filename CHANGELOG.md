@@ -2,7 +2,7 @@
 
 All notable changes to Lurt are listed here. The version numbers follow [Semantic Versioning](https://semver.org); while the major version is 0, a minor release may change the API.
 
-## Unreleased
+## [0.4.0](https://github.com/Lurtia/Lurt/compare/v0.3.2...v0.4.0) (2027-01-02)
 
 ### ⚠ Changes to check when updating
 
@@ -20,51 +20,20 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 * **table:** on a new set of rows with reduced motion, the old rows no longer stand beside the new ones for a moment
 * **table:** the summary of a narrow `TableFooter` wraps above the pagination instead of breaking letter by letter
-
-## [0.4.0](https://github.com/Lurtia/Lurt/compare/v0.3.2...v0.4.0) (2027-01-02)
-
-
-### Features
-
-* **data-table:** add DataTable with search, filters, sorting, pages and selection ([ebcd882](https://github.com/Lurtia/Lurt/commit/ebcd88282c9f3d3bd6934902a51f2b2a1240b062))
-* **data-table:** add DataTable with search, filters, sorting, pages and selection ([d42c6c6](https://github.com/Lurtia/Lurt/commit/d42c6c69341ae058edf78ba49b0ce71777d2e98d))
-* **event-calendar:** add EventCalendar with month and week views ([8dad091](https://github.com/Lurtia/Lurt/commit/8dad091a33631d65d5f6063db433ffad8f39c698))
-* **event-calendar:** add EventCalendar with month and week views ([d59289f](https://github.com/Lurtia/Lurt/commit/d59289fd5b539c901860f88367a24764fca9141c))
-
-
-### Bug Fixes
-
-* **bottom-navigation:** keep the pill in the bar while the current item folds away ([a842f8a](https://github.com/Lurtia/Lurt/commit/a842f8a8cd4df4767baface624c1654021147700))
-* **code-block:** hand on the event details of a tab change ([4a26131](https://github.com/Lurtia/Lurt/commit/4a2613125634cb9a239519e928dd6483476ba444))
-* **combobox:** hand on the event details of input text changes ([e26e8b9](https://github.com/Lurtia/Lurt/commit/e26e8b97bfd9b4e2e5a84f449a3ac8b698f5c796))
-* **command-palette:** hand on the event details of open changes ([ec5c288](https://github.com/Lurtia/Lurt/commit/ec5c2881d190a9bd10abe2fac60599759ce72857))
-* **command-palette:** stay in a step on a composition's last key in Safari ([08189fa](https://github.com/Lurtia/Lurt/commit/08189fa1945c7c8c6731eb69c8a8ce200257b630))
-* **data:** close the reaction picker when the row is disabled or read-only ([867d7a1](https://github.com/Lurtia/Lurt/commit/867d7a131fbf86b43e2994a33caf84beae13b805))
-* **data:** drag a carousel that stands inside a grid or a list box ([cb89804](https://github.com/Lurtia/Lurt/commit/cb89804cad1c56ad8aa9bb3cbe70c0cdff483b7c))
-* **data:** hand on the focus of what leaves inside a shadow root ([0fe85f2](https://github.com/Lurtia/Lurt/commit/0fe85f290a054dd640de72c45eb1e6c63e433ac6))
-* **data:** keep the emoji search from picking on a composition's Enter ([831f594](https://github.com/Lurtia/Lurt/commit/831f594eed6a337c5d11aad0abeebc1a4a36f340))
-* **event-calendar:** do not call a day empty while events are loading ([8fc35c0](https://github.com/Lurtia/Lurt/commit/8fc35c0581113f17e41fcef15fde67f7dfa6e318))
-* **feedback:** hand on the focus of what leaves inside a shadow root ([2e5c545](https://github.com/Lurtia/Lurt/commit/2e5c545eb6796c5d0a0f007ed6ab7d5fc82dea68))
-* **file-upload:** announce an error of elements in its own words ([c7fe62b](https://github.com/Lurtia/Lurt/commit/c7fe62b4aae85755305039e6aa4a07f38b350e7c))
-* **forms:** keep the focus and the caret inside a shadow root ([fa10caa](https://github.com/Lurtia/Lurt/commit/fa10caa7f832d7efdb91c33af253772f391b35d4))
-* **forms:** leave the keys of an input method alone in Safari ([9656a97](https://github.com/Lurtia/Lurt/commit/9656a973b1ceb803ad7a05e0b4d40d8dfac94ef1))
-* **markdown:** take the words of code blocks and task boxes from props ([0d19e24](https://github.com/Lurtia/Lurt/commit/0d19e2446ffe71d92bd4a8759ce2ae00bda1cefc))
-* **markdown:** tick a task in a text that starts with a byte order mark ([4aeeea9](https://github.com/Lurtia/Lurt/commit/4aeeea9ebf765a465b282856f9baf40db95f732f))
-* **pagination:** keep long page numbers readable in a tight row ([60ab50c](https://github.com/Lurtia/Lurt/commit/60ab50ceac638ebb53bb5e1d405607cd3c4ee070))
-* **pagination:** keep the least width inside a box in a tight row ([105d45c](https://github.com/Lurtia/Lurt/commit/105d45c86c00b6c010bfc0796b45b5d8fe2b55ce))
-* **picker:** hand on the event details of open and value changes ([6b56c07](https://github.com/Lurtia/Lurt/commit/6b56c07e2b274bd245e81c6368560c09fa094360))
-* **popups:** draw no frame round a list in forced colours ([7957063](https://github.com/Lurtia/Lurt/commit/79570634482d949588c7ae383e4bf9ccf3255a4b))
-* **reactions:** draw one edge round a pill in forced colours ([27ee6c6](https://github.com/Lurtia/Lurt/commit/27ee6c6fb3970cf34098ebd97e8ff2bfee6480a5))
-* **resize-handle:** give the page its selection back after two drags at once ([788e331](https://github.com/Lurtia/Lurt/commit/788e3317647c3d6378675c5e7f1bc27e05620fef))
-* **rich-text-editor:** call the caller's drag and drop handlers ([c8b0519](https://github.com/Lurtia/Lurt/commit/c8b05197f478b64709aeffa662880d985d29253d))
-* **rich-text-editor:** put aria-required and aria-invalid on the text ([603d3c0](https://github.com/Lurtia/Lurt/commit/603d3c030a9eec295bd2204b60b0a476e48d2db5))
-* **rich-text-editor:** show focus on the box of a task in forced colours ([a7e3777](https://github.com/Lurtia/Lurt/commit/a7e37771d763678f70970afba43b2822bc4c0b24))
-* **rich-text-editor:** take the name of an empty task's box from labels ([90e64e0](https://github.com/Lurtia/Lurt/commit/90e64e023808fb25281f76b1e384bf9778e95877))
-* **table:** replace rows at once under reduced motion ([82cd4ab](https://github.com/Lurtia/Lurt/commit/82cd4aba0c7d0f2e70491497e6d74119653822ac))
-* **table:** wrap a narrow footer instead of squeezing its summary ([0c402bf](https://github.com/Lurtia/Lurt/commit/0c402bfc59ed15ccd93f7d4d392c7db7177808d6))
-* **tags-input:** hand on the event details of the suggestions opening ([daed26b](https://github.com/Lurtia/Lurt/commit/daed26b44c0f0b139bcbd2da6cd3c7310e707b72))
-* third review of components, accessibility, types and API consistency ([c122b15](https://github.com/Lurtia/Lurt/commit/c122b157c4b323169736a2d931d838537eb48f6e))
-* **types:** let every optional prop take undefined ([82fecae](https://github.com/Lurtia/Lurt/commit/82fecae1dfda5be6fc05f76755291dd883d977ad))
+* **pagination:** long page numbers stay readable in a tight row, and the pager keeps its least width inside a box
+* **event details:** `eventDetails` is passed on by Combobox, CodeBlock, Picker, CommandPalette and TagsInput
+* **shadow roots:** focus and the caret stay where they belong in forms, data and feedback components
+* **input methods:** the keys of a composition are left alone in Safari, in forms, CommandPalette and the emoji search
+* **rich-text-editor:** your own drag and drop handlers are called, and `aria-required` and `aria-invalid` are on the text
+* **rich-text-editor:** the box of a task shows focus in forced colours, and an empty task takes its name from `labels`
+* **markdown:** the words of code blocks and task boxes can be set with props, and a task can be ticked in a text that starts with a byte order mark
+* **file-upload:** an error made of elements is announced in its own words
+* **carousel:** it can be dragged inside a grid or a list box
+* **reactions:** the picker closes when the row is disabled or read-only
+* **resize-handle:** the page gets its selection back after two drags at once
+* **bottom-navigation:** the pill stays in the bar while the current item folds away
+* **forced colours:** no frame round a list in a popup, and one edge round a reaction pill
+* **types:** every optional prop takes `undefined`, as `exactOptionalPropertyTypes` needs
 
 ## [0.3.2](https://github.com/Lurtia/Lurt/compare/v0.3.1...v0.3.2) (2026-12-31)
 
