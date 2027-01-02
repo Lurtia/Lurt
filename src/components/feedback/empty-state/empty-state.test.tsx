@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Presence } from '../../../lib/presence';
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { EmptyState, type EmptyStateProps } from './empty-state';
 import * as stories from './empty-state.stories';
 
@@ -445,5 +447,21 @@ describe('EmptyState', () => {
       </EmptyState>,
     );
     await expectNoA11yViolations();
+  });
+});
+
+describe('EmptyState in a shadow root', () => {
+  it('takes the focus of an action that is taken away', () => {
+    const state = (action: ReactNode) => (
+      <EmptyState data-testid="empty" title="Title" action={action} />
+    );
+    const view = renderInShadow(state(<button type="button">Once</button>));
+    view.getByRole('button', { name: 'Once' }).focus();
+    view.rerender(state(null));
+    const root = view.getByTestId('empty');
+    expect(hasFocus(root)).toBe(true);
+    // The blur of a window switch, which leaves the focus where it is.
+    fireEvent.blur(root);
+    expect(root).toHaveAttribute('tabindex', '-1');
   });
 });

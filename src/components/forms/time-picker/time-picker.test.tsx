@@ -5,6 +5,7 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
 import { renderInShadow } from '../../../test/shadow';
 import { Field } from '../field/field';
 import { Form } from '../field/form';
@@ -710,5 +711,16 @@ describe('TimePicker picked on its panel', () => {
     const form = document.querySelector('form')!;
     act(() => form.reset());
     await waitFor(() => expect(new FormData(form).get('time')).toBe('10:00'));
+  });
+});
+
+describe('time slots in a shadow root', () => {
+  it('keep the focus when another list takes their place', async () => {
+    const view = renderInShadow(<TimePicker type="slots" slots={['09:00', '10:00']} />);
+    view.getByRole('radio', { name: '09:00' }).focus();
+    view.rerender(<TimePicker type="slots" slots={['15:00', '16:00']} />);
+    await waitFor(() =>
+      expect(hasFocus(view.getByRole('radio', { name: '15:00' }))).toBe(true),
+    );
   });
 });

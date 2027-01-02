@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { hasFocus } from '../../../lib/has-focus';
 import { usePositionMethod } from '../../overlays/position-method';
 import {
   sheetBackdrop,
@@ -152,7 +153,7 @@ function useKeepFocusInMenu() {
   useLayoutEffect(() => {
     const element = ref.current;
     return () => {
-      if (!element || element !== element.ownerDocument.activeElement) return;
+      if (!element || !hasFocus(element)) return;
       const menu = element.closest<HTMLElement>('[data-select-menu]');
       queueMicrotask(() => menu?.focus({ preventScroll: true }));
     };

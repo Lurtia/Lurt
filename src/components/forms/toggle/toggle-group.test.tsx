@@ -5,6 +5,8 @@ import { createRef, StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { Toggle } from './toggle';
 import { ToggleGroup, type ToggleGroupProps } from './toggle-group';
 import * as stories from './toggle-group.stories';
@@ -294,5 +296,22 @@ describe('ToggleGroup', () => {
     );
     expect(screen.getByRole('group', { name: 'None' })).toBeEmptyDOMElement();
     expect(screen.getAllByRole('button')).toHaveLength(300);
+  });
+});
+
+describe('ToggleGroup in a shadow root', () => {
+  it('hands focus on when the focused toggle is removed', async () => {
+    const group = (board: boolean) => (
+      <ToggleGroup aria-label="View">
+        {board ? <Toggle value="board">Board</Toggle> : null}
+        <Toggle value="list">List</Toggle>
+      </ToggleGroup>
+    );
+    const view = renderInShadow(group(true));
+    view.getByRole('button', { name: 'Board' }).focus();
+    view.rerender(group(false));
+    await waitFor(() =>
+      expect(hasFocus(view.getByRole('button', { name: 'List' }))).toBe(true),
+    );
   });
 });

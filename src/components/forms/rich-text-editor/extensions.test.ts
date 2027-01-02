@@ -7,7 +7,7 @@ import { linkAddress } from './link-address';
 /** The Markdown read into the editor and written out again. */
 function roundTrip(markdown: string) {
   const editor = new Editor({
-    extensions: editorExtensions(),
+    extensions: editorExtensions(() => 'Task'),
     content: markdown,
     contentType: 'markdown',
   });

@@ -44,6 +44,43 @@ const open = async () => {
 const gone = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
 describe('Picker', () => {
+  it('says why it opens, picks and closes', async () => {
+    const onValueChange = vi.fn();
+    const onOpenChange = vi.fn();
+    render(<Example onValueChange={onValueChange} onOpenChange={onOpenChange} />);
+    const reason = (name: string) => expect.objectContaining({ reason: name });
+    await open();
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, reason('trigger-press'));
+    await userEvent.click(option(/Anna/));
+    expect(onValueChange).toHaveBeenLastCalledWith('anna', reason('item-press'));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('item-press'));
+    await gone();
+    await open();
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, reason('escape-key'));
+  });
+
+  it('keeps its value and stays open when a pick is refused', async () => {
+    const onOpenChange = vi.fn();
+    render(<Example onValueChange={(_, details) => details.cancel()} onOpenChange={onOpenChange} />);
+    await open();
+    await userEvent.click(option(/Anna/));
+    expect(option(/Anna/)).toHaveAttribute('aria-selected', 'false');
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays shut, or open, when that change is cancelled', async () => {
+    let refuse = true;
+    render(<Example onOpenChange={(_, details) => refuse && details.cancel()} />);
+    await userEvent.click(trigger());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    refuse = false;
+    await open();
+    refuse = true;
+    await userEvent.click(option(/Anna/));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('opens from its trigger with the first row active, picks and gives focus back', async () => {
     const onValueChange = vi.fn();
     render(<Example onValueChange={onValueChange} />);
@@ -56,7 +93,7 @@ describe('Picker', () => {
     await expectNoA11yViolations();
 
     await userEvent.keyboard('{ArrowDown}{Enter}');
-    expect(onValueChange).toHaveBeenLastCalledWith('jan');
+    expect(onValueChange).toHaveBeenLastCalledWith('jan', expect.anything());
     await gone();
     await waitFor(() => expect(trigger()).toHaveFocus());
 
@@ -131,9 +168,9 @@ describe('Picker', () => {
     await open();
     expect(screen.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true');
     await userEvent.click(option('Jan Nowak'));
-    expect(onValueChange).toHaveBeenLastCalledWith(['anna', 'jan']);
+    expect(onValueChange).toHaveBeenLastCalledWith(['anna', 'jan'], expect.anything());
     await userEvent.click(option('Anna Kowalska'));
-    expect(onValueChange).toHaveBeenLastCalledWith(['jan']);
+    expect(onValueChange).toHaveBeenLastCalledWith(['jan'], expect.anything());
     expect(option('Anna Kowalska')).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(input()).toHaveFocus();

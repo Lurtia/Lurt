@@ -1,5 +1,5 @@
 import { Form } from '@base-ui/react/form';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Check, Search } from 'lucide-react';
 import { createRef, StrictMode, useState } from 'react';
@@ -7,6 +7,8 @@ import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectNoA11yViolations, expectStoriesAccessible } from '../../../test/a11y';
+import { hasFocus } from '../../../lib/has-focus';
+import { renderInShadow } from '../../../test/shadow';
 import { TextField } from './text-field';
 import * as stories from './text-field.stories';
 
@@ -454,5 +456,47 @@ describe('TextField', () => {
     );
     await userEvent.click(screen.getByRole('button'));
     await expectNoA11yViolations();
+  });
+});
+
+describe('TextField in a shadow root', () => {
+  const field = (clear: boolean, error?: string) => (
+    <TextField
+      label="Search"
+      error={error}
+      trailingIcon={clear ? <button type="button">Clear</button> : null}
+    />
+  );
+
+  it('hands focus to the input when a focused trailing button leaves', () => {
+    const view = renderInShadow(field(true));
+    view.getByRole('button', { name: 'Clear' }).focus();
+    view.rerender(field(false));
+    expect(hasFocus(view.getByRole('textbox'))).toBe(true);
+  });
+
+  it('keeps the input focused when a press on a button takes the focus away', () => {
+    const view = renderInShadow(field(true));
+    const input = view.getByRole('textbox');
+    const clear = view.getByRole('button', { name: 'Clear' });
+    act(() => input.focus());
+    fireEvent.mouseDown(clear);
+    // Safari gives a clicked button no focus and takes the input's away.
+    act(() => input.blur());
+    fireEvent.click(clear);
+    expect(hasFocus(input)).toBe(true);
+  });
+
+  it('leaves an error to the field when focus has just arrived', async () => {
+    const view = renderInShadow(field(false));
+    act(() => view.getByRole('textbox').focus());
+    view.rerender(field(false, 'Wrong.'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(
+      [...(view.getByRole('textbox').getRootNode() as ShadowRoot).querySelectorAll('[role="status"]')]
+        .map((region) => region.textContent)
+        .join(''),
+    ).toBe('');
+    expect(document.body.textContent).not.toContain('Search: Wrong.');
   });
 });

@@ -70,6 +70,44 @@ describe('Combobox', () => {
       expect(onValueChange).toHaveBeenLastCalledWith([], reason('chip-remove-press'));
     });
 
+    it('says why the text changes', async () => {
+      const onInputValueChange = vi.fn();
+      const { user } = setup({ onInputValueChange });
+      await user.type(input(), 'ol');
+      expect(onInputValueChange).toHaveBeenLastCalledWith('ol', reason('input-change'));
+      await user.keyboard('{Escape}{Escape}');
+      expect(input()).toHaveValue('');
+      expect(onInputValueChange).toHaveBeenLastCalledWith('', reason('input-clear'));
+    });
+
+    it('says why it empties the text itself', async () => {
+      const onInputValueChange = vi.fn();
+      const { user } = setup({ onInputValueChange, onCreate: () => {} });
+      await user.type(input(), 'Zed');
+      await user.click(option('Create “Zed”'));
+      expect(onInputValueChange).toHaveBeenLastCalledWith('', reason('item-press'));
+    });
+
+    it('says that Escape emptied the text of a closed field', async () => {
+      const onInputValueChange = vi.fn();
+      const { user } = setup({ onInputValueChange, defaultInputValue: 'ol' });
+      await user.tab();
+      await user.keyboard('{Escape}');
+      expect(onInputValueChange).toHaveBeenLastCalledWith('', reason('escape-key'));
+    });
+
+    it('keeps the text where the change of it is cancelled', async () => {
+      const { user } = setup({
+        defaultInputValue: 'ol',
+        onInputValueChange: (_, details) => details.cancel(),
+      });
+      await user.tab();
+      await user.keyboard('{Escape}');
+      expect(input()).toHaveValue('ol');
+      await user.type(input(), 'x');
+      expect(input()).toHaveValue('ol');
+    });
+
     it('gives them for the changes it makes itself', async () => {
       const onOpenChange = vi.fn();
       const onValueChange = vi.fn();
@@ -177,7 +215,7 @@ describe('Combobox', () => {
       const { user } = setup({ onInputValueChange });
       await user.type(input(), 'OL');
       expect(shown()).toEqual(['Ola', 'Olek', 'Jola']);
-      expect(onInputValueChange).toHaveBeenLastCalledWith('OL');
+      expect(onInputValueChange).toHaveBeenLastCalledWith('OL', expect.anything());
       await waitFor(() => expect(highlighted()).toBe('Ola'));
       expect(input()).toHaveAttribute('aria-activedescendant', option('Ola').id);
       expect(counted()).toBe('3 results');
@@ -616,7 +654,7 @@ describe('Combobox', () => {
       const onInputValueChange = vi.fn();
       const { user } = setup({ inputValue: 'ol', onInputValueChange });
       await user.type(input(), 'x');
-      expect(onInputValueChange).toHaveBeenCalledWith('olx');
+      expect(onInputValueChange).toHaveBeenCalledWith('olx', expect.anything());
       expect(input()).toHaveValue('ol');
     });
 

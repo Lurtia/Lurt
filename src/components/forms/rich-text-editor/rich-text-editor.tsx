@@ -43,7 +43,8 @@ export type RichTextEditorActions = EditorActions;
 /**
  * Besides these, takes every prop of a `<div>`, and they go on the outermost
  * element. Without a `label`, give it an `aria-label` or `aria-labelledby`,
- * which name the text.
+ * which name the text. Those two, `aria-describedby`, `aria-invalid` and
+ * `aria-required` go on the text itself.
  */
 export interface RichTextEditorProps
   extends
@@ -249,6 +250,12 @@ export function RichTextEditor({
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
+  onDragEnter,
+  onDragOver,
+  onDragLeave,
+  onDrop,
   ...props
 }: RichTextEditorProps) {
   const labels = useMemo(() => ({ ...defaultEditorLabels, ...labelsProp }), [labelsProp]);
@@ -263,7 +270,6 @@ export function RichTextEditor({
   const [current, setCurrent] = useState(value ?? defaultValue);
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [linking, setLinking] = useState<{ href: string; from: number; to: number } | null>(null);
-  const [extensions] = useState(editorExtensions);
   const [placed] = useState(() => new WeakSet<object>());
   const kinds = {
     mention: mentions.length > 0 || Boolean(onMentionQueryChange),
@@ -274,11 +280,13 @@ export function RichTextEditor({
   const live = useRef({
     kinds,
     onValueChange,
+    taskItem: labels.taskItem,
     keydown: (_event: KeyboardEvent): boolean => false,
     paste: (_event: ClipboardEvent): boolean => false,
     // The attributes of the element the text is typed in, which Tiptap owns.
     attributes: {} as Record<string, string>,
   });
+  const [extensions] = useState(() => editorExtensions(() => live.current.taskItem));
   /** Escape was the last key: the next Tab leaves the editor. */
   const leaving = useRef(false);
 
@@ -613,7 +621,9 @@ export function RichTextEditor({
     ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
     ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
     ...(described ? { 'aria-describedby': described } : {}),
+    ...(ariaInvalid !== undefined ? { 'aria-invalid': String(ariaInvalid) } : {}),
     ...(invalid ? { 'aria-invalid': 'true', 'data-invalid': '' } : {}),
+    ...(ariaRequired !== undefined ? { 'aria-required': String(ariaRequired) } : {}),
     ...(toolbar === 'selection' ? { 'aria-keyshortcuts': 'Alt+F10' } : {}),
     ...(placeholder ? { 'aria-placeholder': placeholder } : {}),
     ...(readOnly ? { 'aria-readonly': 'true', tabindex: '0' } : {}),
@@ -629,7 +639,14 @@ export function RichTextEditor({
       : {}),
   };
   useLayoutEffect(() => {
-    live.current = { kinds, onValueChange, keydown, paste, attributes };
+    live.current = {
+      kinds,
+      onValueChange,
+      taskItem: labels.taskItem,
+      keydown,
+      paste,
+      attributes,
+    };
   });
   const applied = JSON.stringify(attributes);
   useLayoutEffect(() => {
@@ -783,17 +800,21 @@ export function RichTextEditor({
           'forced-colors:data-dragging:outline-solid forced-colors:data-dragging:outline-[Highlight]',
         )}
         onDragEnter={(event) => {
+          onDragEnter?.(event);
           if (handleDrag(event)) setDragging(true);
         }}
         onDragOver={(event) => {
+          onDragOver?.(event);
           if (handleDrag(event)) setDragging(true);
         }}
         onDragLeave={(event) => {
+          onDragLeave?.(event);
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setDragging(false);
           }
         }}
         onDrop={(event) => {
+          onDrop?.(event);
           setDragging(false);
           if (!handleDrag(event)) return;
           uploads.add(Array.from(event.dataTransfer.files));

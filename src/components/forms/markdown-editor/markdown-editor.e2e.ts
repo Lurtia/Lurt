@@ -300,6 +300,7 @@ test('focus and the highlighted row show in forced colours', async ({ page, brow
   await expect(page.locator(card)).toHaveCSS('outline-color', await systemColor(page, 'Highlight'));
   await page.keyboard.type('@');
   await expect(page.getByRole('option').first()).toHaveCSS('outline-style', 'solid');
+  await expect(page.getByRole('listbox')).toHaveCSS('outline-style', 'none');
 });
 
 test.describe('touch', () => {

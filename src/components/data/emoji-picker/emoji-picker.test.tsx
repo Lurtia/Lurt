@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -71,6 +71,15 @@ describe('EmojiPicker', () => {
     expect(screen.getByRole('status')).toHaveTextContent('3 emoji found');
     await user.keyboard('{Enter}');
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('🎉');
+  });
+
+  it('leaves the Enter that ends a composition to the input method', async () => {
+    const { user, onSelect } = setup();
+    await user.type(field(), 'celebrate');
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    // As Safari tells it.
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('says when nothing is found, and Enter picks nothing', async () => {

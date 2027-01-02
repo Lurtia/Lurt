@@ -161,8 +161,10 @@ const taskMark = /^((?:[-*+]|\d{1,9}[.)])[ \t]+)\[([ xX])\]/;
  * or `null` when there is none there.
  */
 export function setTask(markdown: string, offset: number, checked: boolean): string | null {
-  const match = taskMark.exec(markdown.slice(offset));
+  // The parser drops a byte order mark, and counts from after it.
+  const start = markdown.startsWith('\uFEFF') ? offset + 1 : offset;
+  const match = taskMark.exec(markdown.slice(start));
   if (!match) return null;
-  const at = offset + match[1]!.length + 1;
+  const at = start + match[1]!.length + 1;
   return `${markdown.slice(0, at)}${checked ? 'x' : ' '}${markdown.slice(at + 1)}`;
 }

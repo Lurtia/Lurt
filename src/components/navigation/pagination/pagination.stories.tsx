@@ -176,6 +176,26 @@ function LayoutsDemo() {
         <span className="whitespace-nowrap">50 of 100</span>
         <Pagination {...tight} aria-label="Pagination, in a tight row" />
       </div>
+      {/* A box of its own around the pager, or a column of a grid. */}
+      <div data-testid="boxed" className="flex items-center justify-between">
+        <span className="whitespace-nowrap">50 of 100</span>
+        <div>
+          <Pagination {...tight} aria-label="Pagination, in a box in a tight row" />
+        </div>
+      </div>
+      <div data-testid="columns" className="grid grid-cols-[auto_1fr] items-center">
+        <span className="whitespace-nowrap">50 of 100</span>
+        <Pagination {...tight} aria-label="Pagination, in a tight column" />
+      </div>
+      {/* A summary that wraps takes the room that long page numbers need. */}
+      <div data-testid="long" className="flex items-center justify-between gap-2">
+        <span>Rows 1 to 10 of all the rows there are in this list</span>
+        <Pagination
+          count={25000}
+          defaultPage={12345}
+          aria-label="Pagination, long numbers in a tight row"
+        />
+      </div>
       {/* The least width a pager keeps grows as pages arrive. */}
       <div className="flex items-center gap-2">
         <Pagination count={count} aria-label="Pagination, growing" />

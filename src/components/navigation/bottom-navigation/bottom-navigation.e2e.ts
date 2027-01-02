@@ -369,11 +369,32 @@ for (const variant of variants) {
         async () => {
           await press(page, 'Toggle Home');
           await page.waitForTimeout(200);
-          await item(page, 'Alerts').click();
+          // At once: a click waits for an item to stand still, which in WebKit
+          // can be after the other one is gone and the pill with it.
+          await item(page, 'Alerts').click({ force: true });
         },
         turns,
       );
       await expectPillOnCurrent(page);
+    });
+
+    // The one chosen comes towards where the pill started from as the other
+    // folds away: the pill must not be carried past there, out of the bar.
+    test('the pill does not swing back past a destination that is folding away', async ({
+      page,
+    }) => {
+      const recording = await recordMotion(page, {
+        targets: { indicator, bar: 'nav ul' },
+        action: async () => {
+          await press(page, 'Toggle Home');
+          await page.waitForTimeout(200);
+          await item(page, 'Alerts').click({ force: true });
+        },
+      });
+      const along = recording.frames.flatMap(({ targets }) =>
+        targets.indicator ? [targets.indicator.x - targets.bar!.x] : [],
+      );
+      expect(Math.min(...along)).toBeGreaterThan(-2);
     });
 
     test('one that has just joined is chosen while unfolding', async ({ page }) => {
@@ -383,7 +404,7 @@ for (const variant of variants) {
         async () => {
           await press(page, 'Toggle Profile');
           await page.waitForTimeout(150);
-          await item(page, 'Profile').click();
+          await item(page, 'Profile').click({ force: true });
         },
         turns,
       );

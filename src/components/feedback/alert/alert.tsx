@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { EaseHeight } from '../../overlays/modal/ease-height';
 import { Crossfade } from '../shared/crossfade';
@@ -170,7 +171,7 @@ export function Alert({
     // Content that was replaced is still fading out: the alert takes its focus,
     // so the next Tab reaches what is there now.
     const card = root.current?.querySelector<HTMLElement>('[data-variant]');
-    const active = card?.ownerDocument.activeElement;
+    const active = card && activeElementOf(card);
     const leaving = active?.closest('[inert]');
     if (!shown || !card || !leaving || !card.contains(leaving)) return;
     if (!card.hasAttribute('tabindex')) {

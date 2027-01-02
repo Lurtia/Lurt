@@ -591,7 +591,17 @@ test.describe('containers sized by what they hold, at 320px', () => {
       await openStory(page, layouts, options);
       await settle(page);
       await expectNoHorizontalScroll(page);
-      for (const id of ['grid', 'fit', 'table', 'inline', 'absolute', 'flex', 'row']) {
+      for (const id of [
+        'grid',
+        'fit',
+        'table',
+        'inline',
+        'absolute',
+        'flex',
+        'row',
+        'boxed',
+        'columns',
+      ]) {
         const container = page.getByTestId(id);
         const outer = (await container.boundingBox())!;
         const list = (await container.locator('nav ul').boundingBox())!;
@@ -605,22 +615,56 @@ test.describe('containers sized by what they hold, at 320px', () => {
     });
   }
 
-  test('a row beside text that does not wrap leaves the pager its least width', async ({
-    page,
-  }) => {
+  for (const [where, id, name] of [
+    ['a row', 'row', 'Pagination, in a tight row'],
+    ['a box in a row', 'boxed', 'Pagination, in a box in a tight row'],
+    ['a column of a grid', 'columns', 'Pagination, in a tight column'],
+  ] as const) {
+    test(`${where} beside text that does not wrap leaves the pager its least width`, async ({
+      page,
+    }) => {
+      await openStory(page, layouts);
+      await page
+        .getByTestId(id)
+        .locator('span')
+        .first()
+        .evaluate((text) => {
+          text.textContent = 'Rows 491 to 500 of 1000 in total';
+        });
+      await settle(page);
+      const nav = page.getByRole('navigation', { name });
+      // Seven items of 24px and the gaps between them.
+      await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThanOrEqual(192);
+      await expectTargetSize(nav.locator('button:not([aria-hidden])'));
+    });
+  }
+
+  test('a box narrower than that still holds the pager', async ({ page }) => {
     await openStory(page, layouts);
-    await page
-      .getByTestId('row')
-      .locator('span')
-      .first()
-      .evaluate((text) => {
-        text.textContent = 'Rows 491 to 500 of 1000 in total';
-      });
+    const narrow = page.getByTestId('fit');
+    await narrow.evaluate((element) => (element.style.width = '10rem'));
     await settle(page);
-    const nav = page.getByRole('navigation', { name: 'Pagination, in a tight row' });
-    // Seven items of 24px and the gaps between them.
-    await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThanOrEqual(192);
-    await expectTargetSize(nav.locator('button:not([aria-hidden])'));
+    const box = (await narrow.boundingBox())!;
+    const list = (await narrow.locator('nav ul').boundingBox())!;
+    expect(list.x + list.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+  });
+});
+
+test.describe('long numbers in a tight row, at 320px', () => {
+  test.use(emulate.reflow);
+
+  test('stay large enough to read', async ({ page }) => {
+    await openStory(page, layouts);
+    await settle(page);
+    const nav = page.getByRole('navigation', { name: 'Pagination, long numbers in a tight row' });
+    const numbers = nav.locator('[data-slot]:not([aria-hidden]) [data-label]');
+    const sizes = await numbers.evaluateAll((labels) =>
+      labels.map((label) => parseFloat(getComputedStyle(label).fontSize)),
+    );
+    expect(sizes.length).toBeGreaterThan(0);
+    // 10px, less what WebKit takes by rounding a shrunk item to whole pixels.
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(9.5);
+    await expectNoHorizontalScroll(page);
   });
 });
 

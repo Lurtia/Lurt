@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf, hasFocus } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { focusElsewhere } from '../alert/focus-elsewhere';
 import { swapKey as elementKey } from '../alert/swap-key';
@@ -268,7 +269,7 @@ export function EmptyState({
 function useKeepFocus(root: { readonly current: HTMLElement | null }) {
   useLayoutEffect(() => {
     const element = root.current;
-    const active = element?.ownerDocument.activeElement;
+    const active = element && activeElementOf(element);
     if (!element || !active || !element.contains(active)) return;
     if (!active.closest('[inert]')) return;
     // All of it is leaving: on to the next control of the page.
@@ -278,7 +279,7 @@ function useKeepFocus(root: { readonly current: HTMLElement | null }) {
       element.setAttribute('tabindex', '-1');
       element.addEventListener('blur', function release() {
         // A window that loses focus blurs it too, and it has to stay focusable.
-        if (element.ownerDocument.activeElement === element) return;
+        if (hasFocus(element)) return;
         element.removeEventListener('blur', release);
         element.removeAttribute('tabindex');
       });

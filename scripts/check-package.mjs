@@ -88,6 +88,54 @@ for (const file of declarations) {
   }
 }
 
+// --- Types under `exactOptionalPropertyTypes` ----------------------------------
+
+const exact = ts.createProgram(declarations, {
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  noEmit: true,
+  strict: true,
+  exactOptionalPropertyTypes: true,
+});
+// Our own declarations have to hold up, whatever those of others do.
+for (const { file, messageText } of ts.getPreEmitDiagnostics(exact)) {
+  if (file?.fileName.startsWith(`${dist}/`)) {
+    const message = ts.flattenDiagnosticMessageText(messageText, ' ');
+    fail(`${relative(root, file.fileName)}: ${message}`);
+  }
+}
+// An app has to be able to hand on a value it may not have.
+const exactChecker = exact.getTypeChecker();
+const narrow = new Set();
+for (const file of declarations) {
+  const module = exactChecker.getSymbolAtLocation(exact.getSourceFile(file));
+  for (const symbol of exactChecker.getExportsOfModule(module)) {
+    const target =
+      symbol.flags & ts.SymbolFlags.Alias ? exactChecker.getAliasedSymbol(symbol) : symbol;
+    if (!(target.flags & ts.SymbolFlags.Type)) continue;
+    const type = exactChecker.getDeclaredTypeOfSymbol(target);
+    for (const part of type.isUnion() ? type.types : [type]) {
+      for (const property of part.getProperties()) {
+        const own = property.declarations?.find(
+          (node) =>
+            ts.isPropertySignature(node) && node.getSourceFile().fileName.startsWith(`${dist}/`),
+        );
+        if (!own?.questionToken || !own.type) continue;
+        const declared = exactChecker.getTypeFromTypeNode(own.type);
+        const takes = exactChecker.isTypeAssignableTo(
+          exactChecker.getUndefinedType(),
+          declared,
+        );
+        if (!takes) narrow.add(`${symbol.name}.${property.name}`);
+      }
+    }
+  }
+}
+if (narrow.size) {
+  const first = [...narrow].slice(0, 5).join(', ');
+  fail(`${narrow.size} optional properties refuse undefined, such as ${first}`);
+}
+
 // --- The tarball ---------------------------------------------------------------
 
 const packed = JSON.parse(

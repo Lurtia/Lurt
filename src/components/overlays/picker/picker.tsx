@@ -1,7 +1,9 @@
 'use client';
 
 import { Autocomplete } from '@base-ui/react/autocomplete';
+import { createChangeEventDetails } from '@base-ui/react/internals/createBaseUIEventDetails';
 import { Popover as BasePopover } from '@base-ui/react/popover';
+import type { BaseUIChangeEventDetails } from '@base-ui/react/types';
 import { Check, Plus, Search } from 'lucide-react';
 import {
   useCallback,
@@ -96,14 +98,26 @@ export interface PickerProps<Multiple extends boolean | undefined = false> exten
   value?: Held<Multiple> | undefined;
   /** The value picked at first. */
   defaultValue?: Held<Multiple> | undefined;
-  /** Called as an option is picked: with its value, or with all the picked ones. */
-  onValueChange?: (value: Picked<Multiple>) => void;
+  /**
+   * Called as an option is picked: with its value, or with all the picked ones.
+   * `eventDetails.cancel()` refuses it, and the popup stays as it is.
+   */
+  onValueChange?: (
+    value: Picked<Multiple>,
+    eventDetails: BaseUIChangeEventDetails<'item-press'>,
+  ) => void;
   /** Whether the popup is open. */
   open?: boolean;
   /** Whether it is open at first. @default false */
   defaultOpen?: boolean;
-  /** Called when the popup should open or close. */
-  onOpenChange?: (open: boolean) => void;
+  /**
+   * Called when the popup should open or close. The reason is `'item-press'`
+   * where a pick or the create row closes it. `eventDetails.cancel()` refuses it.
+   */
+  onOpenChange?: (
+    open: boolean,
+    eventDetails: BaseUIChangeEventDetails<BasePopover.Root.ChangeEventReason | 'item-press'>,
+  ) => void;
   /** The text in the search field. It empties as the popup closes. */
   query?: string;
   /** Called with the new text. */
@@ -267,7 +281,7 @@ function Row({
   selected: boolean;
   multiple: boolean;
   rich: boolean;
-  pick: (item: PickerOption) => void;
+  pick: (item: PickerOption, event: MouseEvent) => void;
 }) {
   const detailId = useId();
   const blocked = Boolean(item.unavailable);
@@ -280,7 +294,7 @@ function Row({
       {...(blocked && { 'aria-disabled': true })}
       aria-selected={selected}
       aria-describedby={item.unavailable || item.description ? detailId : undefined}
-      onClick={() => pick(item)}
+      onClick={(event) => pick(item, event.nativeEvent)}
       className={cn(option, !multiple && singleOption)}
     >
       <OptionContent
@@ -344,7 +358,7 @@ function Results({
   sections: Section[];
   creating: boolean;
   highlighted: { current: string | undefined };
-  pick: (item: PickerOption) => void;
+  pick: (item: PickerOption, event: MouseEvent) => void;
   multiple: boolean;
   rich: boolean;
   label: string;
@@ -352,7 +366,7 @@ function Results({
   loadingMessage: ReactNode;
   createText: string;
   createUnavailable: string | undefined;
-  create: () => void;
+  create: (event: MouseEvent) => void;
   viewport: { current: HTMLDivElement | null };
 }) {
   const count = sections.reduce((total, section) => total + section.options.length, 0);
@@ -384,7 +398,7 @@ function Results({
       data-picker-viewport=""
       // Reached with the arrows, not with Tab.
       tabIndex={-1}
-      className="min-h-0 shrink scroll-pb-1 overflow-y-auto overscroll-contain outline-hidden"
+      className="min-h-0 shrink scroll-pb-1 overflow-y-auto overscroll-contain outline-none"
     >
       <FoldRow name="message" present={empty} className={listRow} ghost={text}>
         {text}
@@ -443,7 +457,7 @@ function Results({
             {...blocked}
             {...(createUnavailable && { 'aria-disabled': true })}
             aria-describedby={createUnavailable ? createId : undefined}
-            onClick={create}
+            onClick={(event) => create(event.nativeEvent)}
             className={createClass}
           >
             <CreateContent text={createText} unavailable={createUnavailable} detailId={createId} />
@@ -533,10 +547,13 @@ export function Picker<Multiple extends boolean | undefined = false>({
   // Once its content changes, an open popup stays on its side.
   const [held, setHeld] = useState<OverlayPlacement>();
 
-  const changeOpen = (next: boolean) => {
+  const changeOpen = (
+    next: boolean,
+    details: Parameters<NonNullable<typeof onOpenChange>>[1],
+  ) => {
     if (next === open) return;
-    setOwnOpen(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, details);
+    if (!details.isCanceled) setOwnOpen(next);
   };
 
   const changeQuery = (next: string) => {
@@ -591,23 +608,29 @@ export function Picker<Multiple extends boolean | undefined = false>({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const items = useMemo(() => walked, [signature]);
 
-  const pick = (item: PickerOption) => {
+  const closeAfter = (event: MouseEvent) => {
+    changeOpen(false, createChangeEventDetails('item-press', event));
+  };
+
+  const pick = (item: PickerOption, event: MouseEvent) => {
     if (item.unavailable) return;
     const next = several
       ? values.includes(item.value)
         ? values.filter((other) => other !== item.value)
         : [...values, item.value]
       : item.value;
+    const details = createChangeEventDetails('item-press', event);
+    onValueChange?.(next as Picked<Multiple>, details);
+    if (details.isCanceled) return;
     setOwnValue(next);
-    onValueChange?.(next as Picked<Multiple>);
-    if (!several) changeOpen(false);
+    if (!several) closeAfter(event);
   };
 
-  const create = () => {
+  const create = (event: MouseEvent) => {
     if (createUnavailable) return;
     onCreate?.(query.trim());
     changeQuery('');
-    if (!several) changeOpen(false);
+    if (!several) closeAfter(event);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -633,7 +656,7 @@ export function Picker<Multiple extends boolean | undefined = false>({
       // Focus stays inside until Escape, a pick or a press elsewhere. Base UI
       // keeps it there only while the popup holds a `Popover.Close`.
       modal="trap-focus"
-      onOpenChange={(next) => changeOpen(next)}
+      onOpenChange={changeOpen}
       onOpenChangeComplete={(next) => {
         if (next) return;
         changeQuery('');

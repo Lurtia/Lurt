@@ -4,6 +4,13 @@ All notable changes to Lurt are listed here. The version numbers follow [Semanti
 
 ## Unreleased
 
+### ⚠ Changes to check when updating
+
+* **Callbacks:** `onInputValueChange` of Combobox, `onValueChange` of CodeBlock and Picker, and `onOpenChange` of Picker, CommandPalette and TagsInput are called with a second argument, `eventDetails`. A function passed straight to one of them that has an optional second parameter of its own now receives it.
+* **Editor labels:** `EditorLabels` has one new key, `taskItem`. An object typed as the whole of it needs it.
+* **RichTextEditor:** `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop` now run, and `aria-invalid` and `aria-required` are on the text, not on the outermost element.
+* **Pagination:** its `nav` is no longer a grid: it holds a spacer and a box with the list, so styles that reached into it need a look. In a tight row it keeps its smallest width inside a box or a grid column too, and a wider one for long page numbers.
+
 ### Features
 
 * **data-table:** `DataTable`, a table worked from `columns` and `rows`: search, filter chips, sorting, pages, selection with bulk actions, loading, error and empty states, server mode, and cards with a sort menu where it is narrow

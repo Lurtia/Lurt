@@ -4,6 +4,7 @@ import { SmilePlus } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { forcedColorsEdge } from '../../forms/choice/forced-colors-edge';
 import { Popover, PopoverContent, PopoverTrigger } from '../../overlays/popover/popover';
 import { Tooltip } from '../../overlays/tooltip/tooltip';
 import { EmojiPicker, type EmojiPickerLabels } from '../emoji-picker/emoji-picker';
@@ -105,6 +106,8 @@ function toggled(
 const pill = cn(
   'relative flex h-6.5 shrink-0 items-center rounded-control border border-transparent motion-state touch-target',
   'outline-hidden focus-visible:shadow-focus-accent',
+  // Its border is the edge there.
+  forcedColorsEdge,
   // A long press is for the names, not for selecting the count.
   'select-none [-webkit-touch-callout:none]',
 );
@@ -132,6 +135,8 @@ export function Reactions({
   const [inner, setInner] = useState(defaultValue);
   const reactions = value ?? inner;
   const [open, setOpen] = useState(false);
+  // Nothing left to pick for, and no picker to open again once there is.
+  if (open && (disabled || readOnly)) setOpen(false);
   const names = useHeldNames();
   // For a pill on its way out, whose handlers are of an earlier render.
   const latest = useRef(reactions);

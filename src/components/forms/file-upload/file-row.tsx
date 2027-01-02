@@ -16,6 +16,7 @@ import {
 } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import { Presence } from '../../../lib/presence';
 import { useListExiting } from '../../data/internal/list-motion';
 import { ProgressBar } from '../../feedback/progress/progress-bar';
@@ -178,7 +179,8 @@ export function FileRow({
   const secondSlot = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (second) return;
-    if (secondSlot.current?.contains(document.activeElement)) primaryButton.current?.focus();
+    const box = secondSlot.current;
+    if (box?.contains(activeElementOf(box))) primaryButton.current?.focus();
   }, [second]);
 
   // In a list, the list says what happened, once for all its rows.
@@ -204,7 +206,9 @@ export function FileRow({
   // On its own, it says that the upload ended.
   const alone = !list;
   const ended = useRef(status);
-  const failure = typeof error === 'string' ? error : 'Upload failed';
+  // An `error` of elements is read from the line that shows it, in its language.
+  const errorLine = useRef<HTMLElement>(null);
+  const failure = typeof error === 'string' ? error : undefined;
   useEffect(() => {
     if (ended.current === status) return;
     ended.current = status;
@@ -213,7 +217,7 @@ export function FileRow({
       status === 'done'
         ? `${name}: ${doneLabel}`
         : status === 'failed'
-          ? `${name}: ${failure}`
+          ? `${name}: ${failure ?? errorLine.current?.textContent ?? ''}`
           : '',
     );
   }, [status, alone, name, doneLabel, failure]);
@@ -263,7 +267,7 @@ export function FileRow({
                 failed ? 'text-danger' : 'text-text-muted',
               )}
             >
-              <bdi>{line}</bdi>
+              <bdi ref={failed ? errorLine : undefined}>{line}</bdi>
             </span>
             {uploading ? (
               <ProgressBar value={share} aria-labelledby={nameId} className="mt-1 *:h-1.5" />

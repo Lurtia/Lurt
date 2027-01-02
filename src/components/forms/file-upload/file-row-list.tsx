@@ -16,6 +16,7 @@ import {
 
 import { BeforeUpdate } from '../../../lib/before-update';
 import { cn } from '../../../lib/cn';
+import { activeElementOf } from '../../../lib/has-focus';
 import {
   toEntries,
   useListExiting,
@@ -172,7 +173,7 @@ export function FileRowList({
   const focused = useRef<{ element: HTMLElement; row: HTMLElement; at: number } | null>(null);
   const remember = () => {
     const rows = list.ref.current;
-    const element = document.activeElement as HTMLElement | null;
+    const element = rows && (activeElementOf(rows) as HTMLElement | null);
     const row = element?.closest<HTMLElement>('[data-list-key]');
     focused.current =
       rows && element && row && row.parentElement === rows

@@ -563,12 +563,22 @@ describe('TagsInput with suggestions', () => {
     const onOpenChange = vi.fn();
     const { user, rerender } = setup({ suggestions, open: false, onOpenChange });
     await user.click(input());
-    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(onOpenChange).toHaveBeenLastCalledWith(
+      true,
+      expect.objectContaining({ reason: 'input-press' }),
+    );
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     rerender(<TagsInput label="Topics" suggestions={suggestions} open />);
     await screen.findByRole('listbox');
     await user.keyboard('{Escape}');
     expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('stays shut when the opening of the suggestions is cancelled', async () => {
+    const { user } = setup({ suggestions, onOpenChange: (_, details) => details.cancel() });
+    await user.click(input());
+    await user.type(input(), 'a');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('follows suggestions that arrive later', async () => {

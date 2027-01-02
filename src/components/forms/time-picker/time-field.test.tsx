@@ -81,6 +81,19 @@ describe('TimeField', () => {
     expect(input()).toHaveValue('13:30');
   });
 
+  it('leaves the keys of an input method alone', () => {
+    const onValueChange = vi.fn();
+    render(<TimeField label="Start" hourCycle="h12" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '1:30 p' } });
+    for (const key of ['ArrowDown', 'Enter']) {
+      fireEvent.keyDown(input(), { key, isComposing: true });
+      // As Safari tells it.
+      fireEvent.keyDown(input(), { key, keyCode: 229 });
+    }
+    expect(dialog()).toBeNull();
+    expect(input()).toHaveValue('1:30 p');
+  });
+
   it('takes the time the wheel shows with Enter', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

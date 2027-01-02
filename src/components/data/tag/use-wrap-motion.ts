@@ -6,6 +6,7 @@
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
+import { activeElementOf } from '../../../lib/has-focus';
 import { motionTiming, prefersReducedMotion } from '../../../lib/motion-timing';
 import { focusElsewhere } from '../../feedback/alert/focus-elsewhere';
 
@@ -219,7 +220,7 @@ export function useWrapMotion(
 
     // Focus leaves a tag before it is out of reach: to the next one, else to the
     // one before it.
-    const active = row.ownerDocument.activeElement;
+    const active = activeElementOf(row);
     for (const item of leaving) {
       const { element } = item;
       if (active && element.contains(active)) {
